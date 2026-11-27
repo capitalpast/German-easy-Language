@@ -38,8 +38,14 @@ cargo tauri build        # Installationspaket in target/release/bundle/
 
 Nur das Programm ohne Installationspaket: `cargo build --release -p klassiker-leicht`.
 
-**Getestet ist:** `cargo build -p klassiker-leicht` unter Linux (Debian, WebKitGTK 2.52).
-**Nicht getestet ist:** `cargo tauri build`, Windows, macOS. Der Ablauf in `.github/workflows/build.yml` baut alle drei Systeme, ist aber noch nie gelaufen.
+## Fertige Installationsdateien von GitHub
+
+Der Ablauf `.github/workflows/build.yml` testet und baut die App bei jedem Push für Windows, macOS und Linux.
+Die Installationsdateien hängen danach als „Artifacts“ am Lauf: auf GitHub unter **Actions**, den neuesten Lauf öffnen, unten bei **Artifacts** herunterladen.
+Für Windows legt der Ablauf `llama-server` aus den Releases von llama.cpp bei (`werkzeuge/llama-holen.sh`). Für macOS und Linux noch nicht.
+
+**Getestet ist:** Tests und Build laufen auf GitHub für alle 3 Systeme durch. Gestartet und bedient wurde die App nur unter Linux.
+**Nicht getestet ist:** der Start der fertigen Installation unter Windows und macOS. Die Installationsdateien sind nicht von einem Hersteller signiert. Windows und macOS zeigen deshalb beim ersten Start eine Warnung.
 
 ## Sprachmodell einrichten (nur für „Eigener Text“)
 

@@ -3,7 +3,7 @@
 Eine App, die klassische Texte von Goethe und Schiller in Leichter Sprache zugänglich macht.
 Sie läuft ohne Internet, ohne Konto und ohne Tracking. Eigene Texte verlassen das Gerät nie.
 
-**Stand: Prototyp (MVP), Version 0.1.0.** Getestet unter Linux. Windows und macOS sind vorbereitet, aber noch nicht gebaut und getestet.
+**Stand: Prototyp (MVP), Version 0.1.0.** Getestet unter Linux. Für Windows und macOS entstehen Installationsdateien auf GitHub, sie sind dort aber noch nicht von Hand getestet.
 
 > **Wichtig:** Alle Übertragungen in diesem Repository sind KI-Entwürfe. Kein Mensch hat sie geprüft.
 > Nach den Regelwerken ist ein Text erst dann Leichte Sprache, wenn Menschen mit Lernschwierigkeiten ihn geprüft haben.
@@ -54,7 +54,7 @@ Siehe Abschnitt „Offene Punkte“ im [Testbericht](docs/TESTBERICHT.md). Die w
 
 1. Prüfung der Übertragungen durch Fachleute und durch eine Prüfgruppe der Zielgruppe.
 2. Build und Test unter Windows und macOS, Test mit echten Screenreadern (NVDA, VoiceOver).
-3. `llama-server` wird noch nicht mit ausgeliefert, siehe [docs/BAUEN.md](docs/BAUEN.md).
+3. `llama-server` liegt nur der Windows-Installation bei, siehe [docs/BAUEN.md](docs/BAUEN.md).
 4. Bilder zu den Texten. Leichte Sprache braucht Bilder, der Prototyp hat nur Symbole bei den Worterklärungen.
 
 ## Lizenzen
