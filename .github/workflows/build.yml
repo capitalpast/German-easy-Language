@@ -1,9 +1,8 @@
 # Baut und testet die App auf Linux, Windows und macOS.
-# Hinweis: Dieser Ablauf wurde geschrieben, aber noch nie auf GitHub ausgeführt. Der Linux-Teil entspricht dem lokal getesteten Build.
 name: Bauen und testen
 on:
   push:
-    branches: [main]
+    branches: [main, 'claude/**']
   pull_request:
   workflow_dispatch:
 
@@ -27,8 +26,22 @@ jobs:
         run: cargo test -p kern
       - name: Inhalte gegen die Regeln prüfen
         run: cargo run -p kern --bin ls-werkzeug -- regeln inhalte
+      - uses: cargo-bins/cargo-binstall@main
       - name: Tauri-CLI
-        run: cargo install tauri-cli --version "^2" --locked
+        run: cargo binstall tauri-cli --version "^2" --no-confirm
+      - name: llama-server für Windows beilegen (für „Eigener Text“)
+        if: runner.os == 'Windows'
+        continue-on-error: true
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p llama-tmp app/src-tauri/ressourcen/bin
+          gh release download --repo ggml-org/llama.cpp --pattern '*bin-win-cpu-x64.zip' --dir llama-tmp
+          cd llama-tmp && 7z x -y *.zip > /dev/null && cd ..
+          find llama-tmp -name 'llama-server.exe' -exec cp {} app/src-tauri/ressourcen/bin/ \;
+          find llama-tmp -name '*.dll' -exec cp {} app/src-tauri/ressourcen/bin/ \;
+          ls -la app/src-tauri/ressourcen/bin
       - name: App bauen
         working-directory: app/src-tauri
         run: cargo tauri build
