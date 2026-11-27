@@ -35,18 +35,7 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          set -x
-          mkdir -p llama-tmp app/src-tauri/ressourcen/bin
-          gh release view --repo ggml-org/llama.cpp --json tagName,assets -q '.tagName, .assets[].name' | tee llama-tmp/liste.txt
-          DATEI=$(grep -i 'win' llama-tmp/liste.txt | grep -i 'cpu' | grep -i 'x64' | grep -i '\.zip$' | head -1)
-          echo "Gewählt: $DATEI"
-          gh release download --repo ggml-org/llama.cpp --pattern "$DATEI" --dir llama-tmp
-          cd llama-tmp && 7z x -y "$DATEI" > /dev/null && cd ..
-          find llama-tmp -name 'llama-server.exe' -exec cp {} app/src-tauri/ressourcen/bin/ \;
-          find llama-tmp -name '*.dll' -exec cp {} app/src-tauri/ressourcen/bin/ \;
-          ls -la app/src-tauri/ressourcen/bin
-          test -f app/src-tauri/ressourcen/bin/llama-server.exe
+        run: bash werkzeuge/llama-holen.sh
       - name: App bauen
         working-directory: app/src-tauri
         run: cargo tauri build
@@ -63,17 +52,8 @@ jobs:
   llama-diagnose:
     runs-on: windows-latest
     steps:
+      - uses: actions/checkout@v4
       - shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          set -x
-          mkdir -p llama-tmp bin
-          gh release view --repo ggml-org/llama.cpp --json tagName,assets -q '.tagName, .assets[].name' | tee llama-tmp/liste.txt || true
-          DATEI=$(grep -i 'win' llama-tmp/liste.txt | grep -i 'cpu' | grep -i 'x64' | grep -i '\.zip$' | head -1)
-          echo "Gewählt: $DATEI"
-          gh release download --repo ggml-org/llama.cpp --pattern "$DATEI" --dir llama-tmp || true
-          ls -la llama-tmp
-          cd llama-tmp && 7z x -y "$DATEI" | tail -5; cd ..
-          find llama-tmp -name '*.exe' | head -20
-          find llama-tmp -name '*.dll' | head -20
+        run: bash -x werkzeuge/llama-holen.sh
