@@ -1,0 +1,44 @@
+[
+  {
+    "id": "qwen3.5-4b",
+    "name": "Qwen3.5 4B",
+    "hersteller": "Alibaba Cloud",
+    "lizenz": "Apache-2.0",
+    "datei": "Qwen3.5-4B-Q4_K_M.gguf",
+    "url": "https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/resolve/main/Qwen3.5-4B-Q4_K_M.gguf",
+    "sha256": "00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4",
+    "groesse": 2740937888,
+    "ram_gb": 4.5,
+    "kontext": 4096,
+    "temperatur": 0.3,
+    "server_argumente": ["--reasoning", "off"],
+    "empfohlen": true,
+    "hinweis": "Der Denk-Modus ist abgeschaltet. Sonst schreibt das Modell zuerst lange Überlegungen."
+  },
+  {
+    "id": "phi-4-mini",
+    "name": "Phi-4 mini",
+    "hersteller": "Microsoft",
+    "lizenz": "MIT",
+    "datei": "Phi-4-mini-instruct-Q4_K_M.gguf",
+    "url": "https://huggingface.co/unsloth/Phi-4-mini-instruct-GGUF/resolve/main/Phi-4-mini-instruct-Q4_K_M.gguf",
+    "sha256": "88c00229914083cd112853aab84ed51b87bdf6b9ce42f532d8c85c7c63b1730a",
+    "groesse": 2491874272,
+    "ram_gb": 4.0,
+    "kontext": 4096,
+    "temperatur": 0.3
+  },
+  {
+    "id": "ministral-3-3b",
+    "name": "Ministral 3 3B",
+    "hersteller": "Mistral AI",
+    "lizenz": "Apache-2.0",
+    "datei": "Ministral-3-3B-Instruct-2512-Q4_K_M.gguf",
+    "url": "https://huggingface.co/mistralai/Ministral-3-3B-Instruct-2512-GGUF/resolve/main/Ministral-3-3B-Instruct-2512-Q4_K_M.gguf",
+    "sha256": "9ed150d4367e68df0ac8e1540f6ddc65b42d0ee26378329d1ecbca60f93fc5f8",
+    "groesse": 2147023008,
+    "ram_gb": 3.5,
+    "kontext": 4096,
+    "temperatur": 0.3
+  }
+]

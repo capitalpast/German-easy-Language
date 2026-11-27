@@ -1,0 +1,6 @@
+[
+  {"id": "goethe", "name": "Johann Wolfgang von Goethe", "geboren": 1749, "gestorben": 1832,
+   "leicht": "Johann Wolfgang von Goethe war ein Dichter.\nEin Dichter schreibt Gedichte und Geschichten.\nGoethe hat vor mehr als 200 Jahren gelebt.\nGoethe ist 1749 in Frankfurt am Main geboren.\nGoethe hat lange in der Stadt Weimar gelebt.\nGoethe ist 1832 gestorben.\nViele Menschen sagen:\nGoethe ist der wichtigste Dichter in Deutschland."},
+  {"id": "schiller", "name": "Friedrich Schiller", "geboren": 1759, "gestorben": 1805,
+   "leicht": "Friedrich Schiller war ein Dichter.\nEin Dichter schreibt Gedichte und Geschichten.\nSchiller hat vor mehr als 200 Jahren gelebt.\nSchiller ist 1759 in Marbach am Neckar geboren.\nSchiller war zuerst Arzt.\nSpäter hat Schiller Theater·stücke und Gedichte geschrieben.\nSchiller war ein Freund von Goethe.\nSchiller ist 1805 in Weimar gestorben."}
+]

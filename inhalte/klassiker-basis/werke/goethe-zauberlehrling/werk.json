@@ -1,0 +1,9 @@
+{
+  "id": "goethe-zauberlehrling", "titel": "Der Zauberlehrling", "autor": "goethe", "jahr": 1797,
+  "epoche": "Weimarer Klassik", "gattung": "Ballade", "schwierigkeit": 2, "auszug": false,
+  "quelle": {"name": "Wikisource", "url": "https://de.wikisource.org/wiki/Der_Zauberlehrling_(1798)",
+    "vorlage": "Friedrich Schiller (Hrsg.): Musen-Almanach für das Jahr 1798, S. 32–37. J. G. Cotta, Tübingen 1798 (Erstdruck).",
+    "revision": 3786002, "abruf": "2026-11-27", "lizenz": "Text gemeinfrei. Transkription: Wikisource, CC BY-SA 4.0."},
+  "uebertragung": {"status": "maschinell", "version": 1, "lizenz": "CC BY-SA 4.0",
+    "urheber": "KI-Entwurf (Claude), nicht von Menschen nachbearbeitet", "pruefungen": []}
+}

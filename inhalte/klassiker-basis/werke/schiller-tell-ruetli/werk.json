@@ -1,0 +1,10 @@
+{
+  "id": "schiller-tell-ruetli", "titel": "Wilhelm Tell: Der Schwur auf dem Rütli", "autor": "schiller", "jahr": 1804,
+  "epoche": "Weimarer Klassik", "gattung": "Drama", "schwierigkeit": 2, "auszug": true,
+  "auszug_hinweis": "Das ist nur eine kurze Stelle aus dem 2. Aufzug, 2. Szene.",
+  "quelle": {"name": "Wikisource", "url": "https://de.wikisource.org/wiki/Wilhelm_Tell/Zweiter_Aufzug",
+    "vorlage": "Friedrich Schiller: Wilhelm Tell. J. G. Cotta, Tübingen 1804 (Erstdruck), S. 100–102.",
+    "revision": 1193038, "abruf": "2026-11-27", "lizenz": "Text gemeinfrei. Transkription: Wikisource, CC BY-SA 4.0."},
+  "uebertragung": {"status": "maschinell", "version": 1, "lizenz": "CC BY-SA 4.0",
+    "urheber": "KI-Entwurf (Claude), nicht von Menschen nachbearbeitet", "pruefungen": []}
+}

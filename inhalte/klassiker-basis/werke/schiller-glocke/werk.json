@@ -1,0 +1,10 @@
+{
+  "id": "schiller-glocke", "titel": "Das Lied von der Glocke", "autor": "schiller", "jahr": 1799,
+  "epoche": "Weimarer Klassik", "gattung": "Gedicht", "schwierigkeit": 3, "auszug": true,
+  "auszug_hinweis": "Das ist nur der Anfang. Das ganze Gedicht ist mehr als 10 Mal so lang.",
+  "quelle": {"name": "Wikisource", "url": "https://de.wikisource.org/wiki/Das_Lied_von_der_Glocke_(1800)",
+    "vorlage": "Friedrich Schiller (Hrsg.): Musen-Almanach für das Jahr 1800, S. 251–272. J. G. Cotta, Tübingen (Erstdruck).",
+    "revision": 4149996, "abruf": "2026-11-27", "lizenz": "Text gemeinfrei. Transkription: Wikisource, CC BY-SA 4.0."},
+  "uebertragung": {"status": "maschinell", "version": 1, "lizenz": "CC BY-SA 4.0",
+    "urheber": "KI-Entwurf (Claude), nicht von Menschen nachbearbeitet", "pruefungen": []}
+}

@@ -1,0 +1,32 @@
+[package]
+name = "kern"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Kern der Klassiker-App in Leichter Sprache: Daten, Pakete, Updates, Regelprüfung, Modellanbindung"
+
+[dependencies]
+anyhow = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+rusqlite = { version = "0.32", features = ["bundled"] }
+sha2 = "0.10"
+hex = "0.4"
+base64 = "0.22"
+ed25519-dalek = { version = "2", features = ["rand_core"] }
+rand = "0.8"
+zip = { version = "2", default-features = false, features = ["deflate"] }
+regex = "1"
+ureq = { version = "2", features = ["json"] }
+tiny_http = "0.12"
+
+[dev-dependencies]
+tempfile = "3"
+
+[[bin]]
+name = "ls-werkzeug"
+path = "src/bin/ls-werkzeug.rs"
+
+[[bin]]
+name = "ls-server"
+path = "src/bin/ls-server.rs"

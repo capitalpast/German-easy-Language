@@ -1,0 +1,99 @@
+/* Farben und Größen. Alle Maße in rem, damit die Einstellung „Schrift-Größe“ die ganze Oberfläche vergrößert. */
+:root {
+  --bg: #ffffff; --text: #1a1a1a; --leise: #444444; --flaeche: #f1f3f5; --rand: #595959;
+  --akzent: #0b4a8f; --akzent-text: #ffffff; --marke: #fff1a8; --marke-text: #1a1a1a;
+  --warn-bg: #fff4d6; --warn-rand: #7a5200; --gut-bg: #e2f4e5; --gut-rand: #1c6b2a; --fehler: #a11212;
+  --zeile: 1.5;
+  color-scheme: light;
+}
+:root[data-kontrast="dunkel"] {
+  --bg: #121212; --text: #f2f2f2; --leise: #c9c9c9; --flaeche: #1f1f1f; --rand: #a6a6a6;
+  --akzent: #a5cdff; --akzent-text: #0a0a0a; --marke: #4a4100; --marke-text: #ffffff;
+  --warn-bg: #332700; --warn-rand: #ffd166; --gut-bg: #12301a; --gut-rand: #8fe0a0; --fehler: #ffb3b3;
+  color-scheme: dark;
+}
+:root[data-kontrast="kontrast"] {
+  --bg: #000000; --text: #ffffff; --leise: #ffffff; --flaeche: #000000; --rand: #ffffff;
+  --akzent: #ffff00; --akzent-text: #000000; --marke: #ffff00; --marke-text: #000000;
+  --warn-bg: #000000; --warn-rand: #ffff00; --gut-bg: #000000; --gut-rand: #00ff66; --fehler: #ff9d9d;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { font-size: 112.5%; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: Verdana, "Segoe UI", "Helvetica Neue", Arial, sans-serif; font-size: 1rem; line-height: var(--zeile); text-align: left; }
+h1, h2, h3 { line-height: 1.3; margin: 1.2rem 0 .6rem; }
+h1 { font-size: 1.6rem; } h2 { font-size: 1.3rem; } h3 { font-size: 1.1rem; }
+p { margin: .5rem 0; max-width: 38rem; }
+a { color: var(--akzent); }
+.unsichtbar { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.sprung { position: absolute; left: -999rem; top: 0; background: var(--akzent); color: var(--akzent-text); padding: .6rem 1rem; z-index: 10; }
+.sprung:focus { left: 0; }
+:focus-visible { outline: .2rem solid var(--akzent); outline-offset: .15rem; }
+:root[data-kontrast="kontrast"] :focus-visible { outline-width: .3rem; }
+
+header { border-bottom: .15rem solid var(--rand); padding: .6rem 1rem; display: flex; flex-wrap: wrap; gap: .6rem 1.5rem; align-items: center; }
+.app-name { font-weight: bold; font-size: 1.15rem; margin: 0; }
+nav { display: flex; flex-wrap: wrap; gap: .5rem; }
+main { padding: 0 1rem 4rem; max-width: 75rem; margin: 0 auto; }
+main:focus { outline: none; }
+
+button, .knopf, select, input, textarea { font: inherit; color: inherit; }
+button, .knopf { display: inline-flex; align-items: center; gap: .4rem; min-height: 2.75rem; padding: .45rem 1rem; border: .15rem solid var(--akzent); border-radius: .5rem;
+  background: var(--bg); color: var(--akzent); font-weight: bold; cursor: pointer; text-decoration: none; text-align: left; }
+button:hover, .knopf:hover { background: var(--flaeche); }
+button.haupt, .knopf.haupt, .knopf[aria-current="page"] { background: var(--akzent); color: var(--akzent-text); }
+button[aria-pressed="true"] { background: var(--akzent); color: var(--akzent-text); }
+button:disabled { opacity: .55; cursor: not-allowed; }
+button.klein { min-height: 2.2rem; padding: .2rem .7rem; font-weight: normal; }
+input[type="text"], input[type="search"], textarea, select { background: var(--bg); border: .15rem solid var(--rand); border-radius: .4rem; padding: .5rem .6rem; min-height: 2.75rem; max-width: 100%; }
+textarea { width: 100%; line-height: var(--zeile); }
+label { font-weight: bold; display: block; margin-top: .8rem; }
+fieldset { border: .1rem solid var(--rand); border-radius: .5rem; margin: 1rem 0; padding: .6rem 1rem 1rem; }
+legend { font-weight: bold; padding: 0 .4rem; }
+.wahl { display: flex; align-items: center; gap: .6rem; font-weight: normal; margin: .5rem 0; min-height: 2.2rem; }
+.wahl input { width: 1.4rem; height: 1.4rem; flex: none; accent-color: var(--akzent); }
+.reihe { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin: .8rem 0; }
+.feld { display: flex; flex-wrap: wrap; gap: .6rem; align-items: end; }
+
+.kasten { border: .15rem solid var(--rand); border-radius: .6rem; padding: .7rem 1rem; margin: 1rem 0; background: var(--flaeche); }
+.kasten > :first-child { margin-top: 0; } .kasten > :last-child { margin-bottom: 0; }
+.kasten.warnung { background: var(--warn-bg); border-color: var(--warn-rand); }
+.kasten.gut { background: var(--gut-bg); border-color: var(--gut-rand); }
+.kasten.fehler { border-color: var(--fehler); }
+.fehler-text { color: var(--fehler); font-weight: bold; }
+.schild { display: inline-block; border: .12rem solid var(--rand); border-radius: .4rem; padding: .05rem .5rem; font-weight: bold; background: var(--bg); }
+.schild.maschinell { border-color: var(--warn-rand); background: var(--warn-bg); }
+.schild.geprueft, .schild.zielgruppe { border-color: var(--gut-rand); background: var(--gut-bg); }
+.leise { color: var(--leise); }
+
+.werk-liste { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: 1rem; }
+.werk-karte { border: .15rem solid var(--rand); border-radius: .6rem; padding: .8rem 1rem; height: 100%; display: flex; flex-direction: column; gap: .3rem; }
+.werk-karte h2 { margin: 0; font-size: 1.2rem; }
+.werk-karte p { margin: 0; }
+.werk-karte .knopf { margin-top: auto; align-self: flex-start; }
+.treffer { list-style: none; padding: 0; }
+.treffer li { border-bottom: .1rem solid var(--rand); padding: .6rem 0; }
+mark { background: var(--marke); color: var(--marke-text); padding: 0 .15rem; }
+
+.paar { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, max(19rem, 40%)), 1fr)); gap: .5rem 2rem; border-top: .1rem solid var(--rand); padding: .8rem .5rem; border-radius: .3rem; }
+.ansicht-abwechselnd .paar { grid-template-columns: 1fr; }
+.ansicht-leicht .paar .original { display: none; }
+.paar.gewaehlt { background: var(--flaeche); outline: .2rem solid var(--akzent); }
+.paar h3 { grid-column: 1 / -1; margin: 0; font-size: 1rem; }
+.spalte-titel { font-weight: bold; font-size: .9rem; color: var(--leise); margin: 0 0 .2rem; }
+.original .text { white-space: pre-line; font-family: Georgia, "Times New Roman", serif; }
+.leicht .text { font-size: 1.1rem; }
+.satz { display: block; padding: .05rem .2rem; border-radius: .2rem; }
+.satz.spricht { background: var(--marke); color: var(--marke-text); }
+.leerzeile { display: block; height: .7rem; }
+.leiste { position: sticky; top: 0; background: var(--bg); padding: .5rem 0; border-bottom: .1rem solid var(--rand); z-index: 2; }
+.wort-liste dt { font-weight: bold; margin-top: .9rem; font-size: 1.1rem; }
+.wort-liste dd { margin: 0 0 0 0; max-width: 38rem; }
+.symbol { font-size: 1.6rem; margin-right: .5rem; }
+.befunde { padding-left: 1.2rem; } .befunde li { margin: .4rem 0; }
+progress { width: 100%; max-width: 30rem; height: 1.4rem; }
+dialog { border: .2rem solid var(--rand); border-radius: .7rem; background: var(--bg); color: var(--text); max-width: min(40rem, 92vw); padding: 1rem 1.3rem; }
+dialog::backdrop { background: rgba(0, 0, 0, .6); }
+table { border-collapse: collapse; } th, td { border: .1rem solid var(--rand); padding: .35rem .6rem; text-align: left; vertical-align: top; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+@media (forced-colors: active) { .paar.gewaehlt, .satz.spricht { outline: .2rem solid Highlight; } }

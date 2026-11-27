@@ -1,0 +1,163 @@
+# Anleitung in Leichter Sprache
+
+Hinweis: Diese Anleitung hat ein Computer-Programm geschrieben.
+Kein Mensch hat die Anleitung geprüft.
+Vielleicht sind Fehler in der Anleitung.
+
+## Was ist diese App?
+
+Die App heißt: Klassiker in Leichter Sprache.
+In der App gibt es bekannte Texte von Dichtern.
+Zum Beispiel von Goethe und von Schiller.
+Die Texte sind alt.
+Und die Texte sind schwer zu verstehen.
+
+Deshalb gibt es zu jedem Text eine Übertragung in Leichte Sprache.
+Übertragung bedeutet:
+Jemand sagt den Text noch einmal mit leichten Wörtern.
+
+Die App braucht kein Internet.
+Die App sammelt keine Daten über Sie.
+Sie brauchen keine Anmeldung.
+
+## Einen Text lesen
+
+1. Drücken Sie oben auf: **Bücherei**.
+2. Sie sehen alle Texte.
+3. Drücken Sie bei einem Text auf: **Lesen**.
+
+Links steht das Original.
+Das Original ist der alte Text von dem Dichter.
+Rechts steht der Text in Leichter Sprache.
+
+Klicken Sie auf einen Abschnitt.
+Dann bekommt der Abschnitt einen Rahmen.
+So sehen Sie: Diese 2 Texte gehören zusammen.
+
+Über dem Text sind 5 Knöpfe:
+
+- **Text lesen**: Hier lesen Sie den Text.
+- **Worum geht es?** Hier steht kurz: Das passiert in dem Text.
+- **Was ist besonders?** Hier steht: Deshalb ist der Text berühmt.
+- **Schwere Wörter**: Hier sind schwere Wörter erklärt.
+- **Über den Text**: Hier steht: Woher kommt der Text? Wer hat die Leichte Sprache gemacht?
+
+## Einen Text suchen
+
+1. Drücken Sie auf: **Bücherei**.
+2. Schreiben Sie ein Wort in das Feld.
+3. Drücken Sie auf: **Suchen**.
+
+Die App zeigt alle Stellen mit diesem Wort.
+
+## Vorlesen
+
+Die App kann die Texte vorlesen.
+
+1. Drücken Sie auf: **Vorlesen**.
+2. Die App liest den Text in Leichter Sprache vor.
+3. Die App zeigt mit Farbe: Diesen Satz lese ich gerade.
+
+Sie wollen das Vorlesen beenden?
+Dann drücken Sie auf: **Vorlesen beenden**.
+Oder drücken Sie auf die Taste Escape.
+
+Die App kann auch das Original vorlesen.
+Drücken Sie dafür auf: **Original vorlesen**.
+
+## Wie gut sind die Texte in Leichter Sprache?
+
+Bei jedem Text ist ein Schild.
+Auf dem Schild steht: Wer hat den Text gemacht?
+
+- **Vom Computer geschrieben**
+  Ein Computer-Programm hat den Text geschrieben.
+  Kein Mensch hat den Text geprüft.
+  Vielleicht sind Fehler im Text.
+- **Von Menschen geprüft**
+  Fach-Leute für Leichte Sprache haben den Text geprüft.
+- **Von Prüfern bestätigt**
+  Menschen mit Lern-Schwierigkeiten haben den Text geprüft.
+  Die Prüfer sagen: Der Text ist gut zu verstehen.
+
+Wichtig:
+Im Moment sind alle Texte vom Computer geschrieben.
+Erst nach einer Prüfung durch Menschen ist ein Text wirklich Leichte Sprache.
+
+## Die Schrift größer machen
+
+1. Drücken Sie oben auf: **Einstellungen**.
+2. Drücken Sie auf: **Schrift größer**.
+
+Sie können die Schrift bis zu 3-mal so groß machen.
+
+Bei den Einstellungen können Sie auch auswählen:
+
+- mehr Abstand zwischen den Zeilen
+- andere Farben, zum Beispiel helle Schrift auf Schwarz
+- Binde-Strich oder Medio-Punkt in langen Wörtern
+- langsames oder schnelles Vorlesen
+
+## Einen Text ändern
+
+Sie finden eine Stelle in Leichter Sprache nicht gut?
+Dann können Sie die Stelle ändern.
+
+1. Drücken Sie bei dem Abschnitt auf: **Text ändern**.
+2. Schreiben Sie Ihren Text.
+3. Drücken Sie auf: **Speichern**.
+
+Ihr Text bleibt auf Ihrem Computer.
+Auch bei einem neuen Paket bleibt Ihr Text da.
+
+## Einen eigenen Text übersetzen
+
+Die App kann Ihren eigenen Text in Leichte Sprache übersetzen.
+Dafür braucht die App ein Sprach-Modell.
+Ein Sprach-Modell ist eine große Datei.
+Bei den Einstellungen steht: So bekommen Sie das Sprach-Modell.
+
+1. Drücken Sie oben auf: **Eigener Text**.
+2. Drücken Sie auf: **Neuen Text übersetzen**.
+3. Schreiben Sie Ihren Text in das Feld.
+4. Drücken Sie auf: **In Leichte Sprache übersetzen**.
+
+Das Übersetzen dauert einige Minuten.
+
+Achtung:
+Das Computer-Programm macht Fehler.
+Bitte prüfen Sie den Text.
+Die App hilft Ihnen dabei.
+Die App zeigt: Diese Sätze sind gegen eine Regel.
+
+Ihr Text bleibt auf Ihrem Computer.
+Die App schickt Ihren Text nicht ins Internet.
+
+## Neue Texte bekommen
+
+Neue Texte kommen als Paket.
+Ein Paket ist 1 Datei.
+Sie bekommen das Paket zum Beispiel auf einem USB-Stick.
+
+1. Drücken Sie auf: **Einstellungen**.
+2. Drücken Sie bei „Paket von Datei oder USB-Stick einspielen“ auf den Knopf.
+3. Wählen Sie die Paket-Datei aus.
+
+Die App prüft das Paket.
+Ein kaputtes Paket nimmt die App nicht an.
+Ein gefälschtes Paket nimmt die App auch nicht an.
+
+Danach fragt die App: Wollen Sie das neue Paket behalten?
+
+- Ist alles in Ordnung? Dann drücken Sie auf: **Neues Paket behalten**.
+- Gibt es ein Problem? Dann drücken Sie auf: **Zurück zu den alten Texten**.
+
+Sie haben Internet?
+Dann können Sie auch drücken auf: **Im Internet nach neuen Paketen suchen**.
+Die App geht nur dann ins Internet, wenn Sie auf diesen Knopf drücken.
+
+## Bedienen mit der Tastatur
+
+- Mit der Tabulator-Taste kommen Sie zum nächsten Knopf.
+- Mit der Eingabe-Taste drücken Sie den Knopf.
+- Mit der Escape-Taste beenden Sie das Vorlesen.

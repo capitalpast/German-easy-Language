@@ -1,0 +1,288 @@
+//! Die eine Schnittstelle zwischen Oberfläche und Kern: `Kern::aufruf(name, argumente)`.
+//! Die Tauri-App und der Entwicklungs-Server reichen Aufrufe nur durch. So verhält sich beides gleich.
+use crate::{inhalt, modell, nutzer, paket, regeln, speicher::{Speicher, APP_VERSION}, sprache};
+use anyhow::{anyhow, bail, Context, Result};
+use base64::Engine;
+use rusqlite::Connection;
+use serde_json::{json, Value};
+use std::collections::HashMap;
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::sync::{Arc, Mutex};
+
+pub const UPDATE_QUELLE: &str = "https://github.com/capitalpast/German-easy-Language/releases/latest/download/index.json";
+
+struct Lauf { stand: Arc<Mutex<modell::Auftrag>>, abbruch: Arc<AtomicBool> }
+
+pub struct Kern {
+    pub speicher: Speicher,
+    /// Ordner mit den mitgelieferten Paketen (`pakete/*.lspaket`) und vielleicht `bin/llama-server`.
+    pub ressourcen: PathBuf,
+    server: Mutex<Option<modell::Server>>,
+    laeufe: Mutex<HashMap<u64, Lauf>>,
+    naechster: AtomicU64,
+    laden: Arc<Mutex<Value>>,
+}
+
+fn s<'a>(a: &'a Value, k: &str) -> Result<&'a str> { a[k].as_str().ok_or_else(|| anyhow!("Angabe fehlt: {k}")) }
+
+fn glossar_paare(g: &Value) -> Vec<(String, String)> {
+    g.as_array().map(|l| l.iter().filter_map(|e| {
+        let (a, b) = (e["schwer"].as_str()?.trim(), e["leicht"].as_str()?.trim());
+        if a.is_empty() || b.is_empty() { None } else { Some((a.to_string(), b.to_string())) }
+    }).collect()).unwrap_or_default()
+}
+
+impl Kern {
+    /// Öffnet den Datenordner. Beim ersten Start werden die mitgelieferten Pakete installiert.
+    pub fn neu(daten: &Path, ressourcen: &Path, vertraut: Vec<paket::Vertraut>) -> Result<Arc<Kern>> {
+        let speicher = Speicher::oeffnen(daten, vertraut)?;
+        let k = Kern { speicher, ressourcen: ressourcen.to_path_buf(), server: Mutex::new(None), laeufe: Mutex::new(HashMap::new()),
+            naechster: AtomicU64::new(1), laden: Arc::new(Mutex::new(json!({"zustand": "ruht"}))) };
+        k.mitgeliefertes_installieren()?;
+        Ok(Arc::new(k))
+    }
+
+    fn mitgeliefertes_installieren(&self) -> Result<()> {
+        let Ok(liste) = std::fs::read_dir(self.ressourcen.join("pakete")) else { return Ok(()) };
+        let mut dateien: Vec<PathBuf> = liste.filter_map(|e| e.ok().map(|e| e.path())).filter(|p| p.extension().map_or(false, |e| e == "lspaket")).collect();
+        dateien.sort();
+        for d in dateien {
+            let a = self.speicher.aktuell()?;
+            if !a.bestaetigt { break }
+            let vorhanden = self.speicher.pakete(a.aktiv)?;
+            let Some(name) = paket::manifest_lesen(&d).ok().map(|m| m.name) else { continue };
+            if vorhanden.iter().any(|p| p.name == name) { continue }
+            self.speicher.installieren(&d).with_context(|| format!("Mitgeliefertes Paket {}", d.display()))?;
+            self.speicher.bestaetigen()?;
+        }
+        Ok(())
+    }
+
+    fn inhalt(&self) -> Result<Connection> {
+        let p = self.speicher.inhalt_db()?.ok_or_else(|| anyhow!("Es sind noch keine Texte installiert."))?;
+        Ok(Connection::open_with_flags(p, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY)?)
+    }
+    fn nutzer(&self) -> Result<Connection> { nutzer::oeffnen(&self.speicher.nutzer_db()) }
+
+    fn einstellungen(&self) -> Result<Value> {
+        let mut e = json!({"schrift": 100, "kontrast": "hell", "trennung": "bindestrich", "ansicht": "nebeneinander", "tempo": 1.0,
+            "zeilenabstand": 1.5, "modell": "", "update_quelle": UPDATE_QUELLE, "sprache": "de-LS", "warnung_gelesen": false});
+        if let Value::Object(g) = nutzer::einstellungen(&self.nutzer()?)? { for (k, v) in g { e[k] = v; } }
+        Ok(e)
+    }
+
+    fn modell_ordner(&self) -> Result<PathBuf> {
+        self.speicher.paket_ordner("modell")?.pop().ok_or_else(|| anyhow!("Es ist kein Modell-Paket installiert."))
+    }
+    fn gguf_pfad(&self, m: &modell::Beschreibung) -> PathBuf { self.speicher.wurzel.join("modelle").join(&m.datei) }
+    fn programm(&self) -> Option<PathBuf> { modell::server_programm(&[self.ressourcen.clone(), self.speicher.wurzel.clone()]) }
+
+    fn modelle(&self) -> Result<Value> {
+        let liste = modell::beschreibungen(&self.modell_ordner()?)?;
+        let gewaehlt = self.gewaehltes_modell(&liste).map(|m| m.id.clone()).unwrap_or_default();
+        let l: Vec<Value> = liste.iter().map(|m| { let mut v = serde_json::to_value(m).unwrap(); v["vorhanden"] = json!(self.gguf_pfad(m).is_file()); v }).collect();
+        Ok(json!({"modelle": l, "gewaehlt": gewaehlt, "programm": self.programm().is_some(), "ordner": self.speicher.wurzel.join("modelle"), "laden": *self.laden.lock().unwrap()}))
+    }
+
+    /// Das eingestellte Modell. Ohne Einstellung: das empfohlene, wenn es da ist, sonst irgendeins, das da ist.
+    fn gewaehltes_modell<'a>(&self, liste: &'a [modell::Beschreibung]) -> Option<&'a modell::Beschreibung> {
+        let id = self.einstellungen().ok().and_then(|e| e["modell"].as_str().map(str::to_string)).unwrap_or_default();
+        liste.iter().find(|m| m.id == id)
+            .or_else(|| liste.iter().find(|m| m.empfohlen && self.gguf_pfad(m).is_file()))
+            .or_else(|| liste.iter().find(|m| self.gguf_pfad(m).is_file()))
+            .or_else(|| liste.iter().find(|m| m.empfohlen)).or(liste.first())
+    }
+
+    fn uebersetzen_start(self: &Arc<Self>, a: &Value) -> Result<Value> {
+        let text = s(a, "text")?.trim().to_string();
+        if text.is_empty() { bail!("Bitte schreiben Sie zuerst einen Text.") }
+        if self.laeufe.lock().unwrap().values().any(|l| l.stand.lock().unwrap().zustand == "laeuft") { bail!("Das Programm übersetzt gerade einen anderen Text.") }
+        let textsorte = a["textsorte"].as_str().unwrap_or("prosa").to_string();
+        let glossar = glossar_paare(&a["glossar"]);
+        let ordner = self.modell_ordner()?;
+        let liste = modell::beschreibungen(&ordner)?;
+        let m = self.gewaehltes_modell(&liste).ok_or_else(|| anyhow!("Es ist kein Sprach-Modell beschrieben."))?.clone();
+        let gguf = self.gguf_pfad(&m);
+        if !gguf.is_file() { bail!("Das Sprach-Modell {} ist noch nicht auf diesem Computer.", m.name) }
+        let programm = self.programm().ok_or_else(|| anyhow!("Das Programm llama-server fehlt."))?;
+        let vorlagen = modell::vorlagen_laden(&ordner)?;
+        let id = self.naechster.fetch_add(1, Ordering::Relaxed);
+        let stand = Arc::new(Mutex::new(modell::Auftrag { zustand: "laeuft".into(), gesamt: modell::segmente(&text, &textsorte).len(), modell: m.id.clone(), ..Default::default() }));
+        let abbruch = Arc::new(AtomicBool::new(false));
+        self.laeufe.lock().unwrap().insert(id, Lauf { stand: stand.clone(), abbruch: abbruch.clone() });
+        let kern = self.clone();
+        std::thread::spawn(move || {
+            let mut platz = kern.server.lock().unwrap();
+            if platz.as_ref().map_or(true, |sv| sv.modell.id != m.id) {
+                *platz = None; // altes Modell beenden, bevor das neue Speicher belegt
+                let kerne = std::thread::available_parallelism().map_or(4, |n| n.get());
+                let faeden = (if kerne > 4 { kerne / 2 } else { kerne }).min(8); // mehr Fäden als echte Kerne bremsen llama.cpp stark
+                match modell::Server::starten(&programm, &gguf, &m, faeden) {
+                    Ok(sv) => *platz = Some(sv),
+                    Err(e) => { let mut st = stand.lock().unwrap(); st.zustand = "fehler".into(); st.fehler = format!("{e:#}"); return }
+                }
+            }
+            let ende = modell::text_uebersetzen(platz.as_ref().unwrap(), &vorlagen, &textsorte, &text, &glossar, &abbruch, |z| *stand.lock().unwrap() = z.clone());
+            if ende.zustand == "fehler" { *platz = None }
+        });
+        Ok(json!({"auftrag": id}))
+    }
+
+    fn modell_laden(self: &Arc<Self>, a: &Value) -> Result<Value> {
+        let liste = modell::beschreibungen(&self.modell_ordner()?)?;
+        let m = liste.iter().find(|m| m.id == a["id"].as_str().unwrap_or("")).ok_or_else(|| anyhow!("Dieses Modell gibt es nicht."))?.clone();
+        if self.laden.lock().unwrap()["zustand"] == "laeuft" { bail!("Es wird schon ein Modell geladen.") }
+        *self.laden.lock().unwrap() = json!({"zustand": "laeuft", "id": m.id, "geladen": 0, "gesamt": m.groesse});
+        let (kern, ziel) = (self.clone(), self.gguf_pfad(&m));
+        std::thread::spawn(move || {
+            let teil = ziel.with_extension("teil");
+            let ergebnis = (|| -> Result<()> {
+                let antwort = ureq::get(&m.url).call().map_err(|e| anyhow!("Das Laden klappt nicht: {e}"))?;
+                let mut ein = antwort.into_reader();
+                let mut aus = std::fs::File::create(&teil)?;
+                let mut puffer = vec![0u8; 1 << 20];
+                let mut summe = 0u64;
+                loop {
+                    let n = std::io::Read::read(&mut ein, &mut puffer)?;
+                    if n == 0 { break }
+                    std::io::Write::write_all(&mut aus, &puffer[..n])?;
+                    summe += n as u64;
+                    kern.laden.lock().unwrap()["geladen"] = json!(summe);
+                }
+                drop(aus);
+                kern.laden.lock().unwrap()["zustand"] = json!("pruefen");
+                modell::datei_pruefen(&teil, &m)?;
+                std::fs::rename(&teil, &ziel)?;
+                Ok(())
+            })();
+            if ergebnis.is_err() { let _ = std::fs::remove_file(&teil); }
+            *kern.laden.lock().unwrap() = match ergebnis { Ok(()) => json!({"zustand": "fertig", "id": m.id}), Err(e) => json!({"zustand": "fehler", "id": m.id, "fehler": format!("{e:#}")}) };
+        });
+        Ok(json!({"ok": true}))
+    }
+
+    fn update_stand(&self) -> Result<Value> {
+        let a = self.speicher.aktuell()?;
+        let konflikte = match self.inhalt() { Ok(db) => nutzer::konflikte(&self.nutzer()?, &db)?, Err(_) => vec![] };
+        Ok(json!({"pakete": self.speicher.pakete(a.aktiv)?, "offen": !a.bestaetigt,
+            "vorher": match a.vorher { Some(n) => json!(self.speicher.pakete(n)?), None => Value::Null }, "konflikte": konflikte, "app_version": APP_VERSION}))
+    }
+
+    fn installieren(&self, zip: &Path) -> Result<Value> {
+        let bericht = self.speicher.installieren(zip)?;
+        let mut v = serde_json::to_value(&bericht)?;
+        v["stand"] = self.update_stand()?;
+        Ok(v)
+    }
+
+    /// Liest das Verzeichnis der Update-Quelle: `{"pakete":[{"name","version","typ","url","beschreibung"}]}`.
+    fn update_suchen(&self) -> Result<Vec<Value>> {
+        let quelle = self.einstellungen()?["update_quelle"].as_str().unwrap_or(UPDATE_QUELLE).to_string();
+        let verzeichnis: Value = ureq::get(&quelle).timeout(std::time::Duration::from_secs(20)).call()
+            .map_err(|e| anyhow!("Die Update-Quelle ist nicht erreichbar. Sind Sie mit dem Internet verbunden? ({e})"))?.into_json()?;
+        let da = self.speicher.pakete(self.speicher.aktuell()?.aktiv)?;
+        let mut aus = vec![];
+        for p in verzeichnis["pakete"].as_array().cloned().unwrap_or_default() {
+            let (Some(name), Some(version), Some(url)) = (p["name"].as_str(), p["version"].as_str(), p["url"].as_str()) else { continue };
+            let Ok(neu) = paket::version_zahlen(version) else { continue };
+            let alt = da.iter().find(|x| x.name == name);
+            if alt.map_or(true, |x| paket::version_zahlen(&x.version).map_or(true, |v| v < neu)) {
+                // Relative Adressen gelten ab dem Ort des Verzeichnisses.
+                let voll = if url.contains("://") { url.to_string() } else { format!("{}/{}", quelle.rsplit_once('/').map_or("", |x| x.0), url) };
+                aus.push(json!({"name": name, "version": version, "typ": p["typ"], "beschreibung": p["beschreibung"], "url": voll, "installiert": alt.map(|x| x.version.clone())}));
+            }
+        }
+        Ok(aus)
+    }
+
+    fn update_laden(&self, name: &str) -> Result<Value> {
+        let p = self.update_suchen()?.into_iter().find(|p| p["name"] == name).ok_or_else(|| anyhow!("Für {name} gibt es kein neues Paket."))?;
+        let tmp = self.speicher.wurzel.join(format!("download-{}.lspaket", std::process::id()));
+        let ergebnis = (|| -> Result<Value> {
+            let antwort = ureq::get(p["url"].as_str().unwrap()).call().map_err(|e| anyhow!("Das Laden klappt nicht: {e}"))?;
+            std::io::copy(&mut std::io::Read::take(antwort.into_reader(), 500 << 20), &mut std::fs::File::create(&tmp)?)?;
+            self.installieren(&tmp) // Signatur und Prüfsummen werden wie beim Import von einer Datei geprüft
+        })();
+        let _ = std::fs::remove_file(&tmp);
+        ergebnis
+    }
+
+    pub fn aufruf(self: &Arc<Self>, name: &str, a: &Value) -> Result<Value> {
+        Ok(match name {
+            "start" => json!({"app_version": APP_VERSION, "einstellungen": self.einstellungen()?, "update": self.update_stand()?,
+                "hat_inhalt": self.speicher.inhalt_db()?.is_some(), "vorlesen": sprache::verfuegbar()}),
+            "bibliothek" => json!(inhalt::bibliothek(&self.inhalt()?, a["sortierung"].as_str().unwrap_or("titel"))?),
+            "werk" => {
+                let id = s(a, "id")?;
+                let mut w = inhalt::werk(&self.inhalt()?, id)?;
+                let eigene: HashMap<String, String> = nutzer::aenderungen(&self.nutzer()?, id)?.into_iter().map(|(ab, t, _)| (ab, t)).collect();
+                for ab in w["abschnitte"].as_array_mut().unwrap() {
+                    let eigen = eigene.get(ab["id"].as_str().unwrap_or(""));
+                    ab["leicht_paket"] = ab["leicht"].clone();
+                    ab["eigen"] = json!(eigen.is_some());
+                    if let Some(t) = eigen { ab["leicht"] = json!(t) }
+                }
+                w
+            }
+            "suche" => json!(inhalt::suche(&self.inhalt()?, s(a, "anfrage")?)?),
+            "abschnitt_speichern" => {
+                let (werk, ab, text) = (s(a, "werk")?, s(a, "abschnitt")?, s(a, "text")?.trim());
+                let basis = inhalt::abschnitt_text(&self.inhalt()?, werk, ab)?.ok_or_else(|| anyhow!("Diesen Abschnitt gibt es nicht."))?;
+                let db = self.nutzer()?;
+                if text.is_empty() || text == basis.trim() { nutzer::aenderung_loeschen(&db, werk, ab)? } else { nutzer::aenderung_speichern(&db, werk, ab, text, &basis)? }
+                json!({"ok": true})
+            }
+            "abschnitt_zuruecksetzen" => { nutzer::aenderung_loeschen(&self.nutzer()?, s(a, "werk")?, s(a, "abschnitt")?)?; json!({"ok": true}) }
+            "einstellungen" => self.einstellungen()?,
+            "einstellungen_speichern" => { nutzer::einstellungen_speichern(&self.nutzer()?, &a["werte"])?; self.einstellungen()? }
+            "eigene_liste" => json!(nutzer::eigene_liste(&self.nutzer()?)?),
+            "eigener_text" => nutzer::eigener_text(&self.nutzer()?, a["id"].as_i64().ok_or_else(|| anyhow!("Angabe fehlt: id"))?)?,
+            "eigener_speichern" => json!({"id": nutzer::eigener_speichern(&self.nutzer()?, &a["text"])?}),
+            "eigener_loeschen" => { nutzer::eigener_loeschen(&self.nutzer()?, a["id"].as_i64().ok_or_else(|| anyhow!("Angabe fehlt: id"))?)?; json!({"ok": true}) }
+            "regeln_pruefen" => serde_json::to_value(regeln::pruefen(s(a, "text")?, &glossar_paare(&a["glossar"])))?,
+            "schwere_woerter" => json!(regeln::schwere_woerter(s(a, "text")?)),
+            "modelle" => self.modelle()?,
+            "modell_laden" => self.modell_laden(a)?,
+            "modell_importieren" => {
+                let liste = modell::beschreibungen(&self.modell_ordner()?)?;
+                let pfad = Path::new(s(a, "pfad")?);
+                let dateiname = pfad.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
+                let m = liste.iter().find(|m| Some(m.id.as_str()) == a["id"].as_str()).or_else(|| liste.iter().find(|m| m.datei == dateiname))
+                    .ok_or_else(|| anyhow!("Die Datei {dateiname} gehört zu keinem bekannten Modell."))?;
+                modell::datei_pruefen(pfad, m)?;
+                std::fs::copy(pfad, self.gguf_pfad(m))?;
+                json!({"id": m.id})
+            }
+            "modell_entladen" => { *self.server.lock().unwrap() = None; json!({"ok": true}) }
+            "uebersetzen_start" => self.uebersetzen_start(a)?,
+            "uebersetzen_stand" => {
+                let l = self.laeufe.lock().unwrap();
+                let lauf = l.get(&a["auftrag"].as_u64().unwrap_or(0)).ok_or_else(|| anyhow!("Diesen Auftrag gibt es nicht."))?;
+                let v = serde_json::to_value(&*lauf.stand.lock().unwrap())?; v
+            }
+            "uebersetzen_abbrechen" => {
+                if let Some(l) = self.laeufe.lock().unwrap().get(&a["auftrag"].as_u64().unwrap_or(0)) { l.abbruch.store(true, Ordering::Relaxed) }
+                json!({"ok": true})
+            }
+            "paket_installieren" => self.installieren(Path::new(s(a, "pfad")?))?,
+            "paket_installieren_daten" => {
+                let daten = base64::engine::general_purpose::STANDARD.decode(s(a, "base64")?).context("Die Datei ist beschädigt.")?;
+                let tmp = self.speicher.wurzel.join(format!("import-{}.lspaket", std::process::id()));
+                std::fs::write(&tmp, daten)?;
+                let r = self.installieren(&tmp);
+                let _ = std::fs::remove_file(&tmp);
+                r?
+            }
+            "update_stand" => self.update_stand()?,
+            "update_bestaetigen" => { self.speicher.bestaetigen()?; self.update_stand()? }
+            "update_zurueck" => { self.speicher.zuruecknehmen()?; self.update_stand()? }
+            "konflikt_loesen" => { nutzer::konflikt_loesen(&self.nutzer()?, &self.inhalt()?, s(a, "werk")?, s(a, "abschnitt")?, s(a, "wahl")?)?; self.update_stand()? }
+            "update_suchen" => json!(self.update_suchen()?),
+            "update_laden" => self.update_laden(s(a, "name")?)?,
+            "sprich" => json!({"fertig": sprache::sprechen(s(a, "text")?, a["tempo"].as_f64().unwrap_or(1.0))?}),
+            "sprich_stopp" => { sprache::stopp(); json!({"ok": true}) }
+            _ => bail!("Unbekannter Aufruf: {name}"),
+        })
+    }
+}

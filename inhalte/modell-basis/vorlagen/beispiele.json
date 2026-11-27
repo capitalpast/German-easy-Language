@@ -1,0 +1,22 @@
+[
+  {
+    "art": "prosa",
+    "original": "Sofern Sie den Antrag nicht fristgerecht einreichen, kann die Leistung für den zurückliegenden Zeitraum nicht gewährt werden (vgl. § 37 SGB II).",
+    "leicht": "Sie müssen den Antrag rechtzeitig abgeben.\nVielleicht geben Sie den Antrag zu spät ab.\nDann bekommen Sie für die Zeit davor kein Geld.\nDas steht im Gesetz."
+  },
+  {
+    "art": "prosa",
+    "original": "Als der Müller starb, teilten sich die drei Söhne in die Erbschaft: der älteste bekam die Mühle, der zweite den Esel, der dritte den Kater, weiter blieb nichts für ihn übrig.",
+    "leicht": "Der Müller ist gestorben.\nDer Müller hatte 3 Söhne.\nDie 3 Söhne teilen das Erbe.\nDas Erbe sind die Sachen von dem Müller.\nDer 1. Sohn bekommt die Mühle.\nDer 2. Sohn bekommt den Esel.\nDer 3. Sohn bekommt nur den Kater.\nEin Kater ist eine männliche Katze."
+  },
+  {
+    "art": "gedicht",
+    "original": "Sah ein Knab’ ein Röslein stehn,\nRöslein auf der Heiden,\nWar so jung und morgenschön,\nLief er schnell es nah zu sehn,\nSah’s mit vielen Freuden.",
+    "leicht": "Ein Junge sieht eine kleine Rose.\nDie Rose steht auf einer Wiese.\nDie Rose ist jung und sehr schön.\nDer Junge läuft schnell zu der Rose.\nDer Junge will die Rose von nah sehen.\nDer Junge freut sich sehr."
+  },
+  {
+    "art": "gedicht",
+    "original": "Vor seinem Löwengarten,\nDas Kampfspiel zu erwarten,\nSaß König Franz,\nUnd um ihn die Großen der Krone,\nUnd rings auf hohem Balkone\nDie Damen in schönem Kranz.",
+    "leicht": "Der König heißt Franz.\nDer König Franz hat einen Garten mit Löwen.\nDer König Franz sitzt vor dem Löwen-Garten.\nGleich kämpfen dort wilde Tiere.\nDer König Franz wartet auf den Kampf.\nNeben dem König Franz sitzen wichtige Männer.\nOben auf dem Balkon sitzen viele schöne Frauen."
+  }
+]

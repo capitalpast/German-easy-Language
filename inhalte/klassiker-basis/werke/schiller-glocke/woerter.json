@@ -1,0 +1,11 @@
+[
+  {"wort": "Vivos voco", "erklaerung": "Das ist Latein.\nLatein ist eine sehr alte Sprache.\nDer Satz bedeutet: Ich rufe die Lebenden.", "symbol": "glocke"},
+  {"wort": "Lehm", "erklaerung": "Lehm ist feuchte, klebrige Erde.\nIm Feuer wird Lehm hart.", "symbol": "werkzeug"},
+  {"wort": "Gesellen", "erklaerung": "Ein Geselle hat einen Handwerks·beruf gelernt.\nDer Geselle arbeitet für einen Meister.", "symbol": "person"},
+  {"wort": "Schwalch", "erklaerung": "Der Schwalch ist eine Öffnung im Ofen.\nDurch die Öffnung kommt das Feuer zu dem Metall.", "symbol": "feuer"},
+  {"wort": "Glockenspeise", "erklaerung": "Das ist ein altes Wort.\nEs bedeutet: das flüssige Metall für die Glocke.", "symbol": "glocke"},
+  {"wort": "Zinn", "erklaerung": "Zinn ist ein weiches Metall.", "symbol": "werkzeug"},
+  {"wort": "Geziemt", "erklaerung": "Das ist ein alter Ausdruck.\nEs geziemt sich bedeutet: Es gehört sich so.", "symbol": "wort"},
+  {"wort": "Verhängniß", "erklaerung": "Verhängnis ist ein altes Wort für: Schicksal.\nSchicksal bedeutet: Das passiert im Leben, und der Mensch kann es nicht ändern.", "symbol": "wort"},
+  {"wort": "Andacht", "erklaerung": "Andacht bedeutet: ein stilles Gebet.", "symbol": "gott"}
+]

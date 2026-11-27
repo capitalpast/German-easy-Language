@@ -1,0 +1,13 @@
+[
+  {"wort": "Hexenmeister", "erklaerung": "Ein Hexen·meister ist ein Zauberer.\nDer Zauberer kann sehr gut zaubern.", "symbol": "zauber"},
+  {"wort": "Zauberlehrling", "erklaerung": "Ein Lehrling lernt einen Beruf.\nEin Zauber·lehrling lernt das Zaubern.", "symbol": "zauber"},
+  {"wort": "Walle", "erklaerung": "Wallen ist ein altes Wort.\nHier bedeutet es: fließen und sich bewegen.", "symbol": "wasser"},
+  {"wort": "Schwalle", "erklaerung": "Ein Schwall ist sehr viel Wasser auf einmal.", "symbol": "wasser"},
+  {"wort": "Lumpenhüllen", "erklaerung": "Lumpen sind alte, kaputte Stoffe.\nLumpen·hüllen sind Kleider aus alten Stoffen.", "symbol": "kleid"},
+  {"wort": "Knecht", "erklaerung": "Ein Knecht war früher ein Diener.\nDer Knecht musste für einen Herrn arbeiten.", "symbol": "person"},
+  {"wort": "behende", "erklaerung": "Das ist ein altes Wort für: schnell und geschickt.", "symbol": "wort"},
+  {"wort": "Tücke", "erklaerung": "Tücke bedeutet: Jemand ist heimlich böse.", "symbol": "wort"},
+  {"wort": "verruchter", "erklaerung": "Verrucht ist ein altes Wort für: sehr böse.", "symbol": "wort"},
+  {"wort": "Kobold", "erklaerung": "Ein Kobold ist ein kleiner Geist aus alten Geschichten.\nEin Kobold macht gern Unsinn.", "symbol": "geist"},
+  {"wort": "Beile", "erklaerung": "Ein Beil ist ein Werkzeug.\nMit dem Beil hackt man Holz.", "symbol": "werkzeug"}
+]

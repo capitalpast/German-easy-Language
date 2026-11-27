@@ -1,0 +1,17 @@
+[
+  {"wort": "Bürgschaft", "erklaerung": "Bei einer Bürgschaft verspricht ein Mensch:\nIch stehe für einen anderen Menschen ein.\nIn dem Gedicht bedeutet das:\nDer Freund stirbt, wenn Möros nicht zurück·kommt.", "symbol": "hand"},
+  {"wort": "Tirannen", "erklaerung": "Ein Tyrann ist ein grausamer Herrscher.\nEin Tyrann bestimmt alles allein.", "symbol": "person"},
+  {"wort": "Dionys", "erklaerung": "Dionys war ein König in der Stadt Syrakus.\nDas war vor ungefähr 2400 Jahren.", "symbol": "person"},
+  {"wort": "Häscher", "erklaerung": "Häscher ist ein altes Wort.\nEs bedeutet: Wachen, die Menschen fest·nehmen.", "symbol": "person"},
+  {"wort": "Bande", "erklaerung": "Bande ist ein altes Wort für: Fesseln.\nMit Fesseln bindet man einen Menschen fest.", "symbol": "wort"},
+  {"wort": "gefreit", "erklaerung": "Freien ist ein altes Wort für: heiraten.", "symbol": "herz"},
+  {"wort": "Bürgen", "erklaerung": "Ein Bürge steht für einen anderen Menschen ein.", "symbol": "hand"},
+  {"wort": "gebeut", "erklaerung": "Das ist ein altes Wort für: befiehlt.", "symbol": "wort"},
+  {"wort": "erblassen", "erklaerung": "Erblassen bedeutet hier: sterben.", "symbol": "wort"},
+  {"wort": "Nachen", "erklaerung": "Nachen ist ein altes Wort für: kleines Boot.", "symbol": "wasser"},
+  {"wort": "Rotte", "erklaerung": "Eine Rotte ist eine Gruppe von gefährlichen Menschen.", "symbol": "person"},
+  {"wort": "Keule", "erklaerung": "Eine Keule ist ein dicker Stock zum Schlagen.", "symbol": "werkzeug"},
+  {"wort": "Zinnen", "erklaerung": "Zinnen sind die Zacken oben auf einer Stadt·mauer.", "symbol": "ort"},
+  {"wort": "Wundermähr", "erklaerung": "Mär ist ein altes Wort für: Geschichte oder Nachricht.\nWunder·mär bedeutet: die Nachricht von einem Wunder.", "symbol": "wort"},
+  {"wort": "Wahn", "erklaerung": "Ein Wahn ist ein falscher Glaube.", "symbol": "wort"}
+]

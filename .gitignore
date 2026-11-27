@@ -1,0 +1,8 @@
+target/
+daten/
+node_modules/
+*.privat
+*.gguf
+test-results/
+app/src-tauri/gen/
+app/src-tauri/ressourcen/bin/

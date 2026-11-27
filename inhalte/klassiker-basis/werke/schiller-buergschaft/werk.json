@@ -1,0 +1,9 @@
+{
+  "id": "schiller-buergschaft", "titel": "Die Bürgschaft", "autor": "schiller", "jahr": 1798,
+  "epoche": "Weimarer Klassik", "gattung": "Ballade", "schwierigkeit": 2, "auszug": false,
+  "quelle": {"name": "Wikisource", "url": "https://de.wikisource.org/wiki/Die_B%C3%BCrgschaft",
+    "vorlage": "Friedrich Schiller (Hrsg.): Musen-Almanach für das Jahr 1799, S. 176–182. J. G. Cotta, Tübingen (Erstdruck).",
+    "revision": 3785932, "abruf": "2026-11-27", "lizenz": "Text gemeinfrei. Transkription: Wikisource, CC BY-SA 4.0."},
+  "uebertragung": {"status": "maschinell", "version": 1, "lizenz": "CC BY-SA 4.0",
+    "urheber": "KI-Entwurf (Claude), nicht von Menschen nachbearbeitet", "pruefungen": []}
+}

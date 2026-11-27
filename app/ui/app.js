@@ -1,0 +1,581 @@
+// Oberfläche der App. Kein Framework, kein Build-Schritt.
+// Alle Texte kommen aus sprachen/<sprache>.json. Alle Daten kommen über api(name, argumente) aus dem Rust-Kern.
+
+// ---------- Verbindung zum Kern ----------
+const TAURI = window.__TAURI__?.core;
+async function api(name, args = {}) {
+  if (TAURI) return TAURI.invoke('aufruf', { name, args });
+  const a = await fetch('/api/' + name, { method: 'POST', body: JSON.stringify(args) });
+  const d = await a.json();
+  if (!a.ok) throw new Error(d.fehler || 'Fehler');
+  return d;
+}
+
+// ---------- Texte der Oberfläche ----------
+let TEXTE = {};
+function t(schluessel, werte = {}) {
+  let s = TEXTE[schluessel] ?? schluessel;
+  for (const [k, v] of Object.entries(werte)) s = s.replaceAll(`{${k}}`, v);
+  return s;
+}
+
+// ---------- kleine Helfer für HTML ----------
+function h(tag, attrs = {}, ...kinder) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v === false || v == null) continue;
+    if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if (k === 'class') e.className = v;
+    else if (k === 'value') e.value = v;
+    else if (k === 'checked' || k === 'disabled' || k === 'open' || k === 'hidden') e[k] = !!v;
+    else e.setAttribute(k, v === true ? '' : v);
+  }
+  for (const k of kinder.flat(Infinity)) if (k != null && k !== false) e.append(k.nodeType ? k : document.createTextNode(k));
+  return e;
+}
+// replaceChildren soll wie h() leere Einträge (null, false) und verschachtelte Listen vertragen.
+const ersetzeRoh = Element.prototype.replaceChildren;
+Element.prototype.replaceChildren = function (...kinder) { return ersetzeRoh.apply(this, kinder.flat(Infinity).filter((k) => k != null && k !== false)); };
+const $ = (s, w = document) => w.querySelector(s);
+const main = () => $('#inhalt');
+function ansage(text) { const a = $('#ansage'); a.textContent = ''; setTimeout(() => (a.textContent = text), 50); }
+function fehlerKasten(e) { return h('div', { class: 'kasten fehler', role: 'alert' }, h('p', { class: 'fehler-text' }, t('allg.fehler')), h('p', {}, String(e.message || e))); }
+async function versuche(ziel, fn) { try { return await fn(); } catch (e) { ziel.append(fehlerKasten(e)); ansage(t('allg.fehler') + ' ' + (e.message || e)); } }
+
+// ---------- Zustand ----------
+let EIN = {};          // Einstellungen
+let START = {};        // Antwort von „start“
+let entwurf = null;    // eigener Text, der gerade bearbeitet wird
+
+// Wort-Trennung: Die Texte speichern den Medio-Punkt. Die Anzeige richtet sich nach der Einstellung.
+export function trennung(text, art) {
+  if (art === 'mediopunkt') return text;
+  return text.replace(/([\p{L}]+(?:·[\p{L}]+)+)/gu, (wort) => {
+    const teile = wort.split('·');
+    const nomen = /^\p{Lu}/u.test(teile[0]);
+    return nomen ? teile.map((x, i) => (i ? x[0].toUpperCase() + x.slice(1) : x)).join('-') : teile.join('');
+  });
+}
+// Text mit **fett** und Trennzeichen als HTML-Knoten.
+function zeige(text) {
+  const teile = trennung(text, EIN.trennung).split('**');
+  return teile.map((x, i) => (i % 2 ? h('strong', {}, x) : x));
+}
+function saetze(text, klasse = 'satz') {
+  return text.split('\n').map((z) => (z.trim() ? h('span', { class: klasse }, zeige(z)) : h('span', { class: 'leerzeile' })));
+}
+function absaetze(text) { return text.split(/\n\s*\n/).map((a) => h('p', {}, saetze(a.trim()))); }
+
+function einstellungenAnwenden() {
+  const r = document.documentElement;
+  r.style.fontSize = (1.125 * (EIN.schrift || 100)) + '%';
+  r.style.setProperty('--zeile', EIN.zeilenabstand || 1.5);
+  r.dataset.kontrast = EIN.kontrast || 'hell';
+}
+async function einstellen(werte) {
+  EIN = await api('einstellungen_speichern', { werte });
+  einstellungenAnwenden();
+}
+
+function schild(status) {
+  return h('span', { class: 'schild ' + status }, t('status.' + status));
+}
+function statusKasten(status) {
+  return h('div', { class: 'kasten ' + (status === 'maschinell' ? 'warnung' : status === 'bearbeitet' ? '' : 'gut') },
+    h('p', {}, h('strong', {}, t('status.uebertragung')), ' ', schild(status)), h('p', {}, t('status.' + status + '.lang')));
+}
+
+// ---------- Vorlesen ----------
+const vorlesen = {
+  laeuft: false, lauf: 0,
+  stimme() { return window.speechSynthesis?.getVoices().find((v) => v.lang.toLowerCase().startsWith('de')) || null; },
+  verfuegbar() { return !!this.stimme() || START.vorlesen; },
+  async sprich(text) {
+    const klar = trennung(text, 'bindestrich').replaceAll('**', '');
+    const s = this.stimme();
+    if (s) {
+      return new Promise((ok) => {
+        const u = new SpeechSynthesisUtterance(klar);
+        u.voice = s; u.lang = s.lang; u.rate = EIN.tempo || 1;
+        u.onend = () => ok(true); u.onerror = () => ok(false);
+        speechSynthesis.speak(u);
+      });
+    }
+    return (await api('sprich', { text: klar, tempo: EIN.tempo || 1 })).fertig;
+  },
+  // Liest die Elemente nacheinander vor und hebt das gerade gesprochene Element hervor.
+  async liste(elemente, knopf) {
+    this.stopp();
+    const lauf = ++this.lauf;
+    this.laeuft = true; this.knopf = knopf;
+    if (knopf) { knopf.setAttribute('aria-pressed', 'true'); knopf.textContent = t('werk.stopp'); }
+    for (const e of elemente) {
+      if (lauf !== this.lauf) return;
+      e.classList.add('spricht');
+      e.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      let ok = false;
+      try { ok = await this.sprich(e.dataset.sprich || e.textContent); } catch { ok = false; }
+      e.classList.remove('spricht');
+      if (!ok) break;
+    }
+    if (lauf === this.lauf) this.ende();
+  },
+  ende() {
+    this.laeuft = false;
+    if (this.knopf) { this.knopf.setAttribute('aria-pressed', 'false'); this.knopf.textContent = this.knopf.dataset.text; }
+    document.querySelectorAll('.spricht').forEach((e) => e.classList.remove('spricht'));
+  },
+  stopp() {
+    if (!this.laeuft) return;
+    this.lauf++;
+    window.speechSynthesis?.cancel();
+    if (!this.stimme()) api('sprich_stopp').catch(() => {});
+    this.ende();
+  },
+};
+function vorleseKnopf(text, holeElemente) {
+  const k = h('button', { type: 'button', 'aria-pressed': 'false', 'data-text': text, disabled: !vorlesen.verfuegbar(),
+    onclick: () => (vorlesen.laeuft && vorlesen.knopf === k ? vorlesen.stopp() : vorlesen.liste(holeElemente(), k)) }, text);
+  return k;
+}
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && vorlesen.laeuft) vorlesen.stopp(); });
+
+// ---------- Dialoge ----------
+function dialog(titel, inhalt, knoepfe) {
+  return new Promise((ok) => {
+    const d = $('#dialog');
+    d.replaceChildren(h('h2', { id: 'dialog-titel' }, titel), ...inhalt,
+      h('div', { class: 'reihe' }, knoepfe.map(([text, wert, haupt]) => h('button', { type: 'button', class: haupt ? 'haupt' : '', onclick: () => { d.close(); ok(wert); } }, text))));
+    d.oncancel = (e) => { e.preventDefault(); };
+    d.showModal();
+  });
+}
+async function ersteWarnung() {
+  if (EIN.warnung_gelesen) return;
+  await dialog(t('warn.titel'), [1, 2, 3, 4, 5, 6, 7].map((i) => h('p', {}, t('warn.' + i))), [[t('warn.ok'), true, true]]);
+  await einstellen({ warnung_gelesen: true });
+}
+async function konflikteKlaeren() {
+  for (const k of START.update.konflikte) {
+    const wahl = await dialog(t('konf.titel'), [
+      h('p', {}, t('konf.ort', { titel: k.titel || k.werk, abschnitt: k.abschnitt })),
+      h('h3', {}, t('konf.eigene')), h('p', {}, saetze(k.eigene)),
+      h('h3', {}, t('konf.neu')), k.neu == null ? h('p', {}, t('konf.weg')) : h('p', {}, saetze(k.neu)),
+      h('p', {}, h('strong', {}, t('konf.frage'))),
+    ], [[t('konf.wahl.eigene'), 'eigene'], [t('konf.wahl.neu'), 'neu']]);
+    START.update = await api('konflikt_loesen', { werk: k.werk, abschnitt: k.abschnitt, wahl });
+  }
+  meldungen();
+  route();
+}
+
+// Leiste oben: offenes Update und Konflikte. Sie bleibt auf jeder Seite sichtbar, bis der Nutzer entschieden hat.
+function meldungen() {
+  const m = $('#meldungen');
+  m.replaceChildren();
+  const u = START.update;
+  if (u.offen) {
+    m.append(h('div', { class: 'kasten warnung', role: 'region', 'aria-label': t('upd.titel'), style: 'margin: 1rem' },
+      h('p', {}, h('strong', {}, t('upd.titel'))), h('p', {}, t('upd.text')),
+      h('div', { class: 'reihe' },
+        h('button', { type: 'button', class: 'haupt', id: 'upd-behalten', onclick: async () => { START.update = await api('update_bestaetigen'); meldungen(); ansage(t('upd.behalten.ok')); } }, t('upd.behalten')),
+        h('button', { type: 'button', id: 'upd-zurueck', onclick: async () => { START.update = await api('update_zurueck'); meldungen(); ansage(t('upd.zurueck.ok')); route(); } }, t('upd.zurueck')))));
+  }
+  if (u.konflikte.length) {
+    m.append(h('div', { class: 'kasten warnung', style: 'margin: 1rem' }, h('p', {}, t('konf.anzahl', { n: u.konflikte.length })),
+      h('button', { type: 'button', class: 'haupt', id: 'konf-zeigen', onclick: konflikteKlaeren }, t('konf.zeigen'))));
+  }
+}
+
+// ---------- Seite: Bücherei ----------
+async function seiteBibliothek() {
+  const m = main();
+  const sortierung = sessionStorage.getItem('sortierung') || 'titel';
+  const liste = h('div', { id: 'bib-liste' });
+  const sort = h('select', { id: 'sortierung', onchange: (e) => { sessionStorage.setItem('sortierung', e.target.value); zeichne(); } },
+    ['titel', 'autor', 'jahr', 'schwierigkeit'].map((s) => h('option', { value: s, selected: s === sortierung }, t('bib.sort.' + s))));
+  const feld = h('input', { type: 'search', id: 'suchfeld', autocomplete: 'off' });
+  const suchen = async (e) => {
+    e?.preventDefault();
+    const wort = feld.value.trim();
+    if (!wort) return zeichne();
+    await versuche(liste, async () => {
+      const treffer = await api('suche', { anfrage: wort });
+      liste.replaceChildren(
+        h('h2', { tabindex: '-1', id: 'treffer-titel' }, treffer.length ? t('bib.suche.treffer', { n: treffer.length, wort }) : t('bib.suche.keine')),
+        h('button', { type: 'button', onclick: () => { feld.value = ''; zeichne(); } }, t('bib.suche.ende')),
+        h('ul', { class: 'treffer' }, treffer.map((x) => h('li', {},
+          h('a', { href: `#/werk/${x.werk}${x.abschnitt ? '/' + x.abschnitt : ''}` }, `${x.titel} – ${x.autor_name}`), ' ',
+          h('span', { class: 'leise' }, '(' + t('art.' + x.art) + ')'),
+          h('p', {}, auszugMitMarke(x.auszug))))));
+      $('#treffer-titel').focus();
+    });
+  };
+  async function zeichne() {
+    await versuche(liste, async () => {
+      const werke = await api('bibliothek', { sortierung: sort.value });
+      liste.replaceChildren(h('ul', { class: 'werk-liste' }, werke.map((w) => h('li', {}, h('article', { class: 'werk-karte' },
+        h('h2', {}, zeige(w.titel)),
+        h('p', {}, `${w.autor_name}, ${w.jahr}`),
+        h('p', {}, w.gattung, w.auszug ? ` (${t('bib.auszug')})` : '', ' · ', t('bib.stufe.' + w.schwierigkeit)),
+        h('p', {}, schild(w.status)),
+        h('a', { class: 'knopf', href: '#/werk/' + w.id, 'aria-label': `${t('bib.lesen')}: ${trennung(w.titel, 'bindestrich')}` }, t('bib.lesen')))))));
+    });
+  }
+  m.replaceChildren(h('h1', {}, t('bib.titel')), h('p', {}, t('bib.einleitung')));
+  if (!START.hat_inhalt) { m.append(h('div', { class: 'kasten warnung' }, h('p', {}, t('bib.leer')))); return; }
+  m.append(
+    h('form', { class: 'feld', role: 'search', onsubmit: suchen },
+      h('div', {}, h('label', { for: 'suchfeld' }, t('bib.suche.feld')), feld), h('button', { type: 'submit' }, t('bib.suche.knopf')),
+      h('div', {}, h('label', { for: 'sortierung' }, t('bib.sortieren')), sort)),
+    liste);
+  await zeichne();
+}
+// Die Suche markiert Treffer mit [ ]. Daraus wird <mark>.
+function auszugMitMarke(text) {
+  return trennung(text.replaceAll('**', ''), EIN.trennung).split(/(\[[^\]]*\])/).map((x) => (x.startsWith('[') ? h('mark', {}, x.slice(1, -1)) : x));
+}
+
+// ---------- Seite: Werk ----------
+async function seiteWerk(id, abschnitt) {
+  const m = main();
+  m.replaceChildren(h('p', {}, t('allg.laedt')));
+  let w;
+  try { w = await api('werk', { id }); } catch (e) { m.replaceChildren(fehlerKasten(e)); return; }
+  const bereich = h('div', {});
+  const reiter = [['text', 'werk.text'], ['inhalt', 'werk.inhalt'], ['besonders', 'werk.besonders'], ['woerter', 'werk.woerter'], ['quelle', 'werk.quelle']];
+  let aktiv = 'text';
+  const leiste = h('div', { class: 'reihe', role: 'group', 'aria-label': t('werk.reiter') },
+    reiter.map(([k, name]) => h('button', { type: 'button', 'data-reiter': k, 'aria-pressed': 'false', onclick: () => waehle(k) }, t(name))));
+  function waehle(k) {
+    vorlesen.stopp();
+    aktiv = k;
+    leiste.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.reiter === k)));
+    ({ text: reiterText, inhalt: reiterInhalt, besonders: reiterBesonders, woerter: reiterWoerter, quelle: reiterQuelle })[k]();
+  }
+  const beigabe = (art, titel) => {
+    const kasten = h('div', {}, absaetze(w.beigaben[art] || ''));
+    return [h('h2', {}, t(titel)), h('div', { class: 'reihe' }, vorleseKnopf(t('werk.vorlesen'), () => [...kasten.querySelectorAll('.satz')])), kasten];
+  };
+  function reiterInhalt() { bereich.replaceChildren(...beigabe('inhaltsangabe', 'werk.inhaltsangabe'), statusKasten(w.status)); }
+  function reiterBesonders() {
+    bereich.replaceChildren(...beigabe('besonderheiten', 'werk.besonderheiten'), ...beigabe('hintergrund', 'werk.hintergrund'),
+      h('h2', {}, t('werk.autor')), h('p', {}, h('strong', {}, `${w.autor_name} (${w.autor_geboren}–${w.autor_gestorben})`)), ...absaetze(w.autor_leicht || ''), statusKasten(w.status));
+  }
+  function reiterWoerter() {
+    bereich.replaceChildren(h('h2', {}, t('werk.woerter')), h('p', {}, t('werk.woerter.einleitung')),
+      h('dl', { class: 'wort-liste' }, w.woerter.map((x) => [h('dt', {}, x.symbol ? h('span', { class: 'symbol', 'aria-hidden': 'true' }, x.symbol) : null, zeige(x.wort)), h('dd', {}, saetze(x.erklaerung))])));
+  }
+  function reiterQuelle() {
+    const q = w.quelle || {};
+    bereich.replaceChildren(
+      h('h2', {}, t('werk.wer')), statusKasten(w.status),
+      h('p', {}, t('werk.urheber', { urheber: w.ue_urheber })),
+      (w.pruefungen || []).length ? h('ul', {}, w.pruefungen.map((p) => h('li', {}, t('werk.pruefung', { wer: p.wer || '', rolle: p.rolle || '', datum: p.datum || '' })))) : h('p', {}, t('werk.pruefung.keine')),
+      h('p', {}, t('werk.lizenz', { lizenz: w.ue_lizenz })),
+      h('h2', {}, t('werk.quelle.titel')),
+      h('p', {}, t('werk.quelle.name', { name: q.name || '' })), h('p', {}, t('werk.quelle.vorlage', { vorlage: q.vorlage || '' })),
+      h('p', {}, t('werk.quelle.lizenz', { lizenz: q.lizenz || '' })), h('p', {}, t('werk.quelle.abruf', { abruf: q.abruf || '' })),
+      h('p', { style: 'overflow-wrap: anywhere' }, t('werk.quelle.link', { url: q.url || '' })),
+      w.auszug ? h('p', {}, w.auszug_hinweis || t('werk.auszug')) : null,
+      h('p', { class: 'leise' }, t('werk.paket', { paket: w.paket, version: w.paket_version })));
+  }
+  function reiterText() {
+    const ansichten = ['nebeneinander', 'abwechselnd', 'leicht'];
+    const paare = h('div', { class: 'ansicht-' + (EIN.ansicht || 'nebeneinander'), id: 'paare' });
+    const wahl = h('div', { class: 'reihe', role: 'group', 'aria-label': t('werk.ansicht') }, h('span', {}, t('werk.ansicht') + ':'),
+      ansichten.map((a) => h('button', { type: 'button', class: 'klein', 'aria-pressed': String((EIN.ansicht || 'nebeneinander') === a),
+        onclick: async (e) => { await einstellen({ ansicht: a }); paare.className = 'ansicht-' + a; wahl.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === e.target))); } }, t('werk.ansicht.' + a))));
+    const abGewaehlt = () => { const g = $('.paar.gewaehlt', paare); return g ? [g, ...[...paare.querySelectorAll('.paar')].filter((p) => g.compareDocumentPosition(p) & Node.DOCUMENT_POSITION_FOLLOWING)] : [...paare.querySelectorAll('.paar')]; };
+    for (const a of w.abschnitte) paare.append(paarElement(a));
+    function paarElement(a) {
+      const p = h('section', { class: 'paar', id: 'ab-' + a.id, 'aria-label': a.label, onclick: (e) => { if (e.target.closest('button, textarea')) return; paare.querySelectorAll('.gewaehlt').forEach((x) => x.classList.remove('gewaehlt')); p.classList.add('gewaehlt'); } },
+        h('h3', {}, a.label),
+        h('div', { class: 'original' }, h('p', { class: 'spalte-titel' }, t('werk.original', { autor: w.autor_name })),
+          h('div', { class: 'text' }, a.original.split('\n').map((z) => h('span', { class: 'satz' }, z)))),
+        h('div', { class: 'leicht' }, h('p', { class: 'spalte-titel' }, t('werk.leicht')), h('div', { class: 'text' }, saetze(a.leicht)),
+          a.eigen ? h('p', { class: 'leise' }, t('werk.eigen')) : null,
+          h('div', { class: 'reihe' },
+            h('button', { type: 'button', class: 'klein', 'aria-label': `${t('werk.aendern')}: ${a.label}`, onclick: () => bearbeite(a, p) }, t('werk.aendern')),
+            a.eigen ? h('button', { type: 'button', class: 'klein', onclick: async () => { await api('abschnitt_zuruecksetzen', { werk: w.id, abschnitt: a.id }); a.leicht = a.leicht_paket; a.eigen = false; p.replaceWith(paarElement(a)); } }, t('werk.zuruecksetzen')) : null)));
+      return p;
+    }
+    function bearbeite(a, p) {
+      const feld = h('textarea', { rows: Math.max(4, a.leicht.split('\n').length + 1), id: 'feld-' + a.id, value: a.leicht });
+      const kasten = $('.leicht', p);
+      kasten.replaceChildren(h('label', { for: 'feld-' + a.id }, t('werk.aendern.feld', { label: a.label })), feld, h('div', { class: 'reihe' },
+        h('button', { type: 'button', class: 'haupt', onclick: async () => {
+          await versuche(kasten, async () => { await api('abschnitt_speichern', { werk: w.id, abschnitt: a.id, text: feld.value }); const neu = (await api('werk', { id: w.id })).abschnitte.find((x) => x.id === a.id); Object.assign(a, neu); p.replaceWith(paarElement(a)); ansage(t('allg.gespeichert')); });
+        } }, t('allg.speichern')),
+        h('button', { type: 'button', onclick: () => p.replaceWith(paarElement(a)) }, t('allg.abbrechen'))));
+      feld.focus();
+    }
+    bereich.replaceChildren(statusKasten(w.status), w.auszug ? h('p', {}, w.auszug_hinweis || t('werk.auszug')) : null,
+      h('div', { class: 'leiste' }, h('div', { class: 'reihe' },
+        vorleseKnopf(t('werk.vorlesen'), () => abGewaehlt().flatMap((p) => [...p.querySelectorAll('.leicht .satz')])),
+        vorleseKnopf(t('werk.vorlesen.original'), () => abGewaehlt().flatMap((p) => [...p.querySelectorAll('.original .satz')]))), wahl),
+      vorlesen.verfuegbar() ? null : h('p', {}, t('werk.vorlesen.fehlt')),
+      h('p', { class: 'leise' }, t('werk.tipp')), paare);
+    if (abschnitt) { const ziel = $('#ab-' + CSS.escape(abschnitt), paare); if (ziel) { ziel.classList.add('gewaehlt'); ziel.scrollIntoView({ block: 'center' }); } }
+  }
+  m.replaceChildren(h('p', {}, h('a', { href: '#/' }, '← ' + t('nav.bibliothek'))),
+    h('h1', {}, zeige(w.titel)), h('p', {}, `${w.autor_name}, ${w.jahr} · ${w.gattung}`), leiste, bereich);
+  waehle(abschnitt && /^(inhaltsangabe)$/.test(abschnitt) ? 'inhalt' : 'text');
+}
+
+// ---------- Seite: Eigener Text ----------
+async function seiteEigenListe() {
+  const m = main();
+  m.replaceChildren(h('h1', {}, t('eigen.titel')), h('p', {}, t('eigen.einleitung')),
+    h('p', {}, h('a', { class: 'knopf haupt', href: '#/eigen/neu' }, t('eigen.neu'))), h('h2', {}, t('eigen.liste')));
+  await versuche(m, async () => {
+    const liste = await api('eigene_liste');
+    m.append(liste.length ? h('ul', { class: 'treffer' }, liste.map((x) => h('li', {}, h('a', { href: '#/eigen/' + x.id }, x.titel), ' ', schild(x.status)))) : h('p', {}, t('eigen.liste.leer')));
+  });
+}
+
+async function seiteEigen(id) {
+  const m = main();
+  if (id === 'neu') entwurf = { titel: '', textsorte: 'prosa', original: '', leicht: '', glossar: [], status: 'maschinell', modell: '', pruefer: '' };
+  else {
+    try { entwurf = await api('eigener_text', { id: Number(id) }); entwurf.glossar = JSON.parse(entwurf.glossar || '[]'); } catch (e) { m.replaceChildren(fehlerKasten(e)); return; }
+  }
+  const e = entwurf;
+  const feldTitel = h('input', { type: 'text', id: 'e-titel', value: e.titel, size: 40 });
+  const feldText = h('textarea', { id: 'e-text', rows: 10, value: e.original });
+  const art = (wert) => h('label', { class: 'wahl' }, h('input', { type: 'radio', name: 'e-art', value: wert, checked: e.textsorte === wert }), t('eigen.art.' + wert));
+  const woerter = h('div', { id: 'e-woerter' });
+  const lauf = h('div', { id: 'e-lauf', 'aria-live': 'polite' });
+  const ergebnis = h('div', { id: 'e-ergebnis' });
+
+  function wortZeile(schwer = '', leicht = '') {
+    const n = woerter.children.length + 1;
+    const z = h('div', { class: 'feld wort-zeile' },
+      h('div', {}, h('label', { for: 'ws-' + n }, t('eigen.woerter.schwer')), h('input', { type: 'text', id: 'ws-' + n, class: 'w-schwer', value: schwer })),
+      h('div', {}, h('label', { for: 'wl-' + n }, t('eigen.woerter.leicht')), h('input', { type: 'text', id: 'wl-' + n, class: 'w-leicht', value: leicht })),
+      h('button', { type: 'button', class: 'klein', onclick: () => z.remove() }, t('eigen.woerter.weg', { n })));
+    woerter.append(z);
+    return z;
+  }
+  const glossar = () => [...woerter.querySelectorAll('.wort-zeile')].map((z) => ({ schwer: $('.w-schwer', z).value.trim(), leicht: $('.w-leicht', z).value.trim() })).filter((x) => x.schwer && x.leicht);
+  const lies = () => { e.titel = feldTitel.value; e.original = feldText.value; e.textsorte = $('input[name="e-art"]:checked', m).value; e.glossar = glossar(); };
+  e.glossar.forEach((x) => wortZeile(x.schwer, x.leicht));
+
+  async function uebersetzen() {
+    lies(); vorlesen.stopp();
+    lauf.replaceChildren(); ergebnis.replaceChildren();
+    const modelle = await api('modelle');
+    const gewaehlt = modelle.modelle.find((x) => x.id === modelle.gewaehlt);
+    if (!modelle.programm) { lauf.append(h('div', { class: 'kasten warnung' }, h('p', {}, t('eigen.programm.fehlt')))); return; }
+    if (!gewaehlt?.vorhanden) { lauf.append(h('div', { class: 'kasten warnung' }, h('p', {}, t('eigen.modell.fehlt')), h('a', { class: 'knopf', href: '#/einstellungen/modell' }, t('eigen.modell.einrichten')))); return; }
+    await versuche(lauf, async () => {
+      const { auftrag } = await api('uebersetzen_start', { text: e.original, textsorte: e.textsorte, glossar: e.glossar });
+      const balken = h('progress', { max: 1, value: 0, 'aria-label': t('eigen.schritt3') });
+      const text = h('p', {}, t('eigen.laeuft.start'));
+      lauf.replaceChildren(h('div', { class: 'kasten' }, text, balken, h('p', { class: 'leise' }, t('eigen.laeuft.dauer')),
+        h('button', { type: 'button', onclick: () => api('uebersetzen_abbrechen', { auftrag }) }, t('eigen.abbrechen'))));
+      knopf.disabled = true;
+      let stand, letzter = -1;
+      do {
+        await new Promise((r) => setTimeout(r, 700));
+        stand = await api('uebersetzen_stand', { auftrag });
+        if (stand.fertig !== letzter && stand.gesamt) { letzter = stand.fertig; balken.max = stand.gesamt; balken.value = stand.fertig; if (stand.fertig) text.textContent = t('eigen.laeuft', stand); }
+      } while (stand.zustand === 'laeuft' && location.hash.startsWith('#/eigen'));
+      knopf.disabled = false;
+      if (stand.zustand === 'fehler') throw new Error(stand.fehler);
+      lauf.replaceChildren(h('p', {}, h('strong', {}, t(stand.zustand === 'fertig' ? 'eigen.fertig' : 'eigen.abgebrochen'))));
+      if (stand.stuecke.length) {
+        e.leicht = stand.stuecke.map((x) => x.leicht).join('\n\n');
+        e.modell = stand.modell; e.status = 'maschinell'; e.pruefer = '';
+        zeigeErgebnis();
+        $('#e-ergebnis-titel').focus();
+      }
+    });
+    knopf.disabled = false;
+  }
+
+  function zeigeErgebnis() {
+    if (!e.leicht) { ergebnis.replaceChildren(); return; }
+    const feld = h('textarea', { id: 'e-leicht', rows: Math.min(30, e.leicht.split('\n').length + 2), value: e.leicht });
+    const pruefung = h('div', { id: 'e-pruefung', 'aria-live': 'polite' });
+    const vorschau = h('div', { class: 'kasten', id: 'e-vorschau' });
+    const zeigeVorschau = () => vorschau.replaceChildren(...absaetze(feld.value));
+    const status = (wert) => h('label', { class: 'wahl' }, h('input', { type: 'radio', name: 'e-status', value: wert, checked: e.status === wert, onchange: () => { e.status = wert; pruefer.hidden = wert !== 'geprueft'; schildOrt.replaceChildren(statusKasten(wert)); } }), t('eigen.status.' + wert));
+    const feldPruefer = h('input', { type: 'text', id: 'e-pruefer', value: e.pruefer, size: 40 });
+    const pruefer = h('div', { hidden: e.status !== 'geprueft' }, h('label', { for: 'e-pruefer' }, t('eigen.pruefer')), feldPruefer);
+    const schildOrt = h('div', {}, statusKasten(e.status));
+    async function pruefe() {
+      await versuche(pruefung, async () => {
+        const b = await api('regeln_pruefen', { text: feld.value, glossar: glossar() });
+        const gruppe = (stufe, titel) => { const l = b.befunde.filter((x) => x.stufe === stufe); return l.length ? [h('p', {}, h('strong', {}, t(titel, { n: l.length }))), h('ul', { class: 'befunde' }, l.map((x) => h('li', {}, t('eigen.pruefung.zeile', x), ' ', x.hinweis)))] : []; };
+        pruefung.replaceChildren(h('h3', {}, t('eigen.pruefung')), h('p', {}, t('eigen.pruefung.zahlen', { saetze: b.saetze, schnitt: String(b.woerter_pro_satz).replace('.', ','), laengster: b.laengster_satz })),
+          ...(b.verstoesse ? gruppe('verstoss', 'eigen.pruefung.verstoesse') : [h('div', { class: 'kasten gut' }, h('p', {}, t('eigen.pruefung.gut')))]), ...gruppe('hinweis', 'eigen.pruefung.hinweise'));
+      });
+    }
+    async function speichern() {
+      lies(); e.leicht = feld.value; e.pruefer = feldPruefer.value;
+      await versuche(ergebnis, async () => {
+        const r = await api('eigener_speichern', { text: { ...e, glossar: JSON.stringify(e.glossar) } });
+        e.id = r.id; ansage(t('allg.gespeichert'));
+        history.replaceState(null, '', '#/eigen/' + r.id);
+        meldung.textContent = t('allg.gespeichert');
+      });
+    }
+    const meldung = h('span', { role: 'status' });
+    feld.addEventListener('input', () => { zeigeVorschau(); if (e.status === 'maschinell') { e.status = 'bearbeitet'; $('input[name="e-status"][value="bearbeitet"]', ergebnis).checked = true; schildOrt.replaceChildren(statusKasten('bearbeitet')); } });
+    ergebnis.replaceChildren(h('h2', { id: 'e-ergebnis-titel', tabindex: '-1' }, t('eigen.ergebnis')), schildOrt,
+      h('div', { class: 'reihe' }, vorleseKnopf(t('werk.vorlesen'), () => [...vorschau.querySelectorAll('.satz')]),
+        h('button', { type: 'button', onclick: async () => { await navigator.clipboard?.writeText(trennung(feld.value, EIN.trennung).replaceAll('**', '')); ansage(t('eigen.kopiert')); } }, t('eigen.kopieren'))),
+      vorschau, h('label', { for: 'e-leicht' }, t('eigen.ergebnis.feld')), feld,
+      h('div', { class: 'reihe' }, h('button', { type: 'button', onclick: pruefe }, t('eigen.pruefen'))), pruefung,
+      h('details', {}, h('summary', {}, h('strong', {}, t('eigen.liste.fragen'))), h('p', {}, t('eigen.liste.fragen.hilfe')),
+        [1, 2, 3, 4, 5, 6, 7, 8].map((i) => h('label', { class: 'wahl' }, h('input', { type: 'checkbox' }), t('eigen.frage.' + i)))),
+      h('fieldset', {}, h('legend', {}, t('eigen.status')), status('maschinell'), status('bearbeitet'), status('geprueft'), pruefer),
+      h('div', { class: 'reihe' }, h('button', { type: 'button', class: 'haupt', onclick: speichern }, t('allg.speichern')), meldung,
+        e.id ? h('button', { type: 'button', onclick: async () => { if (await dialog(t('eigen.loeschen.frage'), [], [[t('allg.ja'), true], [t('allg.nein'), false, true]])) { await api('eigener_loeschen', { id: e.id }); location.hash = '#/eigen'; } } }, t('allg.loeschen')) : null));
+    zeigeVorschau();
+    pruefe();
+  }
+
+  const knopf = h('button', { type: 'button', class: 'haupt', id: 'e-start', onclick: uebersetzen }, t('eigen.uebersetzen'));
+  m.replaceChildren(h('p', {}, h('a', { href: '#/eigen' }, '← ' + t('eigen.titel'))), h('h1', {}, id === 'neu' ? t('eigen.neu') : e.titel),
+    h('div', { class: 'kasten warnung' }, h('p', {}, t('warn.3') + ' ' + t('warn.4') + ' ' + t('warn.5'))),
+    h('h2', {}, t('eigen.schritt1')),
+    h('label', { for: 'e-titel' }, t('eigen.feld.titel')), feldTitel,
+    h('fieldset', {}, h('legend', {}, t('eigen.feld.art')), art('prosa'), art('gedicht')),
+    h('label', { for: 'e-text' }, t('eigen.feld.text')), feldText,
+    h('h2', {}, t('eigen.schritt2')), h('p', {}, t('eigen.schritt2.hilfe')), woerter,
+    h('div', { class: 'reihe' },
+      h('button', { type: 'button', onclick: async () => { const da = glossar().map((x) => x.schwer.toLowerCase()); for (const wort of await api('schwere_woerter', { text: feldText.value })) if (!da.includes(wort.toLowerCase())) wortZeile(wort, ''); } }, t('eigen.woerter.suchen')),
+      h('button', { type: 'button', onclick: () => $('input', wortZeile()).focus() }, t('eigen.woerter.dazu'))),
+    h('h2', {}, t('eigen.schritt3')), h('div', { class: 'reihe' }, knopf), lauf, ergebnis);
+  zeigeErgebnis();
+}
+
+// ---------- Seite: Einstellungen ----------
+async function seiteEinstellungen(sprung) {
+  const m = main();
+  const radio = (name, wert, text, aktuell, fn) => h('label', { class: 'wahl' }, h('input', { type: 'radio', name, value: wert, checked: String(aktuell) === String(wert), onchange: () => fn(wert) }), text);
+  const schriftText = h('p', { id: 'schrift-wert', role: 'status' }, t('ein.schrift.wert', { n: EIN.schrift }));
+  const schrift = async (d) => { await einstellen({ schrift: Math.min(300, Math.max(100, (EIN.schrift || 100) + d)) }); schriftText.textContent = t('ein.schrift.wert', { n: EIN.schrift }); };
+  const modellOrt = h('div', { id: 'modell-ort' });
+  const paketOrt = h('div', { id: 'paket-ort' });
+  const paketMeldung = h('div', { id: 'paket-meldung', 'aria-live': 'polite' });
+
+  async function zeigeModelle() {
+    await versuche(modellOrt, async () => {
+      const d = await api('modelle');
+      const laden = d.laden || {};
+      modellOrt.replaceChildren(
+        d.programm ? null : h('div', { class: 'kasten warnung' }, h('p', {}, t('eigen.programm.fehlt'))),
+        laden.zustand === 'laeuft' ? h('div', { class: 'kasten' }, h('p', {}, t('ein.modell.laedt', { mb: Math.round(laden.geladen / 1e6), gesamt: Math.round(laden.gesamt / 1e6) })), h('progress', { max: laden.gesamt, value: laden.geladen })) : null,
+        laden.zustand === 'pruefen' ? h('p', {}, t('ein.modell.prueft')) : null,
+        laden.zustand === 'fehler' ? h('div', { class: 'kasten fehler' }, h('p', { class: 'fehler-text' }, laden.fehler)) : null,
+        ...d.modelle.map((x) => h('div', { class: 'kasten' },
+          h('h3', {}, x.name, ' ', x.empfohlen ? h('span', { class: 'schild' }, t('ein.modell.empfohlen')) : null),
+          h('p', {}, t('ein.modell.daten', { gb: (x.groesse / 1e9).toFixed(1).replace('.', ','), ram: String(x.ram_gb).replace('.', ','), lizenz: x.lizenz, hersteller: x.hersteller })),
+          h('p', {}, h('strong', {}, t(x.vorhanden ? 'ein.modell.da' : 'ein.modell.fehlt')), x.id === d.gewaehlt && x.vorhanden ? ' ' + t('ein.modell.gewaehlt') : ''),
+          h('div', { class: 'reihe' },
+            x.vorhanden && x.id !== d.gewaehlt ? h('button', { type: 'button', onclick: async () => { await einstellen({ modell: x.id }); zeigeModelle(); } }, t('ein.modell.waehlen', { name: x.name })) : null,
+            x.vorhanden ? null : h('button', { type: 'button', disabled: laden.zustand === 'laeuft', onclick: async () => { await versuche(modellOrt, () => api('modell_laden', { id: x.id })); zeigeModelle(); } }, t('ein.modell.laden', { name: x.name })),
+            x.vorhanden ? null : h('button', { type: 'button', onclick: async () => {
+              const pfad = TAURI ? await TAURI.invoke('datei_waehlen', { art: 'modell' }) : prompt(t('ein.modell.pfad'));
+              if (pfad) { await versuche(modellOrt, async () => { await api('modell_importieren', { pfad, id: x.id }); ansage(t('ein.modell.fertig')); }); zeigeModelle(); }
+            } }, t('ein.modell.importieren'))))),
+        h('p', { class: 'leise' }, t('ein.modell.laden.hinweis')), h('p', { class: 'leise', style: 'overflow-wrap: anywhere' }, t('ein.modell.ordner', { ordner: d.ordner })));
+      if (laden.zustand === 'laeuft' || laden.zustand === 'pruefen') setTimeout(() => { if (location.hash.startsWith('#/einstellungen')) zeigeModelle(); }, 1500);
+    });
+  }
+  function zeigePakete() {
+    paketOrt.replaceChildren(h('p', {}, t('ein.pakete.da')), h('ul', {}, START.update.pakete.map((p) => h('li', {}, t('ein.pakete.zeile', p)))));
+  }
+  async function nachInstallation(r) {
+    START.update = r.stand; START.hat_inhalt = true;
+    paketMeldung.replaceChildren(h('div', { class: 'kasten gut' }, h('p', {}, r.schon_installiert ? t('ein.pakete.schon') : t('ein.pakete.ok', r))));
+    ansage(r.schon_installiert ? t('ein.pakete.schon') : t('ein.pakete.ok', r));
+    zeigePakete(); meldungen(); zeigeModelle();
+    if (START.update.konflikte.length) konflikteKlaeren();
+  }
+  const dateiFeld = h('input', { type: 'file', id: 'paket-datei', accept: '.lspaket,.zip', onchange: async (e) => {
+    const datei = e.target.files[0];
+    if (!datei) return;
+    paketMeldung.replaceChildren();
+    await versuche(paketMeldung, async () => {
+      const bytes = new Uint8Array(await datei.arrayBuffer());
+      let bin = ''; for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+      await nachInstallation(await api('paket_installieren_daten', { name: datei.name, base64: btoa(bin) }));
+    });
+    e.target.value = '';
+  } });
+  async function imInternetSuchen() {
+    paketMeldung.replaceChildren(h('p', {}, t('allg.laedt')));
+    try {
+      const neu = await api('update_suchen');
+      paketMeldung.replaceChildren(neu.length ? h('ul', {}, neu.map((p) => h('li', {}, t('ein.pakete.neu', p), ' ', p.beschreibung || '', ' ',
+        h('button', { type: 'button', onclick: async () => { paketMeldung.replaceChildren(h('p', {}, t('allg.laedt'))); await versuche(paketMeldung, async () => nachInstallation(await api('update_laden', { name: p.name }))); } }, t('ein.pakete.holen', p))))) : h('p', {}, t('ein.pakete.keine')));
+    } catch (e) { paketMeldung.replaceChildren(fehlerKasten(e)); }
+  }
+
+  m.replaceChildren(h('h1', {}, t('ein.titel')),
+    h('h2', {}, t('ein.schrift')), h('div', { class: 'reihe' },
+      h('button', { type: 'button', id: 'schrift-kleiner', onclick: () => schrift(-25) }, 'A−  ', t('ein.schrift.kleiner')),
+      h('button', { type: 'button', id: 'schrift-groesser', onclick: () => schrift(25) }, 'A+  ', t('ein.schrift.groesser'))), schriftText,
+    h('fieldset', {}, h('legend', {}, t('ein.zeile')), [1.5, 1.8, 2.1].map((z) => radio('zeile', z, t('ein.zeile.' + z), EIN.zeilenabstand, (w) => einstellen({ zeilenabstand: w })))),
+    h('fieldset', {}, h('legend', {}, t('ein.farben')), ['hell', 'dunkel', 'kontrast'].map((k) => radio('kontrast', k, t('ein.farben.' + k), EIN.kontrast, (w) => einstellen({ kontrast: w })))),
+    h('fieldset', {}, h('legend', {}, t('ein.trennung')), ['bindestrich', 'mediopunkt'].map((k) => radio('trennung', k, t('ein.trennung.' + k), EIN.trennung, (w) => einstellen({ trennung: w })))),
+    h('fieldset', {}, h('legend', {}, t('ein.tempo')), [0.7, 1, 1.3].map((k) => radio('tempo', k, t('ein.tempo.' + k), EIN.tempo, (w) => einstellen({ tempo: w })))),
+    h('h2', { id: 'pakete' }, t('ein.pakete')), h('p', {}, t('ein.pakete.hilfe')), paketOrt,
+    h('label', { for: 'paket-datei' }, t('ein.pakete.datei')), dateiFeld,
+    h('div', { class: 'reihe' }, h('button', { type: 'button', id: 'update-suchen', onclick: imInternetSuchen }, t('ein.pakete.internet'))),
+    h('p', { class: 'leise' }, t('ein.pakete.internet.hinweis')), paketMeldung,
+    h('h2', { id: 'modell', tabindex: '-1' }, t('ein.modell')), h('p', {}, t('ein.modell.hilfe')), modellOrt,
+    h('h2', {}, t('ein.daten')), h('p', {}, t('ein.daten.text')), h('p', { class: 'leise' }, 'Version ' + START.app_version));
+  zeigePakete();
+  await zeigeModelle();
+  if (sprung === 'modell') { $('#modell').scrollIntoView(); $('#modell').focus(); }
+}
+
+// ---------- Seite: Hilfe ----------
+function seiteHilfe() {
+  const kasten = h('div', {}, TEXTE['hilfe.inhalt'].map(([titel, zeilen]) => [h('h2', {}, titel), h('p', {}, zeilen.map((z) => h('span', { class: 'satz' }, z)))]));
+  main().replaceChildren(h('h1', {}, t('hilfe.titel')), h('div', { class: 'reihe' }, vorleseKnopf(t('werk.vorlesen'), () => [...kasten.querySelectorAll('h2, .satz')])), kasten);
+}
+
+// ---------- Navigation ----------
+const NAV = [['#/', 'nav.bibliothek'], ['#/eigen', 'nav.eigen'], ['#/einstellungen', 'nav.einstellungen'], ['#/hilfe', 'nav.hilfe']];
+async function route() {
+  vorlesen.stopp();
+  const [, seite = '', a, b] = (location.hash || '#/').slice(1).split('/').map(decodeURIComponent);
+  const aktiv = seite === 'werk' ? '#/' : '#/' + seite;
+  document.querySelectorAll('#haupt-nav a').forEach((l) => (l.getAttribute('href') === aktiv ? l.setAttribute('aria-current', 'page') : l.removeAttribute('aria-current')));
+  if (seite === 'werk' && a) await seiteWerk(a, b);
+  else if (seite === 'eigen' && a) await seiteEigen(a);
+  else if (seite === 'eigen') await seiteEigenListe();
+  else if (seite === 'einstellungen') await seiteEinstellungen(a);
+  else if (seite === 'hilfe') seiteHilfe();
+  else await seiteBibliothek();
+  const titel = $('h1', main());
+  document.title = (titel ? titel.textContent + ' – ' : '') + t('app.name');
+  if (route.schon) { main().focus(); window.scrollTo(0, 0); }
+  route.schon = true;
+}
+
+async function start() {
+  try {
+    START = await api('start');
+    EIN = START.einstellungen;
+    TEXTE = await (await fetch(`sprachen/${EIN.sprache || 'de-LS'}.json`)).json();
+  } catch (e) { main().replaceChildren(h('p', {}, 'Die App kann nicht starten: ' + (e.message || e))); return; }
+  einstellungenAnwenden();
+  $('#sprung').textContent = t('app.sprung');
+  $('#app-name').textContent = t('app.name');
+  $('#haupt-nav').setAttribute('aria-label', t('nav.name'));
+  $('#haupt-nav').replaceChildren(...NAV.map(([ziel, name]) => h('a', { class: 'knopf', href: ziel }, t(name))));
+  window.speechSynthesis?.getVoices(); // Stimmen laden an
+  meldungen();
+  window.addEventListener('hashchange', route);
+  await route();
+  await ersteWarnung();
+  if (START.update.konflikte.length) konflikteKlaeren();
+}
+start();

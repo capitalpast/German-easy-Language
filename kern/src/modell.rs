@@ -1,0 +1,260 @@
+//! Übersetzen mit einem lokalen Sprachmodell.
+//! Das Modell läuft als eigener Prozess (`llama-server` aus llama.cpp) und ist nur über 127.0.0.1 erreichbar.
+//! Modelle und Prompt-Vorlagen sind Daten (Paket vom Typ „modell“), kein Code. So lässt sich ein Modell austauschen.
+use crate::regeln::{self, Bericht};
+use anyhow::{anyhow, bail, Context, Result};
+use serde::{Deserialize, Serialize};
+use serde_json::{json, Value};
+use std::path::{Path, PathBuf};
+use std::process::{Child, Command, Stdio};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::time::{Duration, Instant};
+
+#[derive(Serialize, Deserialize, Clone, Debug)]
+pub struct Beschreibung {
+    pub id: String,
+    pub name: String,
+    /// Dateiname der GGUF-Datei im Ordner `modelle` des Datenordners.
+    pub datei: String,
+    pub url: String,
+    pub sha256: String,
+    pub groesse: u64,
+    pub lizenz: String,
+    pub hersteller: String,
+    /// Arbeitsspeicher, den das Modell ungefähr braucht, in GB.
+    pub ram_gb: f32,
+    #[serde(default = "std_kontext")] pub kontext: u32,
+    #[serde(default = "std_temperatur")] pub temperatur: f32,
+    #[serde(default = "std_top_p")] pub top_p: f32,
+    #[serde(default = "std_wiederholung")] pub wiederholung: f32,
+    /// Zusätzliche Argumente für llama-server, zum Beispiel um den Denk-Modus abzuschalten.
+    #[serde(default)] pub server_argumente: Vec<String>,
+    #[serde(default)] pub empfohlen: bool,
+    #[serde(default)] pub hinweis: String,
+}
+fn std_kontext() -> u32 { 4096 }
+fn std_temperatur() -> f32 { 0.3 }
+fn std_top_p() -> f32 { 0.9 }
+fn std_wiederholung() -> f32 { 1.05 }
+
+#[derive(Deserialize, Clone, Debug)]
+pub struct Beispiel { pub art: String, pub original: String, pub leicht: String }
+
+#[derive(Clone, Debug)]
+pub struct Vorlagen { pub system: String, pub prosa: String, pub gedicht: String, pub reparatur: String, pub glossar: String, pub beispiele: Vec<Beispiel> }
+
+pub fn beschreibungen(ordner: &Path) -> Result<Vec<Beschreibung>> {
+    let pfad = ordner.join("modelle.json");
+    serde_json::from_slice(&std::fs::read(&pfad).with_context(|| format!("{} fehlt", pfad.display()))?).with_context(|| format!("{} ist fehlerhaft", pfad.display()))
+}
+
+pub fn vorlagen_laden(ordner: &Path) -> Result<Vorlagen> {
+    let v = ordner.join("vorlagen");
+    let lies = |n: &str| std::fs::read_to_string(v.join(n)).with_context(|| format!("Vorlage {n} fehlt"));
+    let t = Vorlagen { system: lies("system.md")?, prosa: lies("prosa.md")?, gedicht: lies("gedicht.md")?, reparatur: lies("reparatur.md")?,
+        glossar: lies("glossar.md")?, beispiele: serde_json::from_str(&lies("beispiele.json")?).context("beispiele.json ist fehlerhaft")? };
+    for (name, text, marke) in [("prosa.md", &t.prosa, "{{text}}"), ("gedicht.md", &t.gedicht, "{{text}}"), ("reparatur.md", &t.reparatur, "{{probleme}}")] {
+        if !text.contains(marke) { bail!("In der Vorlage {name} fehlt der Platzhalter {marke}") }
+    }
+    Ok(t)
+}
+
+/// Sucht das Programm llama-server: Umgebungsvariable, neben der App, im Datenordner, im PATH.
+pub fn server_programm(orte: &[PathBuf]) -> Option<PathBuf> {
+    let name = if cfg!(windows) { "llama-server.exe" } else { "llama-server" };
+    if let Ok(p) = std::env::var("LS_LLAMA_SERVER") { if Path::new(&p).is_file() { return Some(p.into()) } }
+    for o in orte { for k in [o.join(name), o.join("bin").join(name), o.join("llama").join(name)] { if k.is_file() { return Some(k) } } }
+    std::env::var_os("PATH").and_then(|p| std::env::split_paths(&p).map(|d| d.join(name)).find(|k| k.is_file()))
+}
+
+pub struct Server { kind: Child, pub port: u16, pub modell: Beschreibung }
+
+impl Server {
+    pub fn starten(programm: &Path, gguf: &Path, modell: &Beschreibung, faeden: usize) -> Result<Server> {
+        if !gguf.is_file() { bail!("Die Modell-Datei {} fehlt.", gguf.display()) }
+        // Freien Port vom Betriebssystem holen. Der Server lauscht nur auf dem eigenen Rechner.
+        let port = std::net::TcpListener::bind("127.0.0.1:0")?.local_addr()?.port();
+        let mut c = Command::new(programm);
+        c.arg("-m").arg(gguf).args(["--host", "127.0.0.1", "--port", &port.to_string(), "-c", &modell.kontext.to_string(), "-np", "1", "-t", &faeden.max(1).to_string(), "--no-webui"])
+            .args(&modell.server_argumente).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null());
+        if let Some(o) = programm.parent() { c.env("LD_LIBRARY_PATH", o).env("DYLD_LIBRARY_PATH", o); }
+        #[cfg(windows)] { use std::os::windows::process::CommandExt; c.creation_flags(0x0800_0000); }
+        let mut s = Server { kind: c.spawn().with_context(|| format!("{} lässt sich nicht starten", programm.display()))?, port, modell: modell.clone() };
+        let start = Instant::now();
+        loop {
+            if let Some(ende) = s.kind.try_wait()? { bail!("Das Sprach-Modell ist beim Start abgestürzt ({ende}). Vielleicht reicht der Arbeits-Speicher nicht.") }
+            if let Ok(a) = ureq::get(&format!("http://127.0.0.1:{port}/health")).timeout(Duration::from_secs(2)).call() { if a.status() == 200 { return Ok(s) } }
+            if start.elapsed() > Duration::from_secs(180) { bail!("Das Sprach-Modell braucht zu lange zum Starten.") }
+            std::thread::sleep(Duration::from_millis(300));
+        }
+    }
+
+    /// Schickt ein Gespräch an das Modell und gibt die Antwort zurück.
+    pub fn frage(&self, nachrichten: &[Value], max_tokens: u32) -> Result<String> {
+        let m = &self.modell;
+        let antwort: Value = ureq::post(&format!("http://127.0.0.1:{}/v1/chat/completions", self.port)).timeout(Duration::from_secs(900))
+            .send_json(json!({"messages": nachrichten, "max_tokens": max_tokens, "temperature": m.temperatur, "top_p": m.top_p,
+                "repeat_penalty": m.wiederholung, "stream": false, "cache_prompt": true}))
+            .map_err(|e| anyhow!("Das Sprach-Modell antwortet nicht: {e}"))?.into_json()?;
+        antwort["choices"][0]["message"]["content"].as_str().map(str::to_string).ok_or_else(|| anyhow!("Unerwartete Antwort vom Sprach-Modell"))
+    }
+}
+impl Drop for Server { fn drop(&mut self) { let _ = self.kind.kill(); let _ = self.kind.wait(); } }
+
+/// Teilt einen Text in Stücke, die das Modell einzeln übersetzt.
+/// Gedicht: Strophen (Leerzeile). Prosa: Absätze, lange Absätze an Satzgrenzen in Stücke von höchstens etwa 70 Wörtern.
+pub fn segmente(text: &str, textsorte: &str) -> Vec<String> {
+    let absaetze: Vec<String> = text.replace("\r\n", "\n").split("\n\n").map(|a| a.trim().to_string()).filter(|a| !a.is_empty()).collect();
+    if textsorte == "gedicht" {
+        // Sehr lange Strophen (oder Gedichte ohne Leerzeilen) in Gruppen von 8 Versen teilen.
+        return absaetze.iter().flat_map(|a| { let z: Vec<&str> = a.lines().collect();
+            if z.len() <= 12 { vec![a.clone()] } else { z.chunks(8).map(|c| c.join("\n")).collect() } }).collect();
+    }
+    let mut aus = vec![];
+    for a in absaetze {
+        let flach = a.split_whitespace().collect::<Vec<_>>().join(" ");
+        let (mut stueck, mut n) = (String::new(), 0);
+        for s in regeln::saetze(&flach) {
+            let w = regeln::wortzahl(&s);
+            if n > 0 && n + w > 70 { aus.push(std::mem::take(&mut stueck)); n = 0; }
+            if !stueck.is_empty() { stueck.push(' ') }
+            stueck.push_str(&s); n += w;
+        }
+        if !stueck.is_empty() { aus.push(stueck) }
+    }
+    aus
+}
+
+/// Räumt die Antwort des Modells auf: keine Auszeichnung, keine Einleitung, ein Satz pro Zeile, Mediopunkt als Trennzeichen.
+pub fn aufraeumen(antwort: &str) -> String {
+    let mut t = antwort.to_string();
+    if let Some(i) = t.find("</think>") { t = t[i + 8..].to_string() }
+    let zeilen: Vec<String> = t.lines().map(|z| {
+        let z = z.trim().trim_start_matches(|c| c == '#' || c == '>' || c == '•').trim();
+        let z = z.strip_prefix("- ").or_else(|| z.strip_prefix("* ")).unwrap_or(z);
+        z.replace("**", "").replace('*', "").replace('`', "").replace(['„', '“', '”', '"', '»', '«'], "").replace(" – ", ". ").replace(" — ", ". ")
+    }).collect();
+    let mut zeilen: Vec<String> = zeilen.into_iter().filter(|z| {
+        let k = z.to_lowercase();
+        !(k.ends_with(':') && (k.contains("leichte sprache") || k.contains("leichter sprache") || k.contains("übersetzung") || k.contains("hier ist")))
+    }).collect();
+    while zeilen.first().map_or(false, |z| z.is_empty()) { zeilen.remove(0); }
+    while zeilen.last().map_or(false, |z| z.is_empty()) { zeilen.pop(); }
+    mediopunkt(&regeln::ein_satz_pro_zeile(&zeilen.join("\n")))
+}
+
+/// Macht aus dem Binde-Strich in zusammengesetzten Wörtern den internen Mediopunkt: „Erl-König“ wird „Erl·könig“.
+/// Wörter mit Einzelbuchstaben, Abkürzungen, Zahlen und Namen aus mehreren Namen („E-Mail“, „EU-Land“) bleiben unverändert.
+pub fn mediopunkt(text: &str) -> String {
+    static R: std::sync::OnceLock<regex::Regex> = std::sync::OnceLock::new();
+    let r = R.get_or_init(|| regex::Regex::new(r"(\p{L}+)-(\p{Lu})(\p{Ll}+)").unwrap());
+    let mut t = text.to_string();
+    for _ in 0..4 { // mehrfach, weil sich Treffer in „A-B-C“ überlappen
+        let neu = r.replace_all(&t, |c: &regex::Captures| {
+            let links = &c[1];
+            if links.chars().count() < 2 || links.chars().all(|x| x.is_uppercase()) { c[0].to_string() }
+            else { format!("{}·{}{}", links, c[2].to_lowercase(), &c[3]) }
+        }).to_string();
+        if neu == t { break } t = neu;
+    }
+    t
+}
+
+fn glossar_text(v: &Vorlagen, glossar: &[(String, String)]) -> String {
+    if glossar.is_empty() { return String::new() }
+    let paare = glossar.iter().map(|(s, l)| format!("- statt „{s}“ schreibe: {l}")).collect::<Vec<_>>().join("\n");
+    v.glossar.replace("{{paare}}", &paare)
+}
+
+fn auftrag(v: &Vorlagen, textsorte: &str, text: &str, glossar: &str) -> String {
+    (if textsorte == "gedicht" { &v.gedicht } else { &v.prosa }).replace("{{glossar}}", glossar).replace("{{text}}", text).trim().to_string()
+}
+
+/// Baut das Gespräch für ein Stück Text: Regeln, Beispiele, dann der Auftrag.
+pub fn nachrichten(v: &Vorlagen, textsorte: &str, text: &str, glossar: &[(String, String)]) -> Vec<Value> {
+    let art = if textsorte == "gedicht" { "gedicht" } else { "prosa" };
+    let mut n = vec![json!({"role": "system", "content": v.system.trim()})];
+    for b in v.beispiele.iter().filter(|b| b.art == art) {
+        n.push(json!({"role": "user", "content": auftrag(v, art, &b.original, "")}));
+        n.push(json!({"role": "assistant", "content": b.leicht}));
+    }
+    n.push(json!({"role": "user", "content": auftrag(v, art, text, &glossar_text(v, glossar))}));
+    n
+}
+
+#[derive(Serialize, Clone, Debug)]
+pub struct Stueck { pub original: String, pub leicht: String, pub bericht: Bericht, pub nachgebessert: bool, pub sekunden: f64 }
+
+/// Übersetzt ein Stück Text. Hält das Ergebnis Regeln nicht ein, bekommt das Modell einen zweiten Versuch mit den Fundstellen.
+pub fn stueck_uebersetzen(s: &Server, v: &Vorlagen, textsorte: &str, original: &str, glossar: &[(String, String)]) -> Result<Stueck> {
+    let start = Instant::now();
+    let max_tokens = (regeln::wortzahl(original) as u32 * 6).clamp(200, 1400);
+    let mut gespraech = nachrichten(v, textsorte, original, glossar);
+    let mut leicht = aufraeumen(&s.frage(&gespraech, max_tokens)?);
+    let mut bericht = regeln::pruefen(&leicht, glossar);
+    let mut nachgebessert = false;
+    if bericht.verstoesse > 0 && !leicht.is_empty() {
+        let probleme = bericht.befunde.iter().filter(|b| b.stufe == "verstoss").take(8)
+            .map(|b| format!("- „{}“: {}", b.stelle, b.hinweis)).collect::<Vec<_>>().join("\n");
+        gespraech.push(json!({"role": "assistant", "content": leicht}));
+        gespraech.push(json!({"role": "user", "content": v.reparatur.replace("{{original}}", original).replace("{{leicht}}", &leicht).replace("{{probleme}}", &probleme)}));
+        if let Ok(a) = s.frage(&gespraech, max_tokens) {
+            let neu = aufraeumen(&a);
+            let neu_bericht = regeln::pruefen(&neu, glossar);
+            // Nur übernehmen, wenn es wirklich besser ist und nichts Wesentliches verloren ging.
+            if !neu.is_empty() && neu_bericht.verstoesse < bericht.verstoesse && neu_bericht.woerter * 10 >= bericht.woerter * 6 {
+                leicht = neu; bericht = neu_bericht; nachgebessert = true;
+            }
+        }
+    }
+    Ok(Stueck { original: original.to_string(), leicht, bericht, nachgebessert, sekunden: (start.elapsed().as_secs_f64() * 10.0).round() / 10.0 })
+}
+
+/// Stand eines Übersetzungs-Auftrags. Die Oberfläche fragt ihn regelmäßig ab.
+#[derive(Serialize, Clone, Debug, Default)]
+pub struct Auftrag { pub zustand: String, pub gesamt: usize, pub fertig: usize, pub stuecke: Vec<Stueck>, pub fehler: String, pub modell: String }
+
+/// Übersetzt alle Stücke nacheinander. `melden` bekommt nach jedem Stück den Zwischenstand. `abbruch` beendet die Arbeit nach dem laufenden Stück.
+pub fn text_uebersetzen(s: &Server, v: &Vorlagen, textsorte: &str, text: &str, glossar: &[(String, String)], abbruch: &AtomicBool, mut melden: impl FnMut(&Auftrag)) -> Auftrag {
+    let teile = segmente(text, textsorte);
+    let mut a = Auftrag { zustand: "laeuft".into(), gesamt: teile.len(), modell: s.modell.id.clone(), ..Default::default() };
+    melden(&a);
+    for t in teile {
+        if abbruch.load(Ordering::Relaxed) { a.zustand = "abgebrochen".into(); melden(&a); return a }
+        match stueck_uebersetzen(s, v, textsorte, &t, glossar) {
+            Ok(st) => { a.stuecke.push(st); a.fertig += 1; melden(&a) }
+            Err(e) => { a.zustand = "fehler".into(); a.fehler = format!("{e:#}"); melden(&a); return a }
+        }
+    }
+    a.zustand = "fertig".into(); melden(&a);
+    a
+}
+
+/// Prüft die SHA-256-Summe einer Modell-Datei gegen die Beschreibung.
+pub fn datei_pruefen(pfad: &Path, m: &Beschreibung) -> Result<()> {
+    use sha2::{Digest, Sha256};
+    let mut d = std::fs::File::open(pfad)?;
+    let mut h = Sha256::new();
+    std::io::copy(&mut d, &mut h)?;
+    let ist = hex::encode(h.finalize());
+    if ist != m.sha256.to_lowercase() { bail!("Die Datei passt nicht zum Modell {}. Die Prüf-Summe ist falsch.", m.name) }
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test] fn segmente_gedicht_und_prosa() {
+        assert_eq!(segmente("a\nb\n\nc\nd", "gedicht"), vec!["a\nb", "c\nd"]);
+        let lang = "Der Mann geht nach Hause und isst dort sein Brot. ".repeat(20);
+        let s = segmente(&lang, "prosa");
+        assert!(s.len() >= 3 && s.iter().all(|x| regeln::wortzahl(x) <= 70), "{s:?}");
+    }
+    #[test] fn aufraeumen_entfernt_beiwerk() {
+        let a = aufraeumen("Hier ist die Übersetzung in Leichter Sprache:\n\n**Der Vater** reitet. Der Erl-König kommt.\n- Der Sohn hat „Angst“.");
+        assert_eq!(a, "Der Vater reitet.\nDer Erl·könig kommt.\nDer Sohn hat Angst.");
+    }
+    #[test] fn mediopunkt_laesst_abkuerzungen() {
+        assert_eq!(mediopunkt("Die E-Mail vom EU-Land und der Nacht-Wind-Hauch"), "Die E-Mail vom EU-Land und der Nacht·wind·hauch");
+    }
+}
