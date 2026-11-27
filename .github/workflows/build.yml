@@ -59,3 +59,21 @@ jobs:
             target/release/bundle/**/*.deb
             target/release/bundle/**/*.AppImage
           if-no-files-found: warn
+
+  llama-diagnose:
+    runs-on: windows-latest
+    steps:
+      - shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -x
+          mkdir -p llama-tmp bin
+          gh release view --repo ggml-org/llama.cpp --json tagName,assets -q '.tagName, .assets[].name' | tee llama-tmp/liste.txt || true
+          DATEI=$(grep -i 'win' llama-tmp/liste.txt | grep -i 'cpu' | grep -i 'x64' | grep -i '\.zip$' | head -1)
+          echo "Gewählt: $DATEI"
+          gh release download --repo ggml-org/llama.cpp --pattern "$DATEI" --dir llama-tmp || true
+          ls -la llama-tmp
+          cd llama-tmp && 7z x -y "$DATEI" | tail -5; cd ..
+          find llama-tmp -name '*.exe' | head -20
+          find llama-tmp -name '*.dll' | head -20
