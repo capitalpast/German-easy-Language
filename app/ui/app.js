@@ -192,6 +192,7 @@ async function seiteBibliothek() {
   const m = main();
   const sortierung = sessionStorage.getItem('sortierung') || 'titel';
   const liste = h('div', { id: 'bib-liste' });
+  let stand = 0; // zählt Anfragen, damit eine langsame alte Antwort keine neuere überschreibt
   const sort = h('select', { id: 'sortierung', onchange: (e) => { sessionStorage.setItem('sortierung', e.target.value); zeichne(); } },
     ['titel', 'autor', 'jahr', 'schwierigkeit'].map((s) => h('option', { value: s, selected: s === sortierung }, t('bib.sort.' + s))));
   const feld = h('input', { type: 'search', id: 'suchfeld', autocomplete: 'off' });
@@ -199,8 +200,10 @@ async function seiteBibliothek() {
     e?.preventDefault();
     const wort = feld.value.trim();
     if (!wort) return zeichne();
+    const nr = ++stand;
     await versuche(liste, async () => {
       const treffer = await api('suche', { anfrage: wort });
+      if (nr !== stand) return; // eine neuere Anfrage hat schon geantwortet
       liste.replaceChildren(
         h('h2', { tabindex: '-1', id: 'treffer-titel' }, treffer.length ? t('bib.suche.treffer', { n: treffer.length, wort }) : t('bib.suche.keine')),
         h('button', { type: 'button', onclick: () => { feld.value = ''; zeichne(); } }, t('bib.suche.ende')),
@@ -212,8 +215,10 @@ async function seiteBibliothek() {
     });
   };
   async function zeichne() {
+    const nr = ++stand;
     await versuche(liste, async () => {
       const werke = await api('bibliothek', { sortierung: sort.value });
+      if (nr !== stand) return;
       liste.replaceChildren(h('ul', { class: 'werk-liste' }, werke.map((w) => h('li', {}, h('article', { class: 'werk-karte' },
         h('h2', {}, zeige(w.titel)),
         h('p', {}, `${w.autor_name}, ${w.jahr}`),
@@ -310,7 +315,7 @@ async function seiteWerk(id, abschnitt) {
         h('button', { type: 'button', onclick: () => p.replaceWith(paarElement(a)) }, t('allg.abbrechen'))));
       feld.focus();
     }
-    bereich.replaceChildren(statusKasten(w.status), w.auszug ? h('p', {}, w.auszug_hinweis || t('werk.auszug')) : null,
+    bereich.replaceChildren(h('h2', { class: 'unsichtbar' }, t('werk.text')), statusKasten(w.status), w.auszug ? h('p', {}, w.auszug_hinweis || t('werk.auszug')) : null,
       h('div', { class: 'leiste' }, h('div', { class: 'reihe' },
         vorleseKnopf(t('werk.vorlesen'), () => abGewaehlt().flatMap((p) => [...p.querySelectorAll('.leicht .satz')])),
         vorleseKnopf(t('werk.vorlesen.original'), () => abGewaehlt().flatMap((p) => [...p.querySelectorAll('.original .satz')]))), wahl),
@@ -543,7 +548,9 @@ function seiteHilfe() {
 
 // ---------- Navigation ----------
 const NAV = [['#/', 'nav.bibliothek'], ['#/eigen', 'nav.eigen'], ['#/einstellungen', 'nav.einstellungen'], ['#/hilfe', 'nav.hilfe']];
-async function route() {
+// Seitenwechsel laufen nacheinander. So kann ein langsamer Wechsel keinen späteren überschreiben.
+function route() { return (route.kette = (route.kette || Promise.resolve()).then(zeigeSeite, zeigeSeite)); }
+async function zeigeSeite() {
   vorlesen.stopp();
   const [, seite = '', a, b] = (location.hash || '#/').slice(1).split('/').map(decodeURIComponent);
   const aktiv = seite === 'werk' ? '#/' : '#/' + seite;

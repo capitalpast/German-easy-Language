@@ -27,7 +27,7 @@ fn main() -> Result<()> {
                 let mut koerper = String::new();
                 let _ = anfrage.as_reader().read_to_string(&mut koerper);
                 let args = serde_json::from_str(&koerper).unwrap_or(serde_json::Value::Null);
-                let (code, text) = match k.aufruf(name, &args) { Ok(v) => (200, v.to_string()), Err(e) => (400, serde_json::json!({"fehler": format!("{e:#}")}).to_string()) };
+                let (code, text) = match k.aufruf(name, &args) { Ok(v) => (200, v.to_string()), Err(e) => { eprintln!("{name}: {e:#}"); (400, serde_json::json!({"fehler": e.to_string()}).to_string()) } };
                 let _ = anfrage.respond(tiny_http::Response::from_string(text).with_status_code(code).with_header(kopf("application/json; charset=utf-8")));
             } else {
                 let rel = if url == "/" { "index.html" } else { url.trim_start_matches('/') };

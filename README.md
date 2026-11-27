@@ -68,3 +68,11 @@ Siehe Abschnitt „Offene Punkte“ im [Testbericht](docs/TESTBERICHT.md). Die w
 - **Oberfläche ohne Svelte.** Das Konzept nannte Svelte. Der Prototyp nutzt reines HTML, CSS und JavaScript ohne Build-Schritt. Das spart Node.js beim Bauen und macht die Oberfläche leichter prüfbar. Ein Wechsel auf Svelte bleibt möglich, weil die Oberfläche nur über `api(name, args)` mit dem Kern spricht.
 - **„Prometheus“ statt „Werther“.** Für den Werther war keine frei abrufbare, sauber belegte Textfassung erreichbar. Stattdessen ist Goethes „Prometheus“ dabei.
 - **Wort-Trennung.** Die DIN SPEC 33429:2025-03 erlaubt Bindestrich und Mediopunkt. Die App speichert die Trennstelle neutral und zeigt sie nach Einstellung an.
+
+## Bilder
+
+![Bücherei](docs/bilder/buecherei.png)
+
+![Parallelansicht: Original und Leichte Sprache](docs/bilder/parallelansicht.png)
+
+![Starker Kontrast und große Schrift](docs/bilder/kontrast-gross.png)

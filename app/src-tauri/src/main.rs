@@ -10,7 +10,7 @@ struct Zustand(Arc<kern::api::Kern>);
 /// Der eine Befehl für alles: Name und Argumente gehen unverändert an `Kern::aufruf`.
 #[tauri::command(async)]
 fn aufruf(zustand: tauri::State<'_, Zustand>, name: String, args: serde_json::Value) -> Result<serde_json::Value, String> {
-    zustand.0.aufruf(&name, &args).map_err(|e| format!("{e:#}"))
+    zustand.0.aufruf(&name, &args).map_err(|e| { eprintln!("{name}: {e:#}"); e.to_string() }) // die Oberfläche zeigt nur die verständliche oberste Meldung
 }
 
 /// Öffnet den Datei-Dialog des Betriebssystems. Nötig für große Modell-Dateien, die nicht durch die Oberfläche gereicht werden können.
