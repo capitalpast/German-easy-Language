@@ -36,7 +36,7 @@ fn muster() -> &'static Muster {
     M.get_or_init(|| {
         let r = |s: &str| Regex::new(s).unwrap();
         Muster {
-            nebensatz: r(r"(?i)(?:^|,\s*|\s)(weil|dass|daß|obwohl|damit|während|bevor|nachdem|sobald|solange|falls|sodass|indem|obgleich|wohingegen)\b"),
+            nebensatz: r(r"(?i)(?:^|,\s*|\s)(weil|wenn|ob|dass|daß|obwohl|damit|während|bevor|nachdem|sobald|solange|falls|sodass|indem|obgleich|wohingegen)\b"),
             relativ: r(r",\s*(der|die|das|den|dem|denen|deren|dessen|welche[rsnm]?|wo|was|mit de[mnr]|in de[mnr]|auf de[mnr]|für de[nr]|von de[mnr])\s"),
             konjunktiv: r(r"(?i)\b(hätte[nst]*|wäre[nst]*|würde[nst]*|könnte[nst]*|müsste[nst]*|dürfte[nst]*|käme[nst]*|gäbe[nst]*|ginge[nst]*|seie[nst]+|habest)\b"),
             passiv: r(r"(?i)\b(wird|werden|wurde|wurden|wirst|werdet)\b[^.!?]*?\b(ge\p{L}{2,}(?:t|en)|\p{L}{3,}iert|\p{L}*(?:be|ver|er|ent|zer)\p{L}{2,}(?:t|en))\s*(?:worden)?\s*[.!?:]?\s*$"),
@@ -168,6 +168,7 @@ mod tests {
     }
     #[test] fn erkennt_grammatik() {
         assert!(regeln("Der Mann bleibt, weil es regnet.").contains(&"nebensatz"));
+        assert!(regeln("Wenn es regnet, bleibt der Mann.").contains(&"nebensatz"));
         assert!(regeln("Morgen könnte es regnen.").contains(&"konjunktiv"));
         assert!(regeln("Das Haus des Lehrers ist groß.").contains(&"genitiv"));
         assert!(regeln("Morgen wird der Beirat gewählt.").contains(&"passiv"));

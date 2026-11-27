@@ -16,7 +16,6 @@
   "allg.laedt": "Bitte warten Sie.",
   "allg.ja": "Ja",
   "allg.nein": "Nein",
-
   "warn.titel": "Wichtig: Bitte lesen Sie das zuerst",
   "warn.1": "In dieser App gibt es Texte in Leichter Sprache.",
   "warn.2": "Viele Texte hat ein Computer-Programm geschrieben.",
@@ -26,7 +25,6 @@
   "warn.6": "Bei jedem Text steht: Wer hat den Text gemacht?",
   "warn.7": "Und: Hat ein Mensch den Text geprüft?",
   "warn.ok": "Ich habe das gelesen",
-
   "status.maschinell": "Vom Computer geschrieben",
   "status.maschinell.lang": "Diesen Text hat ein Computer-Programm geschrieben. Kein Mensch hat den Text geprüft. Vielleicht sind Fehler im Text.",
   "status.bearbeitet": "Von einem Menschen bearbeitet",
@@ -36,7 +34,6 @@
   "status.zielgruppe": "Von Prüfern bestätigt",
   "status.zielgruppe.lang": "Menschen mit Lern-Schwierigkeiten haben den Text geprüft. Die Prüfer sagen: Der Text ist gut zu verstehen.",
   "status.uebertragung": "Übertragung in Leichte Sprache",
-
   "bib.titel": "Bücherei",
   "bib.einleitung": "Hier finden Sie bekannte Texte von Dichtern. Zu jedem Text gibt es eine Übertragung in Leichte Sprache.",
   "bib.suche": "Suchen",
@@ -65,7 +62,6 @@
   "art.inhaltsangabe": "Worum geht es?",
   "art.hintergrund": "Mehr wissen",
   "art.besonderheiten": "Was ist besonders?",
-
   "werk.reiter": "Bereiche von diesem Text",
   "werk.text": "Text lesen",
   "werk.inhalt": "Worum geht es?",
@@ -105,7 +101,6 @@
   "werk.lizenz": "Rechte an der Übertragung: {lizenz}",
   "werk.paket": "Der Text kommt aus dem Paket: {paket}, Version {version}",
   "werk.auszug": "Das ist nur ein Teil von dem ganzen Text.",
-
   "eigen.titel": "Eigener Text",
   "eigen.einleitung": "Hier übersetzt das Programm Ihren eigenen Text in Leichte Sprache. Ihr Text bleibt auf diesem Computer. Das Programm schickt nichts ins Internet.",
   "eigen.neu": "Neuen Text übersetzen",
@@ -163,7 +158,6 @@
   "eigen.modell.fehlt": "Zum Übersetzen braucht das Programm ein Sprach-Modell. Das Sprach-Modell ist noch nicht auf diesem Computer.",
   "eigen.modell.einrichten": "Sprach-Modell einrichten",
   "eigen.programm.fehlt": "Zum Übersetzen fehlt das Hilfs-Programm llama-server. Bitte lesen Sie die Anleitung zum Einrichten.",
-
   "ein.titel": "Einstellungen",
   "ein.schrift": "Schrift-Größe",
   "ein.schrift.kleiner": "Schrift kleiner",
@@ -207,7 +201,7 @@
   "ein.pakete.datei": "Paket von Datei oder USB-Stick einspielen",
   "ein.pakete.datei.feld": "Paket-Datei auswählen",
   "ein.pakete.internet": "Im Internet nach neuen Paketen suchen",
-  "ein.pakete.internet.hinweis": "Das Programm geht nur dann ins Internet, wenn Sie auf diesen Knopf drücken.",
+  "ein.pakete.internet.hinweis": "Das Programm geht nur nach diesem Knopf-Druck ins Internet.",
   "ein.pakete.keine": "Es gibt keine neuen Pakete.",
   "ein.pakete.neu": "Neu: {name}, Version {version}",
   "ein.pakete.holen": "Paket {name} laden und einspielen",
@@ -215,7 +209,6 @@
   "ein.pakete.ok": "Das Paket {name}, Version {version} ist eingespielt.",
   "ein.daten": "Ihre Daten",
   "ein.daten.text": "Ihre eigenen Texte und Ihre Änderungen bleiben auf diesem Computer. Die App hat keine Anmeldung. Die App sammelt keine Daten über Sie.",
-
   "upd.titel": "Ein neues Paket ist eingespielt",
   "upd.text": "Bitte sehen Sie sich die Texte an. Ist alles in Ordnung? Dann drücken Sie auf: Neues Paket behalten. Bis dahin hebt das Programm die alten Texte auf.",
   "upd.behalten": "Neues Paket behalten",
@@ -232,15 +225,77 @@
   "konf.wahl.neu": "Den Text aus dem Paket nehmen",
   "konf.anzahl": "Es gibt {n} Abschnitte mit 2 verschiedenen Texten. Bitte entscheiden Sie.",
   "konf.zeigen": "Jetzt entscheiden",
-
   "hilfe.titel": "Hilfe",
   "hilfe.inhalt": [
-    ["Was kann diese App?", ["In der App gibt es bekannte Texte von Dichtern.", "Zum Beispiel von Goethe und Schiller.", "Zu jedem Text gibt es eine Übertragung in Leichte Sprache.", "Sie können das Original und die Leichte Sprache neben-einander lesen.", "Die App kann die Texte vorlesen.", "Die App kann auch Ihren eigenen Text in Leichte Sprache übersetzen.", "Für alles brauchen Sie kein Internet."]],
-    ["Einen Text lesen", ["Drücken Sie oben auf: Bücherei.", "Suchen Sie einen Text aus.", "Drücken Sie auf: Lesen.", "Links steht das Original. Rechts steht die Leichte Sprache.", "Drücken Sie auf: Vorlesen. Dann liest die App den Text vor."]],
-    ["Wie gut sind die Texte in Leichter Sprache?", ["Bei jedem Text steht ein Schild.", "Auf dem Schild steht: Wer hat den Text gemacht?", "Vom Computer geschrieben bedeutet: Kein Mensch hat den Text geprüft. Vielleicht sind Fehler im Text.", "Von Menschen geprüft bedeutet: Fach-Leute haben den Text geprüft.", "Von Prüfern bestätigt bedeutet: Menschen mit Lern-Schwierigkeiten haben den Text geprüft."]],
-    ["Die Schrift größer machen", ["Drücken Sie oben auf: Einstellungen.", "Drücken Sie auf: Schrift größer.", "Dort können Sie auch andere Farben einstellen."]],
-    ["Einen eigenen Text übersetzen", ["Drücken Sie oben auf: Eigener Text.", "Schreiben Sie Ihren Text in das Feld.", "Drücken Sie auf: In Leichte Sprache übersetzen.", "Das dauert einige Minuten.", "Achtung: Das Computer-Programm macht Fehler. Bitte prüfen Sie den Text.", "Ihr Text bleibt auf Ihrem Computer."]],
-    ["Neue Texte bekommen", ["Neue Texte kommen als Paket.", "Sie bekommen ein Paket zum Beispiel auf einem USB-Stick.", "Drücken Sie auf: Einstellungen.", "Drücken Sie auf: Paket von Datei oder USB-Stick einspielen.", "Danach fragt die App: Wollen Sie das neue Paket behalten?", "Sie können auch zurück zu den alten Texten."]],
-    ["Bedienen mit der Tastatur", ["Mit der Tabulator-Taste kommen Sie zum nächsten Knopf.", "Mit der Eingabe-Taste drücken Sie den Knopf.", "Mit der Escape-Taste beenden Sie das Vorlesen."]]
+    [
+      "Was kann diese App?",
+      [
+        "In der App gibt es bekannte Texte von Dichtern.",
+        "Zum Beispiel von Goethe und Schiller.",
+        "Zu jedem Text gibt es eine Übertragung in Leichte Sprache.",
+        "Sie können das Original und die Leichte Sprache neben-einander lesen.",
+        "Die App kann die Texte vorlesen.",
+        "Die App kann auch Ihren eigenen Text in Leichte Sprache übersetzen.",
+        "Für alles brauchen Sie kein Internet."
+      ]
+    ],
+    [
+      "Einen Text lesen",
+      [
+        "Drücken Sie oben auf: Bücherei.",
+        "Suchen Sie einen Text aus.",
+        "Drücken Sie auf: Lesen.",
+        "Links steht das Original. Rechts steht die Leichte Sprache.",
+        "Drücken Sie auf: Vorlesen. Dann liest die App den Text vor."
+      ]
+    ],
+    [
+      "Wie gut sind die Texte in Leichter Sprache?",
+      [
+        "Bei jedem Text steht ein Schild.",
+        "Auf dem Schild steht: Wer hat den Text gemacht?",
+        "Vom Computer geschrieben bedeutet: Kein Mensch hat den Text geprüft. Vielleicht sind Fehler im Text.",
+        "Von Menschen geprüft bedeutet: Fach-Leute haben den Text geprüft.",
+        "Von Prüfern bestätigt bedeutet: Menschen mit Lern-Schwierigkeiten haben den Text geprüft."
+      ]
+    ],
+    [
+      "Die Schrift größer machen",
+      [
+        "Drücken Sie oben auf: Einstellungen.",
+        "Drücken Sie auf: Schrift größer.",
+        "Dort können Sie auch andere Farben einstellen."
+      ]
+    ],
+    [
+      "Einen eigenen Text übersetzen",
+      [
+        "Drücken Sie oben auf: Eigener Text.",
+        "Schreiben Sie Ihren Text in das Feld.",
+        "Drücken Sie auf: In Leichte Sprache übersetzen.",
+        "Das dauert einige Minuten.",
+        "Achtung: Das Computer-Programm macht Fehler. Bitte prüfen Sie den Text.",
+        "Ihr Text bleibt auf Ihrem Computer."
+      ]
+    ],
+    [
+      "Neue Texte bekommen",
+      [
+        "Neue Texte kommen als Paket.",
+        "Sie bekommen ein Paket zum Beispiel auf einem USB-Stick.",
+        "Drücken Sie auf: Einstellungen.",
+        "Drücken Sie auf: Paket von Datei oder USB-Stick einspielen.",
+        "Danach fragt die App: Wollen Sie das neue Paket behalten?",
+        "Sie können auch zurück zu den alten Texten."
+      ]
+    ],
+    [
+      "Bedienen mit der Tastatur",
+      [
+        "Mit der Tabulator-Taste kommen Sie zum nächsten Knopf.",
+        "Mit der Eingabe-Taste drücken Sie den Knopf.",
+        "Mit der Escape-Taste beenden Sie das Vorlesen."
+      ]
+    ]
   ]
 }

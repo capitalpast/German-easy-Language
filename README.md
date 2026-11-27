@@ -1,0 +1,70 @@
+# Klassiker in Leichter Sprache
+
+Eine App, die klassische Texte von Goethe und Schiller in Leichter Sprache zugänglich macht.
+Sie läuft ohne Internet, ohne Konto und ohne Tracking. Eigene Texte verlassen das Gerät nie.
+
+**Stand: Prototyp (MVP), Version 0.1.0.** Getestet unter Linux. Windows und macOS sind vorbereitet, aber noch nicht gebaut und getestet.
+
+> **Wichtig:** Alle Übertragungen in diesem Repository sind KI-Entwürfe. Kein Mensch hat sie geprüft.
+> Nach den Regelwerken ist ein Text erst dann Leichte Sprache, wenn Menschen mit Lernschwierigkeiten ihn geprüft haben.
+> Die App zeigt deshalb bei jedem Text ein Schild mit dem Prüfstand.
+
+## Was die App kann
+
+- **Bücherei** mit 8 Texten (Erlkönig, Zauberlehrling, Prometheus, Faust-Monolog, Bürgschaft, Glocke, An die Freude, Rütli-Schwur), Suche im Volltext, Sortierung.
+- **Parallelansicht**: Original und Leichte Sprache nebeneinander, untereinander oder nur Leichte Sprache. Ein Klick hebt zusammengehörige Abschnitte hervor.
+- Zu jedem Text: Inhaltsangabe, „Was ist besonders?“, Hintergrund, Worterklärungen, Quelle und Lizenz.
+- **Vorlesen** mit den Stimmen des Betriebssystems, Satz für Satz mit Hervorhebung.
+- **Eigenen Text übersetzen** mit einem lokalen Sprachmodell (llama.cpp), mit Wörter-Liste, Regelprüfung und Fragen für die Nachbearbeitung.
+- **Barrierefreiheit**: Schrift 100 bis 300 %, 3 Farbschemata, Zeilenabstand, Tastaturbedienung, Bedienung mit Screenreader vorbereitet.
+- **Updates** über signierte Pakete: von Datei/USB-Stick oder aus dem Internet. Die alte Fassung bleibt, bis das Update bestätigt ist. Eigene Änderungen bleiben erhalten, bei Konflikten fragt die App.
+
+## Schnell ausprobieren (ohne Tauri, im Browser)
+
+```bash
+cargo run -p kern --bin ls-server -- --daten ./daten
+# dann http://127.0.0.1:4780/ öffnen
+```
+
+Als Desktop-App: siehe [docs/BAUEN.md](docs/BAUEN.md).
+
+## Aufbau
+
+| Ordner | Inhalt |
+|---|---|
+| `kern/` | Rust-Bibliothek mit der ganzen Logik: Datenbank, Pakete, Updates, Regelprüfung, Modellanbindung, Vorlesen. Dazu `ls-werkzeug` (Pakete bauen und prüfen) und `ls-server` (Entwicklungs-Server). |
+| `app/ui/` | Oberfläche: HTML, CSS, JavaScript ohne Build-Schritt. Alle Texte in `sprachen/de-LS.json`. |
+| `app/src-tauri/` | Tauri-2-Hülle. Reicht Aufrufe nur an den Kern durch. `ressourcen/pakete/` enthält die mitgelieferten Pakete. |
+| `inhalte/klassiker-basis/` | Die 8 Werke als Daten (Markdown und JSON). Quelle des Pakets `klassiker-basis`. |
+| `inhalte/modell-basis/` | Modell-Liste und Prompt-Vorlagen als Daten. Quelle des Pakets `modell-basis`. |
+| `tests/texte/` | Testtexte für den Modellvergleich. |
+| `docs/` | Anleitungen und Testbericht. |
+
+## Dokumentation
+
+- [Anleitung in Leichter Sprache](docs/ANLEITUNG-LEICHTE-SPRACHE.md) für Nutzerinnen und Nutzer
+- [Bauen und Einrichten](docs/BAUEN.md)
+- [Entwicklung](docs/ENTWICKLUNG.md): Paketformat, neue Inhalte, neues Modell, neue Sprache, Prüf-Workflow
+- [Testbericht](docs/TESTBERICHT.md): Tests, Barrierefreiheit, Qualität der Übersetzungen mit Beispielen
+- [Quellen und Regelwerke](docs/QUELLEN.md)
+
+## Was fehlt
+
+Siehe Abschnitt „Offene Punkte“ im [Testbericht](docs/TESTBERICHT.md). Die wichtigsten:
+
+1. Prüfung der Übertragungen durch Fachleute und durch eine Prüfgruppe der Zielgruppe.
+2. Build und Test unter Windows und macOS, Test mit echten Screenreadern (NVDA, VoiceOver).
+3. `llama-server` wird noch nicht mit ausgeliefert, siehe [docs/BAUEN.md](docs/BAUEN.md).
+4. Bilder zu den Texten. Leichte Sprache braucht Bilder, der Prototyp hat nur Symbole bei den Worterklärungen.
+
+## Lizenzen
+
+- Code: MIT, siehe [LICENSE](LICENSE).
+- Inhalte: siehe [inhalte/LIZENZ.md](inhalte/LIZENZ.md). Originale gemeinfrei, Übertragungen CC BY-SA 4.0.
+- Sprachmodelle gehören nicht zum Repository. Ihre Lizenzen stehen in `inhalte/modell-basis/modelle.json`.
+
+## Abweichungen vom Konzept
+
+- **Oberfläche ohne Svelte.** Das Konzept nannte Svelte. Der Prototyp nutzt reines HTML, CSS und JavaScript ohne Build-Schritt. Das spart Node.js beim Bauen und macht die Oberfläche leichter prüfbar. Ein Wechsel auf Svelte bleibt möglich, weil die Oberfläche nur über `api(name, args)` mit dem Kern spricht.
+- **„Prometheus“ statt „Werther“.** Für den Werther war keine frei abrufbare, sauber belegte Textfassung erreichbar. Stattdessen ist Goethes „Prometheus“ dabei.
+- **Wort-Trennung.** Die DIN SPEC 33429:2025-03 erlaubt Bindestrich und Mediopunkt. Die App speichert die Trennstelle neutral und zeigt sie nach Einstellung an.

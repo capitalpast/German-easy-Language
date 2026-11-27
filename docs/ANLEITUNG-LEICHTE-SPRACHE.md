@@ -36,11 +36,17 @@ So sehen Sie: Diese 2 Texte gehören zusammen.
 
 Über dem Text sind 5 Knöpfe:
 
-- **Text lesen**: Hier lesen Sie den Text.
-- **Worum geht es?** Hier steht kurz: Das passiert in dem Text.
-- **Was ist besonders?** Hier steht: Deshalb ist der Text berühmt.
-- **Schwere Wörter**: Hier sind schwere Wörter erklärt.
-- **Über den Text**: Hier steht: Woher kommt der Text? Wer hat die Leichte Sprache gemacht?
+- **Text lesen**
+  Hier lesen Sie den Text.
+- **Worum geht es?**
+  Hier steht kurz: Das passiert in dem Text.
+- **Was ist besonders?**
+  Hier steht: Deshalb ist der Text berühmt.
+- **Schwere Wörter**
+  Hier sind schwere Wörter erklärt.
+- **Über den Text**
+  Hier steht: Woher kommt der Text?
+  Und: Wer hat die Leichte Sprache gemacht?
 
 ## Einen Text suchen
 
@@ -149,12 +155,15 @@ Ein gefälschtes Paket nimmt die App auch nicht an.
 
 Danach fragt die App: Wollen Sie das neue Paket behalten?
 
-- Ist alles in Ordnung? Dann drücken Sie auf: **Neues Paket behalten**.
-- Gibt es ein Problem? Dann drücken Sie auf: **Zurück zu den alten Texten**.
+Ist alles in Ordnung?
+Dann drücken Sie auf: **Neues Paket behalten**.
+
+Gibt es ein Problem?
+Dann drücken Sie auf: **Zurück zu den alten Texten**.
 
 Sie haben Internet?
 Dann können Sie auch drücken auf: **Im Internet nach neuen Paketen suchen**.
-Die App geht nur dann ins Internet, wenn Sie auf diesen Knopf drücken.
+Die App geht nur nach diesem Knopf-Druck ins Internet.
 
 ## Bedienen mit der Tastatur
 
