@@ -228,8 +228,81 @@ function seiteStart() {
       h('ul', { class: 'vorteile' }, [['wlan_aus', 'start.punkt.1'], ['lautsprecher', 'start.punkt.2'], ['herz', 'start.punkt.3']].map(([s, k]) =>
         h('li', {}, h('span', { class: 'punkt' }, icon(s)), t(k)))),
       h('div', { class: 'start-knoepfe' },
-        h('a', { class: 'knopf haupt gross', href: '#/' }, t('start.los'), icon('pfeil_rechts')),
-        h('a', { class: 'knopf gross', href: '#/eigen/neu' }, icon('stift'), t('start.eigen'))))));
+        h('a', { class: 'knopf haupt gross', href: '#/' }, icon('buch'), t('start.los'), icon('pfeil_rechts'))),
+      schnellUebersetzen())));
+}
+
+// Kasten auf der Start-Seite: Text hinein-kopieren oder Datei hinein-ziehen, übersetzen, Ergebnis darunter.
+function schnellUebersetzen() {
+  let textsorte = 'prosa';
+  const feld = h('textarea', { id: 's-text', rows: 6, placeholder: t('start.ue.platz') });
+  const meldung = h('div', { 'aria-live': 'polite' });
+  const lauf = h('div', { 'aria-live': 'polite' });
+  const ergebnis = h('div', {});
+  const ablage = h('div', { class: 'ablage', 'data-text': t('start.ue.loslassen') }, feld);
+  // Datei in das Feld ziehen: Text-Dateien werden gelesen. Gezogener Text kommt wie gewohnt in das Feld.
+  ablage.addEventListener('dragover', (e) => { e.preventDefault(); ablage.classList.add('ueber'); });
+  ablage.addEventListener('dragleave', () => ablage.classList.remove('ueber'));
+  ablage.addEventListener('drop', async (e) => {
+    ablage.classList.remove('ueber');
+    const datei = e.dataTransfer?.files?.[0];
+    e.preventDefault();
+    meldung.replaceChildren();
+    if (!datei) { const text = e.dataTransfer?.getData('text/plain'); if (text) feld.value = text; feld.focus(); return; }
+    if (!(datei.type.startsWith('text/') || /\.(txt|md|text)$/i.test(datei.name))) { meldung.replaceChildren(h('div', { class: 'kasten warnung' }, h('p', {}, t('start.ue.datei')))); return; }
+    feld.value = await datei.text();
+    feld.focus();
+  });
+  const art = h('div', { class: 'reihe', role: 'group', 'aria-label': t('eigen.feld.art') },
+    ['prosa', 'gedicht'].map((k) => h('button', { type: 'button', class: 'klein', 'aria-pressed': String(k === textsorte), onclick: (e) => {
+      textsorte = k; art.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === e.currentTarget)));
+    } }, t(k === 'prosa' ? 'start.ue.prosa' : 'eigen.art.gedicht'))));
+  const knopf = h('button', { type: 'button', class: 'haupt', id: 's-start', onclick: uebersetzen }, icon('stift'), t('eigen.uebersetzen'));
+
+  async function uebersetzen() {
+    vorlesen.stopp();
+    meldung.replaceChildren(); lauf.replaceChildren(); ergebnis.replaceChildren();
+    const text = feld.value.trim();
+    if (!text) { meldung.replaceChildren(h('div', { class: 'kasten warnung' }, h('p', {}, t('start.ue.leer')))); feld.focus(); return; }
+    await versuche(lauf, async () => {
+      const modelle = await api('modelle');
+      const gewaehlt = modelle.modelle.find((x) => x.id === modelle.gewaehlt);
+      if (!modelle.programm) { lauf.append(h('div', { class: 'kasten warnung' }, h('p', {}, t('eigen.programm.fehlt')))); return; }
+      if (!gewaehlt?.vorhanden) { lauf.append(h('div', { class: 'kasten warnung' }, h('p', {}, t('eigen.modell.fehlt')), h('a', { class: 'knopf', href: '#/einstellungen/modell' }, t('eigen.modell.einrichten')))); return; }
+      const { auftrag } = await api('uebersetzen_start', { text, textsorte, glossar: [] });
+      const balken = h('progress', { max: 1, value: 0, 'aria-label': t('eigen.schritt3') });
+      const zeile = h('p', {}, t('eigen.laeuft.start'));
+      lauf.replaceChildren(h('div', { class: 'kasten' }, zeile, balken, h('p', { class: 'leise' }, t('eigen.laeuft.dauer')),
+        h('button', { type: 'button', onclick: () => api('uebersetzen_abbrechen', { auftrag }) }, t('eigen.abbrechen'))));
+      knopf.disabled = true;
+      let stand, letzter = -1;
+      try {
+        do {
+          await new Promise((r) => setTimeout(r, 700));
+          stand = await api('uebersetzen_stand', { auftrag });
+          if (stand.fertig !== letzter && stand.gesamt) { letzter = stand.fertig; balken.max = stand.gesamt; balken.value = stand.fertig; if (stand.fertig) zeile.textContent = t('eigen.laeuft', stand); }
+        } while (stand.zustand === 'laeuft' && location.hash.startsWith('#/start'));
+      } finally { knopf.disabled = false; }
+      if (stand.zustand === 'fehler') throw new Error(stand.fehler);
+      lauf.replaceChildren(h('p', {}, h('strong', {}, t(stand.zustand === 'fertig' ? 'eigen.fertig' : 'eigen.abgebrochen'))));
+      if (stand.stuecke.length) zeigeErgebnis(stand.stuecke.map((x) => x.leicht).join('\n\n'));
+    });
+  }
+  function zeigeErgebnis(leicht) {
+    const text = h('div', { class: 'ergebnis-text' }, absaetze(leicht));
+    ergebnis.replaceChildren(h('div', { class: 'kasten ergebnis' },
+      h('h3', { id: 's-ergebnis', tabindex: '-1' }, t('eigen.ergebnis')),
+      statusKasten('maschinell'), text,
+      h('div', { class: 'reihe' }, vorleseKnopf(t('werk.vorlesen'), () => [...text.querySelectorAll('.satz')]),
+        h('button', { type: 'button', onclick: async () => { await navigator.clipboard?.writeText(trennung(leicht, EIN.trennung).replaceAll('**', '')); ansage(t('eigen.kopiert')); } }, t('eigen.kopieren')))));
+    $('#s-ergebnis').focus();
+  }
+  return h('section', { class: 'kasten schnell', 'aria-labelledby': 's-titel' },
+    h('h2', { id: 's-titel' }, icon('stift'), t('start.ue.titel')),
+    h('p', {}, t('start.ue.hilfe')),
+    h('label', { for: 's-text' }, t('start.ue.feld')), ablage, art, meldung,
+    h('div', { class: 'reihe' }, knopf), lauf, ergebnis,
+    h('p', {}, h('a', { href: '#/eigen/neu' }, t('start.ue.mehr'))));
 }
 
 // ---------- Seite: Bücherei ----------
