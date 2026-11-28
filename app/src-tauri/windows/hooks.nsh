@@ -8,8 +8,28 @@
   Sleep 800
 !macroend
 
+; Ist eine Datei danach noch gesperrt (zum Beispiel durch einen Virenscanner), wird sie umbenannt.
+; Windows erlaubt das auch bei geladenen DLLs. Die alte Datei löscht Windows beim nächsten Neustart.
+!macro KD_FREIMACHEN ORDNER MUSTER
+  FindFirst $R8 $R9 "${ORDNER}\${MUSTER}"
+  ${DoWhile} $R9 != ""
+    Delete "${ORDNER}\$R9"
+    ${If} ${FileExists} "${ORDNER}\$R9"
+      Delete "${ORDNER}\$R9.alt"
+      Rename "${ORDNER}\$R9" "${ORDNER}\$R9.alt"
+      Delete /REBOOTOK "${ORDNER}\$R9.alt"
+    ${EndIf}
+    FindNext $R8 $R9
+  ${Loop}
+  FindClose $R8
+!macroend
+
 !macro NSIS_HOOK_PREINSTALL
   !insertmacro KD_KINDER_BEENDEN
+  !insertmacro KD_FREIMACHEN "$INSTDIR\ressourcen\bin" "*.dll"
+  !insertmacro KD_FREIMACHEN "$INSTDIR\ressourcen\bin" "*.exe"
+  !insertmacro KD_FREIMACHEN "$INSTDIR\ressourcen\bin\piper" "*.dll"
+  !insertmacro KD_FREIMACHEN "$INSTDIR\ressourcen\bin\piper" "*.exe"
 !macroend
 
 !macro NSIS_HOOK_PREUNINSTALL
