@@ -337,7 +337,7 @@ fn mitgelieferte_pakete_sind_gueltig_signiert_und_werden_beim_ersten_start_insta
     let start = ruf(&k, "start", json!({}));
     assert_eq!(start["update"]["offen"], false);
     assert_eq!(start["update"]["pakete"].as_array().unwrap().len(), 2);
-    assert_eq!(ruf(&k, "bibliothek", json!({})).as_array().unwrap().len(), 8);
+    assert_eq!(ruf(&k, "bibliothek", json!({})).as_array().unwrap().len(), 9);
     let modelle = ruf(&k, "modelle", json!({}));
     assert_eq!(modelle["modelle"].as_array().unwrap().len(), 3);
     assert_eq!(modelle["gewaehlt"], "qwen3.5-4b");
@@ -346,7 +346,7 @@ fn mitgelieferte_pakete_sind_gueltig_signiert_und_werden_beim_ersten_start_insta
     let db = rusqlite::Connection::open(k.speicher.inhalt_db().unwrap().unwrap()).unwrap();
     let mut frei: Vec<String> = ruf(&k, "bibliothek", json!({})).as_array().unwrap().iter().filter(|w| w["gesperrt"] == false).map(|w| w["id"].as_str().unwrap().to_string()).collect();
     frei.sort();
-    assert_eq!(frei, ["goethe-erlkoenig", "goethe-zauberlehrling"], "ohne Lizenz sind genau diese 2 Texte ganz frei");
+    assert_eq!(frei, ["goethe-erlkoenig", "goethe-zauberlehrling", "grundgesetz-grundrechte"], "ohne Lizenz sind genau diese 3 Texte ganz frei");
     for w in ruf(&k, "bibliothek", json!({})).as_array().unwrap() {
         let werk = kern::inhalt::werk(&db, w["id"].as_str().unwrap()).unwrap();
         assert!(!werk["quelle"]["url"].as_str().unwrap().is_empty() && !werk["quelle"]["lizenz"].as_str().unwrap().is_empty());
@@ -389,4 +389,27 @@ fn werk_ohne_zugang_ist_frei() {
     installiere(&k, &w.paket("1.0.0"));
     assert_eq!(ruf(&k, "bibliothek", json!({}))[0]["gesperrt"], false);
     assert_eq!(ruf(&k, "werk", json!({"id": "goethe-erlkoenig"}))["abschnitte"].as_array().unwrap().len(), 8);
+}
+
+#[test]
+fn nach_zehn_uebersetzungen_braucht_es_eine_lizenz() {
+    let w = Welt::neu();
+    let k = w.kern();
+    let u = ruf(&k, "start", json!({}))["uebersetzungen"].clone();
+    assert_eq!((u["grenze"].as_i64(), u["rest"].as_i64(), u["unbegrenzt"].as_bool()), (Some(10), Some(10), Some(false)));
+    // 10 sind verbraucht: Übersetzen geht nicht mehr.
+    let db = rusqlite::Connection::open(k.speicher.nutzer_db()).unwrap();
+    kern::nutzer::zaehler_setzen(&db, "uebersetzungen", 10).unwrap();
+    assert_eq!(ruf(&k, "uebersetzungen", json!({}))["rest"], 0);
+    assert!(fehler(&k, "uebersetzen_start", json!({"text": "Ein Text."})).contains("aufgebraucht"));
+    // Bei 9 geht es noch (hier scheitert es erst am fehlenden Modell).
+    kern::nutzer::zaehler_setzen(&db, "uebersetzungen", 9).unwrap();
+    assert_eq!(ruf(&k, "uebersetzungen", json!({}))["rest"], 1);
+    assert!(!fehler(&k, "uebersetzen_start", json!({"text": "Ein Text."})).contains("aufgebraucht"));
+    // Wer die Zahl in der Datei zurücksetzt, zerstört die Prüfsumme. Dann gilt der Zähler als voll.
+    db.execute("UPDATE zaehler SET wert = 0 WHERE name = 'uebersetzungen'", []).unwrap();
+    assert_eq!(ruf(&k, "uebersetzungen", json!({}))["rest"], 0);
+    // Über die Einstellungen lässt sich der Zähler nicht ändern.
+    ruf(&k, "einstellungen_speichern", json!({"werte": {"uebersetzungen": 0, "zaehler": 0}}));
+    assert_eq!(ruf(&k, "uebersetzungen", json!({}))["rest"], 0);
 }

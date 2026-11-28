@@ -1,0 +1,10 @@
+{
+  "id": "grundgesetz-grundrechte", "titel": "Grundgesetz: Die Grundrechte", "autor": "parlamentarischer-rat", "jahr": 1949,
+  "epoche": "Bundesrepublik", "gattung": "Gesetz", "schwierigkeit": 2, "auszug": true, "zugang": "frei",
+  "auszug_hinweis": "Das ist nur der erste Teil vom Grundgesetz: Artikel 1 bis 19.",
+  "quelle": {"name": "Gesetze im Internet (Bundesministerium der Justiz)", "url": "https://www.gesetze-im-internet.de/gg/",
+    "vorlage": "Grundgesetz für die Bundesrepublik Deutschland vom 23. Mai 1949 (BGBl. S. 1), Abschnitt I: Die Grundrechte, Artikel 1 bis 19. Fassung nach der Änderung vom 29. 9. 2020. Text übernommen aus der Kopie von gesetze-im-internet.de unter github.com/bundestag/gesetze.",
+    "abruf": "2026-11-28", "lizenz": "Amtliches Werk, gemeinfrei nach § 5 Urheberrechtsgesetz."},
+  "uebertragung": {"status": "maschinell", "version": 1, "lizenz": "CC BY-SA 4.0",
+    "urheber": "KI-Entwurf (Claude), nicht von Menschen nachbearbeitet", "pruefungen": []}
+}

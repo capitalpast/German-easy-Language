@@ -15,8 +15,27 @@ pub fn oeffnen(pfad: &Path) -> Result<Connection> {
           pruefer TEXT NOT NULL, erstellt TEXT NOT NULL, geaendert TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS eigene_aenderungen(werk TEXT NOT NULL, abschnitt TEXT NOT NULL, text TEXT NOT NULL,
           basis_hash TEXT NOT NULL, geaendert TEXT NOT NULL, PRIMARY KEY(werk, abschnitt));
+        CREATE TABLE IF NOT EXISTS zaehler(name TEXT PRIMARY KEY, wert INTEGER NOT NULL, pruef TEXT NOT NULL);
     ")?;
     Ok(db)
+}
+
+/// Zähler mit Prüfsumme, zum Beispiel für die kostenlosen Übersetzungen.
+/// Wer die Zahl in der Datei ändert, zerstört die Prüfsumme. Dann gilt der Zähler als voll.
+/// Das ist kein perfekter Schutz: Wer `nutzer.db` löscht, fängt neu an, verliert aber auch seine eigenen Texte.
+const ZAEHLER_SALZ: &str = "klassik-direkt/zaehler/v1/7f3c91e2";
+fn zaehler_pruef(name: &str, wert: i64) -> String { sha256_hex(format!("{ZAEHLER_SALZ}|{name}|{wert}").as_bytes()) }
+
+/// Stand eines Zählers. `None`, wenn jemand die Zahl verändert hat.
+pub fn zaehler(db: &Connection, name: &str) -> Result<Option<i64>> {
+    let z: Option<(i64, String)> = db.query_row("SELECT wert, pruef FROM zaehler WHERE name = ?", [name], |z| Ok((z.get(0)?, z.get(1)?))).ok();
+    Ok(match z { None => Some(0), Some((w, p)) if p == zaehler_pruef(name, w) && w >= 0 => Some(w), _ => None })
+}
+
+pub fn zaehler_setzen(db: &Connection, name: &str, wert: i64) -> Result<()> {
+    db.execute("INSERT INTO zaehler VALUES(?,?,?) ON CONFLICT(name) DO UPDATE SET wert = excluded.wert, pruef = excluded.pruef",
+        params![name, wert, zaehler_pruef(name, wert)])?;
+    Ok(())
 }
 
 fn jetzt(db: &Connection) -> Result<String> { Ok(db.query_row("SELECT strftime('%Y-%m-%dT%H:%M:%SZ','now')", [], |z| z.get(0))?) }

@@ -59,15 +59,16 @@ img { max-width: 100%; }
 .icon { width: 1.35em; height: 1.35em; flex: none; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
 /* ---------- Kopf-Leiste ---------- */
-header { background: var(--karte); box-shadow: var(--schatten); border-bottom: .1rem solid var(--linie); padding: .6rem 1.2rem; display: flex; flex-wrap: wrap; gap: .6rem 1.5rem; align-items: center; justify-content: space-between; position: relative; z-index: 3; }
+header { background: var(--karte); box-shadow: var(--schatten); border-bottom: .1rem solid var(--linie); padding: .75rem 1.4rem; display: flex; flex-wrap: wrap; gap: .6rem 1.5rem; align-items: center; justify-content: space-between; position: relative; z-index: 3; }
 .app-name { margin: 0; }
-.app-name a { display: inline-flex; align-items: center; gap: .6rem; font-weight: bold; font-size: 1.1rem; color: var(--text); text-decoration: none; min-height: 2.75rem; border-radius: var(--rund-klein); }
-.app-name .logo { width: 2.5rem; height: 2.5rem; border-radius: .75rem; background: var(--akzent); color: var(--akzent-text); display: inline-grid; place-items: center; flex: none; }
-.app-name .logo .icon { width: 1.4rem; height: 1.4rem; }
+.app-name a { display: inline-flex; align-items: center; gap: .6rem; font-weight: bold; font-size: 1.3rem; color: var(--text); text-decoration: none; min-height: 3rem; border-radius: var(--rund-klein); }
+.app-name .logo { width: 2.9rem; height: 2.9rem; border-radius: .75rem; background: var(--akzent); color: var(--akzent-text); display: inline-grid; place-items: center; flex: none; }
+.app-name .logo .icon { width: 1.6rem; height: 1.6rem; }
 nav { display: flex; flex-wrap: wrap; gap: .4rem; }
-nav .knopf { border-color: transparent; background: transparent; color: var(--text); border-radius: 999rem; padding: .45rem 1rem; }
+nav .knopf { border-color: transparent; background: transparent; color: var(--text); border-radius: 999rem; padding: .55rem 1.15rem; font-size: 1.15rem; min-height: 3.1rem; }
 nav .knopf:hover { background: var(--flaeche); }
 nav .knopf[aria-current="page"] { background: var(--akzent); color: var(--akzent-text); }
+@media (max-width: 40rem) { nav .knopf { font-size: 1.02rem; padding: .45rem .8rem; min-height: 2.9rem; } .app-name a { font-size: 1.15rem; } }
 main { padding: .5rem 1.2rem 4rem; max-width: 72rem; margin: 0 auto; }
 main:focus, h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus, h3[tabindex="-1"]:focus { outline: none; }
 
@@ -83,7 +84,8 @@ button[aria-pressed="true"] { background: var(--akzent); color: var(--akzent-tex
 button:disabled { opacity: .55; cursor: not-allowed; }
 button.klein { min-height: 2.4rem; padding: .25rem .9rem; font-weight: 600; }
 button.gross, .knopf.gross { min-height: 3.6rem; padding: .7rem 2.2rem; font-size: 1.2rem; }
-.zurueck { border-color: transparent; background: var(--karte); box-shadow: var(--schatten); color: var(--text); margin: .2rem 0 1rem; font-size: 1.15rem; font-weight: 700; min-height: 3rem; padding: .5rem 1.3rem .5rem 1rem; }
+.zurueck { border-color: transparent; background: var(--karte); box-shadow: var(--schatten); color: var(--text); margin: .4rem 0 1.2rem; font-size: 1.35rem; font-weight: 700; min-height: 3.6rem; padding: .6rem 1.8rem .6rem 1.3rem; }
+.zurueck .icon { width: 1.5em; height: 1.5em; }
 :root[data-kontrast="kontrast"] .zurueck { border-color: var(--rand); }
 input[type="text"], input[type="search"], textarea, select { background: var(--karte); border: .15rem solid var(--rand); border-radius: var(--rund-klein); padding: .55rem .8rem; min-height: 2.9rem; max-width: 100%; }
 textarea { width: 100%; line-height: var(--zeile); }
@@ -123,11 +125,11 @@ summary { cursor: pointer; min-height: 2.4rem; display: flex; align-items: cente
 .start-bild figcaption { position: relative; font-size: .85rem; color: var(--leise); margin-top: .7rem; }
 .start-text h1 { font-size: 2.4rem; margin-top: 0; }
 .start-text > p { font-size: 1.2rem; }
-.vorteile { list-style: none; padding: 0; margin: 1.4rem 0; display: flex; flex-wrap: wrap; gap: .6rem; }
-.vorteile li { display: inline-flex; align-items: center; gap: .5rem; background: var(--karte); border-radius: 999rem; padding: .4rem 1rem .4rem .5rem; box-shadow: var(--schatten); font-weight: bold; }
-:root[data-kontrast="kontrast"] .vorteile li { border: .1rem solid var(--rand); }
-.vorteile .punkt { width: 2rem; height: 2rem; border-radius: 50%; background: var(--gold-sanft); color: var(--gold-text); display: inline-grid; place-items: center; }
-.vorteile .punkt .icon { width: 1.1rem; height: 1.1rem; }
+.start-unter { font-size: 1.5rem; margin: 1.4rem 0 .3rem; }
+/* Merkmale: nur Info, keine Knöpfe. Darum kein Rahmen, kein Schatten, keine Pille. */
+.vorteile { list-style: none; padding: 0; margin: 1.2rem 0; display: flex; flex-wrap: wrap; gap: .4rem 1.6rem; }
+.vorteile li { display: inline-flex; align-items: center; gap: .45rem; color: var(--leise); font-size: 1.05rem; font-weight: 500; }
+.vorteile .icon { width: 1.25rem; height: 1.25rem; color: var(--akzent); flex: none; }
 .start-knoepfe { display: flex; flex-wrap: wrap; gap: .8rem; margin-top: 1.8rem; }
 
 /* ---------- Bibliothek ---------- */
@@ -258,3 +260,32 @@ button, .knopf { white-space: normal; }
 .schloss-marke { display: flex; align-items: center; gap: .4rem; margin: .3rem 0 0; color: var(--gold-text); font-weight: 700; }
 .schloss-marke .icon { width: 1.1em; height: 1.1em; }
 #lizenz-feld { font-family: ui-monospace, Consolas, monospace; font-size: 1rem; overflow-wrap: anywhere; }
+
+/* ---------- Textart als Rad ----------
+   Echte Radio-Knöpfe (Pfeil-Tasten, Bildschirm-Leser). Schmal oder große Schrift: Liste untereinander. Breit genug: Rad. */
+.rad-feld { border: 0; padding: 0; margin: 1rem 0; background: none; min-width: 0; }
+.rad-feld legend { padding: 0; margin-bottom: .6rem; font-weight: bold; }
+.rad { display: grid; gap: .6rem; }
+.rad-teil { position: relative; display: flex; align-items: center; gap: .7rem; min-height: 3rem; padding: .6rem 1rem; border: .12rem solid var(--linie); border-radius: 1rem; background: var(--karte); font-weight: 600; cursor: pointer; color: var(--text); }
+.rad-teil input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; border-radius: inherit; }
+.rad-teil .icon { width: 1.5rem; height: 1.5rem; flex: none; color: var(--akzent); }
+.rad-teil span { min-width: 0; overflow-wrap: break-word; hyphens: auto; }
+.rad-teil:hover { border-color: var(--akzent); }
+.rad-teil:has(input:checked) { background: var(--akzent); border-color: var(--akzent); color: var(--akzent-text); }
+.rad-teil:has(input:checked) .icon { color: inherit; }
+.rad-teil:has(input:focus-visible) { outline: .2rem solid var(--akzent); outline-offset: .2rem; }
+:root[data-kontrast="kontrast"] .rad-teil { border-color: var(--rand); }
+/* Das Rad nur, wenn genug Platz ist. Das prüft textartRad() in app.js. */
+.als-rad .rad { position: relative; width: 26em; height: 24.5em; margin: 0 auto; display: block; }
+.als-rad .rad::before { content: ""; position: absolute; left: 50%; top: 14.5em; width: 20em; height: 20em; translate: -50% -50%; border: .15em dashed var(--linie); border-radius: 50%; }
+.als-rad .rad-teil { position: absolute; width: 8.4em; height: 8.4em; border-radius: 50%; flex-direction: column; justify-content: center; text-align: center; gap: .3rem; padding: .6em; line-height: 1.2; translate: -50% -50%; box-shadow: var(--schatten); }
+.als-rad .rad-teil .icon { width: 1.8rem; height: 1.8rem; }
+.als-rad .rad-auto { left: 50%; top: 14.5em; width: 9.2em; height: 9.2em; border-width: .18em; }
+.als-rad .rad-alltag { left: 50%; top: 4.5em; }
+.als-rad .rad-geschichte { left: calc(50% - 8.66em); top: 19.5em; }
+.als-rad .rad-gedicht { left: calc(50% + 8.66em); top: 19.5em; }
+
+/* Zeile mit den kostenlosen Übersetzungen */
+.frei-zeile { display: flex; align-items: center; gap: .45rem; color: var(--leise); margin: .4rem 0; }
+.frei-zeile .icon { width: 1.1rem; height: 1.1rem; color: var(--akzent); flex: none; }
+.frei-zeile[hidden] { display: none; }

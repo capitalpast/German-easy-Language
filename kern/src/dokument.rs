@@ -46,11 +46,28 @@ fn saeubern(roh: &str) -> String {
     text
 }
 
+/// Liest den Text einer PDF Seite für Seite. Eine kaputte Seite stoppt nicht die ganze Datei:
+/// Scheitert der genaue Leser auf einer Seite, versucht es ein einfacher Leser. Gelingt auch das nicht, fehlt nur diese Seite.
+/// PDFs mit Kopier-Schutz ohne Passwort (z. B. aus Scan-Programmen) werden vorher entschlüsselt.
 fn pdf(daten: &[u8]) -> Result<String> {
-    let daten = daten.to_vec();
-    std::panic::catch_unwind(move || pdf_extract::extract_text_from_mem(&daten))
-        .map_err(|_| anyhow!("Diese PDF-Datei kann die App nicht lesen."))?
-        .map_err(|_| anyhow!("Diese PDF-Datei kann die App nicht lesen."))
+    use pdf_extract::{Document, PlainTextOutput};
+    use std::panic::{catch_unwind, AssertUnwindSafe};
+    let mut doc = Document::load_mem(daten).map_err(|_| anyhow!("Diese PDF-Datei ist beschädigt. Die App kann sie nicht öffnen."))?;
+    if doc.is_encrypted() && doc.decrypt("").is_err() {
+        bail!("Diese PDF-Datei ist mit einem Passwort geschützt. Die App kann sie nicht öffnen.")
+    }
+    let seiten: Vec<u32> = doc.get_pages().keys().copied().collect();
+    let mut text = String::new();
+    for nr in seiten {
+        let genau = catch_unwind(AssertUnwindSafe(|| {
+            let mut s = String::new();
+            pdf_extract::output_doc_page(&doc, &mut PlainTextOutput::new(&mut s), nr).ok().map(|_| s)
+        })).ok().flatten();
+        let seite = genau.or_else(|| catch_unwind(AssertUnwindSafe(|| doc.extract_text(&[nr]).ok())).ok().flatten()).unwrap_or_default();
+        text.push_str(&seite);
+        text.push('\n');
+    }
+    Ok(text)
 }
 
 fn aus_zip(daten: &[u8], datei: &str) -> Result<String> {

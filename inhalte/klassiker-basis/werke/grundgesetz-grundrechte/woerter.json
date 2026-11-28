@@ -1,0 +1,15 @@
+[
+  {"wort": "Würde", "erklaerung": "Würde bedeutet:\nJeder Mensch ist wertvoll.\nJeder Mensch verdient Respekt.", "symbol": "herz"},
+  {"wort": "unantastbar", "erklaerung": "Unantastbar bedeutet:\nNiemand darf es verletzen.\nNiemand darf es weg·nehmen.", "symbol": "schild"},
+  {"wort": "Grundrechte", "erklaerung": "Grund·rechte sind die wichtigsten Rechte von einem Menschen.\nSie stehen im Grund·gesetz.\nDer Staat muss sich daran halten.", "symbol": "buch"},
+  {"wort": "Gesetzgebung", "erklaerung": "Gesetz·gebung bedeutet:\nGesetze machen.\nDas machen die Politiker im Parlament.", "symbol": "amt"},
+  {"wort": "Rechtsprechung", "erklaerung": "Recht·sprechung ist die Arbeit von Gerichten.\nRichter entscheiden:\nWas ist richtig nach dem Gesetz?", "symbol": "waage"},
+  {"wort": "Gewissen", "erklaerung": "Gewissen ist ein Gefühl in einem Menschen.\nDer Mensch spürt:\nDas ist richtig.\nDas ist falsch.", "symbol": "herz"},
+  {"wort": "Zensur", "erklaerung": "Zensur bedeutet:\nDer Staat kontrolliert Zeitungen, Bücher oder Filme.\nDer Staat verbietet, was ihm nicht gefällt.", "symbol": "verbot"},
+  {"wort": "Freizügigkeit", "erklaerung": "Freizügigkeit bedeutet:\nMan darf wohnen, wo man will.\nUnd man darf überall hin·reisen.", "symbol": "weg"},
+  {"wort": "Fernmeldegeheimnis", "erklaerung": "Fernmelde·geheimnis bedeutet:\nTelefon·gespräche und Nachrichten sind geheim.\nNiemand darf sie heimlich mit·hören oder lesen.", "symbol": "telefon"},
+  {"wort": "Enteignung", "erklaerung": "Enteignung bedeutet:\nDer Staat nimmt einem Menschen etwas weg.\nZum Beispiel ein Grund·stück.\nDer Mensch bekommt dafür Geld.", "symbol": "haus"},
+  {"wort": "Asylrecht", "erklaerung": "Asyl bedeutet Schutz.\nManche Menschen werden in ihrem Land verfolgt.\nSie können in Deutschland Schutz bekommen.", "symbol": "schild"},
+  {"wort": "Bundesverfassungsgericht", "erklaerung": "Das Bundes·verfassungs·gericht ist das höchste Gericht in Deutschland.\nEs passt auf das Grund·gesetz auf.\nEs ist in der Stadt Karlsruhe.", "symbol": "waage"},
+  {"wort": "Rechtsweg", "erklaerung": "Rechts·weg bedeutet:\nMan darf vor Gericht gehen.\nEin Gericht prüft dann:\nWer hat recht?", "symbol": "waage"}
+]
