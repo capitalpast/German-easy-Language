@@ -48,7 +48,7 @@ jobs:
         if: steps.da.outputs.ja == '0'
         run: |
           tag="modell-${{ steps.m.outputs.id }}"
-          gh release view "$tag" >/dev/null 2>&1 || gh release create "$tag" --target "${{ github.sha }}" --title "Sprach-Modell ${{ steps.m.outputs.name }} (in Teilen)" --notes "$(cat <<'TXT'
+          gh release view "$tag" >/dev/null 2>&1 || gh release create "$tag" --latest=false --target "${{ github.sha }}" --title "Sprach-Modell ${{ steps.m.outputs.name }} (in Teilen)" --notes "$(cat <<'TXT'
           Das Sprach-Modell für das Übersetzen in Leichte Sprache.
 
           So geht es:

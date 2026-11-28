@@ -43,8 +43,10 @@
 }
 * { box-sizing: border-box; }
 html { font-size: 112.5%; }
-body { margin: 0; background: var(--bg); color: var(--text); font-family: "Segoe UI", Verdana, "Helvetica Neue", Arial, sans-serif; font-size: 1rem; line-height: var(--zeile); text-align: left; }
-h1, h2, h3 { line-height: 1.25; margin: 1.4rem 0 .6rem; letter-spacing: -.01em; }
+/* Die Grund-Schrift ist fett (Wunsch aus dem Test): Sie ist so besser zu lesen. Hervorhebungen sind noch fetter. */
+body { margin: 0; background: var(--bg); color: var(--text); font-family: "Segoe UI", Verdana, "Helvetica Neue", Arial, sans-serif; font-size: 1rem; font-weight: 600; line-height: var(--zeile); text-align: left; }
+h1, h2, h3 { line-height: 1.25; margin: 1.4rem 0 .6rem; letter-spacing: -.01em; font-weight: 800; }
+strong, b { font-weight: 800; }
 h1 { font-size: 1.9rem; } h2 { font-size: 1.35rem; } h3 { font-size: 1.1rem; }
 p { margin: .5rem 0; max-width: 38rem; }
 a { color: var(--akzent); text-underline-offset: .2em; }
@@ -67,7 +69,7 @@ nav .knopf { border-color: transparent; background: transparent; color: var(--te
 nav .knopf:hover { background: var(--flaeche); }
 nav .knopf[aria-current="page"] { background: var(--akzent); color: var(--akzent-text); }
 main { padding: .5rem 1.2rem 4rem; max-width: 72rem; margin: 0 auto; }
-main:focus { outline: none; }
+main:focus, h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus, h3[tabindex="-1"]:focus { outline: none; }
 
 /* ---------- Knöpfe und Felder ---------- */
 button, .knopf, select, input, textarea { font: inherit; color: inherit; }
@@ -79,7 +81,7 @@ button.haupt, .knopf.haupt, .knopf[aria-current="page"] { background: var(--akze
 button.haupt:hover, .knopf.haupt:hover { filter: brightness(1.12); background: var(--akzent); }
 button[aria-pressed="true"] { background: var(--akzent); color: var(--akzent-text); }
 button:disabled { opacity: .55; cursor: not-allowed; }
-button.klein { min-height: 2.4rem; padding: .25rem .9rem; font-weight: normal; }
+button.klein { min-height: 2.4rem; padding: .25rem .9rem; font-weight: 600; }
 button.gross, .knopf.gross { min-height: 3.6rem; padding: .7rem 2.2rem; font-size: 1.2rem; }
 .zurueck { border-color: transparent; background: var(--karte); box-shadow: var(--schatten); color: var(--text); margin-top: 1rem; }
 :root[data-kontrast="kontrast"] .zurueck { border-color: var(--rand); }
@@ -89,7 +91,7 @@ label { font-weight: bold; display: block; margin-top: .8rem; }
 fieldset { border: .1rem solid var(--linie); border-radius: var(--rund); margin: 1rem 0; padding: .6rem 1.2rem 1rem; background: var(--karte); }
 :root[data-kontrast="kontrast"] fieldset { border-color: var(--rand); }
 legend { font-weight: bold; padding: 0 .4rem; }
-.wahl { display: flex; align-items: center; gap: .7rem; font-weight: normal; margin: .5rem 0; min-height: 2.4rem; }
+.wahl { display: flex; align-items: center; gap: .7rem; font-weight: 600; margin: .5rem 0; min-height: 2.4rem; }
 .wahl input { width: 1.4rem; height: 1.4rem; flex: none; accent-color: var(--akzent); }
 .reihe { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin: .8rem 0; }
 .feld { display: flex; flex-wrap: wrap; gap: .6rem; align-items: end; }
@@ -158,7 +160,9 @@ summary { cursor: pointer; min-height: 2.4rem; display: flex; align-items: cente
 .werk-karte .karte-kopf { display: flex; flex-wrap: wrap; gap: .9rem; align-items: flex-start; }
 .werk-karte .karte-kopf > div { min-width: 0; flex: 1 1 8rem; hyphens: auto; }
 .werk-karte .blase { width: 3rem; height: 3rem; border-radius: 1rem; background: var(--gold-sanft); color: var(--gold-text); display: grid; place-items: center; flex: none; }
-.werk-karte h2 { margin: .1rem 0 0; font-size: 1.25rem; }
+.werk-karte h2 { margin: .1rem 0 0; font-size: 1.3rem; }
+.werk-karte .autor { font-size: 1.15rem; font-weight: 700; color: var(--text); margin-top: .2rem; }
+.werk-karte .knopf { margin-top: .6rem; font-size: 1.1rem; min-height: 3.2rem; }
 .werk-karte p { margin: 0; }
 .werk-karte .pillen { display: flex; flex-wrap: wrap; gap: .4rem; margin: .3rem 0; }
 .werk-karte .knopf { margin-top: auto; align-self: stretch; }
@@ -220,3 +224,25 @@ button, .knopf { white-space: normal; }
 .ergebnis h3 { margin-top: 0; }
 .ergebnis-text { font-size: 1.1rem; }
 .motto { font-size: 1.45rem; font-weight: bold; color: var(--akzent); margin: -.2rem 0 .8rem; }
+
+/* Erklärungen zum Werk: größer und mit mehr Platz zwischen den Zeilen */
+.erklaerung { font-size: 1.2rem; line-height: calc(var(--zeile) + .3); max-width: 44rem; }
+.erklaerung .satz { margin-bottom: .3rem; }
+.erklaerung p { margin: 0 0 1rem; }
+
+/* Seite „Eigener Text“: groß und in der Mitte */
+.mitte { text-align: center; max-width: 44rem; margin: 2rem auto 0; display: flex; flex-direction: column; align-items: center; }
+.mitte h1 { font-size: 2.6rem; margin: .6rem 0 .4rem; }
+.mitte > p { font-size: 1.15rem; margin-left: auto; margin-right: auto; }
+.mitte .treffer { width: 100%; text-align: left; }
+.gross-symbol { width: 4.5rem; height: 4.5rem; border-radius: 1.4rem; background: var(--gold-sanft); color: var(--gold-text); display: grid; place-items: center; }
+.gross-symbol .icon { width: 2.4rem; height: 2.4rem; }
+
+/* Text-Pakete und Updates: drei Karten */
+.karten-reihe { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(19rem, 100%), 1fr)); gap: 1rem; align-items: start; }
+.karten-reihe .kasten { margin: 0; }
+.karten-reihe h3 { margin-top: 0; font-size: 1.2rem; }
+.paket-liste { list-style: none; padding: 0; margin: 0; }
+.paket-liste li { display: flex; gap: .8rem; align-items: center; padding: .5rem 0; border-bottom: .1rem solid var(--linie); }
+.paket-liste li:last-child { border-bottom: 0; }
+.paket-liste .blase { width: 2.6rem; height: 2.6rem; border-radius: .9rem; background: var(--gold-sanft); color: var(--gold-text); display: grid; place-items: center; flex: none; }

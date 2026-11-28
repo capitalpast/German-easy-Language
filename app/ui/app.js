@@ -303,18 +303,17 @@ function schnellUebersetzen() {
   });
   async function dateiLesen(datei) {
     meldung.replaceChildren();
-    const istPdf = datei.type === 'application/pdf' || /\.pdf$/i.test(datei.name);
-    if (!istPdf && !(datei.type.startsWith('text/') || /\.(txt|md|text)$/i.test(datei.name))) { meldung.replaceChildren(h('div', { class: 'kasten warnung' }, h('p', {}, t('start.ue.datei')))); return; }
-    if (!istPdf) { feld.value = await datei.text(); feld.focus(); return; }
+    // Text, PDF, Word und OpenDocument liest der Kern. Er erkennt auch Text im alten Windows-Zeichensatz.
+    if (datei.size > 50e6) { meldung.replaceChildren(h('div', { class: 'kasten warnung' }, h('p', {}, t('start.ue.gross')))); return; }
     meldung.replaceChildren(h('p', {}, t('start.ue.pdf')));
     try {
       const bytes = new Uint8Array(await datei.arrayBuffer());
       let bin = ''; for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-      feld.value = (await api('pdf_text', { base64: btoa(bin) })).text;
+      feld.value = (await api('datei_text', { name: datei.name, base64: btoa(bin) })).text;
       meldung.replaceChildren(); feld.focus();
     } catch (err) { meldung.replaceChildren(h('div', { class: 'kasten warnung', role: 'alert' }, h('p', {}, String(err.message || err)))); }
   }
-  const dateiFeld = h('input', { type: 'file', id: 's-datei', hidden: true, tabindex: '-1', accept: '.txt,.md,.pdf,text/plain,application/pdf', onchange: async (e) => { if (e.target.files[0]) await dateiLesen(e.target.files[0]); e.target.value = ''; } });
+  const dateiFeld = h('input', { type: 'file', id: 's-datei', hidden: true, tabindex: '-1', accept: '.txt,.md,.pdf,.docx,.odt,text/plain,application/pdf', onchange: async (e) => { if (e.target.files[0]) await dateiLesen(e.target.files[0]); e.target.value = ''; } });
   const dateiKnopf = h('button', { type: 'button', class: 'klein', onclick: () => dateiFeld.click() }, icon('ordner'), t('start.ue.waehlen'));
   const art = h('div', { class: 'reihe', role: 'group', 'aria-label': t('eigen.feld.art') },
     ['prosa', 'gedicht'].map((k) => h('button', { type: 'button', class: 'klein', 'aria-pressed': String(k === textsorte), onclick: (e) => {
@@ -411,9 +410,7 @@ async function seiteBibliothek() {
         h('div', { class: 'sortieren' }, h('label', { for: 'sortierung' }, t('bib.sortieren')), sort)),
       h('ul', { class: 'werk-liste' }, auswahl.map((w) => h('li', {}, h('article', { class: 'werk-karte' },
         h('div', { class: 'karte-kopf' }, h('span', { class: 'blase' }, icon(symbolVon(w.gattung))),
-          h('div', {}, h('h2', {}, zeige(w.titel)), h('p', { class: 'leise' }, `${w.autor_name}, ${w.jahr}`))),
-        h('p', { class: 'pillen' }, h('span', { class: 'pille' }, w.gattung + (w.auszug ? ` (${t('bib.auszug')})` : '')), h('span', { class: 'pille' }, t('bib.stufe.' + w.schwierigkeit))),
-        h('p', {}, schild(w.status)),
+          h('div', {}, h('h2', {}, zeige(w.titel)), h('p', { class: 'autor' }, `${w.autor_name}, ${w.jahr}`))),
         h('a', { class: 'knopf haupt', href: '#/werk/' + w.id, 'aria-label': `${t('bib.lesen')}: ${trennung(w.titel, 'bindestrich')}` }, t('bib.lesen'), icon('pfeil_rechts')))))));
   }
   async function zeichne() {
@@ -459,13 +456,13 @@ async function seiteWerk(id, abschnitt) {
     ({ text: reiterText, inhalt: reiterInhalt, besonders: reiterBesonders, woerter: reiterWoerter, quelle: reiterQuelle })[k]();
   }
   const beigabe = (art, titel) => {
-    const kasten = h('div', {}, absaetze(w.beigaben[art] || ''));
+    const kasten = h('div', { class: 'erklaerung' }, absaetze(w.beigaben[art] || ''));
     return [h('h2', {}, t(titel)), h('div', { class: 'reihe' }, vorleseKnopf(t('werk.vorlesen'), () => [...kasten.querySelectorAll('.satz')])), kasten];
   };
-  function reiterInhalt() { bereich.replaceChildren(...beigabe('inhaltsangabe', 'werk.inhaltsangabe'), statusKasten(w.status)); }
+  function reiterInhalt() { bereich.replaceChildren(...beigabe('inhaltsangabe', 'werk.inhaltsangabe')); }
   function reiterBesonders() {
     bereich.replaceChildren(...beigabe('besonderheiten', 'werk.besonderheiten'), ...beigabe('hintergrund', 'werk.hintergrund'),
-      h('h2', {}, t('werk.autor')), h('p', {}, h('strong', {}, `${w.autor_name} (${w.autor_geboren}–${w.autor_gestorben})`)), ...absaetze(w.autor_leicht || ''), statusKasten(w.status));
+      h('h2', {}, t('werk.autor')), h('p', {}, h('strong', {}, `${w.autor_name} (${w.autor_geboren}–${w.autor_gestorben})`)), h('div', { class: 'erklaerung' }, absaetze(w.autor_leicht || '')));
   }
   function reiterWoerter() {
     bereich.replaceChildren(h('h2', {}, t('werk.woerter')), h('p', {}, t('werk.woerter.einleitung')),
@@ -515,7 +512,7 @@ async function seiteWerk(id, abschnitt) {
         h('button', { type: 'button', onclick: () => p.replaceWith(paarElement(a)) }, t('allg.abbrechen'))));
       feld.focus();
     }
-    bereich.replaceChildren(h('h2', { class: 'unsichtbar' }, t('werk.text')), statusKasten(w.status), w.auszug ? h('p', {}, w.auszug_hinweis || t('werk.auszug')) : null,
+    bereich.replaceChildren(h('h2', { class: 'unsichtbar' }, t('werk.text')), w.auszug ? h('p', {}, w.auszug_hinweis || t('werk.auszug')) : null,
       h('div', { class: 'leiste' }, h('div', { class: 'reihe' },
         vorleseKnopf(t('werk.vorlesen'), () => abGewaehlt().flatMap((p) => [...p.querySelectorAll('.leicht .satz')])),
         vorleseKnopf(t('werk.vorlesen.original'), () => abGewaehlt().flatMap((p) => [...p.querySelectorAll('.original .satz')]))), wahl),
@@ -531,11 +528,13 @@ async function seiteWerk(id, abschnitt) {
 // ---------- Seite: Eigener Text ----------
 async function seiteEigenListe() {
   const m = main();
-  m.replaceChildren(h('h1', {}, t('eigen.titel')), h('p', {}, t('eigen.einleitung')),
-    h('p', {}, h('a', { class: 'knopf haupt', href: '#/eigen/neu' }, t('eigen.neu'))), h('h2', {}, t('eigen.liste')));
-  await versuche(m, async () => {
+  const mitte = h('div', { class: 'mitte' });
+  m.replaceChildren(mitte);
+  mitte.append(h('span', { class: 'gross-symbol' }, icon('stift')), h('h1', {}, t('eigen.titel')), h('p', {}, t('eigen.einleitung')),
+    h('p', {}, h('a', { class: 'knopf haupt gross', href: '#/eigen/neu' }, icon('stift'), t('eigen.neu'))), h('h2', {}, t('eigen.liste')));
+  await versuche(mitte, async () => {
     const liste = await api('eigene_liste');
-    m.append(liste.length ? h('ul', { class: 'treffer' }, liste.map((x) => h('li', {}, h('a', { href: '#/eigen/' + x.id }, x.titel), ' ', schild(x.status)))) : h('p', {}, t('eigen.liste.leer')));
+    mitte.append(liste.length ? h('ul', { class: 'treffer' }, liste.map((x) => h('li', {}, h('a', { href: '#/eigen/' + x.id }, x.titel), ' ', schild(x.status)))) : h('p', {}, t('eigen.liste.leer')));
   });
 }
 
@@ -693,7 +692,9 @@ async function seiteEinstellungen(sprung) {
     });
   }
   function zeigePakete() {
-    paketOrt.replaceChildren(h('p', {}, t('ein.pakete.da')), h('ul', {}, START.update.pakete.map((p) => h('li', {}, t('ein.pakete.zeile', p)))));
+    paketOrt.replaceChildren(h('ul', { class: 'paket-liste' }, START.update.pakete.map((p) => h('li', {},
+      h('span', { class: 'blase' }, icon(p.typ === 'modell' ? 'zahnrad' : 'buch')),
+      h('span', {}, h('strong', {}, t('ein.pakete.typ.' + (p.typ === 'modell' ? 'modell' : 'inhalt'))), h('br'), h('span', { class: 'leise' }, t('ein.pakete.zeile', p)))))));
   }
   async function nachInstallation(r) {
     START.update = r.stand; START.hat_inhalt = true;
@@ -702,7 +703,7 @@ async function seiteEinstellungen(sprung) {
     zeigePakete(); meldungen(); zeigeModelle();
     if (START.update.konflikte.length) konflikteKlaeren();
   }
-  const dateiFeld = h('input', { type: 'file', id: 'paket-datei', accept: '.lspaket,.zip', onchange: async (e) => {
+  const dateiFeld = h('input', { type: 'file', id: 'paket-datei', hidden: true, tabindex: '-1', accept: '.lspaket,.zip', onchange: async (e) => {
     const datei = e.target.files[0];
     if (!datei) return;
     paketMeldung.replaceChildren();
@@ -730,15 +731,22 @@ async function seiteEinstellungen(sprung) {
     h('fieldset', {}, h('legend', {}, t('ein.farben')), ['hell', 'dunkel', 'kontrast'].map((k) => radio('kontrast', k, t('ein.farben.' + k), EIN.kontrast, (w) => einstellen({ kontrast: w })))),
     h('fieldset', {}, h('legend', {}, t('ein.trennung')), ['bindestrich', 'mediopunkt'].map((k) => radio('trennung', k, t('ein.trennung.' + k), EIN.trennung, (w) => einstellen({ trennung: w })))),
     h('fieldset', {}, h('legend', {}, t('ein.tempo')), [0.7, 1, 1.3].map((k) => radio('tempo', k, t('ein.tempo.' + k), EIN.tempo, (w) => einstellen({ tempo: w })))),
-    h('h2', { id: 'pakete' }, t('ein.pakete')), h('p', {}, t('ein.pakete.hilfe')), paketOrt,
-    h('label', { for: 'paket-datei' }, t('ein.pakete.datei')), dateiFeld,
-    h('div', { class: 'reihe' }, h('button', { type: 'button', id: 'update-suchen', onclick: imInternetSuchen }, t('ein.pakete.internet'))),
-    h('p', { class: 'leise' }, t('ein.pakete.internet.hinweis')), paketMeldung,
+    h('h2', { id: 'pakete', tabindex: '-1' }, t('ein.pakete')), h('p', {}, t('ein.pakete.hilfe')),
+    h('div', { class: 'karten-reihe' },
+      h('section', { class: 'kasten', 'aria-labelledby': 'pakete-da' }, h('h3', { id: 'pakete-da' }, t('ein.pakete.da')), paketOrt),
+      h('section', { class: 'kasten', 'aria-labelledby': 'pakete-upd' }, h('h3', { id: 'pakete-upd' }, t('ein.pakete.updates')),
+        h('p', {}, t('ein.pakete.internet.hinweis')),
+        h('div', { class: 'reihe' }, h('button', { type: 'button', class: 'haupt', id: 'update-suchen', onclick: imInternetSuchen }, icon('lupe'), t('ein.pakete.internet'))),
+        h('label', { class: 'wahl' }, h('input', { type: 'checkbox', id: 'auto-update', checked: !!EIN.auto_update, onchange: (e) => einstellen({ auto_update: e.target.checked }) }), t('ein.pakete.auto')),
+        paketMeldung),
+      h('section', { class: 'kasten', 'aria-labelledby': 'pakete-datei' }, h('h3', { id: 'pakete-datei' }, t('ein.pakete.datei')),
+        h('p', {}, t('ein.pakete.datei.hilfe')),
+        h('div', { class: 'reihe' }, h('button', { type: 'button', onclick: () => dateiFeld.click() }, icon('ordner'), t('ein.pakete.datei.feld')), dateiFeld))),
     h('h2', { id: 'modell', tabindex: '-1' }, t('ein.modell')), h('p', {}, t('ein.modell.hilfe')), modellOrt,
     h('h2', {}, t('ein.daten')), h('p', {}, t('ein.daten.text')), h('p', { class: 'leise' }, 'Version ' + START.app_version));
   zeigePakete();
   await zeigeModelle();
-  if (sprung === 'modell') { $('#modell').scrollIntoView(); $('#modell').focus(); }
+  if (sprung === 'modell' || sprung === 'pakete') { $('#' + sprung).scrollIntoView(); $('#' + sprung).focus(); }
 }
 
 // ---------- Seite: Hilfe ----------
@@ -787,5 +795,12 @@ async function start() {
   await route();
   await ersteWarnung();
   if (START.update.konflikte.length) konflikteKlaeren();
+  if (EIN.auto_update) {
+    api('update_suchen').then((neu) => {
+      if (!neu.length) return;
+      $('#meldungen').append(h('div', { class: 'kasten gut', role: 'status', style: 'margin: 1rem' }, h('p', {}, h('strong', {}, t('upd.neu', { n: neu.length }))),
+        h('a', { class: 'knopf haupt', href: '#/einstellungen/pakete' }, t('upd.neu.zeigen'))));
+    }).catch(() => {}); // ohne Internet: still bleiben
+  }
 }
 start();

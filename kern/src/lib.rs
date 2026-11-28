@@ -1,4 +1,5 @@
 //! Kern der App. Die Oberfläche spricht nur über `api::Kern::aufruf` mit diesem Code.
+pub mod dokument;
 pub mod api;
 pub mod inhalt;
 pub mod modell;

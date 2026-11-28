@@ -10,7 +10,7 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 
-pub const UPDATE_QUELLE: &str = "https://github.com/capitalpast/German-easy-Language/releases/latest/download/index.json";
+pub const UPDATE_QUELLE: &str = "https://github.com/capitalpast/German-easy-Language/releases/download/pakete/index.json";
 
 struct Lauf { stand: Arc<Mutex<modell::Auftrag>>, abbruch: Arc<AtomicBool> }
 
@@ -216,7 +216,8 @@ impl Kern {
 
     /// Liest das Verzeichnis der Update-Quelle: `{"pakete":[{"name","version","typ","url","beschreibung"}]}`.
     fn update_suchen(&self) -> Result<Vec<Value>> {
-        let quelle = self.einstellungen()?["update_quelle"].as_str().unwrap_or(UPDATE_QUELLE).to_string();
+        let mut quelle = self.einstellungen()?["update_quelle"].as_str().unwrap_or(UPDATE_QUELLE).to_string();
+        if quelle.contains("/releases/latest/download/") { quelle = UPDATE_QUELLE.to_string() } // alte Adresse aus Version 0.1.0
         let verzeichnis: Value = ureq::get(&quelle).timeout(std::time::Duration::from_secs(20)).call()
             .map_err(|e| anyhow!("Die Update-Quelle ist nicht erreichbar. Sind Sie mit dem Internet verbunden? ({e})"))?.into_json()?;
         let da = self.speicher.pakete(self.speicher.aktuell()?.aktiv)?;
@@ -328,9 +329,9 @@ impl Kern {
                 let _ = std::fs::remove_file(&tmp);
                 r?
             }
-            "pdf_text" => {
+            "datei_text" | "pdf_text" => {
                 let daten = base64::engine::general_purpose::STANDARD.decode(s(a, "base64")?).context("Die Datei ist beschädigt.")?;
-                json!({"text": pdf_text(&daten)?})
+                json!({"text": crate::dokument::text_aus_datei(a["name"].as_str().unwrap_or("datei.pdf"), &daten)?})
             }
             "update_stand" => self.update_stand()?,
             "update_bestaetigen" => { self.speicher.bestaetigen()?; self.update_stand()? }
@@ -343,24 +344,4 @@ impl Kern {
             _ => bail!("Unbekannter Aufruf: {name}"),
         })
     }
-}
-
-/// Holt den Text aus einer PDF-Datei. Gescannte PDFs (nur Bilder) haben keinen Text: Dann kommt eine verständliche Fehlermeldung.
-pub fn pdf_text(daten: &[u8]) -> Result<String> {
-    let roh = std::panic::catch_unwind(|| pdf_extract::extract_text_from_mem(daten))
-        .map_err(|_| anyhow!("Diese PDF-Datei kann die App nicht lesen."))?
-        .map_err(|_| anyhow!("Diese PDF-Datei kann die App nicht lesen."))?;
-    // Zeilen säubern, Absätze behalten: höchstens 1 Leerzeile hintereinander.
-    let mut text = String::new();
-    let mut leer = 0;
-    for zeile in roh.lines().map(str::trim) {
-        if zeile.is_empty() { leer += 1; continue }
-        if !text.is_empty() { text.push_str(if leer > 0 { "\n\n" } else { "\n" }) }
-        text.push_str(zeile);
-        leer = 0;
-    }
-    if text.chars().filter(|c| c.is_alphabetic()).count() < 3 {
-        bail!("In dieser PDF-Datei ist kein Text. Vielleicht ist die Datei ein Scan. Ein Scan ist ein Foto von Papier. Scans kann die App noch nicht lesen.")
-    }
-    Ok(text)
 }
