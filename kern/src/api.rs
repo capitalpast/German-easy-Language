@@ -274,6 +274,10 @@ impl Kern {
                 let _ = std::fs::remove_file(&tmp);
                 r?
             }
+            "pdf_text" => {
+                let daten = base64::engine::general_purpose::STANDARD.decode(s(a, "base64")?).context("Die Datei ist beschädigt.")?;
+                json!({"text": pdf_text(&daten)?})
+            }
             "update_stand" => self.update_stand()?,
             "update_bestaetigen" => { self.speicher.bestaetigen()?; self.update_stand()? }
             "update_zurueck" => { self.speicher.zuruecknehmen()?; self.update_stand()? }
@@ -285,4 +289,24 @@ impl Kern {
             _ => bail!("Unbekannter Aufruf: {name}"),
         })
     }
+}
+
+/// Holt den Text aus einer PDF-Datei. Gescannte PDFs (nur Bilder) haben keinen Text: Dann kommt eine verständliche Fehlermeldung.
+pub fn pdf_text(daten: &[u8]) -> Result<String> {
+    let roh = std::panic::catch_unwind(|| pdf_extract::extract_text_from_mem(daten))
+        .map_err(|_| anyhow!("Diese PDF-Datei kann die App nicht lesen."))?
+        .map_err(|_| anyhow!("Diese PDF-Datei kann die App nicht lesen."))?;
+    // Zeilen säubern, Absätze behalten: höchstens 1 Leerzeile hintereinander.
+    let mut text = String::new();
+    let mut leer = 0;
+    for zeile in roh.lines().map(str::trim) {
+        if zeile.is_empty() { leer += 1; continue }
+        if !text.is_empty() { text.push_str(if leer > 0 { "\n\n" } else { "\n" }) }
+        text.push_str(zeile);
+        leer = 0;
+    }
+    if text.chars().filter(|c| c.is_alphabetic()).count() < 3 {
+        bail!("In dieser PDF-Datei ist kein Text. Vielleicht ist die Datei ein Scan. Ein Scan ist ein Foto von Papier. Scans kann die App noch nicht lesen.")
+    }
+    Ok(text)
 }

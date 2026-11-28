@@ -53,6 +53,7 @@ const SYMBOLE = {
   pfeil_rechts: 'M5 12h14M13 6l6 6-6 6',
   wlan_aus: 'M2 2l20 20M8.5 16.5a5 5 0 0 1 7 0M5 13a10 10 0 0 1 5.2-2.8M19 13a10 10 0 0 0-2-1.5M12 20h.01',
   lautsprecher: 'M4 9h4l5-4v14l-5-4H4zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12',
+  ordner: 'M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v9.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z',
   herz: 'M12 20s-8-4.8-8-10.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8 2.5C20 15.2 12 20 12 20z',
 };
 function icon(name) {
@@ -62,7 +63,7 @@ function icon(name) {
   const p = document.createElementNS(ns, 'path'); p.setAttribute('d', SYMBOLE[name]); svg.append(p);
   return svg;
 }
-// Arten von Texten für die Kacheln in der Bücherei. Jede Gattung gehört zu einer Art.
+// Arten von Texten für die Kacheln in der Bibliothek. Jede Gattung gehört zu einer Art.
 const ARTEN = [['alle', 'alle', null], ['gedicht', 'feder', ['Gedicht', 'Ode', 'Hymne', 'Lied']], ['ballade', 'rolle', ['Ballade']], ['drama', 'maske', ['Drama', 'Tragödie', 'Komödie', 'Schauspiel']]];
 const artVon = (gattung) => (ARTEN.find(([, , g]) => g?.includes(gattung)) || ARTEN[1])[0];
 const symbolVon = (gattung) => ARTEN.find(([k]) => k === artVon(gattung))[1];
@@ -224,6 +225,7 @@ function seiteStart() {
       h('figcaption', {}, t('start.bild.name'))),
     h('div', { class: 'start-text' },
       h('h1', {}, t('start.titel')),
+      h('p', { class: 'motto' }, t('app.motto')),
       h('p', {}, t('start.text')),
       h('ul', { class: 'vorteile' }, [['wlan_aus', 'start.punkt.1'], ['lautsprecher', 'start.punkt.2'], ['herz', 'start.punkt.3']].map(([s, k]) =>
         h('li', {}, h('span', { class: 'punkt' }, icon(s)), t(k)))),
@@ -249,10 +251,23 @@ function schnellUebersetzen() {
     e.preventDefault();
     meldung.replaceChildren();
     if (!datei) { const text = e.dataTransfer?.getData('text/plain'); if (text) feld.value = text; feld.focus(); return; }
-    if (!(datei.type.startsWith('text/') || /\.(txt|md|text)$/i.test(datei.name))) { meldung.replaceChildren(h('div', { class: 'kasten warnung' }, h('p', {}, t('start.ue.datei')))); return; }
-    feld.value = await datei.text();
-    feld.focus();
+    await dateiLesen(datei);
   });
+  async function dateiLesen(datei) {
+    meldung.replaceChildren();
+    const istPdf = datei.type === 'application/pdf' || /\.pdf$/i.test(datei.name);
+    if (!istPdf && !(datei.type.startsWith('text/') || /\.(txt|md|text)$/i.test(datei.name))) { meldung.replaceChildren(h('div', { class: 'kasten warnung' }, h('p', {}, t('start.ue.datei')))); return; }
+    if (!istPdf) { feld.value = await datei.text(); feld.focus(); return; }
+    meldung.replaceChildren(h('p', {}, t('start.ue.pdf')));
+    try {
+      const bytes = new Uint8Array(await datei.arrayBuffer());
+      let bin = ''; for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+      feld.value = (await api('pdf_text', { base64: btoa(bin) })).text;
+      meldung.replaceChildren(); feld.focus();
+    } catch (err) { meldung.replaceChildren(h('div', { class: 'kasten warnung', role: 'alert' }, h('p', {}, String(err.message || err)))); }
+  }
+  const dateiFeld = h('input', { type: 'file', id: 's-datei', hidden: true, tabindex: '-1', accept: '.txt,.md,.pdf,text/plain,application/pdf', onchange: async (e) => { if (e.target.files[0]) await dateiLesen(e.target.files[0]); e.target.value = ''; } });
+  const dateiKnopf = h('button', { type: 'button', class: 'klein', onclick: () => dateiFeld.click() }, icon('ordner'), t('start.ue.waehlen'));
   const art = h('div', { class: 'reihe', role: 'group', 'aria-label': t('eigen.feld.art') },
     ['prosa', 'gedicht'].map((k) => h('button', { type: 'button', class: 'klein', 'aria-pressed': String(k === textsorte), onclick: (e) => {
       textsorte = k; art.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === e.currentTarget)));
@@ -300,12 +315,12 @@ function schnellUebersetzen() {
   return h('section', { class: 'kasten schnell', 'aria-labelledby': 's-titel' },
     h('h2', { id: 's-titel' }, icon('stift'), t('start.ue.titel')),
     h('p', {}, t('start.ue.hilfe')),
-    h('label', { for: 's-text' }, t('start.ue.feld')), ablage, art, meldung,
+    h('label', { for: 's-text' }, t('start.ue.feld')), ablage, h('div', { class: 'reihe' }, dateiKnopf, dateiFeld), meldung, art,
     h('div', { class: 'reihe' }, knopf), lauf, ergebnis,
     h('p', {}, h('a', { href: '#/eigen/neu' }, t('start.ue.mehr'))));
 }
 
-// ---------- Seite: Bücherei ----------
+// ---------- Seite: Bibliothek ----------
 async function seiteBibliothek() {
   const m = main();
   const sortierung = sessionStorage.getItem('sortierung') || 'titel';

@@ -127,7 +127,7 @@ summary { cursor: pointer; min-height: 2.4rem; display: flex; align-items: cente
 .vorteile .punkt .icon { width: 1.1rem; height: 1.1rem; }
 .start-knoepfe { display: flex; flex-wrap: wrap; gap: .8rem; margin-top: 1.8rem; }
 
-/* ---------- Bücherei ---------- */
+/* ---------- Bibliothek ---------- */
 .gruss { font-size: 2rem; margin-top: 1.6rem; max-width: 30rem; }
 .suche { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin: 1.2rem 0; }
 .suche-feld { flex: 1 1 min(18rem, 100%); max-width: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; background: var(--karte); border: .15rem solid var(--rand); border-radius: 1.7rem; padding: .3rem .4rem .3rem 1.1rem; min-height: 3.4rem; box-shadow: var(--schatten); }
@@ -219,3 +219,4 @@ button, .knopf { white-space: normal; }
 .ergebnis { box-shadow: none; background: var(--bg); }
 .ergebnis h3 { margin-top: 0; }
 .ergebnis-text { font-size: 1.1rem; }
+.motto { font-size: 1.45rem; font-weight: bold; color: var(--akzent); margin: -.2rem 0 .8rem; }

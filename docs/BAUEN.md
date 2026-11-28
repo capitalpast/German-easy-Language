@@ -49,7 +49,7 @@ Für Windows legt der Ablauf `llama-server` aus den Releases von llama.cpp bei (
 
 ## Sprachmodell einrichten (nur für „Eigener Text“)
 
-Die Bücherei, das Vorlesen und die Updates brauchen kein Sprachmodell.
+Die Bibliothek, das Vorlesen und die Updates brauchen kein Sprachmodell.
 
 1. **llama-server besorgen.** Das Programm kommt aus dem Projekt llama.cpp (MIT-Lizenz): <https://github.com/ggml-org/llama.cpp/releases>.
    Die App sucht es in dieser Reihenfolge:

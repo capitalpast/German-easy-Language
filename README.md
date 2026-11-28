@@ -1,9 +1,9 @@
-# Klassiker in Leichter Sprache
+# Klassik. Direkt. – Klassik ohne Umweg
 
 Eine App, die klassische Texte von Goethe und Schiller in Leichter Sprache zugänglich macht.
 Sie läuft ohne Internet, ohne Konto und ohne Tracking. Eigene Texte verlassen das Gerät nie.
 
-**Stand: Prototyp (MVP), Version 0.1.0.** Getestet unter Linux. Für Windows und macOS entstehen Installationsdateien auf GitHub, sie sind dort aber noch nicht von Hand getestet.
+Klassische Texte in Leichter Sprache. **Stand: Prototyp (MVP), Version 0.1.0.** Getestet unter Linux. Für Windows und macOS entstehen Installationsdateien auf GitHub, sie sind dort aber noch nicht von Hand getestet.
 
 > **Wichtig:** Alle Übertragungen in diesem Repository sind KI-Entwürfe. Kein Mensch hat sie geprüft.
 > Nach den Regelwerken ist ein Text erst dann Leichte Sprache, wenn Menschen mit Lernschwierigkeiten ihn geprüft haben.
@@ -11,7 +11,7 @@ Sie läuft ohne Internet, ohne Konto und ohne Tracking. Eigene Texte verlassen d
 
 ## Was die App kann
 
-- **Bücherei** mit 8 Texten (Erlkönig, Zauberlehrling, Prometheus, Faust-Monolog, Bürgschaft, Glocke, An die Freude, Rütli-Schwur), Suche im Volltext, Sortierung.
+- **Bibliothek** mit 8 Texten (Erlkönig, Zauberlehrling, Prometheus, Faust-Monolog, Bürgschaft, Glocke, An die Freude, Rütli-Schwur), Suche im Volltext, Sortierung.
 - **Parallelansicht**: Original und Leichte Sprache nebeneinander, untereinander oder nur Leichte Sprache. Ein Klick hebt zusammengehörige Abschnitte hervor.
 - Zu jedem Text: Inhaltsangabe, „Was ist besonders?“, Hintergrund, Worterklärungen, Quelle und Lizenz.
 - **Vorlesen** mit den Stimmen des Betriebssystems, Satz für Satz mit Hervorhebung.
@@ -71,7 +71,7 @@ Siehe Abschnitt „Offene Punkte“ im [Testbericht](docs/TESTBERICHT.md). Die w
 
 ## Bilder
 
-![Bücherei](docs/bilder/buecherei.png)
+![Bibliothek](docs/bilder/buecherei.png)
 
 ![Parallelansicht: Original und Leichte Sprache](docs/bilder/parallelansicht.png)
 
