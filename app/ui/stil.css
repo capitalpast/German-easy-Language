@@ -181,9 +181,21 @@ mark { background: var(--marke); color: var(--marke-text); padding: 0 .15rem; bo
 .werk-kopf h1 { margin: 0 0 .2rem; }
 .werk-kopf > p { margin: 0 0 .4rem; color: var(--leise); }
 .werk-kopf .reihe { margin-bottom: 0; }
-.paar { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, max(19rem, 40%)), 1fr)); gap: .5rem 2rem; background: var(--karte); border: .1rem solid var(--linie); padding: 1rem 1.2rem; border-radius: var(--rund); margin: .9rem 0; cursor: pointer; }
+.paar { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: .6rem 1rem; background: var(--karte); border: .1rem solid var(--linie); padding: 1rem 1.2rem; border-radius: var(--rund); margin: .9rem 0; cursor: pointer; }
+.paar:hover { border-color: var(--akzent); }
+/* Original und Leichte Sprache als zwei Flächen, dazwischen die Brücke mit Nummer und Pfeil */
+.paar .original, .paar .leicht { min-width: 0; overflow-wrap: break-word; border-radius: var(--rund-klein); padding: .7rem .9rem; }
+.paar .original { background: var(--flaeche); }
+.paar .leicht { background: var(--akzent-sanft); }
+.bruecke { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .3rem; color: var(--akzent); }
+.bruecke .nr { min-width: 2.2rem; height: 2.2rem; padding: 0 .4rem; border-radius: 999rem; background: var(--akzent); color: var(--akzent-text); display: inline-grid; place-items: center; font-weight: bold; }
+.bruecke .icon { width: 1.6rem; height: 1.6rem; }
+.ansicht-abwechselnd .paar, .schmal .paar { grid-template-columns: minmax(0, 1fr); }
+.ansicht-abwechselnd .bruecke, .schmal .bruecke { flex-direction: row; justify-content: flex-start; padding-left: .9rem; }
+.ansicht-abwechselnd .bruecke .icon, .schmal .bruecke .icon { rotate: 90deg; }
+.ansicht-leicht .bruecke { display: none; }
+:root[data-kontrast="kontrast"] .paar .original, :root[data-kontrast="kontrast"] .paar .leicht { border: .1rem solid var(--rand); }
 :root[data-kontrast="kontrast"] .paar { border-color: var(--rand); }
-.ansicht-abwechselnd .paar { grid-template-columns: 1fr; }
 .ansicht-leicht .paar .original { display: none; }
 .paar.gewaehlt { background: var(--akzent-sanft); outline: .2rem solid var(--akzent); }
 .paar h3 { grid-column: 1 / -1; margin: 0; font-size: 1rem; color: var(--leise); }
@@ -264,28 +276,41 @@ button, .knopf { white-space: normal; }
 /* ---------- Textart als Rad ----------
    Echte Radio-Knöpfe (Pfeil-Tasten, Bildschirm-Leser). Schmal oder große Schrift: Liste untereinander. Breit genug: Rad. */
 .rad-feld { border: 0; padding: 0; margin: 1rem 0; background: none; min-width: 0; }
-.rad-feld legend { padding: 0; margin-bottom: .6rem; font-weight: bold; }
+.rad-feld legend { padding: 0; margin-bottom: .8rem; font-weight: bold; font-size: 1.4rem; }
 .rad { display: grid; gap: .6rem; }
-.rad-teil { position: relative; display: flex; align-items: center; gap: .7rem; min-height: 3rem; padding: .6rem 1rem; border: .12rem solid var(--linie); border-radius: 1rem; background: var(--karte); font-weight: 600; cursor: pointer; color: var(--text); }
+.rad-teil { position: relative; display: flex; align-items: center; gap: .7rem; min-height: 3rem; padding: .6rem 1rem; border: .18rem solid var(--akzent); border-radius: 1rem; background: var(--karte); font-weight: 700; cursor: pointer; color: var(--akzent); box-shadow: 0 .25rem 0 var(--akzent-sanft), var(--schatten); transition: transform .12s, box-shadow .12s, background-color .12s; }
 .rad-teil input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; border-radius: inherit; }
 .rad-teil .icon { width: 1.5rem; height: 1.5rem; flex: none; color: var(--akzent); }
 .rad-teil span { min-width: 0; overflow-wrap: break-word; hyphens: auto; }
-.rad-teil:hover { border-color: var(--akzent); }
+.rad-teil:hover { background: var(--akzent-sanft); transform: translateY(-.15rem); }
+.rad-teil:active { transform: translateY(.1rem); box-shadow: none; }
+/* Haken am gewählten Feld */
+.rad-teil::after { content: ""; position: absolute; top: -.35rem; right: -.35rem; width: 1.7rem; height: 1.7rem; border-radius: 50%; background: var(--gold) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231f2a1f' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / 1.1rem no-repeat; box-shadow: 0 0 0 .15rem var(--karte); opacity: 0; transform: scale(.5); transition: opacity .12s, transform .12s; pointer-events: none; }
+.rad-teil:has(input:checked)::after { opacity: 1; transform: none; }
 .rad-teil:has(input:checked) { background: var(--akzent); border-color: var(--akzent); color: var(--akzent-text); }
 .rad-teil:has(input:checked) .icon { color: inherit; }
 .rad-teil:has(input:focus-visible) { outline: .2rem solid var(--akzent); outline-offset: .2rem; }
 :root[data-kontrast="kontrast"] .rad-teil { border-color: var(--rand); }
 /* Das Rad nur, wenn genug Platz ist. Das prüft textartRad() in app.js. */
-.als-rad .rad { position: relative; width: 26em; height: 24.5em; margin: 0 auto; display: block; }
+.als-rad .rad { position: relative; width: 26em; height: 24.5em; margin: 0; display: block; }
+.schnell .als-rad .rad { margin: 0 auto; }
 .als-rad .rad::before { content: ""; position: absolute; left: 50%; top: 14.5em; width: 20em; height: 20em; translate: -50% -50%; border: .15em dashed var(--linie); border-radius: 50%; }
-.als-rad .rad-teil { position: absolute; width: 8.4em; height: 8.4em; border-radius: 50%; flex-direction: column; justify-content: center; text-align: center; gap: .3rem; padding: .6em; line-height: 1.2; translate: -50% -50%; box-shadow: var(--schatten); }
+.als-rad .rad-teil { position: absolute; width: 8.4em; height: 8.4em; border-radius: 50%; flex-direction: column; justify-content: center; text-align: center; gap: .3rem; padding: .6em; line-height: 1.2; translate: -50% -50%; }
+.als-rad .rad-teil::after { top: .2em; right: .2em; }
 .als-rad .rad-teil .icon { width: 1.8rem; height: 1.8rem; }
 .als-rad .rad-auto { left: 50%; top: 14.5em; width: 9.2em; height: 9.2em; border-width: .18em; }
 .als-rad .rad-alltag { left: 50%; top: 4.5em; }
 .als-rad .rad-geschichte { left: calc(50% - 8.66em); top: 19.5em; }
 .als-rad .rad-gedicht { left: calc(50% + 8.66em); top: 19.5em; }
 
-/* Zeile mit den kostenlosen Übersetzungen */
-.frei-zeile { display: flex; align-items: center; gap: .45rem; color: var(--leise); margin: .4rem 0; }
-.frei-zeile .icon { width: 1.1rem; height: 1.1rem; color: var(--akzent); flex: none; }
+/* Kasten mit den kostenlosen Übersetzungen: große Zahl, Satz, 10 Punkte */
+.frei-zeile { display: inline-flex; max-width: 100%; box-sizing: border-box; align-items: center; gap: .8rem; margin: .6rem 0; padding: .55rem 1.1rem .55rem .6rem; border-radius: 999rem; background: var(--gold-sanft); color: var(--gold-text); border: .12rem solid var(--gold); }
 .frei-zeile[hidden] { display: none; }
+.frei-zahl { min-width: 2.6rem; height: 2.6rem; border-radius: 50%; background: var(--akzent); color: var(--akzent-text); display: inline-grid; place-items: center; font-weight: bold; font-size: 1.25rem; flex: none; }
+.frei-zeile > span:last-child { min-width: 0; }
+.frei-zeile strong { display: block; overflow-wrap: break-word; hyphens: auto; }
+.frei-punkte { flex-wrap: wrap; }
+.frei-punkte { display: flex; gap: .25rem; margin-top: .3rem; }
+.frei-punkte span { width: .7rem; height: .7rem; border-radius: 50%; border: .12rem solid var(--akzent); }
+.frei-punkte span.voll { background: var(--akzent); }
+.rad-hilfe { margin: -.3rem 0 .8rem; color: var(--leise); }
