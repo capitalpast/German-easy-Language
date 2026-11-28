@@ -342,10 +342,51 @@ fn mitgelieferte_pakete_sind_gueltig_signiert_und_werden_beim_ersten_start_insta
     assert_eq!(modelle["modelle"].as_array().unwrap().len(), 3);
     assert_eq!(modelle["gewaehlt"], "qwen3.5-4b");
     // Jedes Werk hat Quelle, Lizenz, Inhaltsangabe, Besonderheiten und zu jedem Abschnitt beide Fassungen.
+    // Geprüft wird direkt in der Datenbank, denn ohne Lizenz zeigt die App gesperrte Texte nur als Probe.
+    let db = rusqlite::Connection::open(k.speicher.inhalt_db().unwrap().unwrap()).unwrap();
+    let mut frei: Vec<String> = ruf(&k, "bibliothek", json!({})).as_array().unwrap().iter().filter(|w| w["gesperrt"] == false).map(|w| w["id"].as_str().unwrap().to_string()).collect();
+    frei.sort();
+    assert_eq!(frei, ["goethe-erlkoenig", "goethe-zauberlehrling"], "ohne Lizenz sind genau diese 2 Texte ganz frei");
     for w in ruf(&k, "bibliothek", json!({})).as_array().unwrap() {
-        let werk = ruf(&k, "werk", json!({"id": w["id"]}));
+        let werk = kern::inhalt::werk(&db, w["id"].as_str().unwrap()).unwrap();
         assert!(!werk["quelle"]["url"].as_str().unwrap().is_empty() && !werk["quelle"]["lizenz"].as_str().unwrap().is_empty());
         for art in ["inhaltsangabe", "besonderheiten", "hintergrund"] { assert!(!werk["beigaben"][art].as_str().unwrap_or("").is_empty(), "{} ohne {art}", w["id"]) }
         for a in werk["abschnitte"].as_array().unwrap() { assert!(!a["original"].as_str().unwrap().is_empty() && !a["leicht"].as_str().unwrap().is_empty()) }
     }
+}
+
+#[test]
+fn gesperrter_text_zeigt_nur_eine_probe_und_bezahl_paket_braucht_lizenz() {
+    let w = Welt::neu();
+    w.ersetze("werke/goethe-erlkoenig/werk.json", "\"zugang\": \"frei\"", "\"zugang\": \"lizenz\"");
+    let k = w.kern();
+    installiere(&k, &w.paket("1.0.0"));
+    assert_eq!(ruf(&k, "start", json!({}))["lizenz"]["aktiv"], false);
+    assert_eq!(ruf(&k, "bibliothek", json!({}))[0]["gesperrt"], true);
+    let werk = ruf(&k, "werk", json!({"id": "goethe-erlkoenig"}));
+    assert_eq!(werk["gesperrt"], true);
+    assert_eq!(werk["abschnitte"].as_array().unwrap().len(), 1, "ohne Lizenz nur der erste Abschnitt");
+    assert_eq!(werk["woerter"].as_array().unwrap().len(), 0);
+    assert!(werk["beigaben"].as_object().unwrap().is_empty());
+    // Die Suche verrät keine Stellen aus gesperrten Texten, findet aber den Titel.
+    assert!(ruf(&k, "suche", json!({"anfrage": "Nebel"})).as_array().unwrap().is_empty());
+    assert!(!ruf(&k, "suche", json!({"anfrage": "Erlkönig"})).as_array().unwrap().is_empty());
+    // Ein ungültiger Schlüssel ändert nichts.
+    assert!(fehler(&k, "lizenz_eingeben", json!({"schluessel": "KD1-abc"})).contains("unvollständig"));
+    assert_eq!(ruf(&k, "lizenz", json!({}))["aktiv"], false);
+    // Ein verschlüsseltes Paket wird ohne Lizenz nicht installiert.
+    let inhalt = kern::lizenz::inhalt_schluessel_lesen(&kern::lizenz::inhalt_schluessel_erzeugen()).unwrap();
+    let v = w.wurzel.join("bezahl.lspaket");
+    std::fs::write(&v, kern::lizenz::verschluesseln(&std::fs::read(w.paket("1.1.0")).unwrap(), &inhalt).unwrap()).unwrap();
+    assert!(fehler(&k, "paket_installieren", json!({"pfad": v})).contains("Lizenz-Schlüssel"));
+}
+
+#[test]
+fn werk_ohne_zugang_ist_frei() {
+    let w = Welt::neu();
+    w.ersetze("werke/goethe-erlkoenig/werk.json", "\"zugang\": \"frei\",", "");
+    let k = w.kern();
+    installiere(&k, &w.paket("1.0.0"));
+    assert_eq!(ruf(&k, "bibliothek", json!({}))[0]["gesperrt"], false);
+    assert_eq!(ruf(&k, "werk", json!({"id": "goethe-erlkoenig"}))["abschnitte"].as_array().unwrap().len(), 8);
 }

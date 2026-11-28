@@ -21,8 +21,12 @@ struct Uebertragung { status: String, version: i64, lizenz: String, urheber: Str
 struct Werk {
     id: String, titel: String, autor: String, jahr: i64, epoche: String, gattung: String, schwierigkeit: i64,
     #[serde(default)] auszug: bool, #[serde(default)] auszug_hinweis: String,
+    /// "frei": jeder kann den Text lesen. "lizenz": ganz lesen nur mit Lizenz-Schlüssel. Fehlt die Angabe, ist der Text frei.
+    #[serde(default = "frei")] zugang: String,
     quelle: Value, uebertragung: Uebertragung,
 }
+
+fn frei() -> String { "frei".into() }
 
 #[derive(Deserialize)]
 struct Wort { wort: String, erklaerung: String, #[serde(default)] symbol: String }
@@ -66,7 +70,7 @@ CREATE TABLE autoren(id TEXT PRIMARY KEY, name TEXT NOT NULL, geboren INTEGER, g
 CREATE TABLE werke(id TEXT PRIMARY KEY, titel TEXT NOT NULL, autor TEXT NOT NULL REFERENCES autoren(id), jahr INTEGER NOT NULL,
   epoche TEXT NOT NULL, gattung TEXT NOT NULL, schwierigkeit INTEGER NOT NULL, auszug INTEGER NOT NULL, auszug_hinweis TEXT NOT NULL,
   quelle TEXT NOT NULL, status TEXT NOT NULL, ue_version INTEGER NOT NULL, ue_lizenz TEXT NOT NULL, ue_urheber TEXT NOT NULL,
-  pruefungen TEXT NOT NULL, paket TEXT NOT NULL, paket_version TEXT NOT NULL);
+  pruefungen TEXT NOT NULL, paket TEXT NOT NULL, paket_version TEXT NOT NULL, zugang TEXT NOT NULL);
 CREATE TABLE abschnitte(werk TEXT NOT NULL REFERENCES werke(id), id TEXT NOT NULL, pos INTEGER NOT NULL, label TEXT NOT NULL,
   original TEXT NOT NULL, leicht TEXT NOT NULL, PRIMARY KEY(werk, id));
 CREATE TABLE beigaben(werk TEXT NOT NULL REFERENCES werke(id), art TEXT NOT NULL, text TEXT NOT NULL, PRIMARY KEY(werk, art));
@@ -105,6 +109,7 @@ fn paket_einlesen(db: &Connection, ordner: &Path) -> Result<()> {
         if !STATUS.contains(&w.uebertragung.status.as_str()) { bail!("Werk {name}: unbekannter Qualitätsstatus {}", w.uebertragung.status) }
         if w.uebertragung.status != "maschinell" && w.uebertragung.pruefungen.is_empty() { bail!("Werk {name}: Status {} braucht einen Prüfvermerk", w.uebertragung.status) }
         if w.uebertragung.lizenz.trim().is_empty() { bail!("Werk {name}: Lizenz der Übertragung fehlt") }
+        if w.zugang != "frei" && w.zugang != "lizenz" { bail!("Werk {name}: unbekannter Zugang {}", w.zugang) }
         let original = abschnitte_lesen(&lies("original.md")?).with_context(|| format!("Werk {name}: original.md"))?;
         let leicht = abschnitte_lesen(&lies("leicht.md")?).with_context(|| format!("Werk {name}: leicht.md"))?;
         if original.is_empty() { bail!("Werk {name}: original.md ist leer") }
@@ -113,9 +118,9 @@ fn paket_einlesen(db: &Connection, ordner: &Path) -> Result<()> {
         db.execute("DELETE FROM beigaben WHERE werk=?", [&w.id])?;
         db.execute("DELETE FROM woerter WHERE werk=?", [&w.id])?;
         db.execute("DELETE FROM suche WHERE werk=?", [&w.id])?;
-        db.execute("INSERT OR REPLACE INTO werke VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", params![w.id, w.titel, w.autor, w.jahr, w.epoche, w.gattung,
+        db.execute("INSERT OR REPLACE INTO werke VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", params![w.id, w.titel, w.autor, w.jahr, w.epoche, w.gattung,
             w.schwierigkeit, w.auszug, w.auszug_hinweis, w.quelle.to_string(), w.uebertragung.status, w.uebertragung.version,
-            w.uebertragung.lizenz, w.uebertragung.urheber, Value::Array(w.uebertragung.pruefungen).to_string(), m.name, m.version])
+            w.uebertragung.lizenz, w.uebertragung.urheber, Value::Array(w.uebertragung.pruefungen).to_string(), m.name, m.version, w.zugang])
             .with_context(|| format!("Werk {name}: Autor {} ist unbekannt", w.autor))?;
         db.execute("INSERT INTO suche VALUES(?,?,?,?)", params![w.id, "", "titel", w.titel])?;
         for (pos, (id, label, text)) in original.iter().enumerate() {
@@ -176,7 +181,7 @@ pub fn abfrage(db: &Connection, sql: &str, p: &[&dyn rusqlite::ToSql], spalten: 
     Ok(r)
 }
 
-const WERK_SPALTEN: &[&str] = &["id", "titel", "autor", "autor_name", "jahr", "epoche", "gattung", "schwierigkeit", "auszug", "status"];
+const WERK_SPALTEN: &[&str] = &["id", "titel", "autor", "autor_name", "jahr", "epoche", "gattung", "schwierigkeit", "auszug", "status", "zugang"];
 
 /// Liste für die Bibliothek. `sortierung`: autor, epoche, gattung, schwierigkeit oder titel.
 pub fn bibliothek(db: &Connection, sortierung: &str) -> Result<Vec<Value>> {
@@ -187,12 +192,12 @@ pub fn bibliothek(db: &Connection, sortierung: &str) -> Result<Vec<Value>> {
         "titel" => "w.titel",
         _ => "a.name, w.titel",
     };
-    abfrage(db, &format!("SELECT w.id, w.titel, w.autor, a.name, w.jahr, w.epoche, w.gattung, w.schwierigkeit, w.auszug, w.status
+    abfrage(db, &format!("SELECT w.id, w.titel, w.autor, a.name, w.jahr, w.epoche, w.gattung, w.schwierigkeit, w.auszug, w.status, w.zugang
         FROM werke w JOIN autoren a ON a.id = w.autor ORDER BY {ordnung} COLLATE NOCASE"), &[], WERK_SPALTEN)
 }
 
 pub fn werk(db: &Connection, id: &str) -> Result<Value> {
-    let mut w = abfrage(db, "SELECT w.id, w.titel, w.autor, a.name, w.jahr, w.epoche, w.gattung, w.schwierigkeit, w.auszug, w.status,
+    let mut w = abfrage(db, "SELECT w.id, w.titel, w.autor, a.name, w.jahr, w.epoche, w.gattung, w.schwierigkeit, w.auszug, w.status, w.zugang,
         w.auszug_hinweis, w.quelle, w.ue_version, w.ue_lizenz, w.ue_urheber, w.pruefungen, w.paket, w.paket_version, a.leicht, a.geboren, a.gestorben
         FROM werke w JOIN autoren a ON a.id = w.autor WHERE w.id = ?", &[&id],
         &[WERK_SPALTEN, &["auszug_hinweis", "quelle", "ue_version", "ue_lizenz", "ue_urheber", "pruefungen", "paket", "paket_version", "autor_leicht", "autor_geboren", "autor_gestorben"]].concat())?

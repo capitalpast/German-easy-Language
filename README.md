@@ -66,6 +66,7 @@ Siehe Abschnitt „Offene Punkte“ im [Testbericht](docs/TESTBERICHT.md). Die w
 ## Lizenzen
 
 - Code: MIT, siehe [LICENSE](LICENSE).
+- Bezahl-Bibliothek: Lizenz-Schlüssel und verschlüsselte Pakete, siehe [docs/BEZAHL-BIBLIOTHEK.md](docs/BEZAHL-BIBLIOTHEK.md).
 - Inhalte: siehe [inhalte/LIZENZ.md](inhalte/LIZENZ.md). Originale gemeinfrei, Übertragungen CC BY-SA 4.0.
 - Sprachmodelle gehören nicht zum Repository. Ihre Lizenzen stehen in `inhalte/modell-basis/modelle.json`.
 

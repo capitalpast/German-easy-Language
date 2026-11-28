@@ -1,6 +1,6 @@
 {
   "id": "goethe-prometheus", "titel": "Prometheus", "autor": "goethe", "jahr": 1774,
-  "epoche": "Sturm und Drang", "gattung": "Hymne", "schwierigkeit": 3, "auszug": false,
+  "epoche": "Sturm und Drang", "gattung": "Hymne", "schwierigkeit": 3, "auszug": false, "zugang": "lizenz",
   "quelle": {"name": "Wikisource", "url": "https://de.wikisource.org/wiki/Prometheus_(Gedicht,_fr%C3%BChe_Fassung)",
     "vorlage": "Goethes Schriften. Achter Band, S. 207–209. G. J. Göschen, Leipzig 1789 (erster autorisierter Druck). Entstanden 1772–1774.",
     "abruf": "2026-11-27", "lizenz": "Text gemeinfrei. Transkription: Wikisource, CC BY-SA 4.0."},

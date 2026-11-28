@@ -1,6 +1,6 @@
 {
   "id": "goethe-erlkoenig", "titel": "Erlkönig", "autor": "goethe", "jahr": 1782,
-  "epoche": "Sturm und Drang", "gattung": "Ballade", "schwierigkeit": 1, "auszug": false,
+  "epoche": "Sturm und Drang", "gattung": "Ballade", "schwierigkeit": 1, "auszug": false, "zugang": "frei",
   "quelle": {"name": "Wikisource", "url": "https://de.wikisource.org/wiki/Erlk%C3%B6nig",
     "vorlage": "Goethes Werke. Erster Band, S. 104. Bertelsmann, Gütersloh o. J. Erstdruck 1782 im Singspiel „Die Fischerin“.",
     "abruf": "2026-11-27", "lizenz": "Text gemeinfrei. Transkription: Wikisource, CC BY-SA 4.0."},

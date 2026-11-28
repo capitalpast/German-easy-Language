@@ -1,6 +1,6 @@
 {
   "id": "goethe-faust-nacht", "titel": "Faust. Der Tragödie erster Teil: Nacht", "autor": "goethe", "jahr": 1808,
-  "epoche": "Weimarer Klassik", "gattung": "Drama", "schwierigkeit": 3, "auszug": true,
+  "epoche": "Weimarer Klassik", "gattung": "Drama", "schwierigkeit": 3, "auszug": true, "zugang": "lizenz",
   "auszug_hinweis": "Das ist nur der Anfang von der Szene „Nacht“ (Verse 354 bis 385).",
   "quelle": {"name": "Wikisource", "url": "https://de.wikisource.org/wiki/Faust_-_Der_Trag%C3%B6die_erster_Teil",
     "vorlage": "Faust. Eine Tragödie von Goethe. J. G. Cotta, Tübingen 1808 (Erstdruck), S. 33–34.",

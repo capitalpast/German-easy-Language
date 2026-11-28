@@ -39,6 +39,7 @@ impl Speicher {
         for o in ["versionen", "paketlager", "modelle"] { fs::create_dir_all(wurzel.join(o))? }
         let s = Speicher { wurzel: wurzel.to_path_buf(), vertraut };
         s.aufraeumen()?;
+        s.inhalt_auffrischen()?;
         Ok(s)
     }
 
@@ -59,6 +60,22 @@ impl Speicher {
     pub fn pakete(&self, n: u64) -> Result<Vec<PaketEintrag>> {
         if n == 0 { return Ok(vec![]) }
         Ok(serde_json::from_slice(&fs::read(self.version_ordner(n).join("pakete.json"))?)?)
+    }
+
+    /// Baut `inhalt.db` der aktiven Version und einer vorherigen neu, wenn sie aus einer älteren App stammt (fehlende Spalten).
+    /// Die Datenbank enthält keine Nutzerdaten und entsteht jederzeit neu aus den Paketen.
+    pub fn inhalt_auffrischen(&self) -> Result<()> {
+        let a = self.aktuell()?;
+        for n in [Some(a.aktiv), a.vorher].into_iter().flatten().filter(|n| *n > 0) {
+            let db = self.version_ordner(n).join("inhalt.db");
+            if !db.exists() { continue }
+            let aktuell = rusqlite::Connection::open_with_flags(&db, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY)
+                .map(|c| c.prepare("SELECT zugang FROM werke LIMIT 1").is_ok()).unwrap_or(false);
+            if aktuell { continue }
+            let ordner: Vec<PathBuf> = self.pakete(n)?.iter().filter(|p| p.typ == "inhalt").map(|p| self.wurzel.join("paketlager").join(&p.ordner)).collect();
+            inhalt::db_aufbauen(&ordner, &db).context("Die Inhalts-Datenbank ließ sich nicht neu aufbauen")?;
+        }
+        Ok(())
     }
 
     /// Entfernt Reste abgebrochener Vorgänge: Versionen und Paketordner, auf die nichts mehr verweist.
