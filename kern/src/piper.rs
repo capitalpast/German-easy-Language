@@ -22,13 +22,13 @@ pub struct Stimme {
 }
 
 pub const STIMMEN: [Stimme; 3] = [
-    Stimme { id: "de_DE-thorsten-medium", name: "Thorsten", art: "maennlich", pfad: "thorsten/medium",
+    Stimme { id: "de_DE-thorsten-medium", name: "Michael", art: "maennlich", pfad: "thorsten/medium",
         sha_onnx: "7e64762d8e5118bb578f2eea6207e1a35a8e0c30595010b666f983fc87bb7819",
         sha_json: "974adee790533adb273a1ac88f49027d2a1b8f0f2cf4905954a4791e79264e85", groesse: 63_201_294 },
-    Stimme { id: "de_DE-kerstin-low", name: "Kerstin", art: "weiblich", pfad: "kerstin/low",
+    Stimme { id: "de_DE-kerstin-low", name: "Julia", art: "weiblich", pfad: "kerstin/low",
         sha_onnx: "d352a7641892cebf2903859af94e9ba81a141110215fe3943bcda7f7da401b7a",
         sha_json: "56e708556b7b9b7a53c4f8957e021421e69f11a600962bba554cffbe72cf2d47", groesse: 63_104_526 },
-    Stimme { id: "de_DE-ramona-low", name: "Ramona", art: "weiblich", pfad: "ramona/low",
+    Stimme { id: "de_DE-ramona-low", name: "Aylin", art: "weiblich", pfad: "ramona/low",
         sha_onnx: "a1068592532aad8c49bf3d1a01b8749c11d7dba726689ee28ad64e7b627ae4c5",
         sha_json: "64906ab7a050ac685fa3dcea044baa798f67ed77be164f9c668a69298c6487d2", groesse: 63_104_526 },
 ];

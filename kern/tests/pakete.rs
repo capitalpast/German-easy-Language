@@ -420,7 +420,7 @@ fn stimmen_werden_gelistet_und_fehlende_stimme_wird_gemeldet() {
     let k = w.kern();
     let d = ruf(&k, "stimmen", json!({}));
     let namen: Vec<&str> = d["stimmen"].as_array().unwrap().iter().map(|s| s["name"].as_str().unwrap()).collect();
-    assert_eq!(namen, ["Thorsten", "Kerstin", "Ramona"]);
+    assert_eq!(namen, ["Michael", "Julia", "Aylin"]);
     assert!(d["stimmen"].as_array().unwrap().iter().all(|s| s["vorhanden"] == false && s["groesse"].as_u64().unwrap() > 50_000_000));
     assert_eq!(d["laden"]["zustand"], "ruht");
     assert!(fehler(&k, "piper_sprich", json!({"text": "Hallo.", "stimme": "de_DE-thorsten-medium"})).contains("noch nicht geladen"));
