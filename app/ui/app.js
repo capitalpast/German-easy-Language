@@ -41,6 +41,9 @@ const $ = (s, w = document) => w.querySelector(s);
 // ---------- Symbole (einfache Linien-Bilder, 24 × 24) ----------
 const SYMBOLE = {
   buch: 'M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5M8 7h8M8 11h6',
+  brief: 'M3 6h18v12H3zM3 6l9 7 9-7',
+  amt: 'M6 2h9l5 5v15H6zM15 2v5h5M9 8h3M9 12h8M9 16h8',
+  geschichte: 'M12 6C10 4.5 7 4 3 4v15c4 0 7 .5 9 2 2-1.5 5-2 9-2V4c-4 0-7 .5-9 2zM12 6v15',
   stift: 'M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16zM13.5 6.5l4 4',
   zahnrad: 'M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4zM19.4 13.5l1.6 1.2-2 3.4-1.9-.7a7 7 0 0 1-2 1.2l-.3 2h-3.9l-.3-2a7 7 0 0 1-2-1.2l-1.9.7-2-3.4 1.6-1.2a7 7 0 0 1 0-3l-1.6-1.2 2-3.4 1.9.7a7 7 0 0 1 2-1.2l.3-2h3.9l.3 2a7 7 0 0 1 2 1.2l1.9-.7 2 3.4-1.6 1.2a7 7 0 0 1 0 3z',
   hilfe: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM9.2 9a3 3 0 0 1 5.8 1c0 2-3 2.5-3 4.5M12 17.5v.01',
@@ -63,9 +66,14 @@ function icon(name) {
   const p = document.createElementNS(ns, 'path'); p.setAttribute('d', SYMBOLE[name]); svg.append(p);
   return svg;
 }
-// Arten von Texten für die Kacheln in der Bibliothek. Jede Gattung gehört zu einer Art.
-const ARTEN = [['alle', 'alle', null], ['gedicht', 'feder', ['Gedicht', 'Ode', 'Hymne', 'Lied']], ['ballade', 'rolle', ['Ballade']], ['drama', 'maske', ['Drama', 'Tragödie', 'Komödie', 'Schauspiel']]];
-const artVon = (gattung) => (ARTEN.find(([, , g]) => g?.includes(gattung)) || ARTEN[1])[0];
+// Arten von Texten für die Kacheln in der Bibliothek. Es sind die gleichen Arten wie auf der Start-Seite.
+// Jede Gattung gehört zu einer Art. Unbekannte Gattungen kommen zu „Geschichte“.
+const ARTEN = [['alle', 'alle', null],
+  ['alltag', 'brief', ['Brief', 'Tagebuch']],
+  ['sach', 'amt', ['Sachtext', 'Bericht', 'Essay', 'Rede', 'Amt']],
+  ['geschichte', 'geschichte', ['Erzählung', 'Novelle', 'Märchen', 'Fabel', 'Sage', 'Roman', 'Drama', 'Tragödie', 'Komödie', 'Schauspiel']],
+  ['gedicht', 'feder', ['Gedicht', 'Ode', 'Hymne', 'Lied', 'Ballade']]];
+const artVon = (gattung) => (ARTEN.find(([, , g]) => g?.includes(gattung)) || ARTEN[3])[0];
 const symbolVon = (gattung) => ARTEN.find(([k]) => k === artVon(gattung))[1];
 const main = () => $('#inhalt');
 function ansage(text) { const a = $('#ansage'); a.textContent = ''; setTimeout(() => (a.textContent = text), 50); }
@@ -415,9 +423,8 @@ async function seiteBibliothek() {
   function zeichneKacheln() {
     kacheln.replaceChildren(ARTEN.map(([k, s]) => {
       const n = k === 'alle' ? werke.length : werke.filter((w) => artVon(w.gattung) === k).length;
-      if (!n) return null;
       return h('li', {}, h('button', { type: 'button', class: 'kachel', 'aria-pressed': String(art === k), onclick: () => { art = k; sessionStorage.setItem('art', k); zeichneKacheln(); zeigeWerke(); } },
-        h('span', { class: 'blase' }, icon(s)), h('span', {}, t('bib.art.' + k)), h('span', { class: 'anzahl' }, t('bib.art.anzahl', { n }))));
+        h('span', { class: 'blase' }, icon(s)), h('span', {}, t('bib.art.' + k)), h('span', { class: 'anzahl' }, t(n === 0 ? 'bib.art.anzahl.0' : n === 1 ? 'bib.art.anzahl.1' : 'bib.art.anzahl', { n }))));
     }));
   }
   function zeigeWerke() {
@@ -425,10 +432,11 @@ async function seiteBibliothek() {
     liste.replaceChildren(
       h('div', { class: 'liste-kopf' }, h('h2', {}, t('bib.art.' + art)),
         h('div', { class: 'sortieren' }, h('label', { for: 'sortierung' }, t('bib.sortieren')), sort)),
-      h('ul', { class: 'werk-liste' }, auswahl.map((w) => h('li', {}, h('article', { class: 'werk-karte' },
+      auswahl.length ? null : h('div', { class: 'kasten' }, h('p', {}, t('bib.art.leer')), h('p', {}, h('a', { href: '#/start' }, t('bib.art.leer.eigen')))),
+      auswahl.length ? h('ul', { class: 'werk-liste' }, auswahl.map((w) => h('li', {}, h('article', { class: 'werk-karte' },
         h('div', { class: 'karte-kopf' }, h('span', { class: 'blase' }, icon(symbolVon(w.gattung))),
           h('div', {}, h('h2', {}, zeige(w.titel)), h('p', { class: 'autor' }, `${w.autor_name}, ${w.jahr}`))),
-        h('a', { class: 'knopf haupt', href: '#/werk/' + w.id, 'aria-label': `${t('bib.lesen')}: ${trennung(w.titel, 'bindestrich')}` }, t('bib.lesen'), icon('pfeil_rechts')))))));
+        h('a', { class: 'knopf haupt', href: '#/werk/' + w.id, 'aria-label': `${t('bib.lesen')}: ${trennung(w.titel, 'bindestrich')}` }, t('bib.lesen'), icon('pfeil_rechts')))))) : null);
   }
   async function zeichne() {
     const nr = ++stand;
@@ -436,7 +444,7 @@ async function seiteBibliothek() {
       const neu = await api('bibliothek', { sortierung: sort.value });
       if (nr !== stand) return;
       werke = neu;
-      if (!werke.some((w) => art === 'alle' || artVon(w.gattung) === art)) art = 'alle';
+      if (!ARTEN.some(([k]) => k === art)) art = 'alle';
       zeichneKacheln(); zeigeWerke();
     });
   }
