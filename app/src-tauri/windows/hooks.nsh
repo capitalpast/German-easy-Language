@@ -15,3 +15,14 @@
 !macro NSIS_HOOK_PREUNINSTALL
   !insertmacro KD_KINDER_BEENDEN
 !macroend
+
+; Nach dem Deinstallieren: Sprach-Modell (etwa 2,7 GB) und Stimmen löschen. Bei einem Update nicht.
+; Eigene Texte, Einstellungen und Lizenz bleiben. Sie löscht nur das Kästchen „Delete the application data“.
+!macro NSIS_HOOK_POSTUNINSTALL
+  ${If} $UpdateMode <> 1
+    SetShellVarContext current
+    DetailPrint "Sprach-Modell und Stimmen löschen …"
+    RMDir /r "$APPDATA\${BUNDLEID}\modelle"
+    RMDir /r "$APPDATA\${BUNDLEID}\stimmen"
+  ${EndIf}
+!macroend
