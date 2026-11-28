@@ -100,10 +100,17 @@ impl Server {
             .send_json(json!({"messages": nachrichten, "max_tokens": max_tokens, "temperature": m.temperatur, "top_p": m.top_p,
                 "repeat_penalty": m.wiederholung, "stream": false, "cache_prompt": true}))
             .map_err(|e| anyhow!("Das Sprach-Modell antwortet nicht: {e}"))?.into_json()?;
-        antwort["choices"][0]["message"]["content"].as_str().map(str::to_string).ok_or_else(|| anyhow!("Unerwartete Antwort vom Sprach-Modell"))
+        let text = antwort["choices"][0]["message"]["content"].as_str().map(str::to_string).ok_or_else(|| anyhow!("Unerwartete Antwort vom Sprach-Modell"))?;
+        // Ist die Grenze für die Länge erreicht, endet die Antwort oft mitten im Satz. Dann bleibt nur, was bis zum letzten Satz-Ende steht.
+        Ok(if antwort["choices"][0]["finish_reason"] == "length" { bis_satzende(&text) } else { text })
     }
 }
 impl Drop for Server { fn drop(&mut self) { let _ = self.kind.kill(); let _ = self.kind.wait(); } }
+
+/// Schneidet einen abgebrochenen Text nach dem letzten Satz-Zeichen ab.
+pub fn bis_satzende(text: &str) -> String {
+    match text.rfind(['.', '!', '?', '“', '"']) { Some(i) => text[..i + text[i..].chars().next().unwrap().len_utf8()].to_string(), None => text.to_string() }
+}
 
 /// Teilt einen Text in Stücke, die das Modell einzeln übersetzt.
 /// Gedicht: Strophen (Leerzeile). Prosa: Absätze, lange Absätze an Satzgrenzen in Stücke von höchstens etwa 70 Wörtern.
@@ -195,7 +202,7 @@ pub struct Stueck { pub original: String, pub leicht: String, pub bericht: Beric
 /// Übersetzt ein Stück Text. Hält das Ergebnis Regeln nicht ein, bekommt das Modell einen zweiten Versuch mit den Fundstellen.
 pub fn stueck_uebersetzen(s: &Server, v: &Vorlagen, textsorte: &str, original: &str, glossar: &[(String, String)]) -> Result<Stueck> {
     let start = Instant::now();
-    let max_tokens = (regeln::wortzahl(original) as u32 * 6).clamp(200, 1400);
+    let max_tokens = (regeln::wortzahl(original) as u32 * 12).clamp(300, 1600); // Erklärungen machen den Text oft doppelt so lang wie das Original
     let mut gespraech = nachrichten(v, textsorte, original, glossar);
     let mut leicht = aufraeumen(&s.frage(&gespraech, max_tokens)?);
     let mut bericht = regeln::pruefen(&leicht, glossar);
@@ -276,6 +283,11 @@ pub fn datei_pruefen(pfad: &Path, m: &Beschreibung) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test] fn abgebrochener_text_endet_am_satz() {
+        assert_eq!(bis_satzende("Sprache ist wichtig.\nHeimat ist der Ort, wo man geboren"), "Sprache ist wichtig.");
+        assert_eq!(bis_satzende("Er sagt: „Komm.“\nUnd dann"), "Er sagt: „Komm.“");
+        assert_eq!(bis_satzende("ohne Ende"), "ohne Ende");
+    }
     #[test] fn teile_werden_gefunden() {
         let m: Beschreibung = serde_json::from_value(json!({"id": "x", "name": "X", "hersteller": "", "lizenz": "", "datei": "X-Q4.gguf", "url": "", "sha256": "", "groesse": 1, "ram_gb": 1.0, "kontext": 1, "temperatur": 0.1})).unwrap();
         let d = tempfile::tempdir().unwrap();
