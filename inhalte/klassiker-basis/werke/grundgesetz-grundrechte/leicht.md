@@ -19,8 +19,7 @@ Und er muss sich an die Gesetze halten.
 Jeder Mensch hat ein Recht auf Leben.
 Niemand darf einen anderen Menschen verletzen.
 Jeder Mensch ist frei.
-Der Staat darf einen Menschen nur einsperren,
-wenn es ein Gesetz dafür gibt.
+Der Staat darf einen Menschen nur mit einem Gesetz einsperren.
 
 <!-- abschnitt: a03 -->
 Alle Menschen sind vor dem Gesetz gleich.
@@ -42,8 +41,9 @@ Jeder Mensch darf glauben, was er will.
 Jeder Mensch darf eine Religion haben.
 Oder er hat keine Religion.
 Jeder Mensch darf seine Religion in Ruhe leben.
-Niemand muss im Krieg mit einer Waffe kämpfen,
-wenn er das mit seinem Gewissen nicht vereinbaren kann.
+Vielleicht sagt das Gewissen von einem Menschen:
+Ich darf nicht mit einer Waffe kämpfen.
+Dann muss er das im Krieg auch **nicht**.
 Gewissen bedeutet:
 Ein Mensch spürt, was richtig und was falsch ist.
 
@@ -65,8 +65,8 @@ Der Staat schützt Ehe und Familie besonders.
 Eltern dürfen ihre Kinder selbst erziehen.
 Eltern müssen auch für ihre Kinder sorgen.
 Der Staat passt dabei auf.
-Kinder dürfen nur in bestimmten Fällen von ihrer Familie getrennt werden:
-Wenn die Eltern sich **nicht** gut um die Kinder kümmern.
+Manchmal kümmern sich Eltern **nicht** gut um ihre Kinder.
+Nur dann dürfen Kinder von ihrer Familie getrennt werden.
 Dafür muss es ein Gesetz geben.
 Jede Mutter bekommt Schutz und Hilfe.
 Kinder von Eltern ohne Ehe haben die gleichen Rechte
@@ -77,8 +77,7 @@ Der Staat passt auf alle Schulen auf.
 Die Eltern bestimmen:
 Geht ihr Kind in den Religions·unterricht oder nicht?
 In öffentlichen Schulen gibt es Religions·unterricht.
-Kein Lehrer muss Religions·unterricht geben,
-wenn er das nicht will.
+Kein Lehrer muss gegen seinen Willen Religions·unterricht geben.
 Man darf auch private Schulen gründen.
 Private Schulen müssen genauso gut sein wie öffentliche Schulen.
 Und sie dürfen Kinder von reichen und armen Eltern **nicht** trennen.
@@ -93,9 +92,9 @@ Für Versammlungen draußen kann es Regeln geben.
 
 <!-- abschnitt: a09 -->
 Alle Deutschen dürfen Vereine gründen.
-Vereine sind verboten,
-wenn sie gegen Gesetze arbeiten
-oder gegen die Demokratie kämpfen.
+Manche Vereine arbeiten gegen Gesetze.
+Oder sie kämpfen gegen die Demokratie.
+Diese Vereine sind verboten.
 Alle Menschen dürfen sich für gute Arbeit zusammen·schließen.
 Zum Beispiel in einer Gewerkschaft.
 Niemand darf das verhindern.
@@ -105,7 +104,7 @@ Briefe sind geheim.
 Auch Telefon·gespräche und Nachrichten sind geheim.
 Niemand darf sie heimlich lesen oder hören.
 Nur mit einem Gesetz darf der Staat das in bestimmten Fällen.
-Zum Beispiel, wenn er Deutschland vor einer großen Gefahr schützen muss.
+Zum Beispiel bei einer großen Gefahr für Deutschland.
 
 <!-- abschnitt: a11 -->
 Alle Deutschen dürfen in Deutschland wohnen, wo sie wollen.
@@ -118,24 +117,23 @@ Alle Deutschen dürfen ihren Beruf frei wählen.
 Sie dürfen auch ihren Arbeits·platz und ihre Ausbildung frei wählen.
 Für manche Berufe gibt es Regeln.
 Niemand darf zu einer Arbeit gezwungen werden.
-Zwangs·arbeit ist nur im Gefängnis erlaubt,
-wenn ein Gericht das bestimmt hat.
+Zwangs·arbeit ist nur im Gefängnis erlaubt.
+Das muss ein Gericht bestimmt haben.
 
 <!-- abschnitt: a13 -->
 Männer ab 18 Jahren können zum Dienst bei der Bundes·wehr verpflichtet werden.
 Wer **nicht** mit einer Waffe kämpfen will,
 kann einen anderen Dienst machen.
 Dieser Dienst darf **nicht** länger dauern als der Dienst bei der Bundes·wehr.
-Wenn Deutschland angegriffen wird,
-müssen manche Menschen in wichtigen Bereichen helfen.
+Vielleicht wird Deutschland einmal angegriffen.
+Dann müssen manche Menschen in wichtigen Bereichen helfen.
 Zum Beispiel in Kranken·häusern.
 Frauen dürfen nie gezwungen werden, mit einer Waffe zu kämpfen.
 
 <!-- abschnitt: a14 -->
 Die Wohnung von einem Menschen ist geschützt.
 Niemand darf einfach in eine fremde Wohnung gehen.
-Die Polizei darf eine Wohnung nur durch·suchen,
-wenn ein Richter das erlaubt.
+Die Polizei darf eine Wohnung nur mit Erlaubnis von einem Richter durch·suchen.
 Bei großer Eile dürfen das auch andere Stellen erlauben.
 Bei sehr schweren Straf·taten darf die Polizei eine Wohnung abhören.
 Auch das muss ein Gericht erlauben.
@@ -147,8 +145,8 @@ Das nennt man: Eigentum.
 Jeder Mensch darf etwas erben.
 Eigentum bringt auch Pflichten.
 Eigentum soll auch für alle Menschen gut sein.
-Der Staat darf einem Menschen nur dann etwas weg·nehmen,
-wenn es gut für alle ist.
+Manchmal nimmt der Staat einem Menschen etwas weg.
+Das darf nur zum Wohl von allen Menschen passieren.
 Dafür braucht es ein Gesetz.
 Und der Mensch bekommt dafür Geld.
 
@@ -187,13 +185,13 @@ Das darf er allein machen oder zusammen mit anderen.
 Für Soldaten können manche Grund·rechte eingeschränkt werden.
 Zum Beispiel das Recht, die eigene Meinung zu sagen.
 Oder das Recht, sich zu versammeln.
-Das gilt nur während der Dienst·zeit.
+Das gilt nur in der Dienst·zeit.
 Zum Schutz von Deutschland können auch andere Rechte eingeschränkt werden.
 Zum Beispiel das Recht, überall zu wohnen.
 
 <!-- abschnitt: a21 -->
 Manche Menschen missbrauchen ihre Grund·rechte.
-Sie kämpfen damit gegen die Demokratie.
+Sie kämpfen mit diesen Rechten gegen die Demokratie.
 Diese Menschen können manche Grund·rechte verlieren.
 Das entscheidet nur das Bundes·verfassungs·gericht.
 

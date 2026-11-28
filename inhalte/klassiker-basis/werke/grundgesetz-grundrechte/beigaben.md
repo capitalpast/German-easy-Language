@@ -38,4 +38,4 @@ Manche Rechte gelten nur für Deutsche.
 Dann steht im Original: Alle Deutschen.
 Ein Grund·gesetz·artikel kann mehrere Teile haben.
 Die Teile heißen Absätze.
-Die Absätze haben Nummern in Klammern, zum Beispiel (1).
+Jeder Absatz hat eine Nummer.
