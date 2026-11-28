@@ -19,6 +19,12 @@ Klassische Texte in Leichter Sprache. **Stand: Prototyp (MVP), Version 0.1.0.** 
 - **Barrierefreiheit**: Schrift 100 bis 300 %, 3 Farbschemata, Zeilenabstand, Tastaturbedienung, Bedienung mit Screenreader vorbereitet.
 - **Updates** über signierte Pakete: von Datei/USB-Stick oder aus dem Internet. Die alte Fassung bleibt, bis das Update bestätigt ist. Eigene Änderungen bleiben erhalten, bei Konflikten fragt die App.
 
+## Herunterladen (Windows)
+
+1. **App:** [Klassik-Direkt-Setup-Windows.exe](https://github.com/capitalpast/German-easy-Language/releases/download/app-neueste/Klassik-Direkt-Setup-Windows.exe) aus dem Release `app-neueste`.
+2. **Sprach-Modell** (nur für „Eigenen Text übersetzen“): alle Teile aus dem Release `modell-qwen3.5-4b` in den Ordner *Downloads* laden.
+   Die App findet die Teile beim ersten Übersetzen selbst und baut das Modell ein. Ohne die Teile bietet die App an, das Modell selbst aus dem Internet zu laden.
+
 ## Schnell ausprobieren (ohne Tauri, im Browser)
 
 ```bash

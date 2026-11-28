@@ -231,6 +231,31 @@ pub fn text_uebersetzen(s: &Server, v: &Vorlagen, textsorte: &str, text: &str, g
 }
 
 /// Prüft die SHA-256-Summe einer Modell-Datei gegen die Beschreibung.
+/// Name eines Teils, wenn ein Modell in Teile geteilt ist (GitHub erlaubt höchstens 2 GB pro Datei).
+/// Beispiel: Qwen3.5-4B-Q4_K_M.gguf → Qwen3.5-4B-Q4_K_M.teil-1-von-2.gguf
+pub fn teil_name(m: &Beschreibung, nr: usize, anzahl: usize) -> String {
+    format!("{}.teil-{nr}-von-{anzahl}.gguf", m.datei.trim_end_matches(".gguf"))
+}
+
+/// Sucht alle Teile eines Modells in den Ordnern. Gibt die Teile in der richtigen Reihenfolge zurück, aber nur, wenn alle da sind.
+pub fn teile_finden(ordner: &[PathBuf], m: &Beschreibung) -> Option<Vec<PathBuf>> {
+    let muster = regex::Regex::new(&format!(r"^{}\.teil-(\d+)-von-(\d+)\.gguf$", regex::escape(m.datei.trim_end_matches(".gguf")))).ok()?;
+    for o in ordner {
+        let Ok(eintraege) = std::fs::read_dir(o) else { continue };
+        let mut gefunden: Vec<(usize, usize, PathBuf)> = vec![];
+        for e in eintraege.flatten() {
+            let name = e.file_name().to_string_lossy().to_string();
+            if let Some(c) = muster.captures(&name) {
+                gefunden.push((c[1].parse().unwrap_or(0), c[2].parse().unwrap_or(0), e.path()));
+            }
+        }
+        let Some(anzahl) = gefunden.iter().map(|g| g.1).max() else { continue };
+        let teile: Option<Vec<PathBuf>> = (1..=anzahl).map(|nr| gefunden.iter().find(|g| g.0 == nr && g.1 == anzahl).map(|g| g.2.clone())).collect();
+        if teile.is_some() { return teile }
+    }
+    None
+}
+
 pub fn datei_pruefen(pfad: &Path, m: &Beschreibung) -> Result<()> {
     use sha2::{Digest, Sha256};
     let mut d = std::fs::File::open(pfad)?;
@@ -244,6 +269,15 @@ pub fn datei_pruefen(pfad: &Path, m: &Beschreibung) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test] fn teile_werden_gefunden() {
+        let m: Beschreibung = serde_json::from_value(json!({"id": "x", "name": "X", "hersteller": "", "lizenz": "", "datei": "X-Q4.gguf", "url": "", "sha256": "", "groesse": 1, "ram_gb": 1.0, "kontext": 1, "temperatur": 0.1})).unwrap();
+        let d = tempfile::tempdir().unwrap();
+        std::fs::write(d.path().join(teil_name(&m, 2, 2)), "b").unwrap();
+        assert!(teile_finden(&[d.path().to_path_buf()], &m).is_none(), "ein Teil fehlt noch");
+        std::fs::write(d.path().join(teil_name(&m, 1, 2)), "a").unwrap();
+        let t = teile_finden(&[d.path().to_path_buf()], &m).unwrap();
+        assert_eq!(t.iter().map(|p| p.file_name().unwrap().to_string_lossy().to_string()).collect::<Vec<_>>(), vec!["X-Q4.teil-1-von-2.gguf", "X-Q4.teil-2-von-2.gguf"]);
+    }
     #[test] fn segmente_gedicht_und_prosa() {
         assert_eq!(segmente("a\nb\n\nc\nd", "gedicht"), vec!["a\nb", "c\nd"]);
         let lang = "Der Mann geht nach Hause und isst dort sein Brot. ".repeat(20);

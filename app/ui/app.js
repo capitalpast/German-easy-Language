@@ -226,7 +226,17 @@ async function modellBereit(ort) {
   let m = d.modelle.find((x) => x.id === d.gewaehlt);
   if (m?.vorhanden) return true;
   if (!m) return false;
+  let titel = t('modell.laedt.titel');
   if (d.laden?.zustand !== 'laeuft' && d.laden?.zustand !== 'pruefen') {
+    // Liegen die Teile des Modells schon im Download-Ordner? Dann baut die App sie ohne Frage ein.
+    const teile = await api('modell_teile');
+    if (teile.id) {
+      await api('modell_teile_einbauen');
+      if (teile.id !== m.id) { await einstellen({ modell: teile.id }); m = d.modelle.find((x) => x.id === teile.id); }
+      titel = t('modell.teile.titel');
+    }
+  }
+  if (d.laden?.zustand !== 'laeuft' && d.laden?.zustand !== 'pruefen' && titel === t('modell.laedt.titel')) {
     const gb = (m.groesse / 1e9).toFixed(1).replace('.', ',');
     const ja = await dialog(t('modell.frage.titel'), [1, 2, 3, 4].map((i) => h('p', {}, t('modell.frage.' + i, { gb }))), [[t('modell.frage.ja'), true, true], [t('allg.abbrechen'), false]]);
     if (!ja) { ort.replaceChildren(h('p', {}, t('modell.frage.nein'))); return false; }
@@ -234,7 +244,7 @@ async function modellBereit(ort) {
   }
   const zeile = h('p', {}, t('modell.laedt.start'));
   const balken = h('progress', { max: m.groesse, value: 0, 'aria-label': t('modell.frage.titel') });
-  ort.replaceChildren(h('div', { class: 'kasten' }, h('p', {}, h('strong', {}, t('modell.laedt.titel'))), zeile, balken, h('p', { class: 'leise' }, t('modell.laedt.hinweis'))));
+  ort.replaceChildren(h('div', { class: 'kasten' }, h('p', {}, h('strong', {}, titel)), zeile, balken, h('p', { class: 'leise' }, t('modell.laedt.hinweis'))));
   let schritt = 0;
   for (;;) {
     await new Promise((r) => setTimeout(r, 1000));
@@ -243,12 +253,12 @@ async function modellBereit(ort) {
     if (l.zustand === 'laeuft') {
       balken.max = l.gesamt; balken.value = l.geladen;
       // Die Zahl nur alle 5 Sekunden neu schreiben, damit Screenreader nicht dauernd sprechen.
-      if (schritt++ % 5 === 0) zeile.textContent = t('ein.modell.laedt', { mb: Math.round(l.geladen / 1e6), gesamt: Math.round(l.gesamt / 1e6) });
+      if (schritt++ % 5 === 0) zeile.textContent = t(l.quelle === 'teile' ? 'modell.teile.stand' : 'ein.modell.laedt', { mb: Math.round(l.geladen / 1e6), gesamt: Math.round(l.gesamt / 1e6) });
     } else if (l.zustand === 'pruefen') zeile.textContent = t('ein.modell.prueft');
     else if (l.zustand === 'fehler') throw new Error(l.fehler);
     else break;
   }
-  m = d.modelle.find((x) => x.id === d.gewaehlt);
+  m = d.modelle.find((x) => x.id === m.id);
   if (!m?.vorhanden || !ort.isConnected) return false; // ohne Modell, oder die Seite ist gewechselt
   ort.replaceChildren(h('div', { class: 'kasten gut' }, h('p', {}, t('modell.laedt.fertig'))));
   ansage(t('modell.laedt.fertig'));
@@ -659,7 +669,10 @@ async function seiteEinstellungen(sprung) {
     await versuche(modellOrt, async () => {
       const d = await api('modelle');
       const laden = d.laden || {};
+      const teile = laden.zustand === 'laeuft' || laden.zustand === 'pruefen' ? {} : await api('modell_teile');
       modellOrt.replaceChildren(
+        teile.id ? h('div', { class: 'kasten gut' }, h('p', {}, t('modell.teile.gefunden', { name: teile.name, ordner: teile.ordner })),
+          h('button', { type: 'button', class: 'haupt', onclick: async () => { await versuche(modellOrt, () => api('modell_teile_einbauen')); zeigeModelle(); } }, t('modell.teile.einbauen'))) : null,
         d.programm ? null : h('div', { class: 'kasten warnung' }, h('p', {}, t('eigen.programm.fehlt'))),
         laden.zustand === 'laeuft' ? h('div', { class: 'kasten' }, h('p', {}, t('ein.modell.laedt', { mb: Math.round(laden.geladen / 1e6), gesamt: Math.round(laden.gesamt / 1e6) })), h('progress', { max: laden.gesamt, value: laden.geladen })) : null,
         laden.zustand === 'pruefen' ? h('p', {}, t('ein.modell.prueft')) : null,

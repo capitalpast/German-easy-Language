@@ -132,14 +132,52 @@ impl Kern {
     fn modell_laden(self: &Arc<Self>, a: &Value) -> Result<Value> {
         let liste = modell::beschreibungen(&self.modell_ordner()?)?;
         let m = liste.iter().find(|m| m.id == a["id"].as_str().unwrap_or("")).ok_or_else(|| anyhow!("Dieses Modell gibt es nicht."))?.clone();
-        if self.laden.lock().unwrap()["zustand"] == "laeuft" { bail!("Es wird schon ein Modell geladen.") }
-        *self.laden.lock().unwrap() = json!({"zustand": "laeuft", "id": m.id, "geladen": 0, "gesamt": m.groesse});
+        let url = m.url.clone();
+        self.einbauen(m, "internet", Box::new(move || {
+            let antwort = ureq::get(&url).call().map_err(|e| anyhow!("Das Laden klappt nicht: {e}"))?;
+            Ok(Box::new(antwort.into_reader()) as Box<dyn std::io::Read + Send>)
+        }))
+    }
+
+    /// Ordner, in denen die App nach Modell-Teilen sucht: Downloads, Schreibtisch und der Ordner der App.
+    fn such_ordner(&self) -> Vec<PathBuf> {
+        let mut v = vec![];
+        if let Some(heim) = std::env::var_os("USERPROFILE").or_else(|| std::env::var_os("HOME")).map(PathBuf::from) {
+            v.push(heim.join("Downloads")); v.push(heim.join("Desktop")); v.push(heim.join("Schreibtisch"));
+        }
+        if let Some(o) = std::env::current_exe().ok().and_then(|p| p.parent().map(Path::to_path_buf)) { v.push(o) }
+        v
+    }
+
+    /// Ein Modell, das noch fehlt, dessen Teile aber schon heruntergeladen sind.
+    fn modell_teile(&self, ordner: &[PathBuf]) -> Result<Option<(modell::Beschreibung, Vec<PathBuf>)>> {
+        let liste = modell::beschreibungen(&self.modell_ordner()?)?;
+        let gewaehlt = self.gewaehltes_modell(&liste).map(|m| m.id.clone());
+        let mut fehlend: Vec<&modell::Beschreibung> = liste.iter().filter(|m| !self.gguf_pfad(m).is_file()).collect();
+        fehlend.sort_by_key(|m| Some(&m.id) != gewaehlt.as_ref()); // das gewählte Modell zuerst
+        Ok(fehlend.into_iter().find_map(|m| modell::teile_finden(ordner, m).map(|t| (m.clone(), t))))
+    }
+
+    fn teile_einbauen(self: &Arc<Self>, m: modell::Beschreibung, teile: Vec<PathBuf>) -> Result<Value> {
+        let id = m.id.clone();
+        self.einbauen(m, "teile", Box::new(move || {
+            let mut r: Box<dyn std::io::Read + Send> = Box::new(std::io::empty());
+            for t in &teile { r = Box::new(std::io::Read::chain(r, std::fs::File::open(t).with_context(|| format!("Die Datei {} lässt sich nicht öffnen.", t.display()))?)) }
+            Ok(r)
+        }))?;
+        Ok(json!({"ok": true, "id": id}))
+    }
+
+    /// Schreibt ein Modell im Hintergrund in den Modell-Ordner: aus dem Internet oder aus Teilen. Danach wird die Prüf-Summe geprüft.
+    fn einbauen(self: &Arc<Self>, m: modell::Beschreibung, quelle: &str, oeffnen: Box<dyn FnOnce() -> Result<Box<dyn std::io::Read + Send>> + Send>) -> Result<Value> {
+        if matches!(self.laden.lock().unwrap()["zustand"].as_str(), Some("laeuft") | Some("pruefen")) { bail!("Es wird schon ein Modell geladen.") }
+        *self.laden.lock().unwrap() = json!({"zustand": "laeuft", "id": m.id, "quelle": quelle, "geladen": 0, "gesamt": m.groesse});
         let (kern, ziel) = (self.clone(), self.gguf_pfad(&m));
         std::thread::spawn(move || {
             let teil = ziel.with_extension("teil");
             let ergebnis = (|| -> Result<()> {
-                let antwort = ureq::get(&m.url).call().map_err(|e| anyhow!("Das Laden klappt nicht: {e}"))?;
-                let mut ein = antwort.into_reader();
+                if let Some(o) = ziel.parent() { std::fs::create_dir_all(o)? }
+                let mut ein = oeffnen()?;
                 let mut aus = std::fs::File::create(&teil)?;
                 let mut puffer = vec![0u8; 1 << 20];
                 let mut summe = 0u64;
@@ -244,9 +282,25 @@ impl Kern {
             "schwere_woerter" => json!(regeln::schwere_woerter(s(a, "text")?)),
             "modelle" => self.modelle()?,
             "modell_laden" => self.modell_laden(a)?,
+            "modell_teile" => match self.modell_teile(&self.such_ordner())? {
+                Some((m, teile)) => json!({"id": m.id, "name": m.name, "teile": teile.len(), "ordner": teile[0].parent()}),
+                None => json!({"id": null}),
+            },
+            "modell_teile_einbauen" => match self.modell_teile(&self.such_ordner())? {
+                Some((m, teile)) => self.teile_einbauen(m, teile)?,
+                None => bail!("Die Teile des Sprach-Modells sind nicht da. Bitte laden Sie alle Teile herunter."),
+            },
             "modell_importieren" => {
                 let liste = modell::beschreibungen(&self.modell_ordner()?)?;
                 let pfad = Path::new(s(a, "pfad")?);
+                // Ein Teil gewählt? Dann alle Teile aus diesem Ordner zusammensetzen.
+                if pfad.file_name().map_or(false, |n| n.to_string_lossy().contains(".teil-")) {
+                    let ordner = vec![pfad.parent().map(Path::to_path_buf).unwrap_or_default()];
+                    return match self.modell_teile(&ordner)? {
+                        Some((m, teile)) => self.teile_einbauen(m, teile),
+                        None => bail!("Es fehlen Teile des Sprach-Modells. Bitte legen Sie alle Teile in denselben Ordner."),
+                    };
+                }
                 let dateiname = pfad.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
                 let m = liste.iter().find(|m| Some(m.id.as_str()) == a["id"].as_str()).or_else(|| liste.iter().find(|m| m.datei == dateiname))
                     .ok_or_else(|| anyhow!("Die Datei {dateiname} gehört zu keinem bekannten Modell."))?;
