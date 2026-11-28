@@ -37,6 +37,35 @@ function h(tag, attrs = {}, ...kinder) {
 const ersetzeRoh = Element.prototype.replaceChildren;
 Element.prototype.replaceChildren = function (...kinder) { return ersetzeRoh.apply(this, kinder.flat(Infinity).filter((k) => k != null && k !== false)); };
 const $ = (s, w = document) => w.querySelector(s);
+
+// ---------- Symbole (einfache Linien-Bilder, 24 × 24) ----------
+const SYMBOLE = {
+  buch: 'M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5M8 7h8M8 11h6',
+  stift: 'M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16zM13.5 6.5l4 4',
+  zahnrad: 'M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4zM19.4 13.5l1.6 1.2-2 3.4-1.9-.7a7 7 0 0 1-2 1.2l-.3 2h-3.9l-.3-2a7 7 0 0 1-2-1.2l-1.9.7-2-3.4 1.6-1.2a7 7 0 0 1 0-3l-1.6-1.2 2-3.4 1.9.7a7 7 0 0 1 2-1.2l.3-2h3.9l.3 2a7 7 0 0 1 2 1.2l1.9-.7 2 3.4-1.6 1.2a7 7 0 0 1 0 3z',
+  hilfe: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM9.2 9a3 3 0 0 1 5.8 1c0 2-3 2.5-3 4.5M12 17.5v.01',
+  lupe: 'M10.5 18a7.5 7.5 0 1 0 0-15 7.5 7.5 0 0 0 0 15zM16 16l5 5',
+  feder: 'M20 4C12 4 6 9 5 19M5 19l-1 2M20 4c0 6-4 11-10 11H7M20 4c-2 3-5 5-9 6',
+  rolle: 'M8 3h11a2 2 0 0 1 0 4h-2v11a3 3 0 0 1-3 3H5a2 2 0 0 1-2-2v-1h11v1a2 2 0 0 0 3 0M8 3a2 2 0 0 0-2 2v12M10 8h4M10 12h4',
+  maske: 'M4 4h9v6a4.5 4.5 0 0 1-9 0zM7 8h.01M10 8h.01M7 12c1 1 2 1 3 0M13 8h7v6a4.5 4.5 0 0 1-7.6 3.3M15.5 12h.01M18 12h.01',
+  alle: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
+  pfeil_links: 'M19 12H5M11 6l-6 6 6 6',
+  pfeil_rechts: 'M5 12h14M13 6l6 6-6 6',
+  wlan_aus: 'M2 2l20 20M8.5 16.5a5 5 0 0 1 7 0M5 13a10 10 0 0 1 5.2-2.8M19 13a10 10 0 0 0-2-1.5M12 20h.01',
+  lautsprecher: 'M4 9h4l5-4v14l-5-4H4zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12',
+  herz: 'M12 20s-8-4.8-8-10.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8 2.5C20 15.2 12 20 12 20z',
+};
+function icon(name) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('class', 'icon'); svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('focusable', 'false');
+  const p = document.createElementNS(ns, 'path'); p.setAttribute('d', SYMBOLE[name]); svg.append(p);
+  return svg;
+}
+// Arten von Texten für die Kacheln in der Bücherei. Jede Gattung gehört zu einer Art.
+const ARTEN = [['alle', 'alle', null], ['gedicht', 'feder', ['Gedicht', 'Ode', 'Hymne', 'Lied']], ['ballade', 'rolle', ['Ballade']], ['drama', 'maske', ['Drama', 'Tragödie', 'Komödie', 'Schauspiel']]];
+const artVon = (gattung) => (ARTEN.find(([, , g]) => g?.includes(gattung)) || ARTEN[1])[0];
+const symbolVon = (gattung) => ARTEN.find(([k]) => k === artVon(gattung))[1];
 const main = () => $('#inhalt');
 function ansage(text) { const a = $('#ansage'); a.textContent = ''; setTimeout(() => (a.textContent = text), 50); }
 function fehlerKasten(e) { return h('div', { class: 'kasten fehler', role: 'alert' }, h('p', { class: 'fehler-text' }, t('allg.fehler')), h('p', {}, String(e.message || e))); }
@@ -187,15 +216,34 @@ function meldungen() {
   }
 }
 
+// ---------- Seite: Start ----------
+function seiteStart() {
+  main().replaceChildren(h('div', { class: 'start' },
+    h('figure', { class: 'start-bild' },
+      h('img', { src: 'bilder/buecherwurm.jpg', alt: t('start.bild'), width: 680, height: 1266 }),
+      h('figcaption', {}, t('start.bild.name'))),
+    h('div', { class: 'start-text' },
+      h('h1', {}, t('start.titel')),
+      h('p', {}, t('start.text')),
+      h('ul', { class: 'vorteile' }, [['wlan_aus', 'start.punkt.1'], ['lautsprecher', 'start.punkt.2'], ['herz', 'start.punkt.3']].map(([s, k]) =>
+        h('li', {}, h('span', { class: 'punkt' }, icon(s)), t(k)))),
+      h('div', { class: 'start-knoepfe' },
+        h('a', { class: 'knopf haupt gross', href: '#/' }, t('start.los'), icon('pfeil_rechts')),
+        h('a', { class: 'knopf gross', href: '#/eigen/neu' }, icon('stift'), t('start.eigen'))))));
+}
+
 // ---------- Seite: Bücherei ----------
 async function seiteBibliothek() {
   const m = main();
   const sortierung = sessionStorage.getItem('sortierung') || 'titel';
+  let art = sessionStorage.getItem('art') || 'alle';
   const liste = h('div', { id: 'bib-liste' });
   let stand = 0; // zählt Anfragen, damit eine langsame alte Antwort keine neuere überschreibt
+  let werke = [];
   const sort = h('select', { id: 'sortierung', onchange: (e) => { sessionStorage.setItem('sortierung', e.target.value); zeichne(); } },
     ['titel', 'autor', 'jahr', 'schwierigkeit'].map((s) => h('option', { value: s, selected: s === sortierung }, t('bib.sort.' + s))));
-  const feld = h('input', { type: 'search', id: 'suchfeld', autocomplete: 'off' });
+  const feld = h('input', { type: 'search', id: 'suchfeld', autocomplete: 'off', placeholder: t('bib.suche.platzhalter') });
+  const kacheln = h('ul', { class: 'arten', 'aria-label': t('bib.arten') });
   const suchen = async (e) => {
     e?.preventDefault();
     const wort = feld.value.trim();
@@ -214,25 +262,43 @@ async function seiteBibliothek() {
       $('#treffer-titel').focus();
     });
   };
+  function zeichneKacheln() {
+    kacheln.replaceChildren(ARTEN.map(([k, s]) => {
+      const n = k === 'alle' ? werke.length : werke.filter((w) => artVon(w.gattung) === k).length;
+      if (!n) return null;
+      return h('li', {}, h('button', { type: 'button', class: 'kachel', 'aria-pressed': String(art === k), onclick: () => { art = k; sessionStorage.setItem('art', k); zeichneKacheln(); zeigeWerke(); } },
+        h('span', { class: 'blase' }, icon(s)), h('span', {}, t('bib.art.' + k)), h('span', { class: 'anzahl' }, t('bib.art.anzahl', { n }))));
+    }));
+  }
+  function zeigeWerke() {
+    const auswahl = art === 'alle' ? werke : werke.filter((w) => artVon(w.gattung) === art);
+    liste.replaceChildren(
+      h('div', { class: 'liste-kopf' }, h('h2', {}, t('bib.art.' + art)),
+        h('div', { class: 'sortieren' }, h('label', { for: 'sortierung' }, t('bib.sortieren')), sort)),
+      h('ul', { class: 'werk-liste' }, auswahl.map((w) => h('li', {}, h('article', { class: 'werk-karte' },
+        h('div', { class: 'karte-kopf' }, h('span', { class: 'blase' }, icon(symbolVon(w.gattung))),
+          h('div', {}, h('h2', {}, zeige(w.titel)), h('p', { class: 'leise' }, `${w.autor_name}, ${w.jahr}`))),
+        h('p', { class: 'pillen' }, h('span', { class: 'pille' }, w.gattung + (w.auszug ? ` (${t('bib.auszug')})` : '')), h('span', { class: 'pille' }, t('bib.stufe.' + w.schwierigkeit))),
+        h('p', {}, schild(w.status)),
+        h('a', { class: 'knopf haupt', href: '#/werk/' + w.id, 'aria-label': `${t('bib.lesen')}: ${trennung(w.titel, 'bindestrich')}` }, t('bib.lesen'), icon('pfeil_rechts')))))));
+  }
   async function zeichne() {
     const nr = ++stand;
     await versuche(liste, async () => {
-      const werke = await api('bibliothek', { sortierung: sort.value });
+      const neu = await api('bibliothek', { sortierung: sort.value });
       if (nr !== stand) return;
-      liste.replaceChildren(h('ul', { class: 'werk-liste' }, werke.map((w) => h('li', {}, h('article', { class: 'werk-karte' },
-        h('h2', {}, zeige(w.titel)),
-        h('p', {}, `${w.autor_name}, ${w.jahr}`),
-        h('p', {}, w.gattung, w.auszug ? ` (${t('bib.auszug')})` : '', ' · ', t('bib.stufe.' + w.schwierigkeit)),
-        h('p', {}, schild(w.status)),
-        h('a', { class: 'knopf', href: '#/werk/' + w.id, 'aria-label': `${t('bib.lesen')}: ${trennung(w.titel, 'bindestrich')}` }, t('bib.lesen')))))));
+      werke = neu;
+      if (!werke.some((w) => art === 'alle' || artVon(w.gattung) === art)) art = 'alle';
+      zeichneKacheln(); zeigeWerke();
     });
   }
-  m.replaceChildren(h('h1', {}, t('bib.titel')), h('p', {}, t('bib.einleitung')));
+  m.replaceChildren(h('h1', { class: 'gruss' }, t('bib.gruss')), h('p', {}, t('bib.einleitung')));
   if (!START.hat_inhalt) { m.append(h('div', { class: 'kasten warnung' }, h('p', {}, t('bib.leer')))); return; }
   m.append(
-    h('form', { class: 'feld', role: 'search', onsubmit: suchen },
-      h('div', {}, h('label', { for: 'suchfeld' }, t('bib.suche.feld')), feld), h('button', { type: 'submit' }, t('bib.suche.knopf')),
-      h('div', {}, h('label', { for: 'sortierung' }, t('bib.sortieren')), sort)),
+    h('form', { class: 'suche', role: 'search', onsubmit: suchen },
+      h('label', { for: 'suchfeld', class: 'unsichtbar' }, t('bib.suche.feld')),
+      h('div', { class: 'suche-feld' }, icon('lupe'), feld, h('button', { type: 'submit', class: 'haupt' }, t('bib.suche.knopf')))),
+    h('h2', { class: 'unsichtbar' }, t('bib.arten')), kacheln,
     liste);
   await zeichne();
 }
@@ -323,8 +389,8 @@ async function seiteWerk(id, abschnitt) {
       h('p', { class: 'leise' }, t('werk.tipp')), paare);
     if (abschnitt) { const ziel = $('#ab-' + CSS.escape(abschnitt), paare); if (ziel) { ziel.classList.add('gewaehlt'); ziel.scrollIntoView({ block: 'center' }); } }
   }
-  m.replaceChildren(h('p', {}, h('a', { href: '#/' }, '← ' + t('nav.bibliothek'))),
-    h('h1', {}, zeige(w.titel)), h('p', {}, `${w.autor_name}, ${w.jahr} · ${w.gattung}`), leiste, bereich);
+  m.replaceChildren(h('a', { class: 'knopf zurueck', href: '#/' }, icon('pfeil_links'), t('nav.bibliothek')),
+    h('div', { class: 'werk-kopf' }, h('h1', {}, zeige(w.titel)), h('p', {}, `${w.autor_name}, ${w.jahr} · ${w.gattung}`), leiste), bereich);
   waehle(abschnitt && /^(inhaltsangabe)$/.test(abschnitt) ? 'inhalt' : 'text');
 }
 
@@ -443,7 +509,7 @@ async function seiteEigen(id) {
   }
 
   const knopf = h('button', { type: 'button', class: 'haupt', id: 'e-start', onclick: uebersetzen }, t('eigen.uebersetzen'));
-  m.replaceChildren(h('p', {}, h('a', { href: '#/eigen' }, '← ' + t('eigen.titel'))), h('h1', {}, id === 'neu' ? t('eigen.neu') : e.titel),
+  m.replaceChildren(h('a', { class: 'knopf zurueck', href: '#/eigen' }, icon('pfeil_links'), t('eigen.titel')), h('h1', {}, id === 'neu' ? t('eigen.neu') : e.titel),
     h('div', { class: 'kasten warnung' }, h('p', {}, t('warn.3') + ' ' + t('warn.4') + ' ' + t('warn.5'))),
     h('h2', {}, t('eigen.schritt1')),
     h('label', { for: 'e-titel' }, t('eigen.feld.titel')), feldTitel,
@@ -547,7 +613,7 @@ function seiteHilfe() {
 }
 
 // ---------- Navigation ----------
-const NAV = [['#/', 'nav.bibliothek'], ['#/eigen', 'nav.eigen'], ['#/einstellungen', 'nav.einstellungen'], ['#/hilfe', 'nav.hilfe']];
+const NAV = [['#/', 'nav.bibliothek', 'buch'], ['#/eigen', 'nav.eigen', 'stift'], ['#/einstellungen', 'nav.einstellungen', 'zahnrad'], ['#/hilfe', 'nav.hilfe', 'hilfe']];
 // Seitenwechsel laufen nacheinander. So kann ein langsamer Wechsel keinen späteren überschreiben.
 function route() { return (route.kette = (route.kette || Promise.resolve()).then(zeigeSeite, zeigeSeite)); }
 async function zeigeSeite() {
@@ -560,6 +626,7 @@ async function zeigeSeite() {
   else if (seite === 'eigen') await seiteEigenListe();
   else if (seite === 'einstellungen') await seiteEinstellungen(a);
   else if (seite === 'hilfe') seiteHilfe();
+  else if (seite === 'start') seiteStart();
   else await seiteBibliothek();
   const titel = $('h1', main());
   document.title = (titel ? titel.textContent + ' – ' : '') + t('app.name');
@@ -575,11 +642,12 @@ async function start() {
   } catch (e) { main().replaceChildren(h('p', {}, 'Die App kann nicht starten: ' + (e.message || e))); return; }
   einstellungenAnwenden();
   $('#sprung').textContent = t('app.sprung');
-  $('#app-name').textContent = t('app.name');
+  $('#app-name').replaceChildren(h('a', { href: '#/start', title: t('nav.start') }, h('span', { class: 'logo' }, icon('buch')), t('app.name')));
   $('#haupt-nav').setAttribute('aria-label', t('nav.name'));
-  $('#haupt-nav').replaceChildren(...NAV.map(([ziel, name]) => h('a', { class: 'knopf', href: ziel }, t(name))));
+  $('#haupt-nav').replaceChildren(...NAV.map(([ziel, name, s]) => h('a', { class: 'knopf', href: ziel }, icon(s), t(name))));
   window.speechSynthesis?.getVoices(); // Stimmen laden an
   meldungen();
+  if (!location.hash) history.replaceState(null, '', '#/start'); // Beim Öffnen der App kommt zuerst die Start-Seite.
   window.addEventListener('hashchange', route);
   await route();
   await ersteWarnung();

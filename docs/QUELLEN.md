@@ -45,3 +45,7 @@ Alle Originaltexte stammen von Wikisource (<https://de.wikisource.org>). Die gen
 
 - WCAG 2.2, Stufe AA als Ziel, <https://www.w3.org/TR/WCAG22/>
 - EN 301 549, Abschnitt 11 (Software)
+
+## Bild auf der Start-Seite
+
+`app/ui/bilder/buecherwurm.jpg`: Carl Spitzweg, „Der Bücherwurm“, um 1850. Das Gemälde ist gemeinfrei (Public Domain).
