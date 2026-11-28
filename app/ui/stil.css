@@ -59,15 +59,16 @@ img { max-width: 100%; }
 .icon { width: 1.35em; height: 1.35em; flex: none; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
 /* ---------- Kopf-Leiste ---------- */
-header { background: var(--karte); box-shadow: var(--schatten); border-bottom: .1rem solid var(--linie); padding: .6rem 1.2rem; display: flex; flex-wrap: wrap; gap: .6rem 1.5rem; align-items: center; justify-content: space-between; position: relative; z-index: 3; }
+header { background: var(--karte); box-shadow: var(--schatten); border-bottom: .1rem solid var(--linie); padding: .75rem 1.4rem; display: flex; flex-wrap: wrap; gap: .6rem 1.5rem; align-items: center; justify-content: space-between; position: relative; z-index: 3; }
 .app-name { margin: 0; }
-.app-name a { display: inline-flex; align-items: center; gap: .6rem; font-weight: bold; font-size: 1.1rem; color: var(--text); text-decoration: none; min-height: 2.75rem; border-radius: var(--rund-klein); }
-.app-name .logo { width: 2.5rem; height: 2.5rem; border-radius: .75rem; background: var(--akzent); color: var(--akzent-text); display: inline-grid; place-items: center; flex: none; }
-.app-name .logo .icon { width: 1.4rem; height: 1.4rem; }
+.app-name a { display: inline-flex; align-items: center; gap: .6rem; font-weight: bold; font-size: 1.3rem; color: var(--text); text-decoration: none; min-height: 3rem; border-radius: var(--rund-klein); }
+.app-name .logo { width: 2.9rem; height: 2.9rem; border-radius: .75rem; background: var(--akzent); color: var(--akzent-text); display: inline-grid; place-items: center; flex: none; }
+.app-name .logo .icon { width: 1.6rem; height: 1.6rem; }
 nav { display: flex; flex-wrap: wrap; gap: .4rem; }
-nav .knopf { border-color: transparent; background: transparent; color: var(--text); border-radius: 999rem; padding: .45rem 1rem; }
+nav .knopf { border-color: transparent; background: transparent; color: var(--text); border-radius: 999rem; padding: .55rem 1.15rem; font-size: 1.15rem; min-height: 3.1rem; }
 nav .knopf:hover { background: var(--flaeche); }
 nav .knopf[aria-current="page"] { background: var(--akzent); color: var(--akzent-text); }
+@media (max-width: 40rem) { nav .knopf { font-size: 1.02rem; padding: .45rem .8rem; min-height: 2.9rem; } .app-name a { font-size: 1.15rem; } }
 main { padding: .5rem 1.2rem 4rem; max-width: 72rem; margin: 0 auto; }
 main:focus, h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus, h3[tabindex="-1"]:focus { outline: none; }
 
@@ -83,7 +84,8 @@ button[aria-pressed="true"] { background: var(--akzent); color: var(--akzent-tex
 button:disabled { opacity: .55; cursor: not-allowed; }
 button.klein { min-height: 2.4rem; padding: .25rem .9rem; font-weight: 600; }
 button.gross, .knopf.gross { min-height: 3.6rem; padding: .7rem 2.2rem; font-size: 1.2rem; }
-.zurueck { border-color: transparent; background: var(--karte); box-shadow: var(--schatten); color: var(--text); margin: .2rem 0 1rem; font-size: 1.15rem; font-weight: 700; min-height: 3rem; padding: .5rem 1.3rem .5rem 1rem; }
+.zurueck { border-color: transparent; background: var(--karte); box-shadow: var(--schatten); color: var(--text); margin: .4rem 0 1.2rem; font-size: 1.35rem; font-weight: 700; min-height: 3.6rem; padding: .6rem 1.8rem .6rem 1.3rem; }
+.zurueck .icon { width: 1.5em; height: 1.5em; }
 :root[data-kontrast="kontrast"] .zurueck { border-color: var(--rand); }
 input[type="text"], input[type="search"], textarea, select { background: var(--karte); border: .15rem solid var(--rand); border-radius: var(--rund-klein); padding: .55rem .8rem; min-height: 2.9rem; max-width: 100%; }
 textarea { width: 100%; line-height: var(--zeile); }
