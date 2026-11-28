@@ -83,6 +83,18 @@ impl Kern {
     fn lizenz_stand(&self) -> Value {
         match self.lizenz() { Some(l) => json!({"aktiv": l.bibliothek(), "nr": l.nr}), None => json!({"aktiv": false}) }
     }
+    /// Kostenlose Übersetzungen ohne Lizenz. Mit Lizenz gibt es keine Grenze.
+    pub const FREIE_UEBERSETZUNGEN: i64 = 10;
+    fn uebersetzungen(&self) -> Result<Value> {
+        let genutzt = nutzer::zaehler(&self.nutzer()?, "uebersetzungen")?.unwrap_or(Self::FREIE_UEBERSETZUNGEN);
+        let unbegrenzt = self.bibliothek_frei();
+        Ok(json!({"grenze": Self::FREIE_UEBERSETZUNGEN, "genutzt": genutzt, "rest": (Self::FREIE_UEBERSETZUNGEN - genutzt).max(0), "unbegrenzt": unbegrenzt}))
+    }
+    fn uebersetzung_zaehlen(&self) -> Result<()> {
+        let db = self.nutzer()?;
+        let n = nutzer::zaehler(&db, "uebersetzungen")?.unwrap_or(Self::FREIE_UEBERSETZUNGEN);
+        nutzer::zaehler_setzen(&db, "uebersetzungen", n + 1)
+    }
     fn bibliothek_frei(&self) -> bool { self.lizenz().map_or(false, |l| l.bibliothek()) }
     /// Ohne Lizenz zeigt ein gesperrter Text nur den ersten Abschnitt als Probe.
     fn gesperrt(&self, w: &Value) -> bool { w["zugang"].as_str() == Some("lizenz") && !self.bibliothek_frei() }
@@ -113,6 +125,10 @@ impl Kern {
         let text = s(a, "text")?.trim().to_string();
         if text.is_empty() { bail!("Bitte schreiben Sie zuerst einen Text.") }
         if self.laeufe.lock().unwrap().values().any(|l| l.stand.lock().unwrap().zustand == "laeuft") { bail!("Das Programm übersetzt gerade einen anderen Text.") }
+        let stand_frei = self.uebersetzungen()?;
+        if !stand_frei["unbegrenzt"].as_bool().unwrap_or(false) && stand_frei["rest"].as_i64().unwrap_or(0) <= 0 {
+            bail!("Ihre {} kostenlosen Übersetzungen sind aufgebraucht. Mit einem Lizenz-Schlüssel übersetzen Sie so viel Sie wollen.", Self::FREIE_UEBERSETZUNGEN)
+        }
         let textsorte = a["textsorte"].as_str().unwrap_or("prosa").to_string();
         let glossar = glossar_paare(&a["glossar"]);
         let ordner = self.modell_ordner()?;
@@ -140,6 +156,8 @@ impl Kern {
             }
             let ende = modell::text_uebersetzen(platz.as_ref().unwrap(), &vorlagen, &textsorte, &text, &glossar, &abbruch, |z| *stand.lock().unwrap() = z.clone());
             if ende.zustand == "fehler" { *platz = None }
+            // Gezählt wird jede Übersetzung mit Ergebnis. Auch abgebrochene, wenn schon ein Teil fertig ist.
+            if ende.fertig > 0 { let _ = kern.uebersetzung_zaehlen(); }
         });
         Ok(json!({"auftrag": id}))
     }
@@ -275,7 +293,8 @@ impl Kern {
     pub fn aufruf(self: &Arc<Self>, name: &str, a: &Value) -> Result<Value> {
         Ok(match name {
             "start" => json!({"app_version": APP_VERSION, "einstellungen": self.einstellungen()?, "update": self.update_stand()?,
-                "hat_inhalt": self.speicher.inhalt_db()?.is_some(), "vorlesen": sprache::verfuegbar(), "lizenz": self.lizenz_stand()}),
+                "hat_inhalt": self.speicher.inhalt_db()?.is_some(), "vorlesen": sprache::verfuegbar(), "lizenz": self.lizenz_stand(),
+                "uebersetzungen": self.uebersetzungen()?}),
             "bibliothek" => {
                 let mut liste = inhalt::bibliothek(&self.inhalt()?, a["sortierung"].as_str().unwrap_or("titel"))?;
                 for w in &mut liste { w["gesperrt"] = json!(self.gesperrt(w)) }
@@ -315,6 +334,7 @@ impl Kern {
                 json!({"ok": true})
             }
             "lizenz" => self.lizenz_stand(),
+            "uebersetzungen" => self.uebersetzungen()?,
             "lizenz_eingeben" => {
                 let text = s(a, "schluessel")?;
                 let l = lizenz::pruefen(text, lizenz::oeffentlicher_schluessel(), &lizenz::gesperrte_nummern())?;

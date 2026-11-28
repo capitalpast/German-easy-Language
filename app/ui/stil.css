@@ -282,3 +282,8 @@ button, .knopf { white-space: normal; }
 .als-rad .rad-alltag { left: 50%; top: 4.5em; }
 .als-rad .rad-geschichte { left: calc(50% - 8.66em); top: 19.5em; }
 .als-rad .rad-gedicht { left: calc(50% + 8.66em); top: 19.5em; }
+
+/* Zeile mit den kostenlosen Übersetzungen */
+.frei-zeile { display: flex; align-items: center; gap: .45rem; color: var(--leise); margin: .4rem 0; }
+.frei-zeile .icon { width: 1.1rem; height: 1.1rem; color: var(--akzent); flex: none; }
+.frei-zeile[hidden] { display: none; }

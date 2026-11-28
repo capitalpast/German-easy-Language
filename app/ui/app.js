@@ -352,6 +352,7 @@ function schnellUebersetzen() {
   const dateiKnopf = h('button', { type: 'button', class: 'klein', onclick: () => dateiFeld.click() }, icon('ordner'), t('start.ue.waehlen'));
   const art = textartRad('s-art', textart, (k) => { textart = k; });
   const knopf = h('button', { type: 'button', class: 'haupt', id: 's-start', onclick: uebersetzen }, icon('stift'), t('eigen.uebersetzen'));
+  const frei = freiZeile();
 
   async function uebersetzen() {
     vorlesen.stopp();
@@ -359,6 +360,7 @@ function schnellUebersetzen() {
     const text = feld.value.trim();
     if (!text) { meldung.replaceChildren(h('div', { class: 'kasten warnung' }, h('p', {}, t('start.ue.leer')))); feld.focus(); return; }
     await versuche(lauf, async () => {
+      if (!(await uebersetzenErlaubt(lauf))) return;
       knopf.disabled = true;
       try { if (!(await modellBereit(lauf))) return; } finally { knopf.disabled = false; }
       const { auftrag } = await api('uebersetzen_start', { text, textsorte: textsorteFuer(textart, text), glossar: [] });
@@ -374,7 +376,7 @@ function schnellUebersetzen() {
           stand = await api('uebersetzen_stand', { auftrag });
           if (stand.fertig !== letzter && stand.gesamt) { letzter = stand.fertig; balken.max = stand.gesamt; balken.value = stand.fertig; if (stand.fertig) zeile.textContent = t('eigen.laeuft', stand); }
         } while (stand.zustand === 'laeuft' && location.hash.startsWith('#/start'));
-      } finally { knopf.disabled = false; }
+      } finally { knopf.disabled = false; frei.auffrischen(); }
       if (stand.zustand === 'fehler') throw new Error(stand.fehler);
       lauf.replaceChildren(h('p', {}, h('strong', {}, t(stand.zustand === 'fertig' ? 'eigen.fertig' : 'eigen.abgebrochen'))));
       if (stand.stuecke.length) zeigeErgebnis(stand.stuecke.map((x) => x.leicht).join('\n\n'));
@@ -393,12 +395,33 @@ function schnellUebersetzen() {
     h('h2', { id: 's-titel' }, icon('stift'), t('start.ue.titel')),
     h('p', {}, t('start.ue.hilfe')),
     h('label', { for: 's-text' }, t('start.ue.feld')), ablage, h('div', { class: 'reihe' }, dateiKnopf, dateiFeld), meldung,
-    h('div', { class: 'reihe' }, knopf),
+    h('div', { class: 'reihe' }, knopf), frei,
     art, lauf, ergebnis,
     h('p', {}, h('a', { href: '#/eigen/neu' }, t('start.ue.mehr'))));
 }
 
 // Kasten für gesperrte Texte: Was fehlt, und ein Knopf zum Freischalten.
+// Kostenlose Übersetzungen: Zeile „Noch 7 kostenlose Übersetzungen“. Mit Lizenz-Schlüssel ohne Grenze.
+function freiZeile() {
+  const z = h('p', { class: 'frei-zeile', role: 'status' });
+  z.auffrischen = async () => {
+    try { START.uebersetzungen = await api('uebersetzungen'); } catch { /* alter Stand bleibt */ }
+    const u = START.uebersetzungen;
+    z.hidden = !u || u.unbegrenzt;
+    if (u && !u.unbegrenzt) z.replaceChildren(icon('stift'), u.rest === 0 ? t('frei.keine') : t(u.rest === 1 ? 'frei.rest.1' : 'frei.rest', { n: u.rest }));
+  };
+  z.auffrischen();
+  return z;
+}
+// Vor dem Übersetzen: Sind noch kostenlose Übersetzungen da? Sonst Hinweis zum Freischalten.
+async function uebersetzenErlaubt(ort) {
+  const u = START.uebersetzungen = await api('uebersetzungen');
+  if (u.unbegrenzt || u.rest > 0) return true;
+  ort.replaceChildren(sperrKasten(t('sperre.ue.titel', { n: u.grenze }), t('sperre.ue.text')));
+  $('h2', ort)?.setAttribute('tabindex', '-1'); $('h2', ort)?.focus();
+  return false;
+}
+
 function sperrKasten(titel, text) {
   return h('section', { class: 'kasten sperre', 'aria-label': titel },
     h('span', { class: 'blase' }, icon('schloss')),
@@ -617,6 +640,7 @@ async function seiteEigen(id) {
     lies(); vorlesen.stopp();
     lauf.replaceChildren(); ergebnis.replaceChildren();
     await versuche(lauf, async () => {
+      if (!(await uebersetzenErlaubt(lauf))) return;
       knopf.disabled = true;
       try { if (!(await modellBereit(lauf))) return; } finally { knopf.disabled = false; }
       const { auftrag } = await api('uebersetzen_start', { text: e.original, textsorte: textsorteFuer(e.textsorte, e.original), glossar: e.glossar });
@@ -631,7 +655,7 @@ async function seiteEigen(id) {
         stand = await api('uebersetzen_stand', { auftrag });
         if (stand.fertig !== letzter && stand.gesamt) { letzter = stand.fertig; balken.max = stand.gesamt; balken.value = stand.fertig; if (stand.fertig) text.textContent = t('eigen.laeuft', stand); }
       } while (stand.zustand === 'laeuft' && location.hash.startsWith('#/eigen'));
-      knopf.disabled = false;
+      knopf.disabled = false; frei.auffrischen();
       if (stand.zustand === 'fehler') throw new Error(stand.fehler);
       lauf.replaceChildren(h('p', {}, h('strong', {}, t(stand.zustand === 'fertig' ? 'eigen.fertig' : 'eigen.abgebrochen'))));
       if (stand.stuecke.length) {
@@ -688,6 +712,7 @@ async function seiteEigen(id) {
   }
 
   const knopf = h('button', { type: 'button', class: 'haupt', id: 'e-start', onclick: uebersetzen }, t('eigen.uebersetzen'));
+  const frei = freiZeile();
   m.replaceChildren(h('h1', {}, id === 'neu' ? t('eigen.neu') : e.titel),
     h('div', { class: 'kasten warnung' }, h('p', {}, t('warn.3') + ' ' + t('warn.4') + ' ' + t('warn.5'))),
     h('h2', {}, t('eigen.schritt1')),
@@ -698,7 +723,7 @@ async function seiteEigen(id) {
     h('div', { class: 'reihe' },
       h('button', { type: 'button', onclick: async () => { const da = glossar().map((x) => x.schwer.toLowerCase()); for (const wort of await api('schwere_woerter', { text: feldText.value })) if (!da.includes(wort.toLowerCase())) wortZeile(wort, ''); } }, t('eigen.woerter.suchen')),
       h('button', { type: 'button', onclick: () => $('input', wortZeile()).focus() }, t('eigen.woerter.dazu'))),
-    h('h2', {}, t('eigen.schritt3')), h('div', { class: 'reihe' }, knopf), lauf, ergebnis);
+    h('h2', {}, t('eigen.schritt3')), h('div', { class: 'reihe' }, knopf), frei, lauf, ergebnis);
   zeigeErgebnis();
 }
 

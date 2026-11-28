@@ -53,3 +53,14 @@ Danach prüft sie Signatur und Prüfsummen wie bei jedem Paket.
 Einen perfekten Kopier-Schutz gibt es nicht. Der Code ist offen (MIT). Wer viel Wissen hat, kann den Inhalts-Schlüssel aus einem Lizenz-Schlüssel lesen.
 Nach der Installation liegen die Texte entschlüsselt im Daten-Ordner der App. Das Ziel ist: Kopieren ist unbequem, und ein weitergegebener Schlüssel lässt sich sperren.
 Vor dem Verkauf sollte ein Anwalt für IT-Recht Lizenz-Text, AGB und Widerruf prüfen.
+
+## Kostenlose Übersetzungen
+
+Ohne Lizenz-Schlüssel kann man **10 eigene Texte** übersetzen (`Kern::FREIE_UEBERSETZUNGEN`).
+Gezählt wird jede Übersetzung mit Ergebnis, auch eine abgebrochene, wenn schon ein Teil fertig ist.
+Jeder gültige Lizenz-Schlüssel hebt die Grenze auf. Derselbe Schlüssel schaltet auch die Bibliothek frei.
+
+Der Zähler steht in `nutzer.db` (Tabelle `zaehler`) mit einer Prüfsumme.
+Wer die Zahl von Hand ändert, zerstört die Prüfsumme. Dann gilt der Zähler als voll.
+**Ehrlich gesagt:** Ohne Server lässt sich das nicht sicher machen. Wer `nutzer.db` löscht oder die App mit neuem Datenordner
+installiert, fängt wieder bei 10 an. Dabei verliert er aber auch seine eigenen Texte und Einstellungen.
