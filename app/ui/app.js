@@ -217,6 +217,44 @@ function meldungen() {
   }
 }
 
+// ---------- Sprach-Modell bei Bedarf laden ----------
+// Fehlt das Modell, fragt die App einmal und lädt es dann. Danach geht das Übersetzen sofort weiter.
+// Gibt true zurück, wenn das Modell bereit ist.
+async function modellBereit(ort) {
+  let d = await api('modelle');
+  if (!d.programm) { ort.replaceChildren(h('div', { class: 'kasten warnung' }, h('p', {}, t('eigen.programm.fehlt')))); return false; }
+  let m = d.modelle.find((x) => x.id === d.gewaehlt);
+  if (m?.vorhanden) return true;
+  if (!m) return false;
+  if (d.laden?.zustand !== 'laeuft' && d.laden?.zustand !== 'pruefen') {
+    const gb = (m.groesse / 1e9).toFixed(1).replace('.', ',');
+    const ja = await dialog(t('modell.frage.titel'), [1, 2, 3, 4].map((i) => h('p', {}, t('modell.frage.' + i, { gb }))), [[t('modell.frage.ja'), true, true], [t('allg.abbrechen'), false]]);
+    if (!ja) { ort.replaceChildren(h('p', {}, t('modell.frage.nein'))); return false; }
+    await api('modell_laden', { id: m.id });
+  }
+  const zeile = h('p', {}, t('modell.laedt.start'));
+  const balken = h('progress', { max: m.groesse, value: 0, 'aria-label': t('modell.frage.titel') });
+  ort.replaceChildren(h('div', { class: 'kasten' }, h('p', {}, h('strong', {}, t('modell.laedt.titel'))), zeile, balken, h('p', { class: 'leise' }, t('modell.laedt.hinweis'))));
+  let schritt = 0;
+  for (;;) {
+    await new Promise((r) => setTimeout(r, 1000));
+    d = await api('modelle');
+    const l = d.laden || {};
+    if (l.zustand === 'laeuft') {
+      balken.max = l.gesamt; balken.value = l.geladen;
+      // Die Zahl nur alle 5 Sekunden neu schreiben, damit Screenreader nicht dauernd sprechen.
+      if (schritt++ % 5 === 0) zeile.textContent = t('ein.modell.laedt', { mb: Math.round(l.geladen / 1e6), gesamt: Math.round(l.gesamt / 1e6) });
+    } else if (l.zustand === 'pruefen') zeile.textContent = t('ein.modell.prueft');
+    else if (l.zustand === 'fehler') throw new Error(l.fehler);
+    else break;
+  }
+  m = d.modelle.find((x) => x.id === d.gewaehlt);
+  if (!m?.vorhanden || !ort.isConnected) return false; // ohne Modell, oder die Seite ist gewechselt
+  ort.replaceChildren(h('div', { class: 'kasten gut' }, h('p', {}, t('modell.laedt.fertig'))));
+  ansage(t('modell.laedt.fertig'));
+  return true;
+}
+
 // ---------- Seite: Start ----------
 function seiteStart() {
   main().replaceChildren(h('div', { class: 'start' },
@@ -280,10 +318,8 @@ function schnellUebersetzen() {
     const text = feld.value.trim();
     if (!text) { meldung.replaceChildren(h('div', { class: 'kasten warnung' }, h('p', {}, t('start.ue.leer')))); feld.focus(); return; }
     await versuche(lauf, async () => {
-      const modelle = await api('modelle');
-      const gewaehlt = modelle.modelle.find((x) => x.id === modelle.gewaehlt);
-      if (!modelle.programm) { lauf.append(h('div', { class: 'kasten warnung' }, h('p', {}, t('eigen.programm.fehlt')))); return; }
-      if (!gewaehlt?.vorhanden) { lauf.append(h('div', { class: 'kasten warnung' }, h('p', {}, t('eigen.modell.fehlt')), h('a', { class: 'knopf', href: '#/einstellungen/modell' }, t('eigen.modell.einrichten')))); return; }
+      knopf.disabled = true;
+      try { if (!(await modellBereit(lauf))) return; } finally { knopf.disabled = false; }
       const { auftrag } = await api('uebersetzen_start', { text, textsorte, glossar: [] });
       const balken = h('progress', { max: 1, value: 0, 'aria-label': t('eigen.schritt3') });
       const zeile = h('p', {}, t('eigen.laeuft.start'));
@@ -523,11 +559,9 @@ async function seiteEigen(id) {
   async function uebersetzen() {
     lies(); vorlesen.stopp();
     lauf.replaceChildren(); ergebnis.replaceChildren();
-    const modelle = await api('modelle');
-    const gewaehlt = modelle.modelle.find((x) => x.id === modelle.gewaehlt);
-    if (!modelle.programm) { lauf.append(h('div', { class: 'kasten warnung' }, h('p', {}, t('eigen.programm.fehlt')))); return; }
-    if (!gewaehlt?.vorhanden) { lauf.append(h('div', { class: 'kasten warnung' }, h('p', {}, t('eigen.modell.fehlt')), h('a', { class: 'knopf', href: '#/einstellungen/modell' }, t('eigen.modell.einrichten')))); return; }
     await versuche(lauf, async () => {
+      knopf.disabled = true;
+      try { if (!(await modellBereit(lauf))) return; } finally { knopf.disabled = false; }
       const { auftrag } = await api('uebersetzen_start', { text: e.original, textsorte: e.textsorte, glossar: e.glossar });
       const balken = h('progress', { max: 1, value: 0, 'aria-label': t('eigen.schritt3') });
       const text = h('p', {}, t('eigen.laeuft.start'));
