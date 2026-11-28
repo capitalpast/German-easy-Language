@@ -303,7 +303,7 @@ function siehtAusWieGedicht(text) {
 const TEXTART_SYMBOL = { auto: 'hilfe', alltag: 'amt', geschichte: 'geschichte', gedicht: 'feder' };
 function textartRad(name, aktuell, beiWahl) {
   // Rad nur bei genug Platz. Schmal oder sehr große Schrift: Felder untereinander.
-  const feld = h('fieldset', { class: 'rad-feld' }, h('legend', {}, t('eigen.feld.art')),
+  const feld = h('fieldset', { class: 'rad-feld' }, h('legend', {}, t('eigen.feld.art')), h('p', { class: 'rad-hilfe' }, t('eigen.feld.art.hilfe')),
     h('div', { class: 'rad' }, TEXTARTEN.map((k) => h('label', { class: 'rad-teil rad-' + k },
       h('input', { type: 'radio', name, value: k, checked: k === aktuell, onchange: () => beiWahl && beiWahl(k) }),
       icon(TEXTART_SYMBOL[k]), h('span', {}, t('eigen.art.' + k))))));
@@ -407,7 +407,10 @@ function freiZeile() {
     try { START.uebersetzungen = await api('uebersetzungen'); } catch { /* alter Stand bleibt */ }
     const u = START.uebersetzungen;
     z.hidden = !u || u.unbegrenzt;
-    if (u && !u.unbegrenzt) z.replaceChildren(icon('stift'), u.rest === 0 ? t('frei.keine') : t(u.rest === 1 ? 'frei.rest.1' : 'frei.rest', { n: u.rest }));
+    // Kasten mit Zahl und 10 Punkten: volle Punkte sind noch frei.
+    if (u && !u.unbegrenzt) z.replaceChildren(h('span', { class: 'frei-zahl' }, String(u.rest)),
+      h('span', {}, h('strong', {}, u.rest === 0 ? t('frei.keine') : t(u.rest === 1 ? 'frei.rest.1' : 'frei.rest', { n: u.rest, g: u.grenze })),
+        h('span', { class: 'frei-punkte', 'aria-hidden': 'true' }, Array.from({ length: u.grenze }, (_, i) => h('span', { class: i < u.rest ? 'voll' : '' })))));
   };
   z.auffrischen();
   return z;

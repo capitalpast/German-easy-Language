@@ -303,7 +303,12 @@ button, .knopf { white-space: normal; }
 .als-rad .rad-geschichte { left: calc(50% - 8.66em); top: 19.5em; }
 .als-rad .rad-gedicht { left: calc(50% + 8.66em); top: 19.5em; }
 
-/* Zeile mit den kostenlosen Übersetzungen */
-.frei-zeile { display: flex; align-items: center; gap: .45rem; color: var(--leise); margin: .4rem 0; }
-.frei-zeile .icon { width: 1.1rem; height: 1.1rem; color: var(--akzent); flex: none; }
+/* Kasten mit den kostenlosen Übersetzungen: große Zahl, Satz, 10 Punkte */
+.frei-zeile { display: inline-flex; align-items: center; gap: .8rem; margin: .6rem 0; padding: .55rem 1.1rem .55rem .6rem; border-radius: 999rem; background: var(--gold-sanft); color: var(--gold-text); border: .12rem solid var(--gold); }
 .frei-zeile[hidden] { display: none; }
+.frei-zahl { min-width: 2.6rem; height: 2.6rem; border-radius: 50%; background: var(--akzent); color: var(--akzent-text); display: inline-grid; place-items: center; font-weight: bold; font-size: 1.25rem; flex: none; }
+.frei-zeile strong { display: block; }
+.frei-punkte { display: flex; gap: .25rem; margin-top: .3rem; }
+.frei-punkte span { width: .7rem; height: .7rem; border-radius: 50%; border: .12rem solid var(--akzent); }
+.frei-punkte span.voll { background: var(--akzent); }
+.rad-hilfe { margin: -.3rem 0 .8rem; color: var(--leise); }
