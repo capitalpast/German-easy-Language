@@ -1,6 +1,6 @@
 //! Die eine Schnittstelle zwischen Oberfläche und Kern: `Kern::aufruf(name, argumente)`.
 //! Die Tauri-App und der Entwicklungs-Server reichen Aufrufe nur durch. So verhält sich beides gleich.
-use crate::{inhalt, modell, nutzer, paket, regeln, speicher::{Speicher, APP_VERSION}, sprache};
+use crate::{inhalt, lizenz, modell, nutzer, paket, regeln, speicher::{Speicher, APP_VERSION}, sprache};
 use anyhow::{anyhow, bail, Context, Result};
 use base64::Engine;
 use rusqlite::Connection;
@@ -51,8 +51,10 @@ impl Kern {
             let a = self.speicher.aktuell()?;
             if !a.bestaetigt { break }
             let vorhanden = self.speicher.pakete(a.aktiv)?;
-            let Some(name) = paket::manifest_lesen(&d).ok().map(|m| m.name) else { continue };
-            if vorhanden.iter().any(|p| p.name == name) { continue }
+            let Some(m) = paket::manifest_lesen(&d).ok() else { continue };
+            // Schon da in gleicher oder neuerer Version: nichts tun. Ältere Version: die mitgelieferte neuere installieren.
+            let neuer = |v: &str| paket::version_zahlen(&m.version).ok() > paket::version_zahlen(v).ok();
+            if vorhanden.iter().any(|p| p.name == m.name && !neuer(&p.version)) { continue }
             self.speicher.installieren(&d).with_context(|| format!("Mitgeliefertes Paket {}", d.display()))?;
             self.speicher.bestaetigen()?;
         }
@@ -71,6 +73,19 @@ impl Kern {
         if let Value::Object(g) = nutzer::einstellungen(&self.nutzer()?)? { for (k, v) in g { e[k] = v; } }
         Ok(e)
     }
+
+    fn lizenz_datei(&self) -> PathBuf { self.speicher.wurzel.join("lizenz.txt") }
+    /// Die gespeicherte Lizenz, wenn sie gültig ist.
+    fn lizenz(&self) -> Option<lizenz::Lizenz> {
+        let text = std::fs::read_to_string(self.lizenz_datei()).ok()?;
+        lizenz::pruefen(&text, lizenz::oeffentlicher_schluessel(), &lizenz::gesperrte_nummern()).ok()
+    }
+    fn lizenz_stand(&self) -> Value {
+        match self.lizenz() { Some(l) => json!({"aktiv": l.bibliothek(), "nr": l.nr}), None => json!({"aktiv": false}) }
+    }
+    fn bibliothek_frei(&self) -> bool { self.lizenz().map_or(false, |l| l.bibliothek()) }
+    /// Ohne Lizenz zeigt ein gesperrter Text nur den ersten Abschnitt als Probe.
+    fn gesperrt(&self, w: &Value) -> bool { w["zugang"].as_str() == Some("lizenz") && !self.bibliothek_frei() }
 
     fn modell_ordner(&self) -> Result<PathBuf> {
         self.speicher.paket_ordner("modell")?.pop().ok_or_else(|| anyhow!("Es ist kein Modell-Paket installiert."))
@@ -208,7 +223,17 @@ impl Kern {
     }
 
     fn installieren(&self, zip: &Path) -> Result<Value> {
-        let bericht = self.speicher.installieren(zip)?;
+        // Ein Bezahl-Paket ist verschlüsselt. Mit gültiger Lizenz wird es entschlüsselt und dann wie jedes Paket geprüft.
+        let daten = std::fs::read(zip).context("Die Paket-Datei lässt sich nicht öffnen")?;
+        let entschluesselt = if lizenz::ist_verschluesselt(&daten) {
+            let l = self.lizenz().ok_or_else(|| anyhow!("Das ist ein Paket aus der Bezahl-Bibliothek. Bitte geben Sie zuerst Ihren Lizenz-Schlüssel ein."))?;
+            let tmp = self.speicher.wurzel.join(format!("entschluesselt-{}.lspaket", std::process::id()));
+            std::fs::write(&tmp, lizenz::entschluesseln(&daten, &l.inhalt)?)?;
+            Some(tmp)
+        } else { None };
+        let r = self.speicher.installieren(entschluesselt.as_deref().unwrap_or(zip));
+        if let Some(t) = &entschluesselt { let _ = std::fs::remove_file(t); }
+        let bericht = r?;
         let mut v = serde_json::to_value(&bericht)?;
         v["stand"] = self.update_stand()?;
         Ok(v)
@@ -250,11 +275,23 @@ impl Kern {
     pub fn aufruf(self: &Arc<Self>, name: &str, a: &Value) -> Result<Value> {
         Ok(match name {
             "start" => json!({"app_version": APP_VERSION, "einstellungen": self.einstellungen()?, "update": self.update_stand()?,
-                "hat_inhalt": self.speicher.inhalt_db()?.is_some(), "vorlesen": sprache::verfuegbar()}),
-            "bibliothek" => json!(inhalt::bibliothek(&self.inhalt()?, a["sortierung"].as_str().unwrap_or("titel"))?),
+                "hat_inhalt": self.speicher.inhalt_db()?.is_some(), "vorlesen": sprache::verfuegbar(), "lizenz": self.lizenz_stand()}),
+            "bibliothek" => {
+                let mut liste = inhalt::bibliothek(&self.inhalt()?, a["sortierung"].as_str().unwrap_or("titel"))?;
+                for w in &mut liste { w["gesperrt"] = json!(self.gesperrt(w)) }
+                json!(liste)
+            }
             "werk" => {
                 let id = s(a, "id")?;
                 let mut w = inhalt::werk(&self.inhalt()?, id)?;
+                let gesperrt = self.gesperrt(&w);
+                w["gesperrt"] = json!(gesperrt);
+                if gesperrt {
+                    // Probe: nur der erste Abschnitt. Erklärungen und Wörter gibt es mit der Lizenz.
+                    if let Some(l) = w["abschnitte"].as_array_mut() { l.truncate(1) }
+                    w["beigaben"] = json!({});
+                    w["woerter"] = json!([]);
+                }
                 let eigene: HashMap<String, String> = nutzer::aenderungen(&self.nutzer()?, id)?.into_iter().map(|(ab, t, _)| (ab, t)).collect();
                 for ab in w["abschnitte"].as_array_mut().unwrap() {
                     let eigen = eigene.get(ab["id"].as_str().unwrap_or(""));
@@ -264,7 +301,12 @@ impl Kern {
                 }
                 w
             }
-            "suche" => json!(inhalt::suche(&self.inhalt()?, s(a, "anfrage")?)?),
+            "suche" => {
+                // Gesperrte Texte findet die Suche nur über den Titel. So verrät sie keine Stellen aus der Bezahl-Bibliothek.
+                let db = self.inhalt()?;
+                let gesperrt: Vec<String> = inhalt::bibliothek(&db, "titel")?.into_iter().filter(|w| self.gesperrt(w)).filter_map(|w| w["id"].as_str().map(str::to_string)).collect();
+                json!(inhalt::suche(&db, s(a, "anfrage")?)?.into_iter().filter(|t| t["art"] == "titel" || !gesperrt.iter().any(|g| t["werk"] == g.as_str())).collect::<Vec<_>>())
+            }
             "abschnitt_speichern" => {
                 let (werk, ab, text) = (s(a, "werk")?, s(a, "abschnitt")?, s(a, "text")?.trim());
                 let basis = inhalt::abschnitt_text(&self.inhalt()?, werk, ab)?.ok_or_else(|| anyhow!("Diesen Abschnitt gibt es nicht."))?;
@@ -272,6 +314,15 @@ impl Kern {
                 if text.is_empty() || text == basis.trim() { nutzer::aenderung_loeschen(&db, werk, ab)? } else { nutzer::aenderung_speichern(&db, werk, ab, text, &basis)? }
                 json!({"ok": true})
             }
+            "lizenz" => self.lizenz_stand(),
+            "lizenz_eingeben" => {
+                let text = s(a, "schluessel")?;
+                let l = lizenz::pruefen(text, lizenz::oeffentlicher_schluessel(), &lizenz::gesperrte_nummern())?;
+                if !l.bibliothek() { bail!("Dieser Lizenz-Schlüssel schaltet die Bibliothek nicht frei.") }
+                std::fs::write(self.lizenz_datei(), text.trim())?;
+                self.lizenz_stand()
+            }
+            "lizenz_entfernen" => { let _ = std::fs::remove_file(self.lizenz_datei()); self.lizenz_stand() }
             "abschnitt_zuruecksetzen" => { nutzer::aenderung_loeschen(&self.nutzer()?, s(a, "werk")?, s(a, "abschnitt")?)?; json!({"ok": true}) }
             "einstellungen" => self.einstellungen()?,
             "einstellungen_speichern" => { nutzer::einstellungen_speichern(&self.nutzer()?, &a["werte"])?; self.einstellungen()? }

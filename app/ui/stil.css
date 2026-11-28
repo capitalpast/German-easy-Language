@@ -248,3 +248,13 @@ button, .knopf { white-space: normal; }
 .paket-liste li { display: flex; gap: .8rem; align-items: center; padding: .5rem 0; border-bottom: .1rem solid var(--linie); }
 .paket-liste li:last-child { border-bottom: 0; }
 .paket-liste .blase { width: 2.6rem; height: 2.6rem; border-radius: .9rem; background: var(--gold-sanft); color: var(--gold-text); display: grid; place-items: center; flex: none; }
+
+/* Bezahl-Bibliothek: Probe, Schloss, Freischalten */
+.sperre { display: flex; gap: 1rem; align-items: flex-start; border-color: var(--gold); }
+.sperre .blase { width: 3rem; height: 3rem; border-radius: 1rem; background: var(--gold-sanft); color: var(--gold-text); display: grid; place-items: center; flex: none; }
+.sperre .blase .icon { width: 1.6rem; height: 1.6rem; }
+.sperre h2 { margin: 0 0 .4rem; font-size: 1.3rem; }
+.sperre > div { min-width: 0; }
+.schloss-marke { display: flex; align-items: center; gap: .4rem; margin: .3rem 0 0; color: var(--gold-text); font-weight: 700; }
+.schloss-marke .icon { width: 1.1em; height: 1.1em; }
+#lizenz-feld { font-family: ui-monospace, Consolas, monospace; font-size: 1rem; overflow-wrap: anywhere; }

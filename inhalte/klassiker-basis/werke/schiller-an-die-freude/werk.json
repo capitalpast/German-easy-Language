@@ -1,6 +1,6 @@
 {
   "id": "schiller-an-die-freude", "titel": "An die Freude", "autor": "schiller", "jahr": 1786,
-  "epoche": "Sturm und Drang", "gattung": "Ode", "schwierigkeit": 3, "auszug": true,
+  "epoche": "Sturm und Drang", "gattung": "Ode", "schwierigkeit": 3, "auszug": true, "zugang": "lizenz",
   "auszug_hinweis": "Das sind die ersten 3 Strophen. Das ganze Gedicht hat 9 Strophen.",
   "quelle": {"name": "Wikisource", "url": "https://de.wikisource.org/wiki/An_die_Freude_(Schiller)",
     "vorlage": "Thalia. Erster Band, Heft 2, S. 1–5. Georg Joachim Göschen, Leipzig 1786 (Erstdruck).",

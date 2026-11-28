@@ -43,6 +43,7 @@ const SYMBOLE = {
   buch: 'M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5M8 7h8M8 11h6',
   amt: 'M6 2h9l5 5v15H6zM15 2v5h5M9 8h3M9 12h8M9 16h8',
   geschichte: 'M12 6C10 4.5 7 4 3 4v15c4 0 7 .5 9 2 2-1.5 5-2 9-2V4c-4 0-7 .5-9 2zM12 6v15',
+  schloss: 'M6 11h12v10H6zM8.5 11V7.5a3.5 3.5 0 0 1 7 0V11M12 15v2',
   stift: 'M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16zM13.5 6.5l4 4',
   zahnrad: 'M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4zM19.4 13.5l1.6 1.2-2 3.4-1.9-.7a7 7 0 0 1-2 1.2l-.3 2h-3.9l-.3-2a7 7 0 0 1-2-1.2l-1.9.7-2-3.4 1.6-1.2a7 7 0 0 1 0-3l-1.6-1.2 2-3.4 1.9.7a7 7 0 0 1 2-1.2l.3-2h3.9l.3 2a7 7 0 0 1 2 1.2l1.9-.7 2 3.4-1.6 1.2a7 7 0 0 1 0 3z',
   hilfe: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM9.2 9a3 3 0 0 1 5.8 1c0 2-3 2.5-3 4.5M12 17.5v.01',
@@ -387,12 +388,21 @@ function schnellUebersetzen() {
     h('p', {}, h('a', { href: '#/eigen/neu' }, t('start.ue.mehr'))));
 }
 
+// Kasten für gesperrte Texte: Was fehlt, und ein Knopf zum Freischalten.
+function sperrKasten(titel, text) {
+  return h('section', { class: 'kasten sperre', 'aria-label': titel },
+    h('span', { class: 'blase' }, icon('schloss')),
+    h('div', {}, h('h2', {}, titel), h('p', {}, text),
+      h('a', { class: 'knopf haupt', href: '#/einstellungen/lizenz' }, icon('schloss'), t('sperre.knopf'))));
+}
+
 // ---------- Seite: Bibliothek ----------
 async function seiteBibliothek() {
   const m = main();
   const sortierung = sessionStorage.getItem('sortierung') || 'titel';
   let art = sessionStorage.getItem('art') || 'alle';
   const liste = h('div', { id: 'bib-liste' });
+  const hinweis = h('div', {});
   let stand = 0; // zählt Anfragen, damit eine langsame alte Antwort keine neuere überschreibt
   let werke = [];
   const sort = h('select', { id: 'sortierung', onchange: (e) => { sessionStorage.setItem('sortierung', e.target.value); zeichne(); } },
@@ -432,8 +442,10 @@ async function seiteBibliothek() {
       auswahl.length ? null : h('div', { class: 'kasten' }, h('p', {}, t('bib.art.leer')), h('p', {}, h('a', { href: '#/start' }, t('bib.art.leer.eigen')))),
       auswahl.length ? h('ul', { class: 'werk-liste' }, auswahl.map((w) => h('li', {}, h('article', { class: 'werk-karte' },
         h('div', { class: 'karte-kopf' }, h('span', { class: 'blase' }, icon(symbolVon(w.gattung))),
-          h('div', {}, h('h2', {}, zeige(w.titel)), h('p', { class: 'autor' }, `${w.autor_name}, ${w.jahr}`))),
-        h('a', { class: 'knopf haupt', href: '#/werk/' + w.id, 'aria-label': `${t('bib.lesen')}: ${trennung(w.titel, 'bindestrich')}` }, t('bib.lesen'), icon('pfeil_rechts')))))) : null);
+          h('div', {}, h('h2', {}, zeige(w.titel)), h('p', { class: 'autor' }, `${w.autor_name}, ${w.jahr}`),
+            w.gesperrt ? h('p', { class: 'schloss-marke' }, icon('schloss'), t('bib.gesperrt')) : null)),
+        h('a', { class: w.gesperrt ? 'knopf' : 'knopf haupt', href: '#/werk/' + w.id, 'aria-label': `${t(w.gesperrt ? 'bib.probe' : 'bib.lesen')}: ${trennung(w.titel, 'bindestrich')}` },
+          t(w.gesperrt ? 'bib.probe' : 'bib.lesen'), icon('pfeil_rechts')))))) : null);
   }
   async function zeichne() {
     const nr = ++stand;
@@ -442,6 +454,8 @@ async function seiteBibliothek() {
       if (nr !== stand) return;
       werke = neu;
       if (!ARTEN.some(([k]) => k === art)) art = 'alle';
+      const n = werke.filter((w) => w.gesperrt).length;
+      hinweis.replaceChildren(n ? sperrKasten(t('sperre.bib.titel'), t('sperre.bib.text', { n, frei: werke.length - n })) : '');
       zeichneKacheln(); zeigeWerke();
     });
   }
@@ -451,6 +465,7 @@ async function seiteBibliothek() {
     h('form', { class: 'suche', role: 'search', onsubmit: suchen },
       h('label', { for: 'suchfeld', class: 'unsichtbar' }, t('bib.suche.feld')),
       h('div', { class: 'suche-feld' }, icon('lupe'), feld, h('button', { type: 'submit', class: 'haupt' }, t('bib.suche.knopf')))),
+    hinweis,
     h('h2', { class: 'unsichtbar' }, t('bib.arten')), kacheln,
     liste);
   await zeichne();
@@ -467,7 +482,9 @@ async function seiteWerk(id, abschnitt) {
   let w;
   try { w = await api('werk', { id }); } catch (e) { m.replaceChildren(fehlerKasten(e)); return; }
   const bereich = h('div', {});
-  const reiter = [['text', 'werk.text'], ['inhalt', 'werk.inhalt'], ['besonders', 'werk.besonders'], ['woerter', 'werk.woerter'], ['quelle', 'werk.quelle']];
+  // Ein gesperrter Text zeigt nur eine Probe: den ersten Abschnitt und die Quelle.
+  const reiter = [['text', 'werk.text'], ['inhalt', 'werk.inhalt'], ['besonders', 'werk.besonders'], ['woerter', 'werk.woerter'], ['quelle', 'werk.quelle']]
+    .filter(([k]) => !w.gesperrt || k === 'text' || k === 'quelle');
   let aktiv = 'text';
   const leiste = h('div', { class: 'reihe', role: 'group', 'aria-label': t('werk.reiter') },
     reiter.map(([k, name]) => h('button', { type: 'button', 'data-reiter': k, 'aria-pressed': 'false', onclick: () => waehle(k) }, t(name))));
@@ -539,7 +556,8 @@ async function seiteWerk(id, abschnitt) {
         vorleseKnopf(t('werk.vorlesen'), () => abGewaehlt().flatMap((p) => [...p.querySelectorAll('.leicht .satz')])),
         vorleseKnopf(t('werk.vorlesen.original'), () => abGewaehlt().flatMap((p) => [...p.querySelectorAll('.original .satz')]))), wahl),
       vorlesen.verfuegbar() ? null : h('p', {}, t('werk.vorlesen.fehlt')),
-      h('p', { class: 'leise' }, t('werk.tipp')), paare);
+      h('p', { class: 'leise' }, t('werk.tipp')), paare,
+      w.gesperrt ? sperrKasten(t('sperre.werk.titel'), t('sperre.werk.text')) : null);
     if (abschnitt) { const ziel = $('#ab-' + CSS.escape(abschnitt), paare); if (ziel) { ziel.classList.add('gewaehlt'); ziel.scrollIntoView({ block: 'center' }); } }
   }
   m.replaceChildren(h('div', { class: 'werk-kopf' }, h('h1', {}, zeige(w.titel)), h('p', {}, `${w.autor_name}, ${w.jahr} · ${w.gattung}`), leiste), bereich);
@@ -744,7 +762,35 @@ async function seiteEinstellungen(sprung) {
     } catch (e) { paketMeldung.replaceChildren(fehlerKasten(e)); }
   }
 
+  // Lizenz-Schlüssel für die volle Bibliothek. Die App prüft ihn ohne Internet.
+  const lizenzOrt = h('div', { class: 'kasten', 'aria-live': 'polite' });
+  function zeigeLizenz(stand, meldung) {
+    START.lizenz = stand;
+    if (stand.aktiv) {
+      lizenzOrt.replaceChildren(meldung || '', h('p', { class: 'schloss-offen' }, h('strong', {}, t('lizenz.aktiv'))), h('p', {}, t('lizenz.nr', { nr: stand.nr })),
+        h('div', { class: 'reihe' }, h('button', { type: 'button', class: 'klein', onclick: async () => {
+          if (!(await dialog(t('lizenz.entfernen.frage'), [], [[t('allg.ja'), true], [t('allg.nein'), false, true]]))) return;
+          zeigeLizenz(await api('lizenz_entfernen'));
+        } }, t('lizenz.entfernen'))));
+      return;
+    }
+    const feld = h('textarea', { id: 'lizenz-feld', rows: 3, spellcheck: 'false', autocomplete: 'off', placeholder: 'KD1-…' });
+    const fehler = h('div', {});
+    lizenzOrt.replaceChildren(h('p', {}, t('lizenz.hilfe')),
+      h('label', { for: 'lizenz-feld' }, t('lizenz.feld')), feld, fehler,
+      h('div', { class: 'reihe' }, h('button', { type: 'button', class: 'haupt', id: 'lizenz-los', onclick: async () => {
+        fehler.replaceChildren();
+        if (!feld.value.trim()) { fehler.replaceChildren(h('div', { class: 'kasten warnung', role: 'alert' }, h('p', {}, t('lizenz.leer')))); feld.focus(); return; }
+        try {
+          const neu = await api('lizenz_eingeben', { schluessel: feld.value });
+          zeigeLizenz(neu, h('div', { class: 'kasten gut' }, h('p', {}, t('lizenz.ok'))));
+          ansage(t('lizenz.ok'));
+        } catch (e) { fehler.replaceChildren(h('div', { class: 'kasten warnung', role: 'alert' }, h('p', {}, String(e.message || e)))); feld.focus(); }
+      } }, icon('schloss'), t('lizenz.knopf'))));
+  }
+
   m.replaceChildren(h('h1', {}, t('ein.titel')),
+    h('h2', { id: 'lizenz', tabindex: '-1' }, t('lizenz.titel')), lizenzOrt,
     h('h2', {}, t('ein.schrift')), h('div', { class: 'reihe' },
       h('button', { type: 'button', id: 'schrift-kleiner', onclick: () => schrift(-25) }, 'A−  ', t('ein.schrift.kleiner')),
       h('button', { type: 'button', id: 'schrift-groesser', onclick: () => schrift(25) }, 'A+  ', t('ein.schrift.groesser'))), schriftText,
@@ -765,8 +811,10 @@ async function seiteEinstellungen(sprung) {
         h('div', { class: 'reihe' }, h('button', { type: 'button', onclick: () => dateiFeld.click() }, icon('ordner'), t('ein.pakete.datei.feld')), dateiFeld))),
     h('h2', { id: 'modell', tabindex: '-1' }, t('ein.modell')), h('p', {}, t('ein.modell.hilfe')), modellOrt,
     h('h2', {}, t('ein.daten')), h('p', {}, t('ein.daten.text')), h('p', { class: 'leise' }, 'Version ' + START.app_version));
+  zeigeLizenz(START.lizenz || { aktiv: false });
   zeigePakete();
   await zeigeModelle();
+  if (sprung === 'lizenz') { $('#lizenz').scrollIntoView(); (START.lizenz?.aktiv ? $('#lizenz') : $('#lizenz-feld')).focus(); }
   if (sprung === 'modell' || sprung === 'pakete') { $('#' + sprung).scrollIntoView(); $('#' + sprung).focus(); }
 }
 

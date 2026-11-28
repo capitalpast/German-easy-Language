@@ -1,6 +1,6 @@
 //! Werkzeug für Redaktion und Entwicklung: Schlüssel erzeugen, Pakete bauen und prüfen, Texte gegen die Regeln prüfen, Modelle testen.
 use anyhow::{anyhow, bail, Context, Result};
-use kern::{inhalt, modell, paket, regeln};
+use kern::{inhalt, lizenz, modell, paket, regeln};
 use std::path::{Path, PathBuf};
 
 const HILFE: &str = "ls-werkzeug – Werkzeug für Pakete und Texte
@@ -12,11 +12,17 @@ const HILFE: &str = "ls-werkzeug – Werkzeug für Pakete und Texte
       Prüft den Inhalt, baut das ZIP-Paket und signiert es.
   paket-pruefen <datei.lspaket> [--schluessel-liste vertraut.json]
       Prüft Signatur und Prüfsummen. Ohne Liste gelten die Schlüssel, die in der App eingebaut sind.
+  inhalt-schluessel <datei>
+      Erzeugt einen neuen Inhalts-Schlüssel für Bezahl-Pakete. Die Datei NIE weitergeben und NIE ins Repository legen.
+  paket-verschluesseln <paket.lspaket> <ziel.lspaket> --inhalt <inhalt-schluessel-datei>
+      Verschlüsselt ein fertiges, signiertes Paket. Die App öffnet es nur mit einem gültigen Lizenz-Schlüssel.
+  lizenzen --schluessel <lizenz-privat-datei> --inhalt <inhalt-schluessel-datei> --von N --bis M
+      Erzeugt Lizenz-Schlüssel mit den Nummern N bis M, einen pro Zeile. Diese Liste bekommt der Shop.
   inhalt-pruefen <ordner>
       Prüft einen Inhalts-Ordner: Aufbau, Quelle, Lizenz, Status. Baut dazu probeweise die Datenbank.
   regeln <ordner-oder-datei> [--alle]
       Prüft Übertragungen (leicht.md) gegen die Regeln für Leichte Sprache. --alle zeigt auch Hinweise.
-  uebersetzen --modell-ordner <ordner> --modell <id> --gguf <datei.gguf> --server <llama-server> --art prosa|gedicht <text-datei>
+  uebersetzen --modell-ordner <ordner> --modell <id> --gguf <datei.gguf> --server <llama-server> --art prosa|alltag|geschichte|gedicht <text-datei>
       Übersetzt eine Textdatei mit einem lokalen Modell und zeigt Ergebnis, Regelprüfung und Zeit als JSON.
 ";
 
@@ -65,6 +71,29 @@ fn main() -> Result<()> {
             let m = paket::bauen(&quelle, &ziel, &typ, &muss(&args, "--name")?, &muss(&args, "--version")?, &opt(&args, "--mindest-app").unwrap_or("0.1.0".into()),
                 &opt(&args, "--beschreibung").unwrap_or_default(), &opt(&args, "--datum").unwrap_or_default(), privat.trim())?;
             println!("{} {}: {} Dateien, {}", m.name, m.version, m.dateien.len(), ziel.display());
+        }
+        Some("inhalt-schluessel") => {
+            let ziel = PathBuf::from(args.get(1).context("datei fehlt")?);
+            if ziel.exists() { bail!("{} gibt es schon. Ein vorhandener Schlüssel wird nicht überschrieben.", ziel.display()) }
+            std::fs::write(&ziel, lizenz::inhalt_schluessel_erzeugen())?;
+            #[cfg(unix)] { use std::os::unix::fs::PermissionsExt; std::fs::set_permissions(&ziel, std::fs::Permissions::from_mode(0o600))?; }
+            println!("Inhalts-Schlüssel gespeichert: {}", ziel.display());
+        }
+        Some("paket-verschluesseln") => {
+            let (quelle, ziel) = (PathBuf::from(args.get(1).context("paket fehlt")?), PathBuf::from(args.get(2).context("ziel fehlt")?));
+            let inhalt = lizenz::inhalt_schluessel_lesen(&std::fs::read_to_string(muss(&args, "--inhalt")?)?)?;
+            let daten = std::fs::read(&quelle)?;
+            if lizenz::ist_verschluesselt(&daten) { bail!("Das Paket ist schon verschlüsselt.") }
+            paket::manifest_lesen(&quelle).context("Das ist kein gültiges Paket")?;
+            std::fs::write(&ziel, lizenz::verschluesseln(&daten, &inhalt)?)?;
+            println!("Verschlüsselt: {}", ziel.display());
+        }
+        Some("lizenzen") => {
+            let privat = std::fs::read_to_string(muss(&args, "--schluessel")?).context("Lizenz-Schlüssel-Datei")?;
+            let inhalt = lizenz::inhalt_schluessel_lesen(&std::fs::read_to_string(muss(&args, "--inhalt")?)?)?;
+            let (von, bis): (u32, u32) = (muss(&args, "--von")?.parse()?, muss(&args, "--bis")?.parse()?);
+            if von == 0 || bis < von { bail!("--von muss 1 oder mehr sein und --bis mindestens so groß wie --von") }
+            for nr in von..=bis { println!("{}", lizenz::erzeugen(&privat, nr, lizenz::TEIL_BIBLIOTHEK, &inhalt)?) }
         }
         Some("paket-pruefen") => {
             let vertraut = match opt(&args, "--schluessel-liste") { Some(p) => serde_json::from_slice(&std::fs::read(p)?)?, None => kern::vertraute_schluessel() };
