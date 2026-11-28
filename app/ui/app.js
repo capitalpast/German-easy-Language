@@ -37,6 +37,36 @@ function h(tag, attrs = {}, ...kinder) {
 const ersetzeRoh = Element.prototype.replaceChildren;
 Element.prototype.replaceChildren = function (...kinder) { return ersetzeRoh.apply(this, kinder.flat(Infinity).filter((k) => k != null && k !== false)); };
 const $ = (s, w = document) => w.querySelector(s);
+
+// ---------- Symbole (einfache Linien-Bilder, 24 × 24) ----------
+const SYMBOLE = {
+  buch: 'M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5M8 7h8M8 11h6',
+  stift: 'M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16zM13.5 6.5l4 4',
+  zahnrad: 'M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4zM19.4 13.5l1.6 1.2-2 3.4-1.9-.7a7 7 0 0 1-2 1.2l-.3 2h-3.9l-.3-2a7 7 0 0 1-2-1.2l-1.9.7-2-3.4 1.6-1.2a7 7 0 0 1 0-3l-1.6-1.2 2-3.4 1.9.7a7 7 0 0 1 2-1.2l.3-2h3.9l.3 2a7 7 0 0 1 2 1.2l1.9-.7 2 3.4-1.6 1.2a7 7 0 0 1 0 3z',
+  hilfe: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM9.2 9a3 3 0 0 1 5.8 1c0 2-3 2.5-3 4.5M12 17.5v.01',
+  lupe: 'M10.5 18a7.5 7.5 0 1 0 0-15 7.5 7.5 0 0 0 0 15zM16 16l5 5',
+  feder: 'M20 4C12 4 6 9 5 19M5 19l-1 2M20 4c0 6-4 11-10 11H7M20 4c-2 3-5 5-9 6',
+  rolle: 'M8 3h11a2 2 0 0 1 0 4h-2v11a3 3 0 0 1-3 3H5a2 2 0 0 1-2-2v-1h11v1a2 2 0 0 0 3 0M8 3a2 2 0 0 0-2 2v12M10 8h4M10 12h4',
+  maske: 'M4 4h9v6a4.5 4.5 0 0 1-9 0zM7 8h.01M10 8h.01M7 12c1 1 2 1 3 0M13 8h7v6a4.5 4.5 0 0 1-7.6 3.3M15.5 12h.01M18 12h.01',
+  alle: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
+  pfeil_links: 'M19 12H5M11 6l-6 6 6 6',
+  pfeil_rechts: 'M5 12h14M13 6l6 6-6 6',
+  wlan_aus: 'M2 2l20 20M8.5 16.5a5 5 0 0 1 7 0M5 13a10 10 0 0 1 5.2-2.8M19 13a10 10 0 0 0-2-1.5M12 20h.01',
+  lautsprecher: 'M4 9h4l5-4v14l-5-4H4zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12',
+  ordner: 'M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v9.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z',
+  herz: 'M12 20s-8-4.8-8-10.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8 2.5C20 15.2 12 20 12 20z',
+};
+function icon(name) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('class', 'icon'); svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('focusable', 'false');
+  const p = document.createElementNS(ns, 'path'); p.setAttribute('d', SYMBOLE[name]); svg.append(p);
+  return svg;
+}
+// Arten von Texten für die Kacheln in der Bibliothek. Jede Gattung gehört zu einer Art.
+const ARTEN = [['alle', 'alle', null], ['gedicht', 'feder', ['Gedicht', 'Ode', 'Hymne', 'Lied']], ['ballade', 'rolle', ['Ballade']], ['drama', 'maske', ['Drama', 'Tragödie', 'Komödie', 'Schauspiel']]];
+const artVon = (gattung) => (ARTEN.find(([, , g]) => g?.includes(gattung)) || ARTEN[1])[0];
+const symbolVon = (gattung) => ARTEN.find(([k]) => k === artVon(gattung))[1];
 const main = () => $('#inhalt');
 function ansage(text) { const a = $('#ansage'); a.textContent = ''; setTimeout(() => (a.textContent = text), 50); }
 function fehlerKasten(e) { return h('div', { class: 'kasten fehler', role: 'alert' }, h('p', { class: 'fehler-text' }, t('allg.fehler')), h('p', {}, String(e.message || e))); }
@@ -187,15 +217,167 @@ function meldungen() {
   }
 }
 
-// ---------- Seite: Bücherei ----------
+// ---------- Sprach-Modell bei Bedarf laden ----------
+// Fehlt das Modell, fragt die App einmal und lädt es dann. Danach geht das Übersetzen sofort weiter.
+// Gibt true zurück, wenn das Modell bereit ist.
+async function modellBereit(ort) {
+  let d = await api('modelle');
+  if (!d.programm) { ort.replaceChildren(h('div', { class: 'kasten warnung' }, h('p', {}, t('eigen.programm.fehlt')))); return false; }
+  let m = d.modelle.find((x) => x.id === d.gewaehlt);
+  if (m?.vorhanden) return true;
+  if (!m) return false;
+  let titel = t('modell.laedt.titel');
+  if (d.laden?.zustand !== 'laeuft' && d.laden?.zustand !== 'pruefen') {
+    // Liegen die Teile des Modells schon im Download-Ordner? Dann baut die App sie ohne Frage ein.
+    const teile = await api('modell_teile');
+    if (teile.id) {
+      await api('modell_teile_einbauen');
+      if (teile.id !== m.id) { await einstellen({ modell: teile.id }); m = d.modelle.find((x) => x.id === teile.id); }
+      titel = t('modell.teile.titel');
+    }
+  }
+  if (d.laden?.zustand !== 'laeuft' && d.laden?.zustand !== 'pruefen' && titel === t('modell.laedt.titel')) {
+    const gb = (m.groesse / 1e9).toFixed(1).replace('.', ',');
+    const ja = await dialog(t('modell.frage.titel'), [1, 2, 3, 4].map((i) => h('p', {}, t('modell.frage.' + i, { gb }))), [[t('modell.frage.ja'), true, true], [t('allg.abbrechen'), false]]);
+    if (!ja) { ort.replaceChildren(h('p', {}, t('modell.frage.nein'))); return false; }
+    await api('modell_laden', { id: m.id });
+  }
+  const zeile = h('p', {}, t('modell.laedt.start'));
+  const balken = h('progress', { max: m.groesse, value: 0, 'aria-label': t('modell.frage.titel') });
+  ort.replaceChildren(h('div', { class: 'kasten' }, h('p', {}, h('strong', {}, titel)), zeile, balken, h('p', { class: 'leise' }, t('modell.laedt.hinweis'))));
+  let schritt = 0;
+  for (;;) {
+    await new Promise((r) => setTimeout(r, 1000));
+    d = await api('modelle');
+    const l = d.laden || {};
+    if (l.zustand === 'laeuft') {
+      balken.max = l.gesamt; balken.value = l.geladen;
+      // Die Zahl nur alle 5 Sekunden neu schreiben, damit Screenreader nicht dauernd sprechen.
+      if (schritt++ % 5 === 0) zeile.textContent = t(l.quelle === 'teile' ? 'modell.teile.stand' : 'ein.modell.laedt', { mb: Math.round(l.geladen / 1e6), gesamt: Math.round(l.gesamt / 1e6) });
+    } else if (l.zustand === 'pruefen') zeile.textContent = t('ein.modell.prueft');
+    else if (l.zustand === 'fehler') throw new Error(l.fehler);
+    else break;
+  }
+  m = d.modelle.find((x) => x.id === m.id);
+  if (!m?.vorhanden || !ort.isConnected) return false; // ohne Modell, oder die Seite ist gewechselt
+  ort.replaceChildren(h('div', { class: 'kasten gut' }, h('p', {}, t('modell.laedt.fertig'))));
+  ansage(t('modell.laedt.fertig'));
+  return true;
+}
+
+// ---------- Seite: Start ----------
+function seiteStart() {
+  main().replaceChildren(h('div', { class: 'start' },
+    h('figure', { class: 'start-bild' },
+      h('img', { src: 'bilder/buecherwurm.jpg', alt: t('start.bild'), width: 680, height: 1266 }),
+      h('figcaption', {}, t('start.bild.name'))),
+    h('div', { class: 'start-text' },
+      h('h1', {}, t('start.titel')),
+      h('p', { class: 'motto' }, t('app.motto')),
+      h('p', {}, t('start.text')),
+      h('ul', { class: 'vorteile' }, [['wlan_aus', 'start.punkt.1'], ['lautsprecher', 'start.punkt.2'], ['herz', 'start.punkt.3']].map(([s, k]) =>
+        h('li', {}, h('span', { class: 'punkt' }, icon(s)), t(k)))),
+      h('div', { class: 'start-knoepfe' },
+        h('a', { class: 'knopf haupt gross', href: '#/' }, icon('buch'), t('start.los'), icon('pfeil_rechts'))),
+      schnellUebersetzen())));
+}
+
+// Kasten auf der Start-Seite: Text hinein-kopieren oder Datei hinein-ziehen, übersetzen, Ergebnis darunter.
+function schnellUebersetzen() {
+  let textsorte = 'prosa';
+  const feld = h('textarea', { id: 's-text', rows: 6, placeholder: t('start.ue.platz') });
+  const meldung = h('div', { 'aria-live': 'polite' });
+  const lauf = h('div', { 'aria-live': 'polite' });
+  const ergebnis = h('div', {});
+  const ablage = h('div', { class: 'ablage', 'data-text': t('start.ue.loslassen') }, feld);
+  // Datei in das Feld ziehen: Text-Dateien werden gelesen. Gezogener Text kommt wie gewohnt in das Feld.
+  ablage.addEventListener('dragover', (e) => { e.preventDefault(); ablage.classList.add('ueber'); });
+  ablage.addEventListener('dragleave', () => ablage.classList.remove('ueber'));
+  ablage.addEventListener('drop', async (e) => {
+    ablage.classList.remove('ueber');
+    const datei = e.dataTransfer?.files?.[0];
+    e.preventDefault();
+    meldung.replaceChildren();
+    if (!datei) { const text = e.dataTransfer?.getData('text/plain'); if (text) feld.value = text; feld.focus(); return; }
+    await dateiLesen(datei);
+  });
+  async function dateiLesen(datei) {
+    meldung.replaceChildren();
+    const istPdf = datei.type === 'application/pdf' || /\.pdf$/i.test(datei.name);
+    if (!istPdf && !(datei.type.startsWith('text/') || /\.(txt|md|text)$/i.test(datei.name))) { meldung.replaceChildren(h('div', { class: 'kasten warnung' }, h('p', {}, t('start.ue.datei')))); return; }
+    if (!istPdf) { feld.value = await datei.text(); feld.focus(); return; }
+    meldung.replaceChildren(h('p', {}, t('start.ue.pdf')));
+    try {
+      const bytes = new Uint8Array(await datei.arrayBuffer());
+      let bin = ''; for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+      feld.value = (await api('pdf_text', { base64: btoa(bin) })).text;
+      meldung.replaceChildren(); feld.focus();
+    } catch (err) { meldung.replaceChildren(h('div', { class: 'kasten warnung', role: 'alert' }, h('p', {}, String(err.message || err)))); }
+  }
+  const dateiFeld = h('input', { type: 'file', id: 's-datei', hidden: true, tabindex: '-1', accept: '.txt,.md,.pdf,text/plain,application/pdf', onchange: async (e) => { if (e.target.files[0]) await dateiLesen(e.target.files[0]); e.target.value = ''; } });
+  const dateiKnopf = h('button', { type: 'button', class: 'klein', onclick: () => dateiFeld.click() }, icon('ordner'), t('start.ue.waehlen'));
+  const art = h('div', { class: 'reihe', role: 'group', 'aria-label': t('eigen.feld.art') },
+    ['prosa', 'gedicht'].map((k) => h('button', { type: 'button', class: 'klein', 'aria-pressed': String(k === textsorte), onclick: (e) => {
+      textsorte = k; art.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === e.currentTarget)));
+    } }, t(k === 'prosa' ? 'start.ue.prosa' : 'eigen.art.gedicht'))));
+  const knopf = h('button', { type: 'button', class: 'haupt', id: 's-start', onclick: uebersetzen }, icon('stift'), t('eigen.uebersetzen'));
+
+  async function uebersetzen() {
+    vorlesen.stopp();
+    meldung.replaceChildren(); lauf.replaceChildren(); ergebnis.replaceChildren();
+    const text = feld.value.trim();
+    if (!text) { meldung.replaceChildren(h('div', { class: 'kasten warnung' }, h('p', {}, t('start.ue.leer')))); feld.focus(); return; }
+    await versuche(lauf, async () => {
+      knopf.disabled = true;
+      try { if (!(await modellBereit(lauf))) return; } finally { knopf.disabled = false; }
+      const { auftrag } = await api('uebersetzen_start', { text, textsorte, glossar: [] });
+      const balken = h('progress', { max: 1, value: 0, 'aria-label': t('eigen.schritt3') });
+      const zeile = h('p', {}, t('eigen.laeuft.start'));
+      lauf.replaceChildren(h('div', { class: 'kasten' }, zeile, balken, h('p', { class: 'leise' }, t('eigen.laeuft.dauer')),
+        h('button', { type: 'button', onclick: () => api('uebersetzen_abbrechen', { auftrag }) }, t('eigen.abbrechen'))));
+      knopf.disabled = true;
+      let stand, letzter = -1;
+      try {
+        do {
+          await new Promise((r) => setTimeout(r, 700));
+          stand = await api('uebersetzen_stand', { auftrag });
+          if (stand.fertig !== letzter && stand.gesamt) { letzter = stand.fertig; balken.max = stand.gesamt; balken.value = stand.fertig; if (stand.fertig) zeile.textContent = t('eigen.laeuft', stand); }
+        } while (stand.zustand === 'laeuft' && location.hash.startsWith('#/start'));
+      } finally { knopf.disabled = false; }
+      if (stand.zustand === 'fehler') throw new Error(stand.fehler);
+      lauf.replaceChildren(h('p', {}, h('strong', {}, t(stand.zustand === 'fertig' ? 'eigen.fertig' : 'eigen.abgebrochen'))));
+      if (stand.stuecke.length) zeigeErgebnis(stand.stuecke.map((x) => x.leicht).join('\n\n'));
+    });
+  }
+  function zeigeErgebnis(leicht) {
+    const text = h('div', { class: 'ergebnis-text' }, absaetze(leicht));
+    ergebnis.replaceChildren(h('div', { class: 'kasten ergebnis' },
+      h('h3', { id: 's-ergebnis', tabindex: '-1' }, t('eigen.ergebnis')),
+      statusKasten('maschinell'), text,
+      h('div', { class: 'reihe' }, vorleseKnopf(t('werk.vorlesen'), () => [...text.querySelectorAll('.satz')]),
+        h('button', { type: 'button', onclick: async () => { await navigator.clipboard?.writeText(trennung(leicht, EIN.trennung).replaceAll('**', '')); ansage(t('eigen.kopiert')); } }, t('eigen.kopieren')))));
+    $('#s-ergebnis').focus();
+  }
+  return h('section', { class: 'kasten schnell', 'aria-labelledby': 's-titel' },
+    h('h2', { id: 's-titel' }, icon('stift'), t('start.ue.titel')),
+    h('p', {}, t('start.ue.hilfe')),
+    h('label', { for: 's-text' }, t('start.ue.feld')), ablage, h('div', { class: 'reihe' }, dateiKnopf, dateiFeld), meldung, art,
+    h('div', { class: 'reihe' }, knopf), lauf, ergebnis,
+    h('p', {}, h('a', { href: '#/eigen/neu' }, t('start.ue.mehr'))));
+}
+
+// ---------- Seite: Bibliothek ----------
 async function seiteBibliothek() {
   const m = main();
   const sortierung = sessionStorage.getItem('sortierung') || 'titel';
+  let art = sessionStorage.getItem('art') || 'alle';
   const liste = h('div', { id: 'bib-liste' });
   let stand = 0; // zählt Anfragen, damit eine langsame alte Antwort keine neuere überschreibt
+  let werke = [];
   const sort = h('select', { id: 'sortierung', onchange: (e) => { sessionStorage.setItem('sortierung', e.target.value); zeichne(); } },
     ['titel', 'autor', 'jahr', 'schwierigkeit'].map((s) => h('option', { value: s, selected: s === sortierung }, t('bib.sort.' + s))));
-  const feld = h('input', { type: 'search', id: 'suchfeld', autocomplete: 'off' });
+  const feld = h('input', { type: 'search', id: 'suchfeld', autocomplete: 'off', placeholder: t('bib.suche.platzhalter') });
+  const kacheln = h('ul', { class: 'arten', 'aria-label': t('bib.arten') });
   const suchen = async (e) => {
     e?.preventDefault();
     const wort = feld.value.trim();
@@ -214,25 +396,43 @@ async function seiteBibliothek() {
       $('#treffer-titel').focus();
     });
   };
+  function zeichneKacheln() {
+    kacheln.replaceChildren(ARTEN.map(([k, s]) => {
+      const n = k === 'alle' ? werke.length : werke.filter((w) => artVon(w.gattung) === k).length;
+      if (!n) return null;
+      return h('li', {}, h('button', { type: 'button', class: 'kachel', 'aria-pressed': String(art === k), onclick: () => { art = k; sessionStorage.setItem('art', k); zeichneKacheln(); zeigeWerke(); } },
+        h('span', { class: 'blase' }, icon(s)), h('span', {}, t('bib.art.' + k)), h('span', { class: 'anzahl' }, t('bib.art.anzahl', { n }))));
+    }));
+  }
+  function zeigeWerke() {
+    const auswahl = art === 'alle' ? werke : werke.filter((w) => artVon(w.gattung) === art);
+    liste.replaceChildren(
+      h('div', { class: 'liste-kopf' }, h('h2', {}, t('bib.art.' + art)),
+        h('div', { class: 'sortieren' }, h('label', { for: 'sortierung' }, t('bib.sortieren')), sort)),
+      h('ul', { class: 'werk-liste' }, auswahl.map((w) => h('li', {}, h('article', { class: 'werk-karte' },
+        h('div', { class: 'karte-kopf' }, h('span', { class: 'blase' }, icon(symbolVon(w.gattung))),
+          h('div', {}, h('h2', {}, zeige(w.titel)), h('p', { class: 'leise' }, `${w.autor_name}, ${w.jahr}`))),
+        h('p', { class: 'pillen' }, h('span', { class: 'pille' }, w.gattung + (w.auszug ? ` (${t('bib.auszug')})` : '')), h('span', { class: 'pille' }, t('bib.stufe.' + w.schwierigkeit))),
+        h('p', {}, schild(w.status)),
+        h('a', { class: 'knopf haupt', href: '#/werk/' + w.id, 'aria-label': `${t('bib.lesen')}: ${trennung(w.titel, 'bindestrich')}` }, t('bib.lesen'), icon('pfeil_rechts')))))));
+  }
   async function zeichne() {
     const nr = ++stand;
     await versuche(liste, async () => {
-      const werke = await api('bibliothek', { sortierung: sort.value });
+      const neu = await api('bibliothek', { sortierung: sort.value });
       if (nr !== stand) return;
-      liste.replaceChildren(h('ul', { class: 'werk-liste' }, werke.map((w) => h('li', {}, h('article', { class: 'werk-karte' },
-        h('h2', {}, zeige(w.titel)),
-        h('p', {}, `${w.autor_name}, ${w.jahr}`),
-        h('p', {}, w.gattung, w.auszug ? ` (${t('bib.auszug')})` : '', ' · ', t('bib.stufe.' + w.schwierigkeit)),
-        h('p', {}, schild(w.status)),
-        h('a', { class: 'knopf', href: '#/werk/' + w.id, 'aria-label': `${t('bib.lesen')}: ${trennung(w.titel, 'bindestrich')}` }, t('bib.lesen')))))));
+      werke = neu;
+      if (!werke.some((w) => art === 'alle' || artVon(w.gattung) === art)) art = 'alle';
+      zeichneKacheln(); zeigeWerke();
     });
   }
-  m.replaceChildren(h('h1', {}, t('bib.titel')), h('p', {}, t('bib.einleitung')));
+  m.replaceChildren(h('h1', { class: 'gruss' }, t('bib.gruss')), h('p', {}, t('bib.einleitung')));
   if (!START.hat_inhalt) { m.append(h('div', { class: 'kasten warnung' }, h('p', {}, t('bib.leer')))); return; }
   m.append(
-    h('form', { class: 'feld', role: 'search', onsubmit: suchen },
-      h('div', {}, h('label', { for: 'suchfeld' }, t('bib.suche.feld')), feld), h('button', { type: 'submit' }, t('bib.suche.knopf')),
-      h('div', {}, h('label', { for: 'sortierung' }, t('bib.sortieren')), sort)),
+    h('form', { class: 'suche', role: 'search', onsubmit: suchen },
+      h('label', { for: 'suchfeld', class: 'unsichtbar' }, t('bib.suche.feld')),
+      h('div', { class: 'suche-feld' }, icon('lupe'), feld, h('button', { type: 'submit', class: 'haupt' }, t('bib.suche.knopf')))),
+    h('h2', { class: 'unsichtbar' }, t('bib.arten')), kacheln,
     liste);
   await zeichne();
 }
@@ -323,8 +523,8 @@ async function seiteWerk(id, abschnitt) {
       h('p', { class: 'leise' }, t('werk.tipp')), paare);
     if (abschnitt) { const ziel = $('#ab-' + CSS.escape(abschnitt), paare); if (ziel) { ziel.classList.add('gewaehlt'); ziel.scrollIntoView({ block: 'center' }); } }
   }
-  m.replaceChildren(h('p', {}, h('a', { href: '#/' }, '← ' + t('nav.bibliothek'))),
-    h('h1', {}, zeige(w.titel)), h('p', {}, `${w.autor_name}, ${w.jahr} · ${w.gattung}`), leiste, bereich);
+  m.replaceChildren(h('a', { class: 'knopf zurueck', href: '#/' }, icon('pfeil_links'), t('nav.bibliothek')),
+    h('div', { class: 'werk-kopf' }, h('h1', {}, zeige(w.titel)), h('p', {}, `${w.autor_name}, ${w.jahr} · ${w.gattung}`), leiste), bereich);
   waehle(abschnitt && /^(inhaltsangabe)$/.test(abschnitt) ? 'inhalt' : 'text');
 }
 
@@ -369,11 +569,9 @@ async function seiteEigen(id) {
   async function uebersetzen() {
     lies(); vorlesen.stopp();
     lauf.replaceChildren(); ergebnis.replaceChildren();
-    const modelle = await api('modelle');
-    const gewaehlt = modelle.modelle.find((x) => x.id === modelle.gewaehlt);
-    if (!modelle.programm) { lauf.append(h('div', { class: 'kasten warnung' }, h('p', {}, t('eigen.programm.fehlt')))); return; }
-    if (!gewaehlt?.vorhanden) { lauf.append(h('div', { class: 'kasten warnung' }, h('p', {}, t('eigen.modell.fehlt')), h('a', { class: 'knopf', href: '#/einstellungen/modell' }, t('eigen.modell.einrichten')))); return; }
     await versuche(lauf, async () => {
+      knopf.disabled = true;
+      try { if (!(await modellBereit(lauf))) return; } finally { knopf.disabled = false; }
       const { auftrag } = await api('uebersetzen_start', { text: e.original, textsorte: e.textsorte, glossar: e.glossar });
       const balken = h('progress', { max: 1, value: 0, 'aria-label': t('eigen.schritt3') });
       const text = h('p', {}, t('eigen.laeuft.start'));
@@ -443,7 +641,7 @@ async function seiteEigen(id) {
   }
 
   const knopf = h('button', { type: 'button', class: 'haupt', id: 'e-start', onclick: uebersetzen }, t('eigen.uebersetzen'));
-  m.replaceChildren(h('p', {}, h('a', { href: '#/eigen' }, '← ' + t('eigen.titel'))), h('h1', {}, id === 'neu' ? t('eigen.neu') : e.titel),
+  m.replaceChildren(h('a', { class: 'knopf zurueck', href: '#/eigen' }, icon('pfeil_links'), t('eigen.titel')), h('h1', {}, id === 'neu' ? t('eigen.neu') : e.titel),
     h('div', { class: 'kasten warnung' }, h('p', {}, t('warn.3') + ' ' + t('warn.4') + ' ' + t('warn.5'))),
     h('h2', {}, t('eigen.schritt1')),
     h('label', { for: 'e-titel' }, t('eigen.feld.titel')), feldTitel,
@@ -471,7 +669,10 @@ async function seiteEinstellungen(sprung) {
     await versuche(modellOrt, async () => {
       const d = await api('modelle');
       const laden = d.laden || {};
+      const teile = laden.zustand === 'laeuft' || laden.zustand === 'pruefen' ? {} : await api('modell_teile');
       modellOrt.replaceChildren(
+        teile.id ? h('div', { class: 'kasten gut' }, h('p', {}, t('modell.teile.gefunden', { name: teile.name, ordner: teile.ordner })),
+          h('button', { type: 'button', class: 'haupt', onclick: async () => { await versuche(modellOrt, () => api('modell_teile_einbauen')); zeigeModelle(); } }, t('modell.teile.einbauen'))) : null,
         d.programm ? null : h('div', { class: 'kasten warnung' }, h('p', {}, t('eigen.programm.fehlt'))),
         laden.zustand === 'laeuft' ? h('div', { class: 'kasten' }, h('p', {}, t('ein.modell.laedt', { mb: Math.round(laden.geladen / 1e6), gesamt: Math.round(laden.gesamt / 1e6) })), h('progress', { max: laden.gesamt, value: laden.geladen })) : null,
         laden.zustand === 'pruefen' ? h('p', {}, t('ein.modell.prueft')) : null,
@@ -547,7 +748,7 @@ function seiteHilfe() {
 }
 
 // ---------- Navigation ----------
-const NAV = [['#/', 'nav.bibliothek'], ['#/eigen', 'nav.eigen'], ['#/einstellungen', 'nav.einstellungen'], ['#/hilfe', 'nav.hilfe']];
+const NAV = [['#/', 'nav.bibliothek', 'buch'], ['#/eigen', 'nav.eigen', 'stift'], ['#/einstellungen', 'nav.einstellungen', 'zahnrad'], ['#/hilfe', 'nav.hilfe', 'hilfe']];
 // Seitenwechsel laufen nacheinander. So kann ein langsamer Wechsel keinen späteren überschreiben.
 function route() { return (route.kette = (route.kette || Promise.resolve()).then(zeigeSeite, zeigeSeite)); }
 async function zeigeSeite() {
@@ -560,6 +761,7 @@ async function zeigeSeite() {
   else if (seite === 'eigen') await seiteEigenListe();
   else if (seite === 'einstellungen') await seiteEinstellungen(a);
   else if (seite === 'hilfe') seiteHilfe();
+  else if (seite === 'start') seiteStart();
   else await seiteBibliothek();
   const titel = $('h1', main());
   document.title = (titel ? titel.textContent + ' – ' : '') + t('app.name');
@@ -575,11 +777,12 @@ async function start() {
   } catch (e) { main().replaceChildren(h('p', {}, 'Die App kann nicht starten: ' + (e.message || e))); return; }
   einstellungenAnwenden();
   $('#sprung').textContent = t('app.sprung');
-  $('#app-name').textContent = t('app.name');
+  $('#app-name').replaceChildren(h('a', { href: '#/start', title: t('nav.start') }, h('span', { class: 'logo' }, icon('buch')), t('app.name')));
   $('#haupt-nav').setAttribute('aria-label', t('nav.name'));
-  $('#haupt-nav').replaceChildren(...NAV.map(([ziel, name]) => h('a', { class: 'knopf', href: ziel }, t(name))));
+  $('#haupt-nav').replaceChildren(...NAV.map(([ziel, name, s]) => h('a', { class: 'knopf', href: ziel }, icon(s), t(name))));
   window.speechSynthesis?.getVoices(); // Stimmen laden an
   meldungen();
+  if (!location.hash) history.replaceState(null, '', '#/start'); // Beim Öffnen der App kommt zuerst die Start-Seite.
   window.addEventListener('hashchange', route);
   await route();
   await ersteWarnung();

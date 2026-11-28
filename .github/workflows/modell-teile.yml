@@ -1,0 +1,62 @@
+# Legt das empfohlene Sprach-Modell in Teilen auf GitHub ab (Release „modell-<id>“).
+# GitHub erlaubt höchstens 2 GB pro Datei. Das Modell ist größer. Darum wird es in Teile geteilt.
+# Die App erkennt die Teile im Download-Ordner und setzt sie selbst zusammen.
+# Die Teile heißen: <Name>.teil-1-von-2.gguf, <Name>.teil-2-von-2.gguf
+name: Sprach-Modell in Teilen bereitstellen
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - inhalte/modell-basis/modelle.json
+      - .github/workflows/modell-teile.yml
+
+permissions:
+  contents: write
+
+jobs:
+  teile:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Empfohlenes Modell lesen
+        id: m
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          m = next(x for x in json.load(open('inhalte/modell-basis/modelle.json')) if x.get('empfohlen'))
+          print(f"id={m['id']}"); print(f"name={m['name']}"); print(f"datei={m['datei']}"); print(f"url={m['url']}"); print(f"sha={m['sha256']}")
+          PY
+      - name: Gibt es die Teile schon?
+        id: da
+        run: |
+          if gh release view "modell-${{ steps.m.outputs.id }}" --json assets --jq '.assets[].name' 2>/dev/null | grep -q 'teil-1-von'; then echo "ja=1" >> "$GITHUB_OUTPUT"; else echo "ja=0" >> "$GITHUB_OUTPUT"; fi
+      - name: Laden, prüfen, teilen
+        if: steps.da.outputs.ja == '0'
+        run: |
+          curl -fL --retry 5 -o modell.gguf "${{ steps.m.outputs.url }}"
+          echo "${{ steps.m.outputs.sha }}  modell.gguf" | sha256sum -c -
+          split -b 1900M -d -a 1 modell.gguf stueck.
+          rm modell.gguf
+          n=$(ls stueck.* | wc -l)
+          stamm="$(basename "${{ steps.m.outputs.datei }}" .gguf)"
+          i=1
+          for s in $(ls stueck.* | sort); do mv "$s" "$stamm.teil-$i-von-$n.gguf"; i=$((i+1)); done
+          ls -la *.teil-*.gguf
+      - name: Release anlegen und Teile hochladen
+        if: steps.da.outputs.ja == '0'
+        run: |
+          tag="modell-${{ steps.m.outputs.id }}"
+          gh release view "$tag" >/dev/null 2>&1 || gh release create "$tag" --target "${{ github.sha }}" --title "Sprach-Modell ${{ steps.m.outputs.name }} (in Teilen)" --notes "$(cat <<'TXT'
+          Das Sprach-Modell für das Übersetzen in Leichte Sprache.
+
+          So geht es:
+          1. Laden Sie alle Teile herunter. Lassen Sie die Teile im Ordner Downloads.
+          2. Öffnen Sie die App. Klicken Sie auf: In Leichte Sprache übersetzen.
+          3. Die App findet die Teile selbst und baut das Sprach-Modell ein.
+
+          Danach können Sie die Teile im Ordner Downloads löschen.
+          TXT
+          )"
+          gh release upload "$tag" *.teil-*.gguf --clobber

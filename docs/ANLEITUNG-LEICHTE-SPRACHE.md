@@ -6,7 +6,8 @@ Vielleicht sind Fehler in der Anleitung.
 
 ## Was ist diese App?
 
-Die App heißt: Klassiker in Leichter Sprache.
+Die App heißt: Klassik. Direkt.
+Das bedeutet: Klassik ohne Umweg.
 In der App gibt es bekannte Texte von Dichtern.
 Zum Beispiel von Goethe und von Schiller.
 Die Texte sind alt.
@@ -22,7 +23,7 @@ Sie brauchen keine Anmeldung.
 
 ## Einen Text lesen
 
-1. Drücken Sie oben auf: **Bücherei**.
+1. Drücken Sie oben auf: **Bibliothek**.
 2. Sie sehen alle Texte.
 3. Drücken Sie bei einem Text auf: **Lesen**.
 
@@ -50,7 +51,7 @@ So sehen Sie: Diese 2 Texte gehören zusammen.
 
 ## Einen Text suchen
 
-1. Drücken Sie auf: **Bücherei**.
+1. Drücken Sie auf: **Bibliothek**.
 2. Schreiben Sie ein Wort in das Feld.
 3. Drücken Sie auf: **Suchen**.
 

@@ -1,9 +1,9 @@
-# Klassiker in Leichter Sprache
+# Klassik. Direkt. – Klassik ohne Umweg
 
 Eine App, die klassische Texte von Goethe und Schiller in Leichter Sprache zugänglich macht.
 Sie läuft ohne Internet, ohne Konto und ohne Tracking. Eigene Texte verlassen das Gerät nie.
 
-**Stand: Prototyp (MVP), Version 0.1.0.** Getestet unter Linux. Für Windows und macOS entstehen Installationsdateien auf GitHub, sie sind dort aber noch nicht von Hand getestet.
+Klassische Texte in Leichter Sprache. **Stand: Prototyp (MVP), Version 0.1.0.** Getestet unter Linux. Für Windows und macOS entstehen Installationsdateien auf GitHub, sie sind dort aber noch nicht von Hand getestet.
 
 > **Wichtig:** Alle Übertragungen in diesem Repository sind KI-Entwürfe. Kein Mensch hat sie geprüft.
 > Nach den Regelwerken ist ein Text erst dann Leichte Sprache, wenn Menschen mit Lernschwierigkeiten ihn geprüft haben.
@@ -11,13 +11,19 @@ Sie läuft ohne Internet, ohne Konto und ohne Tracking. Eigene Texte verlassen d
 
 ## Was die App kann
 
-- **Bücherei** mit 8 Texten (Erlkönig, Zauberlehrling, Prometheus, Faust-Monolog, Bürgschaft, Glocke, An die Freude, Rütli-Schwur), Suche im Volltext, Sortierung.
+- **Bibliothek** mit 8 Texten (Erlkönig, Zauberlehrling, Prometheus, Faust-Monolog, Bürgschaft, Glocke, An die Freude, Rütli-Schwur), Suche im Volltext, Sortierung.
 - **Parallelansicht**: Original und Leichte Sprache nebeneinander, untereinander oder nur Leichte Sprache. Ein Klick hebt zusammengehörige Abschnitte hervor.
 - Zu jedem Text: Inhaltsangabe, „Was ist besonders?“, Hintergrund, Worterklärungen, Quelle und Lizenz.
 - **Vorlesen** mit den Stimmen des Betriebssystems, Satz für Satz mit Hervorhebung.
 - **Eigenen Text übersetzen** mit einem lokalen Sprachmodell (llama.cpp), mit Wörter-Liste, Regelprüfung und Fragen für die Nachbearbeitung.
 - **Barrierefreiheit**: Schrift 100 bis 300 %, 3 Farbschemata, Zeilenabstand, Tastaturbedienung, Bedienung mit Screenreader vorbereitet.
 - **Updates** über signierte Pakete: von Datei/USB-Stick oder aus dem Internet. Die alte Fassung bleibt, bis das Update bestätigt ist. Eigene Änderungen bleiben erhalten, bei Konflikten fragt die App.
+
+## Herunterladen (Windows)
+
+1. **App:** [Klassik-Direkt-Setup-Windows.exe](https://github.com/capitalpast/German-easy-Language/releases/download/app-neueste/Klassik-Direkt-Setup-Windows.exe) aus dem Release `app-neueste`.
+2. **Sprach-Modell** (nur für „Eigenen Text übersetzen“): alle Teile aus dem Release `modell-qwen3.5-4b` in den Ordner *Downloads* laden.
+   Die App findet die Teile beim ersten Übersetzen selbst und baut das Modell ein. Ohne die Teile bietet die App an, das Modell selbst aus dem Internet zu laden.
 
 ## Schnell ausprobieren (ohne Tauri, im Browser)
 
@@ -71,7 +77,7 @@ Siehe Abschnitt „Offene Punkte“ im [Testbericht](docs/TESTBERICHT.md). Die w
 
 ## Bilder
 
-![Bücherei](docs/bilder/buecherei.png)
+![Bibliothek](docs/bilder/buecherei.png)
 
 ![Parallelansicht: Original und Leichte Sprache](docs/bilder/parallelansicht.png)
 

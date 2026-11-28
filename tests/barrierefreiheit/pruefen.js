@@ -7,7 +7,7 @@ const { chromium } = require('playwright');
 const fs = require('fs');
 const axe = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 const URL = process.argv[2] || 'http://127.0.0.1:4780';
-const SEITEN = [['Bücherei', '#/'], ['Werk', '#/werk/goethe-erlkoenig'], ['Eigener Text', '#/eigen/neu'], ['Einstellungen', '#/einstellungen'], ['Hilfe', '#/hilfe']];
+const SEITEN = [['Start', '#/start'], ['Bibliothek', '#/'], ['Werk', '#/werk/goethe-erlkoenig'], ['Eigener Text', '#/eigen/neu'], ['Einstellungen', '#/einstellungen'], ['Hilfe', '#/hilfe']];
 const FARBEN = ['hell', 'dunkel', 'kontrast'];
 let fehler = 0;
 const melde = (ok, text) => { console.log((ok ? '  ok      ' : '  FEHLER  ') + text); if (!ok) fehler++; };
@@ -64,7 +64,7 @@ async function oeffne(seite, hash) {
   }
   melde(besucht.every((e) => e.rahmen), `Alle ${besucht.length} erreichten Elemente zeigen einen sichtbaren Fokus-Rahmen`);
   const erwartet = await seite.evaluate(() => [...document.querySelectorAll('a[href], button, input, select, textarea')].filter((e) => e.id !== 'sprung' && e.offsetParent !== null && !e.disabled).length);
-  melde(besucht.length === erwartet, `Tab erreicht alle ${erwartet} Bedienelemente der Bücherei (erreicht: ${besucht.length})`);
+  melde(besucht.length === erwartet, `Tab erreicht alle ${erwartet} Bedienelemente der Bibliothek (erreicht: ${besucht.length})`);
   await seite.focus('a[href="#/werk/goethe-erlkoenig"]');
   await seite.keyboard.press('Enter');
   await seite.waitForSelector('.paar');
