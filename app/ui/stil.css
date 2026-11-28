@@ -83,11 +83,12 @@ button[aria-pressed="true"] { background: var(--akzent); color: var(--akzent-tex
 button:disabled { opacity: .55; cursor: not-allowed; }
 button.klein { min-height: 2.4rem; padding: .25rem .9rem; font-weight: 600; }
 button.gross, .knopf.gross { min-height: 3.6rem; padding: .7rem 2.2rem; font-size: 1.2rem; }
-.zurueck { border-color: transparent; background: var(--karte); box-shadow: var(--schatten); color: var(--text); margin-top: 1rem; }
+.zurueck { border-color: transparent; background: var(--karte); box-shadow: var(--schatten); color: var(--text); margin: .2rem 0 1rem; font-size: 1.15rem; font-weight: 700; min-height: 3rem; padding: .5rem 1.3rem .5rem 1rem; }
 :root[data-kontrast="kontrast"] .zurueck { border-color: var(--rand); }
 input[type="text"], input[type="search"], textarea, select { background: var(--karte); border: .15rem solid var(--rand); border-radius: var(--rund-klein); padding: .55rem .8rem; min-height: 2.9rem; max-width: 100%; }
 textarea { width: 100%; line-height: var(--zeile); }
 label { font-weight: bold; display: block; margin-top: .8rem; }
+.feld-titel { font-weight: 800; margin: 1rem 0 .3rem; }
 fieldset { border: .1rem solid var(--linie); border-radius: var(--rund); margin: 1rem 0; padding: .6rem 1.2rem 1rem; background: var(--karte); }
 :root[data-kontrast="kontrast"] fieldset { border-color: var(--rand); }
 legend { font-weight: bold; padding: 0 .4rem; }

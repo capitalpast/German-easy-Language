@@ -282,9 +282,25 @@ function seiteStart() {
       schnellUebersetzen())));
 }
 
+// Textarten zum Auswählen. Alle sind gleich wichtig. „Weiß nicht“ lässt die App entscheiden.
+// Für das Sprach-Modell zählt nur: Gedicht (Zeilen und Strophen bleiben) oder Fließtext.
+const TEXTARTEN = ['auto', 'alltag', 'sach', 'geschichte', 'gedicht'];
+function siehtAusWieGedicht(text) {
+  const zeilen = text.split(/\r?\n/).map((z) => z.trim()).filter(Boolean);
+  if (zeilen.length < 4) return false;
+  const kurz = zeilen.filter((z) => z.length <= 60).length;
+  const schnitt = zeilen.reduce((n, z) => n + z.length, 0) / zeilen.length;
+  return kurz / zeilen.length >= 0.8 && schnitt <= 50;
+}
+function textsorteFuer(art, text) {
+  if (art === 'gedicht') return 'gedicht';
+  if (art === 'auto' || !TEXTARTEN.includes(art)) return siehtAusWieGedicht(text) ? 'gedicht' : 'prosa';
+  return 'prosa';
+}
+
 // Kasten auf der Start-Seite: Text hinein-kopieren oder Datei hinein-ziehen, übersetzen, Ergebnis darunter.
 function schnellUebersetzen() {
-  let textsorte = 'prosa';
+  let textart = 'auto';
   const feld = h('textarea', { id: 's-text', rows: 6, placeholder: t('start.ue.platz') });
   const meldung = h('div', { 'aria-live': 'polite' });
   const lauf = h('div', { 'aria-live': 'polite' });
@@ -315,10 +331,10 @@ function schnellUebersetzen() {
   }
   const dateiFeld = h('input', { type: 'file', id: 's-datei', hidden: true, tabindex: '-1', accept: '.txt,.md,.pdf,.docx,.odt,text/plain,application/pdf', onchange: async (e) => { if (e.target.files[0]) await dateiLesen(e.target.files[0]); e.target.value = ''; } });
   const dateiKnopf = h('button', { type: 'button', class: 'klein', onclick: () => dateiFeld.click() }, icon('ordner'), t('start.ue.waehlen'));
-  const art = h('div', { class: 'reihe', role: 'group', 'aria-label': t('eigen.feld.art') },
-    ['prosa', 'gedicht'].map((k) => h('button', { type: 'button', class: 'klein', 'aria-pressed': String(k === textsorte), onclick: (e) => {
-      textsorte = k; art.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === e.currentTarget)));
-    } }, t(k === 'prosa' ? 'start.ue.prosa' : 'eigen.art.gedicht'))));
+  const art = h('div', { class: 'reihe', role: 'group', 'aria-labelledby': 's-art' },
+    TEXTARTEN.map((k) => h('button', { type: 'button', class: 'klein', 'aria-pressed': String(k === textart), onclick: (e) => {
+      textart = k; art.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === e.currentTarget)));
+    } }, t('eigen.art.' + k))));
   const knopf = h('button', { type: 'button', class: 'haupt', id: 's-start', onclick: uebersetzen }, icon('stift'), t('eigen.uebersetzen'));
 
   async function uebersetzen() {
@@ -329,7 +345,7 @@ function schnellUebersetzen() {
     await versuche(lauf, async () => {
       knopf.disabled = true;
       try { if (!(await modellBereit(lauf))) return; } finally { knopf.disabled = false; }
-      const { auftrag } = await api('uebersetzen_start', { text, textsorte, glossar: [] });
+      const { auftrag } = await api('uebersetzen_start', { text, textsorte: textsorteFuer(textart, text), glossar: [] });
       const balken = h('progress', { max: 1, value: 0, 'aria-label': t('eigen.schritt3') });
       const zeile = h('p', {}, t('eigen.laeuft.start'));
       lauf.replaceChildren(h('div', { class: 'kasten' }, zeile, balken, h('p', { class: 'leise' }, t('eigen.laeuft.dauer')),
@@ -360,8 +376,9 @@ function schnellUebersetzen() {
   return h('section', { class: 'kasten schnell', 'aria-labelledby': 's-titel' },
     h('h2', { id: 's-titel' }, icon('stift'), t('start.ue.titel')),
     h('p', {}, t('start.ue.hilfe')),
-    h('label', { for: 's-text' }, t('start.ue.feld')), ablage, h('div', { class: 'reihe' }, dateiKnopf, dateiFeld), meldung, art,
-    h('div', { class: 'reihe' }, knopf), lauf, ergebnis,
+    h('label', { for: 's-text' }, t('start.ue.feld')), ablage, h('div', { class: 'reihe' }, dateiKnopf, dateiFeld), meldung,
+    h('div', { class: 'reihe' }, knopf),
+    h('p', { id: 's-art', class: 'feld-titel' }, t('eigen.feld.art')), art, lauf, ergebnis,
     h('p', {}, h('a', { href: '#/eigen/neu' }, t('start.ue.mehr'))));
 }
 
@@ -520,8 +537,7 @@ async function seiteWerk(id, abschnitt) {
       h('p', { class: 'leise' }, t('werk.tipp')), paare);
     if (abschnitt) { const ziel = $('#ab-' + CSS.escape(abschnitt), paare); if (ziel) { ziel.classList.add('gewaehlt'); ziel.scrollIntoView({ block: 'center' }); } }
   }
-  m.replaceChildren(h('a', { class: 'knopf zurueck', href: '#/' }, icon('pfeil_links'), t('nav.bibliothek')),
-    h('div', { class: 'werk-kopf' }, h('h1', {}, zeige(w.titel)), h('p', {}, `${w.autor_name}, ${w.jahr} · ${w.gattung}`), leiste), bereich);
+  m.replaceChildren(h('div', { class: 'werk-kopf' }, h('h1', {}, zeige(w.titel)), h('p', {}, `${w.autor_name}, ${w.jahr} · ${w.gattung}`), leiste), bereich);
   waehle(abschnitt && /^(inhaltsangabe)$/.test(abschnitt) ? 'inhalt' : 'text');
 }
 
@@ -540,14 +556,14 @@ async function seiteEigenListe() {
 
 async function seiteEigen(id) {
   const m = main();
-  if (id === 'neu') entwurf = { titel: '', textsorte: 'prosa', original: '', leicht: '', glossar: [], status: 'maschinell', modell: '', pruefer: '' };
+  if (id === 'neu') entwurf = { titel: '', textsorte: 'auto', original: '', leicht: '', glossar: [], status: 'maschinell', modell: '', pruefer: '' };
   else {
     try { entwurf = await api('eigener_text', { id: Number(id) }); entwurf.glossar = JSON.parse(entwurf.glossar || '[]'); } catch (e) { m.replaceChildren(fehlerKasten(e)); return; }
   }
   const e = entwurf;
   const feldTitel = h('input', { type: 'text', id: 'e-titel', value: e.titel, size: 40 });
   const feldText = h('textarea', { id: 'e-text', rows: 10, value: e.original });
-  const art = (wert) => h('label', { class: 'wahl' }, h('input', { type: 'radio', name: 'e-art', value: wert, checked: e.textsorte === wert }), t('eigen.art.' + wert));
+  const art = (wert) => h('label', { class: 'wahl' }, h('input', { type: 'radio', name: 'e-art', value: wert, checked: (TEXTARTEN.includes(e.textsorte) ? e.textsorte : 'auto') === wert }), t('eigen.art.' + wert));
   const woerter = h('div', { id: 'e-woerter' });
   const lauf = h('div', { id: 'e-lauf', 'aria-live': 'polite' });
   const ergebnis = h('div', { id: 'e-ergebnis' });
@@ -571,7 +587,7 @@ async function seiteEigen(id) {
     await versuche(lauf, async () => {
       knopf.disabled = true;
       try { if (!(await modellBereit(lauf))) return; } finally { knopf.disabled = false; }
-      const { auftrag } = await api('uebersetzen_start', { text: e.original, textsorte: e.textsorte, glossar: e.glossar });
+      const { auftrag } = await api('uebersetzen_start', { text: e.original, textsorte: textsorteFuer(e.textsorte, e.original), glossar: e.glossar });
       const balken = h('progress', { max: 1, value: 0, 'aria-label': t('eigen.schritt3') });
       const text = h('p', {}, t('eigen.laeuft.start'));
       lauf.replaceChildren(h('div', { class: 'kasten' }, text, balken, h('p', { class: 'leise' }, t('eigen.laeuft.dauer')),
@@ -640,11 +656,11 @@ async function seiteEigen(id) {
   }
 
   const knopf = h('button', { type: 'button', class: 'haupt', id: 'e-start', onclick: uebersetzen }, t('eigen.uebersetzen'));
-  m.replaceChildren(h('a', { class: 'knopf zurueck', href: '#/eigen' }, icon('pfeil_links'), t('eigen.titel')), h('h1', {}, id === 'neu' ? t('eigen.neu') : e.titel),
+  m.replaceChildren(h('h1', {}, id === 'neu' ? t('eigen.neu') : e.titel),
     h('div', { class: 'kasten warnung' }, h('p', {}, t('warn.3') + ' ' + t('warn.4') + ' ' + t('warn.5'))),
     h('h2', {}, t('eigen.schritt1')),
     h('label', { for: 'e-titel' }, t('eigen.feld.titel')), feldTitel,
-    h('fieldset', {}, h('legend', {}, t('eigen.feld.art')), art('prosa'), art('gedicht')),
+    h('fieldset', {}, h('legend', {}, t('eigen.feld.art')), ...TEXTARTEN.map(art)),
     h('label', { for: 'e-text' }, t('eigen.feld.text')), feldText,
     h('h2', {}, t('eigen.schritt2')), h('p', {}, t('eigen.schritt2.hilfe')), woerter,
     h('div', { class: 'reihe' },
@@ -771,6 +787,11 @@ async function zeigeSeite() {
   else if (seite === 'hilfe') seiteHilfe();
   else if (seite === 'start') seiteStart();
   else await seiteBibliothek();
+  // Jede Seite außer dem Start hat oben links den gleichen „Zurück“-Knopf. Er führt eine Ebene nach oben.
+  if (seite !== 'start') {
+    const [ziel, name] = seite === 'werk' && a ? ['#/', 'nav.bibliothek'] : seite === 'eigen' && a ? ['#/eigen', 'nav.eigen'] : ['#/start', 'nav.startseite'];
+    main().prepend(h('a', { class: 'knopf zurueck', href: ziel, 'aria-label': t('allg.zurueck.zu', { ziel: t(name) }) }, icon('pfeil_links'), t('allg.zurueck')));
+  }
   const titel = $('h1', main());
   document.title = (titel ? titel.textContent + ' – ' : '') + t('app.name');
   if (route.schon) { main().focus(); window.scrollTo(0, 0); }
