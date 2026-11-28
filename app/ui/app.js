@@ -54,6 +54,7 @@ const SYMBOLE = {
   alle: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
   pfeil_links: 'M19 12H5M11 6l-6 6 6 6',
   pfeil_rechts: 'M5 12h14M13 6l6 6-6 6',
+  pfeil_unten: 'M12 4v12M6 10l6 6 6-6M5 20h14',
   wlan_aus: 'M2 2l20 20M8.5 16.5a5 5 0 0 1 7 0M5 13a10 10 0 0 1 5.2-2.8M19 13a10 10 0 0 0-2-1.5M12 20h.01',
   lautsprecher: 'M4 9h4l5-4v14l-5-4H4zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12',
   ordner: 'M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v9.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z',
@@ -123,37 +124,79 @@ function statusKasten(status) {
 }
 
 // ---------- Vorlesen ----------
+// Vorlese-Art: Tempo und Pausen (in ms) nach einer Zeile und am Ende eines Abschnitts oder einer Strophe.
+const VORLESEART = { sachlich: { tempo: 1, pause: 150, ende: 400 }, erzaehlend: { tempo: 0.9, pause: 500, ende: 1000 }, dichterisch: { tempo: 0.85, pause: 700, ende: 1600 } };
+function abschnittsEnde(e) {
+  if (/^H\d$/.test(e.tagName)) return true;
+  let n = e.nextElementSibling;
+  return !n || n.classList.contains('leerzeile');
+}
 const vorlesen = {
-  laeuft: false, lauf: 0,
+  laeuft: false, lauf: 0, audio: null, beiEnde: null,
   stimme() { return window.speechSynthesis?.getVoices().find((v) => v.lang.toLowerCase().startsWith('de')) || null; },
-  verfuegbar() { return !!this.stimme() || START.vorlesen; },
-  async sprich(text) {
-    const klar = trennung(text, 'bindestrich').replaceAll('**', '');
+  // Die gewählte Piper-Stimme, wenn sie auf diesem Computer ist.
+  piper() {
+    const d = START.stimmen;
+    return EIN.stimme && d?.programm && d.stimmen.some((x) => x.id === EIN.stimme && x.vorhanden) ? EIN.stimme : null;
+  },
+  verfuegbar() { return !!this.piper() || !!this.stimme() || START.vorlesen; },
+  art() { return VORLESEART[EIN.vorleseart] || VORLESEART.sachlich; },
+  tempo() { return (EIN.tempo || 1) * this.art().tempo; },
+  klar(text) { return trennung(text, 'bindestrich').replaceAll('**', ''); },
+  // Holt die Aufnahme von Piper. Gibt eine Adresse für das Audio-Element zurück.
+  async aufnahme(text) {
+    const d = await api('piper_sprich', { text: this.klar(text), stimme: this.piper(), tempo: this.tempo() });
+    const bytes = Uint8Array.from(atob(d.wav), (c) => c.charCodeAt(0));
+    return URL.createObjectURL(new Blob([bytes], { type: 'audio/wav' }));
+  },
+  abspielen(url) {
+    return new Promise((ok) => {
+      const a = new Audio(url);
+      this.audio = a;
+      const fertig = (wert) => { if (this.audio === a) this.audio = null; this.beiEnde = null; URL.revokeObjectURL(url); ok(wert); };
+      this.beiEnde = () => fertig(false);
+      a.onended = () => fertig(true); a.onerror = () => fertig(false);
+      a.play().catch(() => fertig(false));
+    });
+  },
+  async sprich(text, vorab) {
+    if (this.piper()) return this.abspielen(await (vorab || this.aufnahme(text)));
+    const klar = this.klar(text);
     const s = this.stimme();
     if (s) {
       return new Promise((ok) => {
         const u = new SpeechSynthesisUtterance(klar);
-        u.voice = s; u.lang = s.lang; u.rate = EIN.tempo || 1;
+        u.voice = s; u.lang = s.lang; u.rate = this.tempo();
         u.onend = () => ok(true); u.onerror = () => ok(false);
         speechSynthesis.speak(u);
       });
     }
-    return (await api('sprich', { text: klar, tempo: EIN.tempo || 1 })).fertig;
+    return (await api('sprich', { text: klar, tempo: this.tempo() })).fertig;
   },
+  warte(ms, lauf) { return new Promise((ok) => setTimeout(() => ok(lauf === this.lauf), ms)); },
   // Liest die Elemente nacheinander vor und hebt das gerade gesprochene Element hervor.
+  // Mit Piper wird der nächste Satz schon vorbereitet, während der aktuelle läuft.
   async liste(elemente, knopf) {
     this.stopp();
     const lauf = ++this.lauf;
     this.laeuft = true; this.knopf = knopf;
     if (knopf) { knopf.setAttribute('aria-pressed', 'true'); knopf.textContent = t('werk.stopp'); }
-    for (const e of elemente) {
+    const text = (e) => e.dataset.sprich || e.textContent;
+    const art = this.art();
+    let vorab = this.piper() && elemente[0] ? this.aufnahme(text(elemente[0])) : null;
+    for (let i = 0; i < elemente.length; i++) {
+      const e = elemente[i];
       if (lauf !== this.lauf) return;
       e.classList.add('spricht');
       e.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      const jetzt = vorab;
+      vorab = this.piper() && elemente[i + 1] ? this.aufnahme(text(elemente[i + 1])) : null;
+      vorab?.catch(() => {});
       let ok = false;
-      try { ok = await this.sprich(e.dataset.sprich || e.textContent); } catch { ok = false; }
+      try { ok = await this.sprich(text(e), jetzt); } catch (f) { ok = false; if (lauf === this.lauf) ansage(t('allg.fehler') + ' ' + (f.message || f)); }
       e.classList.remove('spricht');
       if (!ok) break;
+      if (i < elemente.length - 1 && !(await this.warte(abschnittsEnde(e) ? art.ende : art.pause, lauf))) return;
     }
     if (lauf === this.lauf) this.ende();
   },
@@ -165,6 +208,7 @@ const vorlesen = {
   stopp() {
     if (!this.laeuft) return;
     this.lauf++;
+    if (this.audio) { this.audio.pause(); this.beiEnde?.(); }
     window.speechSynthesis?.cancel();
     if (!this.stimme()) api('sprich_stopp').catch(() => {});
     this.ende();
@@ -175,6 +219,8 @@ function vorleseKnopf(text, holeElemente) {
     onclick: () => (vorlesen.laeuft && vorlesen.knopf === k ? vorlesen.stopp() : vorlesen.liste(holeElemente(), k)) }, text);
   return k;
 }
+// Nach einem Wechsel der Stimme: Knöpfe zum Vorlesen frei geben oder sperren.
+function vorleseKnoepfePruefen() { document.querySelectorAll('button[aria-pressed][data-text]').forEach((k) => { k.disabled = !vorlesen.verfuegbar(); }); }
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && vorlesen.laeuft) vorlesen.stopp(); });
 
 // ---------- Dialoge ----------
@@ -754,6 +800,43 @@ async function seiteEinstellungen(sprung) {
   const paketOrt = h('div', { id: 'paket-ort' });
   const paketMeldung = h('div', { id: 'paket-meldung', 'aria-live': 'polite' });
 
+  const stimmenOrt = h('div', { id: 'stimmen-ort' });
+  async function zeigeStimmen() {
+    await versuche(stimmenOrt, async () => {
+      const d = await api('stimmen');
+      START.stimmen = d;
+      const laden = d.laden || {};
+      const laeuft = laden.zustand === 'laeuft' || laden.zustand === 'pruefen';
+      const gewaehlt = vorlesen.piper() || '';
+      const zeile = (id, name, art, extra) => h('div', { class: 'stimme-zeile' },
+        h('label', { class: 'wahl' }, h('input', { type: 'radio', name: 'stimme', value: id, checked: gewaehlt === id, disabled: extra.gesperrt,
+          onchange: async () => { await einstellen({ stimme: id }); zeigeStimmen(); } }),
+          h('span', {}, h('strong', {}, name), h('br'), h('span', { class: 'leise' }, art))), extra.knopf || null);
+      stimmenOrt.replaceChildren(
+        h('fieldset', {}, h('legend', {}, t('ein.stimme')),
+          zeile('', t('ein.stimme.system'), t('ein.stimme.system.hilfe'), {}),
+          d.stimmen.map((x) => zeile(x.id, x.name, t('ein.stimme.' + x.art) + ' · ' + (x.vorhanden ? t('ein.stimme.da') : t('ein.stimme.fehlt', { mb: Math.round(x.groesse / 1e6) })), {
+            gesperrt: !x.vorhanden || !d.programm,
+            knopf: !d.programm ? null : x.vorhanden
+              ? h('button', { type: 'button', class: 'klein', onclick: async () => {
+                  if (!(await dialog(t('ein.stimme.entfernen.frage', { name: x.name }), [], [[t('allg.ja'), true], [t('allg.nein'), false, true]]))) return;
+                  if (EIN.stimme === x.id) await einstellen({ stimme: '' });
+                  await versuche(stimmenOrt, () => api('stimme_entfernen', { id: x.id })); zeigeStimmen();
+                } }, t('ein.stimme.entfernen', { name: x.name }))
+              : h('button', { type: 'button', disabled: laeuft, onclick: async () => { await versuche(stimmenOrt, () => api('stimme_laden', { id: x.id })); zeigeStimmen(); } },
+                  icon('pfeil_unten'), t('ein.stimme.laden', { name: x.name, mb: Math.round(x.groesse / 1e6) })),
+          }))),
+        d.programm ? null : h('p', { class: 'kasten' }, t('ein.stimme.ohne.programm')),
+        laden.zustand === 'laeuft' ? h('div', { class: 'kasten', role: 'status' }, h('p', {}, t('ein.stimme.laedt', { mb: Math.round(laden.geladen / 1e6), gesamt: Math.round(laden.gesamt / 1e6) })),
+          h('progress', { max: laden.gesamt, value: laden.geladen, 'aria-label': t('ein.stimme.laedt.kurz') })) : null,
+        laden.zustand === 'pruefen' ? h('p', { role: 'status' }, t('ein.stimme.prueft')) : null,
+        laden.zustand === 'fehler' ? h('div', { class: 'kasten fehler', role: 'alert' }, h('p', { class: 'fehler-text' }, laden.fehler)) : null,
+        d.programm ? h('p', { class: 'leise' }, t('ein.stimme.laden.hinweis')) : null);
+      vorleseKnoepfePruefen();
+      if (laeuft) setTimeout(() => { if (location.hash.startsWith('#/einstellungen')) zeigeStimmen(); }, 1200);
+    });
+  }
+
   async function zeigeModelle() {
     await versuche(modellOrt, async () => {
       const d = await api('modelle');
@@ -848,7 +931,12 @@ async function seiteEinstellungen(sprung) {
     h('fieldset', {}, h('legend', {}, t('ein.zeile')), [1.5, 1.8, 2.1].map((z) => radio('zeile', z, t('ein.zeile.' + z), EIN.zeilenabstand, (w) => einstellen({ zeilenabstand: w })))),
     h('fieldset', {}, h('legend', {}, t('ein.farben')), ['hell', 'dunkel', 'kontrast'].map((k) => radio('kontrast', k, t('ein.farben.' + k), EIN.kontrast, (w) => einstellen({ kontrast: w })))),
     h('fieldset', {}, h('legend', {}, t('ein.trennung')), ['bindestrich', 'mediopunkt'].map((k) => radio('trennung', k, t('ein.trennung.' + k), EIN.trennung, (w) => einstellen({ trennung: w })))),
+    h('h2', { id: 'vorlesen', tabindex: '-1' }, t('ein.vorlesen')), h('p', {}, t('ein.vorlesen.hilfe')), stimmenOrt,
+    h('fieldset', {}, h('legend', {}, t('ein.art')), ['sachlich', 'erzaehlend', 'dichterisch'].map((k) =>
+      h('label', { class: 'wahl' }, h('input', { type: 'radio', name: 'vorleseart', value: k, checked: (EIN.vorleseart || 'sachlich') === k, onchange: () => einstellen({ vorleseart: k }) }),
+        h('span', {}, h('strong', {}, t('ein.art.' + k)), h('br'), h('span', { class: 'leise' }, t('ein.art.' + k + '.hilfe')))))),
     h('fieldset', {}, h('legend', {}, t('ein.tempo')), [0.7, 1, 1.3].map((k) => radio('tempo', k, t('ein.tempo.' + k), EIN.tempo, (w) => einstellen({ tempo: w })))),
+    h('div', { class: 'reihe' }, (() => { const probe = h('div', { hidden: true }, saetze(t('ein.probe.text'))); return [vorleseKnopf(t('ein.probe'), () => [...probe.querySelectorAll('.satz')]), probe]; })()),
     h('h2', { id: 'pakete', tabindex: '-1' }, t('ein.pakete')), h('p', {}, t('ein.pakete.hilfe')),
     h('div', { class: 'karten-reihe' },
       h('section', { class: 'kasten', 'aria-labelledby': 'pakete-da' }, h('h3', { id: 'pakete-da' }, t('ein.pakete.da')), paketOrt),
@@ -864,9 +952,10 @@ async function seiteEinstellungen(sprung) {
     h('h2', {}, t('ein.daten')), h('p', {}, t('ein.daten.text')), h('p', { class: 'leise' }, 'Version ' + START.app_version));
   zeigeLizenz(START.lizenz || { aktiv: false });
   zeigePakete();
+  await zeigeStimmen();
   await zeigeModelle();
   if (sprung === 'lizenz') { $('#lizenz').scrollIntoView(); (START.lizenz?.aktiv ? $('#lizenz') : $('#lizenz-feld')).focus(); }
-  if (sprung === 'modell' || sprung === 'pakete') { $('#' + sprung).scrollIntoView(); $('#' + sprung).focus(); }
+  if (sprung === 'modell' || sprung === 'pakete' || sprung === 'vorlesen') { $('#' + sprung).scrollIntoView(); $('#' + sprung).focus(); }
 }
 
 // ---------- Seite: Hilfe ----------
