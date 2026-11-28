@@ -58,6 +58,7 @@ const SYMBOLE = {
   wlan_aus: 'M2 2l20 20M8.5 16.5a5 5 0 0 1 7 0M5 13a10 10 0 0 1 5.2-2.8M19 13a10 10 0 0 0-2-1.5M12 20h.01',
   lautsprecher: 'M4 9h4l5-4v14l-5-4H4zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12',
   ordner: 'M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v9.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z',
+  haus: 'M3 11l9-7 9 7M5 9.5V20h5v-6h4v6h5V9.5',
   herz: 'M12 20s-8-4.8-8-10.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8 2.5C20 15.2 12 20 12 20z',
 };
 function icon(name) {
@@ -214,8 +215,8 @@ const vorlesen = {
     this.ende();
   },
 };
-function vorleseKnopf(text, holeElemente) {
-  const k = h('button', { type: 'button', 'aria-pressed': 'false', 'data-text': text, disabled: !vorlesen.verfuegbar(),
+function vorleseKnopf(text, holeElemente, klasse = '') {
+  const k = h('button', { type: 'button', class: klasse, 'aria-pressed': 'false', 'data-text': text, disabled: !vorlesen.verfuegbar(),
     onclick: () => (vorlesen.laeuft && vorlesen.knopf === k ? vorlesen.stopp() : vorlesen.liste(holeElemente(), k)) }, text);
   return k;
 }
@@ -319,6 +320,28 @@ async function modellBereit(ort) {
 }
 
 // ---------- Seite: Start ----------
+// ---------- Rollen: „Ich bin …“ ----------
+// Die Rolle wählt nur die Ansicht. Alles bleibt für alle erreichbar.
+// „Ich lerne Deutsch“ und „Neu in Deutschland“ verhalten sich gleich. Es sind zwei Namen, weil Menschen sich verschieden beschreiben.
+const ROLLEN = ['lehrkraft', 'sozial', 'lernen', 'neu'];
+const ROLLE_SYMBOL = { lehrkraft: 'buch', sozial: 'herz', lernen: 'stift', neu: 'haus' };
+const istLernend = () => ['lernen', 'neu'].includes(EIN.rolle);
+function rolleSetzen(r) { EIN.rolle = r; einstellen({ rolle: r }).catch(() => {}); }
+// Knöpfe „Ich bin …“ mit den 4 Rollen und dem großen Knopf „Nur Text“. `aktuell`: die Rolle oder 'nurtext'.
+function rollenWahl(aktuell, beiWahl, name = '') {
+  const knopf = (r, klasse) => h('button', { type: 'button', class: klasse, 'aria-pressed': String(aktuell === r), onclick: () => beiWahl(r) },
+    r === 'nurtext' ? icon('lupe') : icon(ROLLE_SYMBOL[r]), t('rolle.' + r));
+  return h('div', { class: 'rollen', role: 'group', 'aria-label': t('rolle.ich') + (name ? ' – ' + name : '') },
+    h('p', { class: 'rollen-kopf', 'aria-hidden': 'true' }, t('rolle.ich')),
+    h('div', { class: 'rollen-knoepfe' }, ROLLEN.map((r) => knopf(r, 'rolle'))),
+    knopf('nurtext', 'nur-text-knopf'));
+}
+// Nur der Text in Leichter Sprache, sehr groß. Mit Vorlesen.
+function nurTextKasten(leicht) {
+  const text = h('div', { class: 'nur-text' }, absaetze(leicht));
+  return [h('div', { class: 'reihe' }, vorleseKnopf(t('werk.vorlesen'), () => [...text.querySelectorAll('.satz')], 'haupt gross')), text];
+}
+
 function seiteStart() {
   main().replaceChildren(h('div', { class: 'start' },
     h('figure', { class: 'start-bild' },
@@ -333,7 +356,7 @@ function seiteStart() {
         h('li', {}, icon(s), t(k)))),
       h('div', { class: 'start-knoepfe' },
         h('a', { class: 'knopf haupt gross', href: '#/' }, icon('buch'), t('start.los'), icon('pfeil_rechts'))),
-      schnellUebersetzen())));
+      schnellUebersetzen('start'))));
 }
 
 // Textarten zum Auswählen. Alle sind gleich wichtig. „Weiß nicht“ lässt die App entscheiden.
@@ -364,9 +387,10 @@ function textsorteFuer(art, text) {
 }
 
 // Kasten auf der Start-Seite: Text hinein-kopieren oder Datei hinein-ziehen, übersetzen, Ergebnis darunter.
-function schnellUebersetzen() {
-  let textart = 'auto';
-  const feld = h('textarea', { id: 's-text', rows: 6, placeholder: t('start.ue.platz') });
+// `seite`: 'start' (neben dem Bild) oder 'eigen' (Seite „Mein Text“, mehr Platz für den Text).
+function schnellUebersetzen(seite = 'start') {
+  let textart = EIN.rolle === 'sozial' ? 'alltag' : 'auto';
+  const feld = h('textarea', { id: 's-text', rows: seite === 'eigen' ? 14 : 6, placeholder: t('start.ue.platz') });
   const meldung = h('div', { 'aria-live': 'polite' });
   const lauf = h('div', { 'aria-live': 'polite' });
   const ergebnis = h('div', {});
@@ -404,6 +428,7 @@ function schnellUebersetzen() {
     vorlesen.stopp();
     meldung.replaceChildren(); lauf.replaceChildren(); ergebnis.replaceChildren();
     const text = feld.value.trim();
+    const hier = location.hash;
     if (!text) { meldung.replaceChildren(h('div', { class: 'kasten warnung' }, h('p', {}, t('start.ue.leer')))); feld.focus(); return; }
     await versuche(lauf, async () => {
       if (!(await uebersetzenErlaubt(lauf))) return;
@@ -421,28 +446,56 @@ function schnellUebersetzen() {
           await new Promise((r) => setTimeout(r, 700));
           stand = await api('uebersetzen_stand', { auftrag });
           if (stand.fertig !== letzter && stand.gesamt) { letzter = stand.fertig; balken.max = stand.gesamt; balken.value = stand.fertig; if (stand.fertig) zeile.textContent = t('eigen.laeuft', stand); }
-        } while (stand.zustand === 'laeuft' && location.hash.startsWith('#/start'));
+        } while (stand.zustand === 'laeuft' && location.hash === hier);
       } finally { knopf.disabled = false; frei.auffrischen(); }
       if (stand.zustand === 'fehler') throw new Error(stand.fehler);
       lauf.replaceChildren(h('p', {}, h('strong', {}, t(stand.zustand === 'fertig' ? 'eigen.fertig' : 'eigen.abgebrochen'))));
-      if (stand.stuecke.length) zeigeErgebnis(stand.stuecke.map((x) => x.leicht).join('\n\n'));
+      if (stand.stuecke.length) zeigeErgebnis(stand.stuecke, text, textsorteFuer(textart, text));
     });
   }
-  function zeigeErgebnis(leicht) {
-    const text = h('div', { class: 'ergebnis-text' }, absaetze(leicht));
+  // Das Ergebnis passt sich der Rolle an. Unten wählt man „Ich bin …“ oder „Nur Text“.
+  function zeigeErgebnis(stuecke, original, textsorte) {
+    const leicht = stuecke.map((x) => x.leicht).join('\n\n');
+    let sicht = EIN.rolle || 'lernen';
+    const ort = h('div', {});
+    const kopieren = () => h('button', { type: 'button', onclick: async () => { await navigator.clipboard?.writeText(trennung(leicht, EIN.trennung).replaceAll('**', '')); ansage(t('eigen.kopiert')); } }, t('eigen.kopieren'));
+    function lernAnsicht() {
+      const text = h('div', { class: 'ergebnis-text gross-text' }, absaetze(leicht));
+      return [h('div', { class: 'reihe' }, vorleseKnopf(t('werk.vorlesen'), () => [...text.querySelectorAll('.satz')], 'haupt gross')), text,
+        h('details', { class: 'original-zeigen' }, h('summary', {}, t('werk.original.zeigen')), h('div', { class: 'original-text' }, absaetze(original))),
+        h('div', { class: 'reihe' }, kopieren())];
+    }
+    function fachAnsicht() {
+      const paare = h('div', { class: 'ansicht-nebeneinander ergebnis-paare' }, stuecke.map((x, i) => h('section', { class: 'paar', 'aria-label': t('start.ue.stueck', { n: i + 1 }) },
+        h('div', { class: 'original' }, h('p', { class: 'spalte-titel' }, t('start.ue.original')), h('div', { class: 'text' }, saetze(x.original))),
+        h('div', { class: 'bruecke', 'aria-hidden': 'true' }, h('span', { class: 'nr' }, String(i + 1)), icon('pfeil_rechts')),
+        h('div', { class: 'leicht' }, h('p', { class: 'spalte-titel' }, t('werk.leicht')), h('div', { class: 'text' }, saetze(x.leicht))))));
+      if (window.ResizeObserver) new ResizeObserver(() => { const em = parseFloat(getComputedStyle(paare).fontSize) || 16; paare.classList.toggle('schmal', paare.clientWidth < 40 * em); }).observe(paare);
+      const pruefung = h('p', { class: 'leise' });
+      api('regeln_pruefen', { text: leicht, glossar: [] }).then((b) => { pruefung.textContent = t('start.ue.pruefung', { v: b.verstoesse, h: b.befunde.length - b.verstoesse }); }).catch(() => {});
+      return [h('div', { class: 'reihe' }, vorleseKnopf(t('werk.vorlesen'), () => [...paare.querySelectorAll('.leicht .satz')]), kopieren(),
+        h('button', { type: 'button', class: 'haupt', onclick: () => {
+          entwurf = { titel: '', textsorte, original, leicht, glossar: [], status: 'maschinell', modell: '', pruefer: '' };
+          location.hash = '#/eigen/bearbeiten';
+        } }, icon('stift'), t('start.ue.bearbeiten'))), pruefung, paare];
+    }
+    function male() {
+      vorlesen.stopp();
+      ort.replaceChildren(...(sicht === 'nurtext' ? nurTextKasten(leicht) : ['lernen', 'neu'].includes(sicht) ? lernAnsicht() : fachAnsicht()),
+        h('h4', { class: 'rollen-titel' }, t('start.ue.sicht')),
+        rollenWahl(sicht, (r) => { if (r !== 'nurtext') rolleSetzen(r); sicht = r; male(); $('#s-ergebnis').focus(); }));
+    }
+    male();
     ergebnis.replaceChildren(h('div', { class: 'kasten ergebnis' },
-      h('h3', { id: 's-ergebnis', tabindex: '-1' }, t('eigen.ergebnis')),
-      statusKasten('maschinell'), text,
-      h('div', { class: 'reihe' }, vorleseKnopf(t('werk.vorlesen'), () => [...text.querySelectorAll('.satz')]),
-        h('button', { type: 'button', onclick: async () => { await navigator.clipboard?.writeText(trennung(leicht, EIN.trennung).replaceAll('**', '')); ansage(t('eigen.kopiert')); } }, t('eigen.kopieren')))));
+      h('h3', { id: 's-ergebnis', tabindex: '-1' }, t('eigen.ergebnis')), statusKasten('maschinell'), ort));
     $('#s-ergebnis').focus();
   }
-  return h('section', { class: 'kasten schnell', 'aria-labelledby': 's-titel' },
-    h('h2', { id: 's-titel' }, icon('stift'), t('start.ue.titel')),
+  return h('section', { class: 'kasten schnell' + (seite === 'eigen' ? ' schnell-eigen' : ''), 'aria-labelledby': seite === 'eigen' ? 'eigen-titel' : 's-titel' },
+    seite === 'eigen' ? null : h('h2', { id: 's-titel' }, icon('stift'), t('start.ue.titel')),
     h('p', {}, t('start.ue.hilfe')),
     h('label', { for: 's-text' }, t('start.ue.feld')), ablage, h('div', { class: 'reihe' }, dateiKnopf, dateiFeld), meldung,
     art, h('div', { class: 'reihe' }, knopf), frei, lauf, ergebnis,
-    h('p', {}, h('a', { href: '#/eigen/neu' }, t('start.ue.mehr'))));
+    h('p', {}, h('a', { href: '#/eigen/werkzeuge' }, t('start.ue.mehr'))));
 }
 
 // Kasten für gesperrte Texte: Was fehlt, und ein Knopf zum Freischalten.
@@ -562,16 +615,31 @@ async function seiteWerk(id, abschnitt) {
   m.replaceChildren(h('p', {}, t('allg.laedt')));
   let w;
   try { w = await api('werk', { id }); } catch (e) { m.replaceChildren(fehlerKasten(e)); return; }
+  // „Nur Text“: nur die Leichte Sprache, sehr groß. Ohne Reiter und ohne Spalten.
+  if (abschnitt === 'nurtext') {
+    m.replaceChildren(h('div', { class: 'werk-kopf' }, h('h1', {}, zeige(w.titel)), h('p', {}, `${w.autor_name}, ${w.jahr}`)),
+      ...nurTextKasten(w.abschnitte.map((a) => a.leicht).join('\n\n')),
+      w.gesperrt ? sperrKasten(t('sperre.werk.titel'), t('sperre.werk.text')) : null,
+      h('p', {}, h('a', { href: '#/werk/' + w.id }, t('werk.alle.ansichten'))));
+    return;
+  }
   const bereich = h('div', {});
   // Ein gesperrter Text zeigt nur eine Probe: den ersten Abschnitt und die Quelle.
-  const reiter = [['text', 'werk.text'], ['inhalt', 'werk.inhalt'], ['besonders', 'werk.besonders'], ['woerter', 'werk.woerter'], ['quelle', 'werk.quelle']]
-    .filter(([k]) => !w.gesperrt || k === 'text' || k === 'quelle');
+  // Den Text öffnet man über „Ich bin …“ (4 Rollen) oder „Nur Text“. Die anderen Reiter stehen darunter.
+  const reiter = [['inhalt', 'werk.inhalt'], ['besonders', 'werk.besonders'], ['woerter', 'werk.woerter'], ['quelle', 'werk.quelle']]
+    .filter(([k]) => !w.gesperrt || k === 'quelle');
   let aktiv = 'text';
+  const rollenOrt = h('div', {});
   const leiste = h('div', { class: 'reihe', role: 'group', 'aria-label': t('werk.reiter') },
     reiter.map(([k, name]) => h('button', { type: 'button', 'data-reiter': k, 'aria-pressed': 'false', onclick: () => waehle(k) }, t(name))));
+  const zeigeRollen = () => rollenOrt.replaceChildren(rollenWahl(aktiv === 'text' ? EIN.rolle || '' : '', (r) => {
+    if (r === 'nurtext') { location.hash = '#/werk/' + w.id + '/nurtext'; return; }
+    rolleSetzen(r); waehle('text');
+  }, trennung(w.titel, 'bindestrich')));
   function waehle(k) {
     vorlesen.stopp();
     aktiv = k;
+    zeigeRollen();
     leiste.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.reiter === k)));
     ({ text: reiterText, inhalt: reiterInhalt, besonders: reiterBesonders, woerter: reiterWoerter, quelle: reiterQuelle })[k]();
   }
@@ -604,7 +672,14 @@ async function seiteWerk(id, abschnitt) {
   }
   function reiterText() {
     const ansichten = ['nebeneinander', 'abwechselnd', 'leicht'];
-    const paare = h('div', { class: 'ansicht-' + (EIN.ansicht || 'nebeneinander'), id: 'paare' });
+    // Wer Deutsch lernt, sieht zuerst nur die Leichte Sprache. Das Original öffnet ein Knopf.
+    const lernend = istLernend();
+    const paare = h('div', { class: 'ansicht-' + (lernend ? 'leicht' : EIN.ansicht || 'nebeneinander') + (lernend ? ' lernend' : ''), id: 'paare' });
+    const originalKnopf = h('button', { type: 'button', 'aria-pressed': 'false', onclick: () => {
+      const an = originalKnopf.getAttribute('aria-pressed') !== 'true';
+      originalKnopf.setAttribute('aria-pressed', String(an));
+      paare.className = 'ansicht-' + (an ? 'abwechselnd' : 'leicht') + ' lernend';
+    } }, t('werk.original.zeigen'));
     const wahl = h('div', { class: 'reihe', role: 'group', 'aria-label': t('werk.ansicht') }, h('span', {}, t('werk.ansicht') + ':'),
       ansichten.map((a) => h('button', { type: 'button', class: 'klein', 'aria-pressed': String((EIN.ansicht || 'nebeneinander') === a),
         onclick: async (e) => { await einstellen({ ansicht: a }); paare.className = 'ansicht-' + a; wahl.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === e.target))); } }, t('werk.ansicht.' + a))));
@@ -621,7 +696,7 @@ async function seiteWerk(id, abschnitt) {
         h('div', { class: 'bruecke', 'aria-hidden': 'true' }, h('span', { class: 'nr' }, String(w.abschnitte.indexOf(a) + 1)), icon('pfeil_rechts')),
         h('div', { class: 'leicht' }, h('p', { class: 'spalte-titel' }, t('werk.leicht')), h('div', { class: 'text' }, saetze(a.leicht)),
           a.eigen ? h('p', { class: 'leise' }, t('werk.eigen')) : null,
-          h('div', { class: 'reihe' },
+          lernend ? null : h('div', { class: 'reihe' },
             h('button', { type: 'button', class: 'klein', 'aria-label': `${t('werk.aendern')}: ${a.label}`, onclick: () => bearbeite(a, p) }, t('werk.aendern')),
             a.eigen ? h('button', { type: 'button', class: 'klein', onclick: async () => { await api('abschnitt_zuruecksetzen', { werk: w.id, abschnitt: a.id }); a.leicht = a.leicht_paket; a.eigen = false; p.replaceWith(paarElement(a)); } }, t('werk.zuruecksetzen')) : null)));
       return p;
@@ -637,16 +712,19 @@ async function seiteWerk(id, abschnitt) {
       feld.focus();
     }
     bereich.replaceChildren(h('h2', { class: 'unsichtbar' }, t('werk.text')), w.auszug ? h('p', {}, w.auszug_hinweis || t('werk.auszug')) : null,
-      h('div', { class: 'leiste' }, h('div', { class: 'reihe' },
-        vorleseKnopf(t('werk.vorlesen'), () => abGewaehlt().flatMap((p) => [...p.querySelectorAll('.leicht .satz')])),
-        vorleseKnopf(t('werk.vorlesen.original'), () => abGewaehlt().flatMap((p) => [...p.querySelectorAll('.original .satz')]))), wahl),
+      lernend
+        ? h('div', { class: 'leiste' }, h('div', { class: 'reihe' },
+            vorleseKnopf(t('werk.vorlesen'), () => abGewaehlt().flatMap((p) => [...p.querySelectorAll('.leicht .satz')]), 'haupt gross'), originalKnopf))
+        : h('div', { class: 'leiste' }, h('div', { class: 'reihe' },
+            vorleseKnopf(t('werk.vorlesen'), () => abGewaehlt().flatMap((p) => [...p.querySelectorAll('.leicht .satz')])),
+            vorleseKnopf(t('werk.vorlesen.original'), () => abGewaehlt().flatMap((p) => [...p.querySelectorAll('.original .satz')]))), wahl),
       vorlesen.verfuegbar() ? null : h('p', {}, t('werk.vorlesen.fehlt')),
-      h('p', { class: 'leise' }, t('werk.tipp')), paare,
+      lernend ? null : h('p', { class: 'leise' }, t('werk.tipp')), paare,
       w.gesperrt ? sperrKasten(t('sperre.werk.titel'), t('sperre.werk.text')) : null);
-    if (abschnitt) { const ziel = $('#ab-' + CSS.escape(abschnitt), paare); if (ziel) { ziel.classList.add('gewaehlt'); ziel.scrollIntoView({ block: 'center' }); } }
+    if (abschnitt && abschnitt !== 'ueber') { const ziel = $('#ab-' + CSS.escape(abschnitt), paare); if (ziel) { ziel.classList.add('gewaehlt'); ziel.scrollIntoView({ block: 'center' }); } }
   }
-  m.replaceChildren(h('div', { class: 'werk-kopf' }, h('h1', {}, zeige(w.titel)), h('p', {}, `${w.autor_name}, ${w.jahr} · ${w.gattung}`), leiste), bereich);
-  waehle(abschnitt && /^(inhaltsangabe)$/.test(abschnitt) ? 'inhalt' : 'text');
+  m.replaceChildren(h('div', { class: 'werk-kopf' }, h('h1', {}, zeige(w.titel)), h('p', {}, `${w.autor_name}, ${w.jahr} · ${w.gattung}`), rollenOrt, leiste), bereich);
+  waehle(abschnitt === 'ueber' ? 'quelle' : abschnitt && /^(inhaltsangabe)$/.test(abschnitt) ? 'inhalt' : 'text');
 }
 
 // ---------- Seite: Eigener Text ----------
@@ -670,10 +748,16 @@ function ersterSatz(text) {
   return satz.slice(0, 60).replace(/\s+\S*$/, '') + ' …';
 }
 
+// Seite „Mein Text“: wie auf der Start-Seite, aber ohne Bild. So ist mehr vom Text zu sehen.
+function seiteMeinText() {
+  main().replaceChildren(h('h1', { id: 'eigen-titel' }, t('eigen.titel')), schnellUebersetzen('eigen'));
+}
+
 async function seiteEigen(id) {
   const m = main();
-  if (id === 'neu') entwurf = { titel: '', textsorte: 'auto', original: '', leicht: '', glossar: [], status: 'maschinell', modell: '', pruefer: '' };
-  else {
+  // 'bearbeiten': Das Ergebnis von „Mein Text“ wird hier weiter bearbeitet. Es steht schon in `entwurf`.
+  if (id === 'neu' || (id === 'bearbeiten' && !entwurf)) entwurf = { titel: '', textsorte: EIN.rolle === 'sozial' ? 'alltag' : 'auto', original: '', leicht: '', glossar: [], status: 'maschinell', modell: '', pruefer: '' };
+  else if (id !== 'bearbeiten') {
     try { entwurf = await api('eigener_text', { id: Number(id) }); entwurf.glossar = JSON.parse(entwurf.glossar || '[]'); } catch (e) { m.replaceChildren(fehlerKasten(e)); return; }
   }
   const e = entwurf;
@@ -777,7 +861,7 @@ async function seiteEigen(id) {
 
   const knopf = h('button', { type: 'button', class: 'haupt', id: 'e-start', onclick: uebersetzen }, t('eigen.uebersetzen'));
   const frei = freiZeile();
-  m.replaceChildren(h('h1', {}, id === 'neu' ? t('eigen.neu') : e.titel),
+  m.replaceChildren(h('h1', {}, id === 'neu' ? t('eigen.neu') : id === 'bearbeiten' ? t('start.ue.bearbeiten') : e.titel),
     h('div', { class: 'kasten warnung' }, h('p', {}, t('warn.3') + ' ' + t('warn.4') + ' ' + t('warn.5'))),
     h('h2', {}, t('eigen.schritt1')),
     h('label', { for: 'e-text' }, t('eigen.feld.text')), feldText,
@@ -974,9 +1058,11 @@ async function zeigeSeite() {
   const aktiv = seite === 'werk' ? '#/' : '#/' + seite;
   document.querySelectorAll('#haupt-nav a').forEach((l) => (l.getAttribute('href') === aktiv ? l.setAttribute('aria-current', 'page') : l.removeAttribute('aria-current')));
   if (seite === 'werk' && a) await seiteWerk(a, b);
-  // „Eigener Text“ öffnet gleich das Feld für einen neuen Text. Die gespeicherten Texte stehen darunter.
+  // „Mein Text“ öffnet gleich das Feld für einen neuen Text. Die gespeicherten Texte stehen darunter.
+  // 'werkzeuge': alle Werkzeuge (Wörter-Liste, Regel-Prüfung, Speichern). 'bearbeiten': ein Ergebnis weiter bearbeiten.
+  else if (seite === 'eigen' && a === 'werkzeuge') await seiteEigen('neu');
   else if (seite === 'eigen' && a && a !== 'neu') await seiteEigen(a);
-  else if (seite === 'eigen') { await seiteEigen('neu'); await eigeneListeAnhaengen(); }
+  else if (seite === 'eigen') { seiteMeinText(); await eigeneListeAnhaengen(); }
   else if (seite === 'einstellungen') await seiteEinstellungen(a);
   else if (seite === 'hilfe') seiteHilfe();
   else if (seite === 'start') seiteStart();
