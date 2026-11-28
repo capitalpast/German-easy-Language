@@ -51,6 +51,7 @@ pub fn sprechen(text: &str, tempo: f64) -> Result<bool> {
     let klar = crate::inhalt::ohne_marken(text);
     let mut kind = befehl(tempo)?.stdin(Stdio::piped()).stdout(Stdio::null()).stderr(Stdio::null()).spawn()
         .map_err(|e| anyhow!("Das Vorlesen lässt sich nicht starten: {e}"))?;
+    crate::kinder::binden(&kind);
     if let Some(mut ein) = kind.stdin.take() { let _ = ein.write_all(klar.as_bytes()); }
     let id = kind.id();
     *LAUFEND.lock().unwrap() = Some(kind);

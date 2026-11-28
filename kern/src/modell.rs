@@ -84,6 +84,7 @@ impl Server {
         if let Some(o) = programm.parent() { c.env("LD_LIBRARY_PATH", o).env("DYLD_LIBRARY_PATH", o); }
         #[cfg(windows)] { use std::os::windows::process::CommandExt; c.creation_flags(0x0800_0000); }
         let mut s = Server { kind: c.spawn().with_context(|| format!("{} lässt sich nicht starten", programm.display()))?, port, modell: modell.clone() };
+        crate::kinder::binden(&s.kind);
         let start = Instant::now();
         loop {
             if let Some(ende) = s.kind.try_wait()? { bail!("Das Sprach-Modell ist beim Start abgestürzt ({ende}). Vielleicht reicht der Arbeits-Speicher nicht.") }

@@ -2,6 +2,7 @@
 pub mod dokument;
 pub mod api;
 pub mod inhalt;
+pub mod kinder;
 pub mod lizenz;
 pub mod modell;
 pub mod nutzer;

@@ -82,6 +82,7 @@ pub fn sprich_wav(programm: &Path, modell: &Path, arbeit: &Path, text: &str, tem
     #[cfg(windows)] { use std::os::windows::process::CommandExt; c.creation_flags(0x0800_0000); }
     let mut kind = c.stdin(Stdio::piped()).stdout(Stdio::null()).stderr(Stdio::piped()).spawn()
         .map_err(|e| anyhow!("Die Stimme lässt sich nicht starten: {e}"))?;
+    crate::kinder::binden(&kind);
     if let Some(mut ein) = kind.stdin.take() { ein.write_all(klar.as_bytes())?; ein.write_all(b"\n")?; }
     let ergebnis = kind.wait_with_output()?;
     let wav = std::fs::read(&aus);

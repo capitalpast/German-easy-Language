@@ -16,6 +16,7 @@
     "resources": ["ressourcen/**/*"],
     "license": "MIT",
     "category": "Education",
-    "shortDescription": "Klassische Texte in Leichter Sprache, ohne Internet"
+    "shortDescription": "Klassische Texte in Leichter Sprache, ohne Internet",
+    "windows": { "nsis": { "installerHooks": "./windows/hooks.nsh" } }
   }
 }
