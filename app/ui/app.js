@@ -41,7 +41,6 @@ const $ = (s, w = document) => w.querySelector(s);
 // ---------- Symbole (einfache Linien-Bilder, 24 × 24) ----------
 const SYMBOLE = {
   buch: 'M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5M8 7h8M8 11h6',
-  brief: 'M3 6h18v12H3zM3 6l9 7 9-7',
   amt: 'M6 2h9l5 5v15H6zM15 2v5h5M9 8h3M9 12h8M9 16h8',
   geschichte: 'M12 6C10 4.5 7 4 3 4v15c4 0 7 .5 9 2 2-1.5 5-2 9-2V4c-4 0-7 .5-9 2zM12 6v15',
   stift: 'M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16zM13.5 6.5l4 4',
@@ -69,8 +68,7 @@ function icon(name) {
 // Arten von Texten für die Kacheln in der Bibliothek. Es sind die gleichen Arten wie auf der Start-Seite.
 // Jede Gattung gehört zu einer Art. Unbekannte Gattungen kommen zu „Geschichte“.
 const ARTEN = [['alle', 'alle', null],
-  ['alltag', 'brief', ['Brief', 'Tagebuch']],
-  ['sach', 'amt', ['Sachtext', 'Bericht', 'Essay', 'Rede', 'Amt']],
+  ['alltag', 'amt', ['Brief', 'Tagebuch', 'Sachtext', 'Bericht', 'Essay', 'Rede', 'Amt']],
   ['geschichte', 'geschichte', ['Erzählung', 'Novelle', 'Märchen', 'Fabel', 'Sage', 'Roman', 'Drama', 'Tragödie', 'Komödie', 'Schauspiel']],
   ['gedicht', 'feder', ['Gedicht', 'Ode', 'Hymne', 'Lied', 'Ballade']]];
 const artVon = (gattung) => (ARTEN.find(([, , g]) => g?.includes(gattung)) || ARTEN[3])[0];
@@ -292,7 +290,7 @@ function seiteStart() {
 
 // Textarten zum Auswählen. Alle sind gleich wichtig. „Weiß nicht“ lässt die App entscheiden.
 // Für das Sprach-Modell zählt nur: Gedicht (Zeilen und Strophen bleiben) oder Fließtext.
-const TEXTARTEN = ['auto', 'alltag', 'sach', 'geschichte', 'gedicht'];
+const TEXTARTEN = ['auto', 'alltag', 'geschichte', 'gedicht'];
 function siehtAusWieGedicht(text) {
   const zeilen = text.split(/\r?\n/).map((z) => z.trim()).filter(Boolean);
   if (zeilen.length < 4) return false;
