@@ -41,7 +41,7 @@ fn std_wiederholung() -> f32 { 1.05 }
 pub struct Beispiel { pub art: String, pub original: String, pub leicht: String }
 
 #[derive(Clone, Debug)]
-pub struct Vorlagen { pub system: String, pub prosa: String, pub gedicht: String, pub reparatur: String, pub glossar: String, pub beispiele: Vec<Beispiel> }
+pub struct Vorlagen { pub system: String, pub prosa: String, pub alltag: String, pub geschichte: String, pub gedicht: String, pub reparatur: String, pub glossar: String, pub beispiele: Vec<Beispiel> }
 
 pub fn beschreibungen(ordner: &Path) -> Result<Vec<Beschreibung>> {
     let pfad = ordner.join("modelle.json");
@@ -51,9 +51,13 @@ pub fn beschreibungen(ordner: &Path) -> Result<Vec<Beschreibung>> {
 pub fn vorlagen_laden(ordner: &Path) -> Result<Vorlagen> {
     let v = ordner.join("vorlagen");
     let lies = |n: &str| std::fs::read_to_string(v.join(n)).with_context(|| format!("Vorlage {n} fehlt"));
-    let t = Vorlagen { system: lies("system.md")?, prosa: lies("prosa.md")?, gedicht: lies("gedicht.md")?, reparatur: lies("reparatur.md")?,
+    // Ältere Modell-Pakete haben keine eigenen Vorlagen für Alltag und Geschichte. Dann gelten die eingebauten.
+    let oder = |n: &str, eingebaut: &str| std::fs::read_to_string(v.join(n)).unwrap_or_else(|_| eingebaut.to_string());
+    let t = Vorlagen { system: lies("system.md")?, prosa: lies("prosa.md")?,
+        alltag: oder("alltag.md", include_str!("../../inhalte/modell-basis/vorlagen/alltag.md")),
+        geschichte: oder("geschichte.md", include_str!("../../inhalte/modell-basis/vorlagen/geschichte.md")), gedicht: lies("gedicht.md")?, reparatur: lies("reparatur.md")?,
         glossar: lies("glossar.md")?, beispiele: serde_json::from_str(&lies("beispiele.json")?).context("beispiele.json ist fehlerhaft")? };
-    for (name, text, marke) in [("prosa.md", &t.prosa, "{{text}}"), ("gedicht.md", &t.gedicht, "{{text}}"), ("reparatur.md", &t.reparatur, "{{probleme}}")] {
+    for (name, text, marke) in [("prosa.md", &t.prosa, "{{text}}"), ("alltag.md", &t.alltag, "{{text}}"), ("geschichte.md", &t.geschichte, "{{text}}"), ("gedicht.md", &t.gedicht, "{{text}}"), ("reparatur.md", &t.reparatur, "{{probleme}}")] {
         if !text.contains(marke) { bail!("In der Vorlage {name} fehlt der Platzhalter {marke}") }
     }
     Ok(t)
@@ -167,14 +171,17 @@ fn glossar_text(v: &Vorlagen, glossar: &[(String, String)]) -> String {
 }
 
 fn auftrag(v: &Vorlagen, textsorte: &str, text: &str, glossar: &str) -> String {
-    (if textsorte == "gedicht" { &v.gedicht } else { &v.prosa }).replace("{{glossar}}", glossar).replace("{{text}}", text).trim().to_string()
+    let vorlage = match textsorte { "gedicht" => &v.gedicht, "alltag" => &v.alltag, "geschichte" => &v.geschichte, _ => &v.prosa };
+    vorlage.replace("{{glossar}}", glossar).replace("{{text}}", text).trim().to_string()
 }
 
 /// Baut das Gespräch für ein Stück Text: Regeln, Beispiele, dann der Auftrag.
 pub fn nachrichten(v: &Vorlagen, textsorte: &str, text: &str, glossar: &[(String, String)]) -> Vec<Value> {
-    let art = if textsorte == "gedicht" { "gedicht" } else { "prosa" };
+    // Art des Auftrags: gedicht, alltag, geschichte. Alles andere ist prosa.
+    let art = match textsorte { "gedicht" | "alltag" | "geschichte" => textsorte, _ => "prosa" };
+    // Beispiele: Gedichte bekommen Gedicht-Beispiele, alle anderen Texte die übrigen Beispiele.
     let mut n = vec![json!({"role": "system", "content": v.system.trim()})];
-    for b in v.beispiele.iter().filter(|b| b.art == art) {
+    for b in v.beispiele.iter().filter(|b| (b.art == "gedicht") == (art == "gedicht")) {
         n.push(json!({"role": "user", "content": auftrag(v, art, &b.original, "")}));
         n.push(json!({"role": "assistant", "content": b.leicht}));
     }
@@ -277,6 +284,23 @@ mod tests {
         std::fs::write(d.path().join(teil_name(&m, 1, 2)), "a").unwrap();
         let t = teile_finden(&[d.path().to_path_buf()], &m).unwrap();
         assert_eq!(t.iter().map(|p| p.file_name().unwrap().to_string_lossy().to_string()).collect::<Vec<_>>(), vec!["X-Q4.teil-1-von-2.gguf", "X-Q4.teil-2-von-2.gguf"]);
+    }
+    #[test] fn textarten_bekommen_eigene_vorlagen() {
+        let ordner = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../inhalte/modell-basis");
+        let v = vorlagen_laden(&ordner).unwrap();
+        let letzter = |art: &str| nachrichten(&v, art, "Hallo.", &[]).last().unwrap()["content"].as_str().unwrap().to_string();
+        assert!(letzter("alltag").contains("Was muss der Leser tun"));
+        assert!(letzter("geschichte").contains("Reihen-Folge"));
+        assert!(letzter("gedicht").contains("Gedicht-Teil"));
+        assert!(letzter("prosa").starts_with("Übersetze"));
+        // Gedichte bekommen nur Gedicht-Beispiele, die anderen Arten nur die übrigen.
+        assert_eq!(nachrichten(&v, "alltag", "x", &[]).len(), 1 + 2 * 2 + 1);
+        assert_eq!(nachrichten(&v, "gedicht", "x", &[]).len(), 1 + 2 * 2 + 1);
+        // Ein altes Modell-Paket ohne die neuen Dateien nimmt die eingebauten Vorlagen.
+        let alt = std::env::temp_dir().join(format!("ls-alt-vorlagen-{}", std::process::id()));
+        std::fs::create_dir_all(alt.join("vorlagen")).unwrap();
+        for n in ["system.md", "prosa.md", "gedicht.md", "reparatur.md", "glossar.md", "beispiele.json"] { std::fs::copy(ordner.join("vorlagen").join(n), alt.join("vorlagen").join(n)).unwrap(); }
+        assert!(vorlagen_laden(&alt).unwrap().alltag.contains("{{text}}"));
     }
     #[test] fn segmente_gedicht_und_prosa() {
         assert_eq!(segmente("a\nb\n\nc\nd", "gedicht"), vec!["a\nb", "c\nd"]);

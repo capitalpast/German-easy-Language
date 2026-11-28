@@ -289,7 +289,6 @@ function seiteStart() {
 }
 
 // Textarten zum Auswählen. Alle sind gleich wichtig. „Weiß nicht“ lässt die App entscheiden.
-// Für das Sprach-Modell zählt nur: Gedicht (Zeilen und Strophen bleiben) oder Fließtext.
 const TEXTARTEN = ['auto', 'alltag', 'geschichte', 'gedicht'];
 function siehtAusWieGedicht(text) {
   const zeilen = text.split(/\r?\n/).map((z) => z.trim()).filter(Boolean);
@@ -299,9 +298,9 @@ function siehtAusWieGedicht(text) {
   return kurz / zeilen.length >= 0.8 && schnitt <= 50;
 }
 function textsorteFuer(art, text) {
-  if (art === 'gedicht') return 'gedicht';
+  // Gedicht, Alltag und Geschichte haben eigene Aufträge für das Sprach-Modell. „Weiß nicht“ ist Gedicht oder allgemeiner Text.
   if (art === 'auto' || !TEXTARTEN.includes(art)) return siehtAusWieGedicht(text) ? 'gedicht' : 'prosa';
-  return 'prosa';
+  return art;
 }
 
 // Kasten auf der Start-Seite: Text hinein-kopieren oder Datei hinein-ziehen, übersetzen, Ergebnis darunter.
