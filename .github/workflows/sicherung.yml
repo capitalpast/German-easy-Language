@@ -1,0 +1,42 @@
+# Sicherung des ganzen Repositorys: jede Woche und auf Knopfdruck.
+# Ergebnis (zum Herunterladen unter „Actions“ → „Sicherung“ → letzter Lauf → „Artifacts“):
+#   - repository.bundle: alle Zweige, alle Tags, die ganze Geschichte (wiederherstellen: git clone repository.bundle)
+#   - quelltext.zip: der aktuelle Stand des Haupt-Zweigs als ZIP
+# Nicht enthalten: Release-Dateien (Installer, Modell-Teile) und Geheimnisse wie der Signier-Schlüssel. Der liegt nicht im Repository.
+name: Sicherung
+on:
+  schedule:
+    - cron: '0 3 * * 0'   # jeden Sonntag um 3 Uhr UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sicherung:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ganzes Repository holen (alle Zweige und Tags)
+        run: git clone --mirror "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" repo.git
+      - name: Bundle und ZIP bauen
+        run: |
+          datum=$(date -u +%Y-%m-%d)
+          echo "DATUM=$datum" >> "$GITHUB_ENV"
+          mkdir sicherung
+          git -C repo.git bundle create ../sicherung/repository.bundle --all
+          git -C repo.git bundle verify ../sicherung/repository.bundle
+          git -C repo.git archive --format=zip --prefix=German-easy-Language/ -o ../sicherung/quelltext.zip HEAD
+          {
+            echo "Sicherung vom $datum"
+            echo
+            echo "Zweige und Tags:"
+            git -C repo.git for-each-ref --format='%(refname:short) %(objectname:short)'
+            echo
+            echo "Wiederherstellen: git clone repository.bundle German-easy-Language"
+          } > sicherung/LIESMICH.txt
+          ls -la sicherung
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sicherung-${{ env.DATUM }}
+          path: sicherung/
+          retention-days: 90

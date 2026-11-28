@@ -1,0 +1,36 @@
+# Legt die Text-Pakete und das Verzeichnis index.json im Release „pakete“ ab.
+# Die App sucht dort nach Updates (Einstellungen → Text-Pakete und Updates).
+# Neue Pakete: signiert bauen (ls-werkzeug paket-bauen), nach app/src-tauri/ressourcen/pakete/ legen, auf den Haupt-Zweig bringen.
+name: Text-Pakete für Updates bereitstellen
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - app/src-tauri/ressourcen/pakete/**
+      - .github/workflows/pakete.yml
+
+permissions:
+  contents: write
+
+jobs:
+  pakete:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verzeichnis index.json bauen
+        run: |
+          python3 - <<'PY'
+          import glob, json, os, zipfile
+          pakete = []
+          for p in sorted(glob.glob('app/src-tauri/ressourcen/pakete/*.lspaket')):
+              m = json.loads(zipfile.ZipFile(p).read('manifest.json'))
+              pakete.append({"name": m["name"], "version": m["version"], "typ": m["typ"], "beschreibung": m.get("beschreibung", ""), "url": os.path.basename(p)})
+          json.dump({"format": 1, "pakete": pakete}, open('index.json', 'w'), ensure_ascii=False, indent=2)
+          print(open('index.json').read())
+          PY
+      - name: Release „pakete“ anlegen und füllen
+        run: |
+          gh release view pakete >/dev/null 2>&1 || gh release create pakete --latest=false --target "${{ github.sha }}" --title "Text-Pakete (Updates)" --notes "Hier sucht die App nach neuen Texten. Nicht von Hand herunterladen: Die App macht das selbst."
+          gh release upload pakete index.json app/src-tauri/ressourcen/pakete/*.lspaket --clobber

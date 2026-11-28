@@ -8,3 +8,4 @@ app/src-tauri/gen/
 app/src-tauri/ressourcen/bin/
 tests/barrierefreiheit/*.png
 llama-tmp/
+schrift-300.png
