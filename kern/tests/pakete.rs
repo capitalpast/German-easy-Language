@@ -337,7 +337,7 @@ fn mitgelieferte_pakete_sind_gueltig_signiert_und_werden_beim_ersten_start_insta
     let start = ruf(&k, "start", json!({}));
     assert_eq!(start["update"]["offen"], false);
     assert_eq!(start["update"]["pakete"].as_array().unwrap().len(), 2);
-    assert_eq!(ruf(&k, "bibliothek", json!({})).as_array().unwrap().len(), 8);
+    assert_eq!(ruf(&k, "bibliothek", json!({})).as_array().unwrap().len(), 9);
     let modelle = ruf(&k, "modelle", json!({}));
     assert_eq!(modelle["modelle"].as_array().unwrap().len(), 3);
     assert_eq!(modelle["gewaehlt"], "qwen3.5-4b");
@@ -346,7 +346,7 @@ fn mitgelieferte_pakete_sind_gueltig_signiert_und_werden_beim_ersten_start_insta
     let db = rusqlite::Connection::open(k.speicher.inhalt_db().unwrap().unwrap()).unwrap();
     let mut frei: Vec<String> = ruf(&k, "bibliothek", json!({})).as_array().unwrap().iter().filter(|w| w["gesperrt"] == false).map(|w| w["id"].as_str().unwrap().to_string()).collect();
     frei.sort();
-    assert_eq!(frei, ["goethe-erlkoenig", "goethe-zauberlehrling"], "ohne Lizenz sind genau diese 2 Texte ganz frei");
+    assert_eq!(frei, ["goethe-erlkoenig", "goethe-zauberlehrling", "grundgesetz-grundrechte"], "ohne Lizenz sind genau diese 3 Texte ganz frei");
     for w in ruf(&k, "bibliothek", json!({})).as_array().unwrap() {
         let werk = kern::inhalt::werk(&db, w["id"].as_str().unwrap()).unwrap();
         assert!(!werk["quelle"]["url"].as_str().unwrap().is_empty() && !werk["quelle"]["lizenz"].as_str().unwrap().is_empty());

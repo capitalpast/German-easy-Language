@@ -69,7 +69,7 @@ function icon(name) {
 // Arten von Texten für die Kacheln in der Bibliothek. Es sind die gleichen Arten wie auf der Start-Seite.
 // Jede Gattung gehört zu einer Art. Unbekannte Gattungen kommen zu „Geschichte“.
 const ARTEN = [['alle', 'alle', null],
-  ['alltag', 'amt', ['Brief', 'Tagebuch', 'Sachtext', 'Bericht', 'Essay', 'Rede', 'Amt']],
+  ['alltag', 'amt', ['Brief', 'Tagebuch', 'Sachtext', 'Bericht', 'Essay', 'Rede', 'Amt', 'Gesetz']],
   ['geschichte', 'geschichte', ['Erzählung', 'Novelle', 'Märchen', 'Fabel', 'Sage', 'Roman', 'Drama', 'Tragödie', 'Komödie', 'Schauspiel']],
   ['gedicht', 'feder', ['Gedicht', 'Ode', 'Hymne', 'Lied', 'Ballade']]];
 const artVon = (gattung) => (ARTEN.find(([, , g]) => g?.includes(gattung)) || ARTEN[3])[0];
@@ -281,9 +281,10 @@ function seiteStart() {
     h('div', { class: 'start-text' },
       h('h1', {}, t('start.titel')),
       h('p', { class: 'motto' }, t('app.motto')),
+      h('h2', { class: 'start-unter' }, t('start.unter')),
       h('p', {}, t('start.text')),
       h('ul', { class: 'vorteile' }, [['wlan_aus', 'start.punkt.1'], ['lautsprecher', 'start.punkt.2'], ['herz', 'start.punkt.3']].map(([s, k]) =>
-        h('li', {}, h('span', { class: 'punkt' }, icon(s)), t(k)))),
+        h('li', {}, icon(s), t(k)))),
       h('div', { class: 'start-knoepfe' },
         h('a', { class: 'knopf haupt gross', href: '#/' }, icon('buch'), t('start.los'), icon('pfeil_rechts'))),
       schnellUebersetzen())));
@@ -297,6 +298,18 @@ function siehtAusWieGedicht(text) {
   const kurz = zeilen.filter((z) => z.length <= 60).length;
   const schnitt = zeilen.reduce((n, z) => n + z.length, 0) / zeilen.length;
   return kurz / zeilen.length >= 0.8 && schnitt <= 50;
+}
+// Textart als Rad: „Weiß nicht“ in der Mitte, die drei Arten rundherum. Echte Radio-Knöpfe, damit Tastatur und Bildschirm-Leser gehen.
+const TEXTART_SYMBOL = { auto: 'hilfe', alltag: 'amt', geschichte: 'geschichte', gedicht: 'feder' };
+function textartRad(name, aktuell, beiWahl) {
+  // Rad nur bei genug Platz. Schmal oder sehr große Schrift: Felder untereinander.
+  const feld = h('fieldset', { class: 'rad-feld' }, h('legend', {}, t('eigen.feld.art')),
+    h('div', { class: 'rad' }, TEXTARTEN.map((k) => h('label', { class: 'rad-teil rad-' + k },
+      h('input', { type: 'radio', name, value: k, checked: k === aktuell, onchange: () => beiWahl && beiWahl(k) }),
+      icon(TEXTART_SYMBOL[k]), h('span', {}, t('eigen.art.' + k))))));
+  const pruefe = () => { const em = parseFloat(getComputedStyle(feld).fontSize) || 16; feld.classList.toggle('als-rad', feld.clientWidth >= 26.5 * em); };
+  if (window.ResizeObserver) new ResizeObserver(pruefe).observe(feld);
+  return feld;
 }
 function textsorteFuer(art, text) {
   // Gedicht, Alltag und Geschichte haben eigene Aufträge für das Sprach-Modell. „Weiß nicht“ ist Gedicht oder allgemeiner Text.
@@ -337,10 +350,7 @@ function schnellUebersetzen() {
   }
   const dateiFeld = h('input', { type: 'file', id: 's-datei', hidden: true, tabindex: '-1', accept: '.txt,.md,.pdf,.docx,.odt,text/plain,application/pdf', onchange: async (e) => { if (e.target.files[0]) await dateiLesen(e.target.files[0]); e.target.value = ''; } });
   const dateiKnopf = h('button', { type: 'button', class: 'klein', onclick: () => dateiFeld.click() }, icon('ordner'), t('start.ue.waehlen'));
-  const art = h('div', { class: 'reihe', role: 'group', 'aria-labelledby': 's-art' },
-    TEXTARTEN.map((k) => h('button', { type: 'button', class: 'klein', 'aria-pressed': String(k === textart), onclick: (e) => {
-      textart = k; art.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === e.currentTarget)));
-    } }, t('eigen.art.' + k))));
+  const art = textartRad('s-art', textart, (k) => { textart = k; });
   const knopf = h('button', { type: 'button', class: 'haupt', id: 's-start', onclick: uebersetzen }, icon('stift'), t('eigen.uebersetzen'));
 
   async function uebersetzen() {
@@ -384,7 +394,7 @@ function schnellUebersetzen() {
     h('p', {}, t('start.ue.hilfe')),
     h('label', { for: 's-text' }, t('start.ue.feld')), ablage, h('div', { class: 'reihe' }, dateiKnopf, dateiFeld), meldung,
     h('div', { class: 'reihe' }, knopf),
-    h('p', { id: 's-art', class: 'feld-titel' }, t('eigen.feld.art')), art, lauf, ergebnis,
+    art, lauf, ergebnis,
     h('p', {}, h('a', { href: '#/eigen/neu' }, t('start.ue.mehr'))));
 }
 
@@ -586,7 +596,6 @@ async function seiteEigen(id) {
   const e = entwurf;
   const feldTitel = h('input', { type: 'text', id: 'e-titel', value: e.titel, size: 40 });
   const feldText = h('textarea', { id: 'e-text', rows: 10, value: e.original });
-  const art = (wert) => h('label', { class: 'wahl' }, h('input', { type: 'radio', name: 'e-art', value: wert, checked: (TEXTARTEN.includes(e.textsorte) ? e.textsorte : 'auto') === wert }), t('eigen.art.' + wert));
   const woerter = h('div', { id: 'e-woerter' });
   const lauf = h('div', { id: 'e-lauf', 'aria-live': 'polite' });
   const ergebnis = h('div', { id: 'e-ergebnis' });
@@ -683,7 +692,7 @@ async function seiteEigen(id) {
     h('div', { class: 'kasten warnung' }, h('p', {}, t('warn.3') + ' ' + t('warn.4') + ' ' + t('warn.5'))),
     h('h2', {}, t('eigen.schritt1')),
     h('label', { for: 'e-titel' }, t('eigen.feld.titel')), feldTitel,
-    h('fieldset', {}, h('legend', {}, t('eigen.feld.art')), ...TEXTARTEN.map(art)),
+    textartRad('e-art', TEXTARTEN.includes(e.textsorte) ? e.textsorte : 'auto'),
     h('label', { for: 'e-text' }, t('eigen.feld.text')), feldText,
     h('h2', {}, t('eigen.schritt2')), h('p', {}, t('eigen.schritt2.hilfe')), woerter,
     h('div', { class: 'reihe' },
