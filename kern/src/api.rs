@@ -70,7 +70,7 @@ impl Kern {
 
     fn einstellungen(&self) -> Result<Value> {
         let mut e = json!({"schrift": 100, "kontrast": "hell", "trennung": "bindestrich", "ansicht": "nebeneinander", "tempo": 1.0,
-            "zeilenabstand": 1.5, "modell": "", "stimme": "", "vorleseart": "sachlich", "update_quelle": UPDATE_QUELLE, "sprache": "de-LS", "warnung_gelesen": false});
+            "zeilenabstand": 1.5, "modell": "", "stimme": "", "vorleseart": "sachlich", "rolle": "", "update_quelle": UPDATE_QUELLE, "sprache": "de-LS", "warnung_gelesen": false});
         if let Value::Object(g) = nutzer::einstellungen(&self.nutzer()?)? { for (k, v) in g { e[k] = v; } }
         Ok(e)
     }

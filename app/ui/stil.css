@@ -194,6 +194,7 @@ mark { background: var(--marke); color: var(--marke-text); padding: 0 .15rem; bo
 .ansicht-abwechselnd .bruecke, .schmal .bruecke { flex-direction: row; justify-content: flex-start; padding-left: .9rem; }
 .ansicht-abwechselnd .bruecke .icon, .schmal .bruecke .icon { rotate: 90deg; }
 .ansicht-leicht .bruecke { display: none; }
+.ansicht-leicht .paar { grid-template-columns: minmax(0, 1fr); }
 :root[data-kontrast="kontrast"] .paar .original, :root[data-kontrast="kontrast"] .paar .leicht { border: .1rem solid var(--rand); }
 :root[data-kontrast="kontrast"] .paar { border-color: var(--rand); }
 .ansicht-leicht .paar .original { display: none; }
@@ -323,3 +324,29 @@ button, .knopf { white-space: normal; }
 .stimme-zeile .wahl span { font-weight: 400; }
 .stimme-zeile .wahl strong { font-weight: 700; }
 fieldset .wahl .leise { font-weight: 400; }
+
+/* Rollen: „Ich bin …“ */
+.rollen { display: flex; flex-direction: column; gap: .5rem; margin-top: auto; padding-top: .6rem; }
+.rollen-kopf { font-weight: 800; font-size: 1.15rem; margin: 0; }
+.rollen-knoepfe { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: .45rem; max-width: 40rem; }
+.werk-kopf .rollen { margin: .6rem 0 .8rem; max-width: 40rem; }
+.werk-kopf .rollen .nur-text-knopf { max-width: 40rem; }
+.rollen .rolle, .werk-karte .rollen .rolle { margin: 0; min-height: 2.9rem; font-size: .98rem; line-height: 1.25; padding: .35rem .7rem; gap: .4rem; justify-content: flex-start; text-align: left; border-radius: var(--rund-klein); hyphens: auto; }
+.rollen .rolle.gewaehlt { background: var(--akzent-sanft); }
+.rollen .nur-text-knopf, .werk-karte .rollen .nur-text-knopf { margin: .2rem 0 0; min-height: 3.6rem; font-size: 1.35rem; font-weight: 900; letter-spacing: .01em; width: 100%; }
+button.nur-text-knopf { background: var(--akzent); color: var(--akzent-text); }
+button.nur-text-knopf[aria-pressed="true"] { outline: .25rem solid var(--gold); outline-offset: .15rem; }
+.ueber-link { align-self: flex-start; font-weight: 700; padding: .3rem 0; }
+.rollen-titel { margin: 1.6rem 0 .3rem; }
+
+/* Nur Text: groß, ruhig, eine Spalte */
+.nur-text { font-size: 1.55rem; line-height: 1.8; max-width: 34em; background: var(--karte); color: var(--text); padding: 1.2rem 1.4rem; border-radius: var(--rund); border: .15rem solid var(--rand); margin: 1rem 0; overflow-wrap: break-word; hyphens: auto; }
+.nur-text p { margin: 0 0 1.1em; }
+.nur-text .satz { display: block; }
+.gross-text { font-size: 1.25rem; }
+.original-zeigen { margin: 1rem 0; }
+.original-zeigen summary { font-weight: 700; cursor: pointer; min-height: 2.4rem; display: flex; align-items: center; }
+.original-text { background: var(--flaeche); padding: .8rem 1rem; border-radius: var(--rund-klein); }
+.lernend .paar .leicht { font-size: 1.15em; }
+.schnell-eigen { max-width: 60rem; }
+.schnell-eigen textarea { min-height: 18rem; }

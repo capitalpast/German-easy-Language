@@ -124,7 +124,7 @@ Dafür braucht die App ein Sprach-Modell.
 Ein Sprach-Modell ist eine große Datei.
 Bei den Einstellungen steht: So bekommen Sie das Sprach-Modell.
 
-1. Drücken Sie oben auf: **Eigener Text**.
+1. Drücken Sie oben auf: **Mein Text**.
 2. Drücken Sie auf: **Neuen Text übersetzen**.
 3. Schreiben Sie Ihren Text in das Feld.
 4. Drücken Sie auf: **In Leichte Sprache übersetzen**.
