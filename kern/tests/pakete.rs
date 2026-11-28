@@ -413,3 +413,18 @@ fn nach_zehn_uebersetzungen_braucht_es_eine_lizenz() {
     ruf(&k, "einstellungen_speichern", json!({"werte": {"uebersetzungen": 0, "zaehler": 0}}));
     assert_eq!(ruf(&k, "uebersetzungen", json!({}))["rest"], 0);
 }
+
+#[test]
+fn stimmen_werden_gelistet_und_fehlende_stimme_wird_gemeldet() {
+    let w = Welt::neu();
+    let k = w.kern();
+    let d = ruf(&k, "stimmen", json!({}));
+    let namen: Vec<&str> = d["stimmen"].as_array().unwrap().iter().map(|s| s["name"].as_str().unwrap()).collect();
+    assert_eq!(namen, ["Thorsten", "Kerstin", "Ramona"]);
+    assert!(d["stimmen"].as_array().unwrap().iter().all(|s| s["vorhanden"] == false && s["groesse"].as_u64().unwrap() > 50_000_000));
+    assert_eq!(d["laden"]["zustand"], "ruht");
+    assert!(fehler(&k, "piper_sprich", json!({"text": "Hallo.", "stimme": "de_DE-thorsten-medium"})).contains("noch nicht geladen"));
+    assert!(fehler(&k, "stimme_laden", json!({"id": "gibt-es-nicht"})).contains("gibt es nicht"));
+    let e = ruf(&k, "start", json!({}))["einstellungen"].clone();
+    assert_eq!((e["stimme"].as_str(), e["vorleseart"].as_str()), (Some(""), Some("sachlich")));
+}

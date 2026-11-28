@@ -1,6 +1,6 @@
 //! Die eine Schnittstelle zwischen Oberfläche und Kern: `Kern::aufruf(name, argumente)`.
 //! Die Tauri-App und der Entwicklungs-Server reichen Aufrufe nur durch. So verhält sich beides gleich.
-use crate::{inhalt, lizenz, modell, nutzer, paket, regeln, speicher::{Speicher, APP_VERSION}, sprache};
+use crate::{inhalt, lizenz, modell, nutzer, paket, piper, regeln, speicher::{Speicher, APP_VERSION}, sprache};
 use anyhow::{anyhow, bail, Context, Result};
 use base64::Engine;
 use rusqlite::Connection;
@@ -22,6 +22,7 @@ pub struct Kern {
     laeufe: Mutex<HashMap<u64, Lauf>>,
     naechster: AtomicU64,
     laden: Arc<Mutex<Value>>,
+    stimme_laden: Arc<Mutex<Value>>,
 }
 
 fn s<'a>(a: &'a Value, k: &str) -> Result<&'a str> { a[k].as_str().ok_or_else(|| anyhow!("Angabe fehlt: {k}")) }
@@ -38,7 +39,7 @@ impl Kern {
     pub fn neu(daten: &Path, ressourcen: &Path, vertraut: Vec<paket::Vertraut>) -> Result<Arc<Kern>> {
         let speicher = Speicher::oeffnen(daten, vertraut)?;
         let k = Kern { speicher, ressourcen: ressourcen.to_path_buf(), server: Mutex::new(None), laeufe: Mutex::new(HashMap::new()),
-            naechster: AtomicU64::new(1), laden: Arc::new(Mutex::new(json!({"zustand": "ruht"}))) };
+            naechster: AtomicU64::new(1), laden: Arc::new(Mutex::new(json!({"zustand": "ruht"}))), stimme_laden: Arc::new(Mutex::new(json!({"zustand": "ruht"}))) };
         k.mitgeliefertes_installieren()?;
         Ok(Arc::new(k))
     }
@@ -69,7 +70,7 @@ impl Kern {
 
     fn einstellungen(&self) -> Result<Value> {
         let mut e = json!({"schrift": 100, "kontrast": "hell", "trennung": "bindestrich", "ansicht": "nebeneinander", "tempo": 1.0,
-            "zeilenabstand": 1.5, "modell": "", "update_quelle": UPDATE_QUELLE, "sprache": "de-LS", "warnung_gelesen": false});
+            "zeilenabstand": 1.5, "modell": "", "stimme": "", "vorleseart": "sachlich", "update_quelle": UPDATE_QUELLE, "sprache": "de-LS", "warnung_gelesen": false});
         if let Value::Object(g) = nutzer::einstellungen(&self.nutzer()?)? { for (k, v) in g { e[k] = v; } }
         Ok(e)
     }
@@ -233,6 +234,68 @@ impl Kern {
         Ok(json!({"ok": true}))
     }
 
+    fn stimmen_ordner(&self) -> PathBuf { self.speicher.wurzel.join("stimmen") }
+    fn piper_programm(&self) -> Option<PathBuf> { piper::programm(&[self.ressourcen.clone(), self.speicher.wurzel.clone()]) }
+
+    fn stimmen(&self) -> Value {
+        let o = self.stimmen_ordner();
+        let l: Vec<Value> = piper::STIMMEN.iter().map(|s| { let mut v = serde_json::to_value(s).unwrap(); v["vorhanden"] = json!(s.vorhanden(&o)); v }).collect();
+        json!({"stimmen": l, "programm": self.piper_programm().is_some(), "laden": *self.stimme_laden.lock().unwrap()})
+    }
+
+    /// Lädt eine Stimme im Hintergrund. Den Stand liefert `stimmen` unter `laden`.
+    fn stimme_laden(self: &Arc<Self>, id: &str) -> Result<Value> {
+        let s = *piper::finden(id)?;
+        if matches!(self.stimme_laden.lock().unwrap()["zustand"].as_str(), Some("laeuft") | Some("pruefen")) { bail!("Es wird schon eine Stimme geladen.") }
+        *self.stimme_laden.lock().unwrap() = json!({"zustand": "laeuft", "id": s.id, "geladen": 0, "gesamt": s.groesse});
+        let (kern, ordner) = (self.clone(), self.stimmen_ordner());
+        std::thread::spawn(move || {
+            let teile = [(s.url_json(), s.datei_json(&ordner), s.sha_json), (s.url_onnx(), s.datei(&ordner), s.sha_onnx)];
+            let ergebnis = (|| -> Result<()> {
+                std::fs::create_dir_all(&ordner)?;
+                for (url, ziel, sha) in &teile {
+                    let teil = ziel.with_extension("teil");
+                    let r = (|| -> Result<()> {
+                        let antwort = ureq::get(url).call().map_err(|e| anyhow!("Die Stimme lässt sich nicht laden. Sind Sie mit dem Internet verbunden? ({e})"))?;
+                        let mut ein = std::io::Read::take(antwort.into_reader(), 300 << 20);
+                        let mut aus = std::fs::File::create(&teil)?;
+                        let mut puffer = vec![0u8; 1 << 20];
+                        let start = kern.stimme_laden.lock().unwrap()["geladen"].as_u64().unwrap_or(0);
+                        let mut summe = 0u64;
+                        loop {
+                            let n = std::io::Read::read(&mut ein, &mut puffer)?;
+                            if n == 0 { break }
+                            std::io::Write::write_all(&mut aus, &puffer[..n])?;
+                            summe += n as u64;
+                            kern.stimme_laden.lock().unwrap()["geladen"] = json!(start + summe);
+                        }
+                        drop(aus);
+                        kern.stimme_laden.lock().unwrap()["zustand"] = json!("pruefen");
+                        if piper::sha256(&teil)? != *sha { bail!("Die Datei passt nicht zur Stimme {}. Die Prüf-Summe ist falsch.", s.name) }
+                        kern.stimme_laden.lock().unwrap()["zustand"] = json!("laeuft");
+                        std::fs::rename(&teil, ziel)?;
+                        Ok(())
+                    })();
+                    if r.is_err() { let _ = std::fs::remove_file(&teil); }
+                    r?;
+                }
+                Ok(())
+            })();
+            if ergebnis.is_err() { for (_, z, _) in &teile { let _ = std::fs::remove_file(z); } }
+            *kern.stimme_laden.lock().unwrap() = match ergebnis { Ok(()) => json!({"zustand": "fertig", "id": s.id}), Err(e) => json!({"zustand": "fehler", "id": s.id, "fehler": format!("{e:#}")}) };
+        });
+        Ok(json!({"ok": true}))
+    }
+
+    fn piper_sprich(&self, a: &Value) -> Result<Value> {
+        let st = piper::finden(s(a, "stimme")?)?;
+        let o = self.stimmen_ordner();
+        if !st.vorhanden(&o) { bail!("Die Stimme {} ist noch nicht geladen.", st.name) }
+        let p = self.piper_programm().ok_or_else(|| anyhow!("Das Programm für die Stimmen fehlt. Bitte installieren Sie die App neu."))?;
+        let wav = piper::sprich_wav(&p, &st.datei(&o), &o.join("arbeit"), s(a, "text")?, a["tempo"].as_f64().unwrap_or(1.0))?;
+        Ok(json!({"wav": base64::engine::general_purpose::STANDARD.encode(wav)}))
+    }
+
     fn update_stand(&self) -> Result<Value> {
         let a = self.speicher.aktuell()?;
         let konflikte = match self.inhalt() { Ok(db) => nutzer::konflikte(&self.nutzer()?, &db)?, Err(_) => vec![] };
@@ -294,7 +357,7 @@ impl Kern {
         Ok(match name {
             "start" => json!({"app_version": APP_VERSION, "einstellungen": self.einstellungen()?, "update": self.update_stand()?,
                 "hat_inhalt": self.speicher.inhalt_db()?.is_some(), "vorlesen": sprache::verfuegbar(), "lizenz": self.lizenz_stand(),
-                "uebersetzungen": self.uebersetzungen()?}),
+                "uebersetzungen": self.uebersetzungen()?, "stimmen": self.stimmen()}),
             "bibliothek" => {
                 let mut liste = inhalt::bibliothek(&self.inhalt()?, a["sortierung"].as_str().unwrap_or("titel"))?;
                 for w in &mut liste { w["gesperrt"] = json!(self.gesperrt(w)) }
@@ -412,6 +475,15 @@ impl Kern {
             "update_laden" => self.update_laden(s(a, "name")?)?,
             "sprich" => json!({"fertig": sprache::sprechen(s(a, "text")?, a["tempo"].as_f64().unwrap_or(1.0))?}),
             "sprich_stopp" => { sprache::stopp(); json!({"ok": true}) }
+            "stimmen" => self.stimmen(),
+            "stimme_laden" => self.stimme_laden(s(a, "id")?)?,
+            "stimme_entfernen" => {
+                let st = piper::finden(s(a, "id")?)?;
+                let o = self.stimmen_ordner();
+                for d in [st.datei(&o), st.datei_json(&o)] { if d.is_file() { std::fs::remove_file(d)? } }
+                self.stimmen()
+            }
+            "piper_sprich" => self.piper_sprich(a)?,
             _ => bail!("Unbekannter Aufruf: {name}"),
         })
     }

@@ -314,3 +314,12 @@ button, .knopf { white-space: normal; }
 .frei-punkte span { width: .7rem; height: .7rem; border-radius: 50%; border: .12rem solid var(--akzent); }
 .frei-punkte span.voll { background: var(--akzent); }
 .rad-hilfe { margin: -.3rem 0 .8rem; color: var(--leise); }
+
+/* Vorlesen: Stimmen zur Auswahl */
+.stimme-zeile { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem 1rem;
+  padding: .3rem 0; border-bottom: 1px solid var(--linie, #ccc); }
+.stimme-zeile:last-child { border-bottom: 0; }
+.stimme-zeile .wahl { flex: 1 1 14rem; min-width: 0; }
+.stimme-zeile .wahl span { font-weight: 400; }
+.stimme-zeile .wahl strong { font-weight: 700; }
+fieldset .wahl .leise { font-weight: 400; }
