@@ -1,0 +1,33 @@
+:root{--bg:#f5f2e9;--karte:#fff;--text:#1f2a1f;--leise:#3f4a3e;--linie:#d9d3c1;--akzent:#275235;--gold:#d8b24a;--gold-sanft:#f4e8c3;--sanft:#e4ede3}
+@media (prefers-color-scheme:dark){:root{--bg:#161b16;--karte:#1f261f;--text:#f1efe6;--leise:#cfd3c8;--linie:#3a443a;--akzent:#8fd1a0;--gold:#d8b24a;--gold-sanft:#3a3320;--sanft:#243024}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:1.125rem/1.65 "Inter","Segoe UI",system-ui,sans-serif}
+a{color:var(--akzent);text-underline-offset:3px}
+a:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;background:var(--karte);padding:8px;z-index:9}
+header.top{background:var(--karte);border-bottom:1px solid var(--linie);padding:14px 20px;display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;justify-content:space-between}
+header.top strong{font-size:1.2rem}header.top nav a{margin-right:18px;font-weight:600}
+main{max-width:1000px;margin:0 auto;padding:32px 20px 56px}
+h1{font-size:clamp(2rem,5vw,3rem);line-height:1.15;margin:.2em 0}
+h2{font-size:1.7rem;margin:2em 0 .4em}h3{margin:1.2em 0 .2em}
+.unter{color:var(--akzent);font-weight:700;font-size:1.3rem;margin:0}
+.knopf{display:inline-block;background:var(--akzent);color:#fff;font-weight:700;padding:14px 28px;border-radius:999px;text-decoration:none;font-size:1.15rem}
+@media (prefers-color-scheme:dark){.knopf{color:#10210f}}
+.knopf.leise{background:transparent;color:var(--akzent);border:2px solid var(--akzent)}
+.held{display:grid;gap:32px;grid-template-columns:1fr;align-items:center}
+@media(min-width:800px){.held{grid-template-columns:1.1fr .9fr}}
+.held img{width:100%;border-radius:20px;border:1px solid var(--linie);box-shadow:12px 12px 0 var(--gold-sanft);max-height:520px;object-fit:cover;object-position:top}
+.punkte{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.punkte li{background:var(--sanft);border-radius:999px;padding:4px 14px;font-weight:600;font-size:1rem}
+.raster{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.karte{background:var(--karte);border:1px solid var(--linie);border-radius:16px;padding:18px 22px}
+.karte h3{margin-top:0}
+figure{margin:24px 0}figure img{width:100%;height:auto;border-radius:14px;border:1px solid var(--linie)}
+figcaption{color:var(--leise);font-size:1rem;margin-top:6px}
+.preis{background:var(--gold-sanft);border:2px solid var(--gold);border-radius:20px;padding:24px;text-align:center;margin:32px 0}
+.hinweis{background:var(--gold-sanft);border-left:6px solid var(--gold);padding:12px 18px;border-radius:8px}
+.platz{background:#fff3d4;color:#1f2a1f;padding:0 6px;border-radius:4px;font-weight:600}
+ol.schritte li{margin:.6em 0}
+code{background:var(--sanft);padding:2px 6px;border-radius:4px;word-break:break-all}
+footer{border-top:1px solid var(--linie);padding:24px 20px;text-align:center;color:var(--leise)}footer a{margin:0 10px}
+details{background:var(--karte);border:1px solid var(--linie);border-radius:12px;padding:10px 18px;margin:10px 0}summary{cursor:pointer;font-weight:700}
