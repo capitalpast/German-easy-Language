@@ -1,12 +1,12 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Deutsch.Klassik.Direkt",
+  "productName": "Deutsch Direkt",
   "version": "0.1.0",
   "identifier": "de.klassiker-leicht.app",
   "build": { "frontendDist": "../ui" },
   "app": {
     "withGlobalTauri": true,
-    "windows": [{ "title": "Deutsch.Klassik.Direkt", "width": 1200, "height": 850, "minWidth": 360, "minHeight": 480, "dragDropEnabled": false }],
+    "windows": [{ "title": "Deutsch. Direkt – Einfach Deutsch für Alle", "width": 1200, "height": 850, "minWidth": 360, "minHeight": 480, "dragDropEnabled": false }],
     "security": { "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' ipc: http://ipc.localhost; media-src 'self' blob:" }
   },
   "bundle": {
