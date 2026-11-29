@@ -369,8 +369,9 @@ impl Kern {
                 let gesperrt = self.gesperrt(&w);
                 w["gesperrt"] = json!(gesperrt);
                 if gesperrt {
-                    // Probe: nur der erste Abschnitt. Erklärungen und Wörter gibt es mit der Lizenz.
-                    if let Some(l) = w["abschnitte"].as_array_mut() { l.truncate(1) }
+                    // Probe: der erste echte Abschnitt (erste Strophe oder erster Absatz).
+                    // Ein Vorspann davor (Motto, Widmung …) bleibt dabei. Erklärungen und Wörter gibt es mit der Lizenz.
+                    if let Some(l) = w["abschnitte"].as_array_mut() { let n = inhalt::probe_laenge(l); l.truncate(n) }
                     w["beigaben"] = json!({});
                     w["woerter"] = json!([]);
                 }

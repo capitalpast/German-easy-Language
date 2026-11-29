@@ -185,13 +185,16 @@ mark { background: var(--marke); color: var(--marke-text); padding: 0 .15rem; bo
 .paar:hover { border-color: var(--akzent); }
 /* Original und Leichte Sprache als zwei Flächen, dazwischen die Brücke mit Nummer und Pfeil */
 .paar .original, .paar .leicht { min-width: 0; overflow-wrap: break-word; border-radius: var(--rund-klein); padding: .7rem .9rem; }
+.paar .original, .paar .leicht { align-self: start; }
 .paar .original { background: var(--flaeche); }
-.paar .leicht { background: var(--akzent-sanft); }
-.bruecke { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .3rem; color: var(--akzent); }
+/* Die Übersetzung hat einen eigenen Rahmen. So sieht man sie auch, wenn der Abschnitt gewählt ist. */
+.paar .leicht { background: var(--karte); border: .1rem solid var(--akzent); border-left-width: .45rem; }
+.paar .leicht .spalte-titel { color: var(--akzent); }
+.bruecke { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding-top: 1.4rem; gap: .3rem; color: var(--akzent); }
 .bruecke .nr { min-width: 2.2rem; height: 2.2rem; padding: 0 .4rem; border-radius: 999rem; background: var(--akzent); color: var(--akzent-text); display: inline-grid; place-items: center; font-weight: bold; }
 .bruecke .icon { width: 1.6rem; height: 1.6rem; }
 .ansicht-abwechselnd .paar, .schmal .paar { grid-template-columns: minmax(0, 1fr); }
-.ansicht-abwechselnd .bruecke, .schmal .bruecke { flex-direction: row; justify-content: flex-start; padding-left: .9rem; }
+.ansicht-abwechselnd .bruecke, .schmal .bruecke { flex-direction: row; justify-content: flex-start; padding: 0 0 0 .9rem; }
 .ansicht-abwechselnd .bruecke .icon, .schmal .bruecke .icon { rotate: 90deg; }
 .ansicht-leicht .bruecke { display: none; }
 .ansicht-leicht .paar { grid-template-columns: minmax(0, 1fr); }

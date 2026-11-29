@@ -196,6 +196,26 @@ pub fn bibliothek(db: &Connection, sortierung: &str) -> Result<Vec<Value>> {
         FROM werke w JOIN autoren a ON a.id = w.autor ORDER BY {ordnung} COLLATE NOCASE"), &[], WERK_SPALTEN)
 }
 
+/// Wie viele Abschnitte die Probe eines gesperrten Textes zeigt:
+/// der Vorspann (Motto, Widmung, Zueignung, Vorrede) und danach der erste echte Abschnitt.
+pub fn probe_laenge(abschnitte: &[Value]) -> usize {
+    const VORSPANN: [&str; 5] = ["motto", "widmung", "zueignung", "vorrede", "vorwort"];
+    let vorspann = abschnitte.iter().take_while(|a| {
+        let l = a["label"].as_str().unwrap_or("").trim().to_lowercase();
+        VORSPANN.iter().any(|v| l.starts_with(v))
+    }).count();
+    (vorspann + 1).min(abschnitte.len())
+}
+
+#[test]
+fn probe_zeigt_erste_strophe_nach_dem_motto() {
+    let ab = |l: &str| serde_json::json!({ "label": l });
+    assert_eq!(probe_laenge(&[ab("Motto"), ab("Strophe 1"), ab("Strophe 2")]), 2);
+    assert_eq!(probe_laenge(&[ab("Strophe 1"), ab("Strophe 2")]), 1);
+    assert_eq!(probe_laenge(&[ab("Motto")]), 1);
+    assert_eq!(probe_laenge(&[]), 0);
+}
+
 pub fn werk(db: &Connection, id: &str) -> Result<Value> {
     let mut w = abfrage(db, "SELECT w.id, w.titel, w.autor, a.name, w.jahr, w.epoche, w.gattung, w.schwierigkeit, w.auszug, w.status, w.zugang,
         w.auszug_hinweis, w.quelle, w.ue_version, w.ue_lizenz, w.ue_urheber, w.pruefungen, w.paket, w.paket_version, a.leicht, a.geboren, a.gestorben
