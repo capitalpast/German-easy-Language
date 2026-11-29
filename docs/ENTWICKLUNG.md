@@ -64,6 +64,7 @@ Ein Vater reitet auf einem Pferd.
 - `·` (Mediopunkt, U+00B7) gliedert lange Wörter: `Erl·könig`. Die App zeigt je nach Einstellung `Erl-König` oder `Erl·könig`.
 - `**nicht**` setzt eine Verneinung fett.
 - Zitate aus dem Original stehen in „…“. Die Regelprüfung überspringt sie.
+- Leerzeilen in einem Abschnitt bilden Gruppen. Gruppe 1 in `original.md` gehört zu Gruppe 1 in `leicht.md` und so weiter. Die App zeigt jedes Gruppen-Paar in einer Zeile nebeneinander. Haben beide Dateien nicht gleich viele Gruppen, zeigt die App den Abschnitt als einen Block.
 
 ### werk.json
 

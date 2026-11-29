@@ -203,6 +203,20 @@ mark { background: var(--marke); color: var(--marke-text); padding: 0 .15rem; bo
 :root[data-kontrast="kontrast"] .paar .leicht { border-left-color: var(--rand); }
 .ansicht-leicht .paar .original { display: none; }
 .paar.gewaehlt { background: var(--akzent-sanft); outline: .2rem solid var(--akzent); }
+/* Abschnitt mit Gruppen: jede Gruppe links steht in einer Zeile mit ihrer Übersetzung rechts.
+   Kein Abstand zwischen den Spalten, damit eine getönte Zeile über beide Spalten geht. */
+.paar.gruppiert { column-gap: 0; row-gap: 0; }
+.paar.gruppiert .gruppe { padding-top: .6rem; padding-bottom: .6rem; }
+.paar.gruppiert .original.gruppe { padding-left: .6rem; padding-right: 1.4rem; border-radius: var(--rund-klein) 0 0 var(--rund-klein); }
+.paar.gruppiert .leicht.gruppe { padding-right: .6rem; border-radius: 0 var(--rund-klein) var(--rund-klein) 0; }
+.paar.gruppiert .gruppe { align-self: stretch; }
+.paar.gruppiert .getoent { background: var(--flaeche); }
+.paar.gruppiert .zeigt { background: var(--akzent-sanft); }
+.paar.gruppiert .aktionen { grid-column: 2; border-left-color: transparent; padding-top: .6rem; }
+.paar.gruppiert .leerzeile { display: none; }
+.ansicht-abwechselnd .paar.gruppiert .aktionen, .schmal .paar.gruppiert .aktionen, .ansicht-leicht .paar.gruppiert .aktionen { grid-column: 1; }
+.ansicht-abwechselnd .paar.gruppiert .leicht.gruppe, .schmal .paar.gruppiert .leicht.gruppe { margin: 0 0 .8rem; border-radius: 0 var(--rund-klein) var(--rund-klein) 0; }
+.ansicht-abwechselnd .paar.gruppiert .original.gruppe, .schmal .paar.gruppiert .original.gruppe { border-radius: var(--rund-klein); }
 .paar h3 { grid-column: 1 / -1; margin: 0; font-size: 1rem; color: var(--leise); }
 .spalte-titel { font-weight: bold; font-size: .9rem; color: var(--leise); margin: 0 0 .2rem; }
 .original .text { white-space: pre-line; font-family: Georgia, "Times New Roman", serif; }
