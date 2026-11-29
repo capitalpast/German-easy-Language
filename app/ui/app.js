@@ -493,8 +493,9 @@ function schnellUebersetzen(seite = 'start') {
   return h('section', { class: 'kasten schnell' + (seite === 'eigen' ? ' schnell-eigen' : ''), 'aria-labelledby': seite === 'eigen' ? 'eigen-titel' : 's-titel' },
     seite === 'eigen' ? null : h('h2', { id: 's-titel' }, icon('stift'), t('start.ue.titel')),
     h('p', {}, t('start.ue.hilfe')),
-    h('label', { for: 's-text' }, t('start.ue.feld')), ablage, h('div', { class: 'reihe' }, dateiKnopf, dateiFeld), meldung,
-    art, h('div', { class: 'reihe' }, knopf), frei, lauf, ergebnis,
+    h('label', { for: 's-text' }, t('start.ue.feld')), ablage,
+    h('div', { class: 'reihe' }, knopf, dateiKnopf, dateiFeld), frei, meldung, lauf, ergebnis,
+    art,
     h('p', {}, h('a', { href: '#/eigen/werkzeuge' }, t('start.ue.mehr'))));
 }
 
