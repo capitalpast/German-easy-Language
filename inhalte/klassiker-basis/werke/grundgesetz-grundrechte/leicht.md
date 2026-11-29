@@ -50,6 +50,7 @@ Niemand darf wegen einer Behinderung schlechter behandelt werden.
 Jeder Mensch darf glauben, was er will.
 Jeder Mensch darf eine Religion haben.
 Oder er hat keine Religion.
+
 Jeder Mensch darf seine Religion in Ruhe leben.
 
 <!-- abschnitt: a10 -->

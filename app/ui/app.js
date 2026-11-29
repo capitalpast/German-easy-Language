@@ -234,11 +234,6 @@ function dialog(titel, inhalt, knoepfe) {
     d.showModal();
   });
 }
-async function ersteWarnung() {
-  if (EIN.warnung_gelesen) return;
-  await dialog(t('warn.titel'), [1, 2, 3, 4, 5, 6, 7].map((i) => h('p', {}, t('warn.' + i))), [[t('warn.ok'), true, true]]);
-  await einstellen({ warnung_gelesen: true });
-}
 async function konflikteKlaeren() {
   for (const k of START.update.konflikte) {
     const wahl = await dialog(t('konf.titel'), [
@@ -466,9 +461,8 @@ function schnellUebersetzen(seite = 'start') {
         h('div', { class: 'reihe' }, kopieren())];
     }
     function fachAnsicht() {
-      const paare = h('div', { class: 'ansicht-nebeneinander ergebnis-paare' }, stuecke.map((x, i) => h('section', { class: 'paar', 'aria-label': t('start.ue.stueck', { n: i + 1 }) },
+      const paare = h('div', { class: 'ansicht-nebeneinander ergebnis-paare' }, spaltenKopf(t('start.ue.original')), stuecke.map((x, i) => h('section', { class: 'paar', 'aria-label': t('start.ue.stueck', { n: i + 1 }) },
         h('div', { class: 'original' }, h('p', { class: 'spalte-titel' }, t('start.ue.original')), h('div', { class: 'text' }, saetze(x.original))),
-        h('div', { class: 'bruecke', 'aria-hidden': 'true' }, h('span', { class: 'nr' }, String(i + 1)), icon('pfeil_rechts')),
         h('div', { class: 'leicht' }, h('p', { class: 'spalte-titel' }, t('werk.leicht')), h('div', { class: 'text' }, saetze(x.leicht))))));
       if (window.ResizeObserver) new ResizeObserver(() => { const em = parseFloat(getComputedStyle(paare).fontSize) || 16; paare.classList.toggle('schmal', paare.clientWidth < 40 * em); }).observe(paare);
       const pruefung = h('p', { class: 'leise' });
@@ -493,13 +487,20 @@ function schnellUebersetzen(seite = 'start') {
   return h('section', { class: 'kasten schnell' + (seite === 'eigen' ? ' schnell-eigen' : ''), 'aria-labelledby': seite === 'eigen' ? 'eigen-titel' : 's-titel' },
     seite === 'eigen' ? null : h('h2', { id: 's-titel' }, icon('stift'), t('start.ue.titel')),
     h('p', {}, t('start.ue.hilfe')),
-    h('label', { for: 's-text' }, t('start.ue.feld')), ablage, h('div', { class: 'reihe' }, dateiKnopf, dateiFeld), meldung,
-    art, h('div', { class: 'reihe' }, knopf), frei, lauf, ergebnis,
+    h('label', { for: 's-text' }, t('start.ue.feld')), ablage,
+    h('div', { class: 'reihe' }, knopf, dateiKnopf, dateiFeld), frei, meldung, lauf, ergebnis,
+    art,
     h('p', {}, h('a', { href: '#/eigen/werkzeuge' }, t('start.ue.mehr'))));
 }
 
 // Kasten für gesperrte Texte: Was fehlt, und ein Knopf zum Freischalten.
 // Kostenlose Übersetzungen: Zeile „Noch 7 kostenlose Übersetzungen“. Mit Lizenz-Schlüssel ohne Grenze.
+// Überschrift der zwei Spalten, einmal über allen Abschnitten (nur nebeneinander und mit genug Platz sichtbar).
+// Jeder Abschnitt hat die Spalten-Namen noch einmal für Bildschirm-Leser und für die Ansicht untereinander.
+function spaltenKopf(original) {
+  return h('div', { class: 'spalten-kopf', 'aria-hidden': 'true' }, h('p', { class: 'kopf-original' }, original), h('p', { class: 'kopf-leicht' }, t('werk.leicht')));
+}
+
 function freiZeile() {
   const z = h('p', { class: 'frei-zeile', role: 'status' });
   z.auffrischen = async () => {
@@ -684,24 +685,44 @@ async function seiteWerk(id, abschnitt) {
       ansichten.map((a) => h('button', { type: 'button', class: 'klein', 'aria-pressed': String((EIN.ansicht || 'nebeneinander') === a),
         onclick: async (e) => { await einstellen({ ansicht: a }); paare.className = 'ansicht-' + a; wahl.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === e.target))); } }, t('werk.ansicht.' + a))));
     const abGewaehlt = () => { const g = $('.paar.gewaehlt', paare); return g ? [g, ...[...paare.querySelectorAll('.paar')].filter((p) => g.compareDocumentPosition(p) & Node.DOCUMENT_POSITION_FOLLOWING)] : [...paare.querySelectorAll('.paar')]; };
+    // Leerzeilen teilen einen Abschnitt in Gruppen: Gruppe 1 links gehört zu Gruppe 1 rechts.
+    // Dann stehen die Gruppen in Zeilen nebeneinander. Passen die Gruppen nicht (z. B. nach eigener Änderung), steht alles in einem Block.
+    const gruppen = (text) => text.split(/\n\s*\n/).map((g) => g.trim()).filter(Boolean);
+    paare.append(spaltenKopf(t('werk.original', { autor: w.autor_name })));
     for (const a of w.abschnitte) paare.append(paarElement(a));
     // Wenig Platz (schmales Fenster oder große Schrift): Original und Leichte Sprache untereinander.
     if (window.ResizeObserver) new ResizeObserver(() => { const em = parseFloat(getComputedStyle(paare).fontSize) || 16; paare.classList.toggle('schmal', paare.clientWidth < 40 * em); }).observe(paare);
-    function paarElement(a) {
-      const p = h('section', { class: 'paar', id: 'ab-' + a.id, 'aria-label': a.label, onclick: (e) => { if (e.target.closest('button, textarea')) return; paare.querySelectorAll('.gewaehlt').forEach((x) => x.classList.remove('gewaehlt')); p.classList.add('gewaehlt'); } },
-        h('h3', {}, a.label),
-        h('div', { class: 'original' }, h('p', { class: 'spalte-titel' }, t('werk.original', { autor: w.autor_name })),
-          h('div', { class: 'text' }, a.original.split('\n').map((z) => h('span', { class: 'satz' }, z)))),
-        // Brücke zwischen den Spalten: gleiche Nummer, Pfeil vom Original zur Leichten Sprache. Nur Schmuck, der Abschnitt hat schon eine Überschrift.
-        h('div', { class: 'bruecke', 'aria-hidden': 'true' }, h('span', { class: 'nr' }, String(w.abschnitte.indexOf(a) + 1)), icon('pfeil_rechts')),
-        h('div', { class: 'leicht' }, h('p', { class: 'spalte-titel' }, t('werk.leicht')), h('div', { class: 'text' }, saetze(a.leicht)),
-          a.eigen ? h('p', { class: 'leise' }, t('werk.eigen')) : null,
-          lernend ? null : h('div', { class: 'reihe' },
-            h('button', { type: 'button', class: 'klein', 'aria-label': `${t('werk.aendern')}: ${a.label}`, onclick: () => bearbeite(a, p) }, t('werk.aendern')),
-            a.eigen ? h('button', { type: 'button', class: 'klein', onclick: async () => { await api('abschnitt_zuruecksetzen', { werk: w.id, abschnitt: a.id }); a.leicht = a.leicht_paket; a.eigen = false; p.replaceWith(paarElement(a)); } }, t('werk.zuruecksetzen')) : null)));
+    function paarElement(a, ganz = false) {
+      const go = gruppen(a.original), gl = gruppen(a.leicht);
+      const gepaart = !ganz && go.length > 1 && go.length === gl.length;
+      const p = h('section', { class: 'paar' + (gepaart ? ' gruppiert' : ''), id: 'ab-' + a.id, 'aria-label': a.label, onclick: (e) => { if (e.target.closest('button, textarea')) return; paare.querySelectorAll('.gewaehlt').forEach((x) => x.classList.remove('gewaehlt')); p.classList.add('gewaehlt'); } },
+        h('h3', {}, a.label));
+      const titelO = () => h('p', { class: 'spalte-titel' }, t('werk.original', { autor: w.autor_name }));
+      const titelL = () => h('p', { class: 'spalte-titel' }, t('werk.leicht'));
+      const zeilenO = (text) => h('div', { class: 'text' }, text.split('\n').map((z) => (z.trim() ? h('span', { class: 'satz' }, z) : h('span', { class: 'leerzeile' }))));
+      const knoepfe = lernend ? null : h('div', { class: 'reihe' },
+        h('button', { type: 'button', class: 'klein', 'aria-label': `${t('werk.aendern')}: ${a.label}`, onclick: () => bearbeite(a, p) }, t('werk.aendern')),
+        a.eigen ? h('button', { type: 'button', class: 'klein', onclick: async () => { await api('abschnitt_zuruecksetzen', { werk: w.id, abschnitt: a.id }); a.leicht = a.leicht_paket; a.eigen = false; p.replaceWith(paarElement(a)); } }, t('werk.zuruecksetzen')) : null);
+      const eigen = a.eigen ? h('p', { class: 'leise' }, t('werk.eigen')) : null;
+      if (!gepaart) {
+        p.append(h('div', { class: 'original' }, titelO(), zeilenO(a.original)),
+          h('div', { class: 'leicht' }, titelL(), h('div', { class: 'text' }, saetze(a.leicht)), eigen, knoepfe));
+        return p;
+      }
+      // Gruppen: jede zweite Zeile leicht getönt. Zeigen oder Antippen hebt das Paar hervor.
+      go.forEach((g, i) => {
+        const o = h('div', { class: 'original gruppe' + (i % 2 ? ' getoent' : '') }, i === 0 ? titelO() : null, zeilenO(g));
+        const l = h('div', { class: 'leicht gruppe' + (i % 2 ? ' getoent' : '') }, i === 0 ? titelL() : null, h('div', { class: 'text' }, saetze(gl[i])));
+        const an = (ja) => { o.classList.toggle('zeigt', ja); l.classList.toggle('zeigt', ja); };
+        for (const x of [o, l]) { x.addEventListener('mouseenter', () => an(true)); x.addEventListener('mouseleave', () => an(false)); }
+        p.append(o, l);
+      });
+      p.append(h('div', { class: 'leicht aktionen' }, eigen, knoepfe));
       return p;
     }
-    function bearbeite(a, p) {
+    function bearbeite(a, alt) {
+      // Zum Ändern steht der Abschnitt in einem Block.
+      const p = paarElement(a, true); alt.replaceWith(p);
       const feld = h('textarea', { rows: Math.max(4, a.leicht.split('\n').length + 1), id: 'feld-' + a.id, value: a.leicht });
       const kasten = $('.leicht', p);
       kasten.replaceChildren(h('label', { for: 'feld-' + a.id }, t('werk.aendern.feld', { label: a.label })), feld, h('div', { class: 'reihe' },
@@ -719,7 +740,7 @@ async function seiteWerk(id, abschnitt) {
             vorleseKnopf(t('werk.vorlesen'), () => abGewaehlt().flatMap((p) => [...p.querySelectorAll('.leicht .satz')])),
             vorleseKnopf(t('werk.vorlesen.original'), () => abGewaehlt().flatMap((p) => [...p.querySelectorAll('.original .satz')]))), wahl),
       vorlesen.verfuegbar() ? null : h('p', {}, t('werk.vorlesen.fehlt')),
-      lernend ? null : h('p', { class: 'leise' }, t('werk.tipp')), paare,
+      paare,
       w.gesperrt ? sperrKasten(t('sperre.werk.titel'), t('sperre.werk.text')) : null);
     if (abschnitt && abschnitt !== 'ueber') { const ziel = $('#ab-' + CSS.escape(abschnitt), paare); if (ziel) { ziel.classList.add('gewaehlt'); ziel.scrollIntoView({ block: 'center' }); } }
   }
@@ -1094,7 +1115,6 @@ async function start() {
   if (!location.hash) history.replaceState(null, '', '#/start'); // Beim Öffnen der App kommt zuerst die Start-Seite.
   window.addEventListener('hashchange', route);
   await route();
-  await ersteWarnung();
   if (START.update.konflikte.length) konflikteKlaeren();
   if (EIN.auto_update) {
     api('update_suchen').then((neu) => {

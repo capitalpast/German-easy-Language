@@ -181,24 +181,42 @@ mark { background: var(--marke); color: var(--marke-text); padding: 0 .15rem; bo
 .werk-kopf h1 { margin: 0 0 .2rem; }
 .werk-kopf > p { margin: 0 0 .4rem; color: var(--leise); }
 .werk-kopf .reihe { margin-bottom: 0; }
-.paar { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: .6rem 1rem; background: var(--karte); border: .1rem solid var(--linie); padding: 1rem 1.2rem; border-radius: var(--rund); margin: .9rem 0; cursor: pointer; }
+.paar { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .5rem 2rem; background: var(--karte); border: .1rem solid var(--linie); padding: 1rem 1.4rem 1.2rem; border-radius: var(--rund); margin: .9rem 0; cursor: pointer; }
 .paar:hover { border-color: var(--akzent); }
-/* Original und Leichte Sprache als zwei Flächen, dazwischen die Brücke mit Nummer und Pfeil */
-.paar .original, .paar .leicht { min-width: 0; overflow-wrap: break-word; border-radius: var(--rund-klein); padding: .7rem .9rem; }
-.paar .original { background: var(--flaeche); }
-.paar .leicht { background: var(--akzent-sanft); }
-.bruecke { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .3rem; color: var(--akzent); }
-.bruecke .nr { min-width: 2.2rem; height: 2.2rem; padding: 0 .4rem; border-radius: 999rem; background: var(--akzent); color: var(--akzent-text); display: inline-grid; place-items: center; font-weight: bold; }
-.bruecke .icon { width: 1.6rem; height: 1.6rem; }
+/* Ruhige Darstellung: keine Kästen im Kasten. Das Original steht links ohne Rahmen.
+   Die Übersetzung erkennt man am grünen Strich links. */
+.paar .original, .paar .leicht { min-width: 0; overflow-wrap: break-word; align-self: start; }
+.paar .leicht { border-left: .3rem solid var(--akzent); padding-left: 1.2rem; }
+.paar .leicht .spalte-titel { color: var(--akzent); }
+.paar .leicht .reihe { margin-bottom: 0; }
+.spalten-kopf { display: none; }
+.ansicht-nebeneinander:not(.schmal) > .spalten-kopf { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2rem; padding: 0 1.5rem; margin: 1.2rem 0 -.3rem; }
+.spalten-kopf p { margin: 0; font-weight: bold; color: var(--leise); }
+.spalten-kopf .kopf-leicht { color: var(--akzent); padding-left: 1.5rem; }
+/* Nebeneinander mit Kopf-Zeile: die Spalten-Namen im Abschnitt nur für Bildschirm-Leser */
+.ansicht-nebeneinander:not(.schmal) .paar .spalte-titel { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .ansicht-abwechselnd .paar, .schmal .paar { grid-template-columns: minmax(0, 1fr); }
-.ansicht-abwechselnd .bruecke, .schmal .bruecke { flex-direction: row; justify-content: flex-start; padding-left: .9rem; }
-.ansicht-abwechselnd .bruecke .icon, .schmal .bruecke .icon { rotate: 90deg; }
-.ansicht-leicht .bruecke { display: none; }
+.ansicht-abwechselnd .paar .leicht, .schmal .paar .leicht { margin-top: .6rem; }
 .ansicht-leicht .paar { grid-template-columns: minmax(0, 1fr); }
-:root[data-kontrast="kontrast"] .paar .original, :root[data-kontrast="kontrast"] .paar .leicht { border: .1rem solid var(--rand); }
+.ansicht-leicht .paar .leicht { border-left: 0; padding-left: 0; }
 :root[data-kontrast="kontrast"] .paar { border-color: var(--rand); }
+:root[data-kontrast="kontrast"] .paar .leicht { border-left-color: var(--rand); }
 .ansicht-leicht .paar .original { display: none; }
 .paar.gewaehlt { background: var(--akzent-sanft); outline: .2rem solid var(--akzent); }
+/* Abschnitt mit Gruppen: jede Gruppe links steht in einer Zeile mit ihrer Übersetzung rechts.
+   Kein Abstand zwischen den Spalten, damit eine getönte Zeile über beide Spalten geht. */
+.paar.gruppiert { column-gap: 0; row-gap: 0; }
+.paar.gruppiert .gruppe { padding-top: .6rem; padding-bottom: .6rem; }
+.paar.gruppiert .original.gruppe { padding-left: .6rem; padding-right: 1.4rem; border-radius: var(--rund-klein) 0 0 var(--rund-klein); }
+.paar.gruppiert .leicht.gruppe { padding-right: .6rem; border-radius: 0 var(--rund-klein) var(--rund-klein) 0; }
+.paar.gruppiert .gruppe { align-self: stretch; }
+.paar.gruppiert .getoent { background: var(--flaeche); }
+.paar.gruppiert .zeigt { background: var(--akzent-sanft); }
+.paar.gruppiert .aktionen { grid-column: 2; border-left-color: transparent; padding-top: .6rem; }
+.paar.gruppiert .leerzeile { display: none; }
+.ansicht-abwechselnd .paar.gruppiert .aktionen, .schmal .paar.gruppiert .aktionen, .ansicht-leicht .paar.gruppiert .aktionen { grid-column: 1; }
+.ansicht-abwechselnd .paar.gruppiert .leicht.gruppe, .schmal .paar.gruppiert .leicht.gruppe { margin: 0 0 .8rem; border-radius: 0 var(--rund-klein) var(--rund-klein) 0; }
+.ansicht-abwechselnd .paar.gruppiert .original.gruppe, .schmal .paar.gruppiert .original.gruppe { border-radius: var(--rund-klein); }
 .paar h3 { grid-column: 1 / -1; margin: 0; font-size: 1rem; color: var(--leise); }
 .spalte-titel { font-weight: bold; font-size: .9rem; color: var(--leise); margin: 0 0 .2rem; }
 .original .text { white-space: pre-line; font-family: Georgia, "Times New Roman", serif; }

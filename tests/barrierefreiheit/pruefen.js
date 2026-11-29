@@ -39,17 +39,11 @@ async function oeffne(seite, hash) {
   }
   await api(seite, 'einstellungen_speichern', { werte: { kontrast: 'hell' } });
 
-  console.log('\n2. Der erste Hinweis-Dialog');
+  console.log('\n2. Kein Hinweis-Fenster beim Start');
   await api(seite, 'einstellungen_speichern', { werte: { warnung_gelesen: false } });
   await oeffne(seite, '#/');
-  await seite.waitForSelector('dialog[open]');
-  await seite.evaluate(axe);
-  const d = await seite.evaluate(() => window.axe.run(document.querySelector('dialog')));
-  melde(d.violations.length === 0, 'Dialog ohne axe-Befund' + d.violations.map((v) => ' ' + v.id).join(''));
-  melde(await seite.evaluate(() => document.querySelector('dialog').contains(document.activeElement)), 'Der Fokus liegt im Dialog');
-  await seite.keyboard.press('Enter');
-  await seite.waitForSelector('dialog:not([open])', { state: 'attached' });
-  melde((await api(seite, 'einstellungen')).warnung_gelesen === true, 'Der Dialog lässt sich mit der Eingabe-Taste bestätigen');
+  await seite.waitForTimeout(500);
+  melde(!(await seite.$('dialog[open]')), 'Beim Start öffnet sich kein Fenster');
 
   console.log('\n3. Bedienung nur mit der Tastatur');
   await oeffne(seite, '#/');
