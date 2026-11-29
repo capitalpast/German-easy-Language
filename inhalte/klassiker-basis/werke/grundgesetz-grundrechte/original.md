@@ -24,6 +24,7 @@
 
 <!-- abschnitt: a09 | Artikel 4 · Absatz 1 bis 2 -->
 (1) Die Freiheit des Glaubens, des Gewissens und die Freiheit des religiösen und weltanschaulichen Bekenntnisses sind unverletzlich.
+
 (2) Die ungestörte Religionsausübung wird gewährleistet.
 
 <!-- abschnitt: a10 | Artikel 4 · Absatz 3 -->
