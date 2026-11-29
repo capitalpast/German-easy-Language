@@ -64,6 +64,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           exe=$(ls target/release/bundle/nsis/*.exe | head -1)
+          cp "$exe" Deutsch-Klassik-Direkt-Setup-Windows.exe
+          # Der alte Link (Name vor der Umbenennung) zeigt weiter auf den neuesten Installer.
           cp "$exe" Klassik-Direkt-Setup-Windows.exe
-          gh release view app-neueste >/dev/null 2>&1 || gh release create app-neueste --prerelease --target "${{ github.sha }}" --title "Klassik. Direkt. – neueste Fassung" --notes "Installer für Windows. Das Sprach-Modell zum Übersetzen liegt in den Releases „modell-…“. Die App kann es auch beim ersten Übersetzen selbst laden."
-          gh release upload app-neueste Klassik-Direkt-Setup-Windows.exe --clobber
+          gh release view app-neueste >/dev/null 2>&1 || gh release create app-neueste --prerelease --target "${{ github.sha }}" --title "Deutsch.Klassik.Direkt – neueste Fassung" --notes "Installer für Windows. Das Sprach-Modell zum Übersetzen liegt in den Releases „modell-…“. Die App kann es auch beim ersten Übersetzen selbst laden."
+          gh release edit app-neueste --title "Deutsch.Klassik.Direkt – neueste Fassung"
+          gh release upload app-neueste Deutsch-Klassik-Direkt-Setup-Windows.exe Klassik-Direkt-Setup-Windows.exe --clobber

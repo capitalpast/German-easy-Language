@@ -61,6 +61,9 @@ img { max-width: 100%; }
 /* ---------- Kopf-Leiste ---------- */
 header { background: var(--karte); box-shadow: var(--schatten); border-bottom: .1rem solid var(--linie); padding: .75rem 1.4rem; display: flex; flex-wrap: wrap; gap: .6rem 1.5rem; align-items: center; justify-content: space-between; position: relative; z-index: 3; }
 .app-name { margin: 0; }
+/* Name der App: „Deutsch“ hervorgehoben, mit einem Strich in Schwarz, Rot und Gold darunter */
+.name-deutsch { color: var(--akzent); font-weight: 900; background: linear-gradient(90deg, #000 0 33.3%, #dd0000 33.3% 66.6%, #ffce00 66.6%) no-repeat left bottom / 100% .14em; padding-bottom: .12em; }
+:root[data-kontrast="kontrast"] .name-deutsch { background: none; text-decoration: underline; }
 .app-name a { display: inline-flex; align-items: center; gap: .6rem; font-weight: bold; font-size: 1.3rem; color: var(--text); text-decoration: none; min-height: 3rem; border-radius: var(--rund-klein); }
 .app-name .logo { width: 2.9rem; height: 2.9rem; border-radius: .75rem; background: var(--akzent); color: var(--akzent-text); display: inline-grid; place-items: center; flex: none; }
 .app-name .logo .icon { width: 1.6rem; height: 1.6rem; }
@@ -368,3 +371,13 @@ button.nur-text-knopf[aria-pressed="true"] { outline: .25rem solid var(--gold); 
 .lernend .paar .leicht { font-size: 1.15em; }
 .schnell-eigen { max-width: 60rem; }
 .schnell-eigen textarea { min-height: 18rem; }
+
+/* Leiste beim Vorlesen: welche Stimme liest, Stimme ändern, Stopp */
+.vorlese-leiste { position: fixed; left: 50%; bottom: 1rem; translate: -50% 0; z-index: 20; width: min(46rem, calc(100% - 2rem)); display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; background: var(--karte); color: var(--text); border: .15rem solid var(--akzent); border-radius: var(--rund); box-shadow: var(--schatten); padding: .7rem 1rem; }
+.vorlese-leiste p { margin: 0; flex: 1 1 16rem; }
+.vorlese-leiste .reihe { margin: 0; }
+.vorlese-leiste .leiste-symbol { color: var(--akzent); display: inline-grid; }
+.vorlese-leiste .leiste-symbol .icon { width: 1.8rem; height: 1.8rem; }
+.leiste-tipp { color: var(--leise); }
+body.mit-leiste { padding-bottom: 8rem; }
+:root[data-kontrast="kontrast"] .vorlese-leiste { border-color: var(--rand); }

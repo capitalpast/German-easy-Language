@@ -6,7 +6,7 @@ Vielleicht sind Fehler in der Anleitung.
 
 ## Was ist diese App?
 
-Die App heißt: Klassik. Direkt.
+Die App heißt: Deutsch.Klassik.Direkt
 Das bedeutet: Klassik ohne Umweg.
 In der App gibt es bekannte Texte von Dichtern.
 Zum Beispiel von Goethe und von Schiller.
