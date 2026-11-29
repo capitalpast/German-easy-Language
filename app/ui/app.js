@@ -181,6 +181,7 @@ const vorlesen = {
     this.stopp();
     const lauf = ++this.lauf;
     this.laeuft = true; this.knopf = knopf;
+    vorleseLeiste(true);
     if (knopf) { knopf.setAttribute('aria-pressed', 'true'); knopf.textContent = t('werk.stopp'); }
     const text = (e) => e.dataset.sprich || e.textContent;
     const art = this.art();
@@ -203,6 +204,7 @@ const vorlesen = {
   },
   ende() {
     this.laeuft = false;
+    vorleseLeiste(false);
     if (this.knopf) { this.knopf.setAttribute('aria-pressed', 'false'); this.knopf.textContent = this.knopf.dataset.text; }
     document.querySelectorAll('.spricht').forEach((e) => e.classList.remove('spricht'));
   },
@@ -215,6 +217,24 @@ const vorlesen = {
     this.ende();
   },
 };
+// Während des Vorlesens: Leiste unten im Fenster. Sie sagt, welche Stimme liest, und wie man sie ändert.
+function vorleseLeiste(an) {
+  $('#vorlese-leiste')?.remove();
+  document.body.classList.toggle('mit-leiste', an);
+  if (!an) return;
+  const id = vorlesen.piper();
+  const s = id && START.stimmen?.stimmen.find((x) => x.id === id);
+  const art = t('ein.art.' + (VORLESEART[EIN.vorleseart] ? EIN.vorleseart : 'sachlich'));
+  const wer = s ? t('vorlesen.leiste.stimme', { name: s.name, art: t('vorlesen.leiste.' + s.art) }) : t('vorlesen.leiste.computer');
+  const tipp = !s && START.stimmen?.programm ? h('span', { class: 'leiste-tipp' }, t('vorlesen.leiste.tipp')) : null;
+  document.body.append(h('div', { id: 'vorlese-leiste', class: 'vorlese-leiste', role: 'region', 'aria-label': t('vorlesen.leiste.titel') },
+    h('span', { class: 'leiste-symbol', 'aria-hidden': 'true' }, icon('lautsprecher')),
+    h('p', {}, h('strong', {}, wer), ' ', t('vorlesen.leiste.art', { art }), tipp ? ' ' : null, tipp),
+    h('div', { class: 'reihe' },
+      h('a', { class: 'knopf klein', href: '#/einstellungen/vorlesen', onclick: () => vorlesen.stopp() }, t('vorlesen.leiste.aendern')),
+      h('button', { type: 'button', class: 'klein', onclick: () => vorlesen.stopp() }, t('werk.stopp')))));
+}
+
 function vorleseKnopf(text, holeElemente, klasse = '') {
   const k = h('button', { type: 'button', class: klasse, 'aria-pressed': 'false', 'data-text': text, disabled: !vorlesen.verfuegbar(),
     onclick: () => (vorlesen.laeuft && vorlesen.knopf === k ? vorlesen.stopp() : vorlesen.liste(holeElemente(), k)) }, text);
@@ -337,13 +357,21 @@ function nurTextKasten(leicht) {
   return [h('div', { class: 'reihe' }, vorleseKnopf(t('werk.vorlesen'), () => [...text.querySelectorAll('.satz')], 'haupt gross')), text];
 }
 
+// Der Name der App. „Deutsch“ ist hervorgehoben. Bildschirm-Leser lesen die Wörter ohne „Punkt“.
+function appName() {
+  const [erstes, ...rest] = t('app.name').split('.');
+  // Nach jedem Punkt darf die Zeile umbrechen (große Schrift, schmales Fenster).
+  return h('span', { class: 'name' }, h('span', { class: 'unsichtbar' }, [erstes, ...rest].join(' ')),
+    h('span', { 'aria-hidden': 'true' }, h('span', { class: 'name-deutsch' }, erstes), ...rest.flatMap((x) => ['.', h('wbr'), x])));
+}
+
 function seiteStart() {
   main().replaceChildren(h('div', { class: 'start' },
     h('figure', { class: 'start-bild' },
       h('img', { src: 'bilder/buecherwurm.jpg', alt: t('start.bild'), width: 680, height: 1266 }),
       h('figcaption', {}, t('start.bild.name'))),
     h('div', { class: 'start-text' },
-      h('h1', {}, t('start.titel')),
+      h('h1', { class: 'start-name' }, appName()),
       h('p', { class: 'motto' }, t('app.motto')),
       h('h2', { class: 'start-unter' }, t('start.unter')),
       h('p', {}, t('start.text')),
@@ -1094,7 +1122,7 @@ async function zeigeSeite() {
     main().prepend(h('a', { class: 'knopf zurueck', href: ziel, 'aria-label': t('allg.zurueck.zu', { ziel: t(name) }) }, icon('pfeil_links'), t('allg.zurueck')));
   }
   const titel = $('h1', main());
-  document.title = (titel ? titel.textContent + ' – ' : '') + t('app.name');
+  document.title = (titel && !$('.name', titel) ? titel.textContent + ' – ' : '') + t('app.name');
   if (route.schon) { main().focus(); window.scrollTo(0, 0); }
   route.schon = true;
 }
@@ -1107,7 +1135,7 @@ async function start() {
   } catch (e) { main().replaceChildren(h('p', {}, 'Die App kann nicht starten: ' + (e.message || e))); return; }
   einstellungenAnwenden();
   $('#sprung').textContent = t('app.sprung');
-  $('#app-name').replaceChildren(h('a', { href: '#/start', title: t('nav.start') }, h('span', { class: 'logo' }, icon('buch')), t('app.name')));
+  $('#app-name').replaceChildren(h('a', { href: '#/start', title: t('nav.start') }, h('span', { class: 'logo' }, icon('buch')), appName()));
   $('#haupt-nav').setAttribute('aria-label', t('nav.name'));
   $('#haupt-nav').replaceChildren(...NAV.map(([ziel, name, s]) => h('a', { class: 'knopf', href: ziel }, icon(s), t(name))));
   window.speechSynthesis?.getVoices(); // Stimmen laden an

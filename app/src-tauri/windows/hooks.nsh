@@ -24,7 +24,27 @@
   FindClose $R8
 !macroend
 
+; Die App hieß früher „Klassik Direkt“. Windows kennt sie unter diesem Namen als eigenes Programm.
+; Ist die alte Fassung noch installiert, wird sie still entfernt. /UPDATE: Sprach-Modell, Stimmen,
+; eigene Texte und Lizenz bleiben (sie liegen im Daten-Ordner der App, der Name dort ändert sich nicht).
+!define KD_ALTER_NAME "Klassik Direkt"
+!macro KD_ALTE_APP_ENTFERNEN
+  ReadRegStr $R7 SHCTX "Software\Microsoft\Windows\CurrentVersion\Uninstall\${KD_ALTER_NAME}" "UninstallString"
+  ReadRegStr $R6 SHCTX "Software\${MANUFACTURER}\${KD_ALTER_NAME}" ""
+  ${If} $R7 != ""
+  ${AndIf} $R6 != ""
+    DetailPrint "Alte Fassung „${KD_ALTER_NAME}“ entfernen …"
+    nsExec::Exec `powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command "Get-Process -ErrorAction SilentlyContinue | Where-Object { $$_.Path -like '$R6\*' } | Stop-Process -Force -ErrorAction SilentlyContinue"`
+    Pop $0
+    Sleep 800
+    ExecWait `$R7 /S /UPDATE _?=$R6` $0
+    Delete "$R6\uninstall.exe"
+    RMDir "$R6"
+  ${EndIf}
+!macroend
+
 !macro NSIS_HOOK_PREINSTALL
+  !insertmacro KD_ALTE_APP_ENTFERNEN
   !insertmacro KD_KINDER_BEENDEN
   !insertmacro KD_FREIMACHEN "$INSTDIR\ressourcen\bin" "*.dll"
   !insertmacro KD_FREIMACHEN "$INSTDIR\ressourcen\bin" "*.exe"
