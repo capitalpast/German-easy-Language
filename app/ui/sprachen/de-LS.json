@@ -136,7 +136,6 @@
   "werk.vorlesen.fehlt": "Auf diesem Computer gibt es keine Stimme zum Vorlesen.",
   "werk.original": "Original von {autor}",
   "werk.leicht": "Übersetzung in Leichte Sprache",
-  "werk.tipp": "Links steht das Original. Rechts steht die Übersetzung in Leichte Sprache. Die Nummer in der Mitte zeigt: Diese beiden Teile gehören zusammen.",
   "werk.aendern": "Text ändern",
   "werk.aendern.feld": "Ihr Text in Leichter Sprache für: {label}",
   "werk.eigen": "Diesen Abschnitt haben Sie geändert.",

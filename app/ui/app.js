@@ -466,9 +466,8 @@ function schnellUebersetzen(seite = 'start') {
         h('div', { class: 'reihe' }, kopieren())];
     }
     function fachAnsicht() {
-      const paare = h('div', { class: 'ansicht-nebeneinander ergebnis-paare' }, stuecke.map((x, i) => h('section', { class: 'paar', 'aria-label': t('start.ue.stueck', { n: i + 1 }) },
+      const paare = h('div', { class: 'ansicht-nebeneinander ergebnis-paare' }, spaltenKopf(t('start.ue.original')), stuecke.map((x, i) => h('section', { class: 'paar', 'aria-label': t('start.ue.stueck', { n: i + 1 }) },
         h('div', { class: 'original' }, h('p', { class: 'spalte-titel' }, t('start.ue.original')), h('div', { class: 'text' }, saetze(x.original))),
-        h('div', { class: 'bruecke', 'aria-hidden': 'true' }, h('span', { class: 'nr' }, String(i + 1)), icon('pfeil_rechts')),
         h('div', { class: 'leicht' }, h('p', { class: 'spalte-titel' }, t('werk.leicht')), h('div', { class: 'text' }, saetze(x.leicht))))));
       if (window.ResizeObserver) new ResizeObserver(() => { const em = parseFloat(getComputedStyle(paare).fontSize) || 16; paare.classList.toggle('schmal', paare.clientWidth < 40 * em); }).observe(paare);
       const pruefung = h('p', { class: 'leise' });
@@ -501,6 +500,12 @@ function schnellUebersetzen(seite = 'start') {
 
 // Kasten für gesperrte Texte: Was fehlt, und ein Knopf zum Freischalten.
 // Kostenlose Übersetzungen: Zeile „Noch 7 kostenlose Übersetzungen“. Mit Lizenz-Schlüssel ohne Grenze.
+// Überschrift der zwei Spalten, einmal über allen Abschnitten (nur nebeneinander und mit genug Platz sichtbar).
+// Jeder Abschnitt hat die Spalten-Namen noch einmal für Bildschirm-Leser und für die Ansicht untereinander.
+function spaltenKopf(original) {
+  return h('div', { class: 'spalten-kopf', 'aria-hidden': 'true' }, h('p', { class: 'kopf-original' }, original), h('p', { class: 'kopf-leicht' }, t('werk.leicht')));
+}
+
 function freiZeile() {
   const z = h('p', { class: 'frei-zeile', role: 'status' });
   z.auffrischen = async () => {
@@ -685,6 +690,7 @@ async function seiteWerk(id, abschnitt) {
       ansichten.map((a) => h('button', { type: 'button', class: 'klein', 'aria-pressed': String((EIN.ansicht || 'nebeneinander') === a),
         onclick: async (e) => { await einstellen({ ansicht: a }); paare.className = 'ansicht-' + a; wahl.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === e.target))); } }, t('werk.ansicht.' + a))));
     const abGewaehlt = () => { const g = $('.paar.gewaehlt', paare); return g ? [g, ...[...paare.querySelectorAll('.paar')].filter((p) => g.compareDocumentPosition(p) & Node.DOCUMENT_POSITION_FOLLOWING)] : [...paare.querySelectorAll('.paar')]; };
+    paare.append(spaltenKopf(t('werk.original', { autor: w.autor_name })));
     for (const a of w.abschnitte) paare.append(paarElement(a));
     // Wenig Platz (schmales Fenster oder große Schrift): Original und Leichte Sprache untereinander.
     if (window.ResizeObserver) new ResizeObserver(() => { const em = parseFloat(getComputedStyle(paare).fontSize) || 16; paare.classList.toggle('schmal', paare.clientWidth < 40 * em); }).observe(paare);
@@ -693,8 +699,6 @@ async function seiteWerk(id, abschnitt) {
         h('h3', {}, a.label),
         h('div', { class: 'original' }, h('p', { class: 'spalte-titel' }, t('werk.original', { autor: w.autor_name })),
           h('div', { class: 'text' }, a.original.split('\n').map((z) => h('span', { class: 'satz' }, z)))),
-        // Brücke zwischen den Spalten: gleiche Nummer, Pfeil vom Original zur Leichten Sprache. Nur Schmuck, der Abschnitt hat schon eine Überschrift.
-        h('div', { class: 'bruecke', 'aria-hidden': 'true' }, h('span', { class: 'nr' }, String(w.abschnitte.indexOf(a) + 1)), icon('pfeil_rechts')),
         h('div', { class: 'leicht' }, h('p', { class: 'spalte-titel' }, t('werk.leicht')), h('div', { class: 'text' }, saetze(a.leicht)),
           a.eigen ? h('p', { class: 'leise' }, t('werk.eigen')) : null,
           lernend ? null : h('div', { class: 'reihe' },
@@ -720,7 +724,7 @@ async function seiteWerk(id, abschnitt) {
             vorleseKnopf(t('werk.vorlesen'), () => abGewaehlt().flatMap((p) => [...p.querySelectorAll('.leicht .satz')])),
             vorleseKnopf(t('werk.vorlesen.original'), () => abGewaehlt().flatMap((p) => [...p.querySelectorAll('.original .satz')]))), wahl),
       vorlesen.verfuegbar() ? null : h('p', {}, t('werk.vorlesen.fehlt')),
-      lernend ? null : h('p', { class: 'leise' }, t('werk.tipp')), paare,
+      paare,
       w.gesperrt ? sperrKasten(t('sperre.werk.titel'), t('sperre.werk.text')) : null);
     if (abschnitt && abschnitt !== 'ueber') { const ziel = $('#ab-' + CSS.escape(abschnitt), paare); if (ziel) { ziel.classList.add('gewaehlt'); ziel.scrollIntoView({ block: 'center' }); } }
   }
