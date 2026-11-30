@@ -105,6 +105,17 @@ button.gross, .knopf.gross { min-height: 3.6rem; padding: .7rem 2.2rem; font-siz
 .zurueck { border-color: transparent; background: var(--karte); box-shadow: var(--schatten); color: var(--text); margin: .4rem 0 1.2rem; font-size: 1.35rem; font-weight: 700; min-height: 3.6rem; padding: .6rem 1.8rem .6rem 1.3rem; }
 .zurueck .icon { width: 1.5em; height: 1.5em; }
 :root[data-kontrast="kontrast"] .zurueck { border-color: var(--rand); }
+/* Mitlaufende Knöpfe beim Scrollen: unten links „Zurück“, unten rechts „Nach oben“. Groß und mit Schatten, damit man sie gut sieht. */
+.schwebe { position: fixed; left: 1rem; right: 1rem; bottom: 1rem; display: flex; justify-content: space-between; gap: 1rem; pointer-events: none; z-index: 5; }
+.schwebe[hidden] { display: none; }
+.schwebe > * { pointer-events: auto; }
+.schwebe .schwebe-zurueck { white-space: nowrap; margin: 0; border: .15rem solid var(--akzent); box-shadow: 0 .4rem 1.2rem rgba(43, 41, 41, .25); }
+.schwebe-oben { white-space: nowrap; display: inline-flex; align-items: center; gap: .5rem; min-height: 3.6rem; font-size: 1.2rem; font-weight: 700; border-radius: 999rem; padding: .5rem 1.3rem; background: var(--akzent); color: var(--akzent-text); border: .15rem solid var(--akzent); box-shadow: 0 .4rem 1.2rem rgba(43, 41, 41, .25); }
+.schwebe-oben .icon { width: 1.4em; height: 1.4em; }
+:root[data-kontrast="kontrast"] .schwebe .schwebe-zurueck, :root[data-kontrast="kontrast"] .schwebe-oben { border-color: var(--rand); box-shadow: none; }
+/* Damit die Knöpfe unten nichts verdecken */
+body:has(#schwebe) main { padding-bottom: 6rem; }
+@media print { .schwebe { display: none; } }
 input[type="text"], input[type="search"], textarea, select { background: var(--karte); border: .15rem solid var(--rand); border-radius: var(--rund-klein); padding: .55rem .8rem; min-height: 2.9rem; max-width: 100%; }
 textarea { width: 100%; line-height: var(--zeile); }
 label { font-weight: bold; display: block; margin-top: .8rem; }
