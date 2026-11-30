@@ -1209,6 +1209,24 @@ function seiteHilfe() {
 const NAV = [['#/', 'nav.bibliothek', 'buch'], ['#/eigen', 'nav.eigen', 'stift'], ['#/einstellungen', 'nav.einstellungen', 'zahnrad'], ['#/hilfe', 'nav.hilfe', 'hilfe']];
 // Seitenwechsel laufen nacheinander. So kann ein langsamer Wechsel keinen späteren überschreiben.
 function route() { return (route.kette = (route.kette || Promise.resolve()).then(zeigeSeite, zeigeSeite)); }
+// Beim Scrollen: Unten links ein mitlaufender Knopf „Zurück“, unten rechts „Nach oben“.
+// Sie erscheinen erst, wenn der „Zurück“-Knopf oben nicht mehr zu sehen ist. So muss man nicht weit hoch-scrollen.
+let schwebeBeobachter = null;
+function schwebeKnoepfe(oben, ziel, name) {
+  schwebeBeobachter?.disconnect(); schwebeBeobachter = null;
+  $('#schwebe')?.remove();
+  if (!oben || !window.IntersectionObserver) return;
+  const leiste = h('div', { id: 'schwebe', class: 'schwebe', hidden: true },
+    h('a', { class: 'knopf zurueck schwebe-zurueck', href: ziel, 'aria-label': t('allg.zurueck.zu', { ziel: t(name) }) }, icon('pfeil_links'), t('allg.zurueck')),
+    h('button', { type: 'button', class: 'schwebe-oben', onclick: () => {
+      window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      oben.focus({ preventScroll: true });
+    } }, icon('pfeil_oben'), t('allg.nach.oben')));
+  document.body.append(leiste);
+  schwebeBeobachter = new IntersectionObserver(([e]) => { leiste.hidden = e.isIntersecting; });
+  schwebeBeobachter.observe(oben);
+}
+
 async function zeigeSeite() {
   vorlesen.stopp();
   const [, seite = '', a, b] = (location.hash || '#/').slice(1).split('/').map(decodeURIComponent);
@@ -1227,8 +1245,10 @@ async function zeigeSeite() {
   // Jede Seite außer dem Start hat oben links den gleichen „Zurück“-Knopf. Er führt eine Ebene nach oben.
   if (seite !== 'start') {
     const [ziel, name] = seite === 'werk' && a ? ['#/', 'nav.bibliothek'] : seite === 'eigen' && a && a !== 'neu' ? ['#/eigen', 'nav.eigen'] : ['#/start', 'nav.startseite'];
-    main().prepend(h('a', { class: 'knopf zurueck', href: ziel, 'aria-label': t('allg.zurueck.zu', { ziel: t(name) }) }, icon('pfeil_links'), t('allg.zurueck')));
-  }
+    const oben = h('a', { class: 'knopf zurueck', href: ziel, 'aria-label': t('allg.zurueck.zu', { ziel: t(name) }) }, icon('pfeil_links'), t('allg.zurueck'));
+    main().prepend(oben);
+    schwebeKnoepfe(oben, ziel, name);
+  } else schwebeKnoepfe(null);
   const titel = $('h1', main());
   document.title = (titel && !$('.name', titel) ? titel.textContent + ' – ' : '') + t('app.name');
   if (route.schon) { main().focus(); window.scrollTo(0, 0); }
