@@ -238,9 +238,6 @@ mark { background: var(--marke); color: var(--marke-text); padding: 0 .15rem; bo
 .satz.spricht { background: var(--marke); color: var(--marke-text); }
 .leerzeile { display: block; height: .7rem; }
 .leiste { position: sticky; top: 0; background: var(--bg); padding: .4rem 0; border-bottom: .1rem solid var(--linie); z-index: 2; }
-.wort-liste dt { font-weight: bold; margin-top: .9rem; font-size: 1.1rem; }
-.wort-liste dd { margin: 0; max-width: 38rem; }
-.symbol { font-size: 1.6rem; margin-right: .5rem; }
 .befunde { padding-left: 1.2rem; } .befunde li { margin: .4rem 0; }
 progress { width: 100%; max-width: 30rem; height: 1.4rem; accent-color: var(--akzent); }
 dialog { border: 0; border-radius: 1.6rem; background: var(--karte); color: var(--text); max-width: min(40rem, 92vw); padding: 1.4rem 1.8rem; box-shadow: 0 1rem 3rem rgba(0, 0, 0, .35); }
@@ -426,3 +423,14 @@ fieldset .wahl .leise { font-weight: 400; }
 :root[data-kontrast="kontrast"] .held { border: .2rem solid var(--rand); box-shadow: none; }
 :root[data-kontrast="kontrast"] .held::before, :root[data-kontrast="kontrast"] .held::after { display: none; }
 .held a { color: #ffffff; }
+
+/* Schwere Wörter: Karten. Das Wort groß, darunter die Erklärung. */
+.wort-liste { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(22rem, 100%), 1fr)); gap: 1rem; margin: 1.2rem 0; }
+.wort-karte { display: flex; gap: 1rem; align-items: flex-start; background: var(--karte); border: .1rem solid var(--linie); border-radius: var(--rund); box-shadow: var(--schatten); padding: 1.1rem 1.2rem; }
+.wort-karte > div { min-width: 0; }
+.wort-karte .blase { width: 3rem; height: 3rem; border-radius: 1rem; background: var(--gold-sanft); color: var(--gold-text); display: grid; place-items: center; flex: none; }
+.wort-karte .blase .icon { width: 1.6rem; height: 1.6rem; }
+.wort-karte dt { font-size: 1.45rem; font-weight: 900; color: var(--akzent); margin: .1rem 0 .4rem; overflow-wrap: break-word; hyphens: auto; }
+.wort-karte dd { margin: 0; font-size: 1.08rem; }
+.wort-karte dd .satz { padding: .1rem 0; }
+:root[data-kontrast="kontrast"] .wort-karte { border: .15rem solid var(--rand); }
