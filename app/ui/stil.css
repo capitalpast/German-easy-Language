@@ -362,7 +362,12 @@ fieldset .wahl .leise { font-weight: 400; }
 
 /* Knopf „Nur Text“ */
 .nur-text-knopf { min-height: 3.4rem; font-size: 1.2rem; font-weight: 900; padding: .6rem 1.6rem; }
-.werk-kopf .nur-text-knopf { margin: .4rem 0 .2rem; }
+/* Knöpfe im Kopf vom Werk: „Nur Text“ und die 5 Reiter in einem gleichmäßigen Raster (3 × 2), alle gleich groß. */
+.werk-knoepfe { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .7rem; margin-top: .8rem; }
+.werk-knoepfe > .reihe { display: contents; }
+.werk-knoepfe .knopf, .werk-knoepfe button { width: 100%; min-height: 3.4rem; margin: 0; justify-content: center; text-align: center; font-size: 1.1rem; font-weight: 800; padding: .5rem .8rem; }
+@media (max-width: 44rem) { .werk-knoepfe { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 26rem) { .werk-knoepfe { grid-template-columns: minmax(0, 1fr); } }
 
 /* Nur Text: groß, ruhig, eine Spalte */
 .nur-text { font-size: 1.55rem; line-height: 1.8; max-width: 34em; background: var(--karte); color: var(--text); padding: 1.2rem 1.4rem; border-radius: var(--rund); border: .15rem solid var(--rand); margin: 1rem 0; overflow-wrap: break-word; hyphens: auto; }

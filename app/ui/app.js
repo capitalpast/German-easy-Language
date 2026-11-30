@@ -878,7 +878,7 @@ async function seiteWerk(id, abschnitt) {
       w.gesperrt ? sperrKasten(t('sperre.werk.titel'), t('sperre.werk.text')) : null);
     if (abschnitt && abschnitt !== 'ueber') { const ziel = $('#ab-' + CSS.escape(abschnitt), paare); if (ziel) { ziel.classList.add('gewaehlt'); ziel.scrollIntoView({ block: 'center' }); } }
   }
-  m.replaceChildren(h('div', { class: 'werk-kopf' }, h('h1', {}, zeige(w.titel)), h('p', {}, `${w.autor_name}, ${w.jahr} · ${w.gattung}`), nurTextOrt, leiste), bereich);
+  m.replaceChildren(h('div', { class: 'werk-kopf' }, h('h1', {}, zeige(w.titel)), h('p', {}, `${w.autor_name}, ${w.jahr} · ${w.gattung}`), h('div', { class: 'werk-knoepfe' }, nurTextOrt, leiste)), bereich);
   waehle(abschnitt === 'ueber' ? 'quelle' : abschnitt && /^(inhaltsangabe)$/.test(abschnitt) ? 'inhalt' : 'text');
 }
 
