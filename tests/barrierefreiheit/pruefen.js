@@ -24,7 +24,7 @@ async function oeffne(seite, hash) {
   const browser = await chromium.launch();
   const seite = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   await seite.goto(URL);
-  await api(seite, 'einstellungen_speichern', { werte: { warnung_gelesen: true, rolle: '', schrift: 100, kontrast: 'hell', ansicht: 'nebeneinander' } });
+  await api(seite, 'einstellungen_speichern', { werte: { warnung_gelesen: true, original_zuerst: false, schrift: 100, kontrast: 'hell', ansicht: 'nebeneinander' } });
 
   console.log('\n1. axe-core: WCAG 2.2 A und AA, dazu Kontrast nach AAA (7:1)');
   for (const farbe of FARBEN) {
@@ -67,7 +67,7 @@ async function oeffne(seite, hash) {
   await seite.focus('[data-reiter="woerter"]');
   await seite.keyboard.press('Space');
   melde(await seite.locator('dl.wort-liste').count() === 1 && await seite.getAttribute('[data-reiter="woerter"]', 'aria-pressed') === 'true', 'Bereich „Schwere Wörter“ mit Leertaste wählbar, Zustand ist für Screenreader erkennbar');
-  await seite.focus('.werk-kopf button.rolle'); await seite.keyboard.press('Enter'); await seite.waitForSelector('#ab-a01 button');
+  await seite.focus('[data-reiter="text"]'); await seite.keyboard.press('Enter'); await seite.waitForSelector('#ab-a01 button');
   await seite.focus('#ab-a01 button'); await seite.keyboard.press('Enter');
   melde(await seite.evaluate(() => document.activeElement.tagName === 'TEXTAREA' && !!document.querySelector(`label[for="${document.activeElement.id}"]`)), '„Text ändern“ öffnet ein beschriftetes Textfeld und setzt den Fokus hinein');
 
