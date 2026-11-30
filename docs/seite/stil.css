@@ -80,3 +80,28 @@ details{background:var(--karte);border:1px solid var(--linie);border-radius:12px
 .merkmale p{margin:0;line-height:1.5}
 .merkmale strong{display:block;font-size:1.2rem;font-weight:800;margin:10px 0 6px;color:var(--text)}
 .merk-symbol{display:block;color:var(--akzent);background:var(--sanft);border-radius:14px;padding:8px;width:52px;height:52px}
+
+/* Aufbau der Seite: 1 Beispiel, 2 Übersetzen, 3 Bibliothek. Dazwischen ein Kauf-Feld.
+   Werbetext und Bilder aus der App sind getrennt: Bilder stehen immer in einem eigenen Feld „Bilder aus der App“. */
+.held{display:block;text-align:left}
+.held .lead{max-width:44rem}
+.inhalt-sprung{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.inhalt-sprung a{display:inline-flex;align-items:center;gap:8px;background:var(--karte);border:2px solid var(--linie);border-radius:999px;padding:8px 16px;font-weight:700;text-decoration:none;color:var(--text)}
+.inhalt-sprung a span{background:var(--akzent);color:var(--akzent-text);border-radius:50%;width:1.6rem;height:1.6rem;display:grid;place-items:center;font-size:.9rem}
+.inhalt-sprung a.kaufen{background:var(--akzent);border-color:var(--akzent);color:var(--akzent-text)}
+.abschnitt{margin:48px 0 0}
+.abschnitt>h2{display:flex;align-items:center;gap:14px;margin:0 0 18px;padding-bottom:10px;border-bottom:3px solid var(--linie)}
+.abschnitt-nr{flex:none;width:2.6rem;height:2.6rem;border-radius:50%;background:var(--akzent);color:var(--akzent-text);display:grid;place-items:center;font-size:1.4rem;font-weight:800}
+.abschnitt-zwei{display:grid;gap:28px;align-items:start}
+@media(min-width:880px){.abschnitt-zwei{grid-template-columns:1fr 1.15fr}}
+.liste-leicht{padding-left:1.2em;font-size:1.15rem}.liste-leicht li{margin:.5em 0}
+.gelb{background:#f6df8a;color:#2b2929;border-radius:4px;padding:0 4px;font-weight:700}
+.aus-app{background:var(--sanft);border:2px dashed var(--akzent);border-radius:20px;padding:16px 18px 6px;margin:24px 0 0}
+.aus-app-marke{margin:0 0 6px;font-size:.95rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--akzent)}
+.aus-app-bilder{display:grid;gap:0 20px;align-items:start}
+@media(min-width:760px){.aus-app-bilder{grid-template-columns:1fr 1fr}}
+.aus-app figure{margin:10px 0 14px}
+.kauf-feld{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 24px;background:var(--akzent);color:var(--akzent-text);border-radius:20px;padding:20px 26px;margin:40px 0 0}
+.kauf-feld p{margin:0;font-size:1.25rem;line-height:1.4}.kauf-feld span{font-size:1rem;font-weight:600}
+.knopf.hell{background:var(--akzent-text);color:var(--akzent);box-shadow:none}
+.knopf.hell:focus-visible{outline-color:var(--akzent-text)}
