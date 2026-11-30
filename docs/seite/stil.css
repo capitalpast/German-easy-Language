@@ -14,8 +14,7 @@ h2{font-size:1.7rem;margin:2em 0 .4em}h3{margin:1.2em 0 .2em}
 .knopf{display:inline-block;background:var(--akzent);color:var(--akzent-text);box-shadow:0 .4rem 1rem rgba(120,42,57,.22);font-weight:700;padding:14px 28px;border-radius:999px;text-decoration:none;font-size:1.15rem}
 .knopf.leise{background:transparent;box-shadow:none;color:var(--akzent);border:2px solid var(--akzent)}
 .held{display:grid;gap:32px;grid-template-columns:1fr;align-items:center}
-@media(min-width:800px){.held{grid-template-columns:1.1fr .9fr}}
-.held img{width:100%;border-radius:20px;border:1px solid var(--linie);box-shadow:14px 14px 0 var(--schmuck);max-height:520px;object-fit:cover;object-position:top}
+@media(min-width:880px){.held{grid-template-columns:1fr 1fr}}
 .punkte{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:8px}
 .punkte li{background:var(--sanft);color:var(--text);border-radius:999px;padding:4px 14px;font-weight:600;font-size:1rem}
 .raster{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
@@ -30,3 +29,15 @@ ol.schritte li{margin:.6em 0}
 code{background:var(--sanft);padding:2px 6px;border-radius:4px;word-break:break-all}
 footer{border-top:1px solid var(--linie);padding:24px 20px;text-align:center;color:var(--leise)}footer a{margin:0 10px}
 details{background:var(--karte);border:1px solid var(--linie);border-radius:12px;padding:10px 18px;margin:10px 0}summary{cursor:pointer;font-weight:700}
+.lead{font-size:1.3rem;font-weight:600;margin:.4em 0}
+.knoepfe{display:flex;flex-wrap:wrap;gap:12px}
+.beispiel{margin:0;background:var(--karte);border:1px solid var(--linie);border-radius:24px;padding:22px 24px;box-shadow:14px 14px 0 var(--schmuck)}
+.bsp-kopf{margin:0 0 14px;font-weight:700;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.bsp-marke{background:var(--akzent);color:var(--akzent-text);border-radius:999px;padding:2px 12px;font-size:.95rem}
+.bsp-paar{display:grid;gap:16px}
+.bsp-paar p{margin:0}
+.bsp-paar .bsp-label{font-size:.95rem;font-weight:700;color:var(--leise);margin-bottom:6px}
+.bsp-original p[lang]{font-family:Georgia,"Times New Roman",serif;line-height:1.6}
+.bsp-leicht{background:var(--sanft);border-left:6px solid var(--akzent);border-radius:12px;padding:12px 16px}
+.bsp-leicht .bsp-label{color:var(--text)}
+.beispiel figcaption{margin-top:12px}
