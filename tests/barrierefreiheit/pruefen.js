@@ -24,7 +24,7 @@ async function oeffne(seite, hash) {
   const browser = await chromium.launch();
   const seite = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   await seite.goto(URL);
-  await api(seite, 'einstellungen_speichern', { werte: { warnung_gelesen: true, original_zuerst: false, schrift: 100, kontrast: 'hell', ansicht: 'nebeneinander' } });
+  await api(seite, 'einstellungen_speichern', { werte: { warnung_gelesen: true, original_dazu: false, schrift: 100, kontrast: 'hell', ansicht: 'nebeneinander' } });
 
   console.log('\n1. axe-core: WCAG 2.2 A und AA, dazu Kontrast nach AAA (7:1)');
   for (const farbe of FARBEN) {

@@ -181,7 +181,7 @@ const vorlesen = {
     this.stopp();
     const lauf = ++this.lauf;
     this.laeuft = true; this.knopf = knopf;
-    vorleseLeiste(true);
+    vorleseLeiste(true, knopf);
     if (knopf) { knopf.setAttribute('aria-pressed', 'true'); knopf.textContent = t('werk.stopp'); }
     const text = (e) => e.dataset.sprich || e.textContent;
     const art = this.art();
@@ -218,54 +218,28 @@ const vorlesen = {
     this.ende();
   },
 };
-// Während des Vorlesens: Leiste unten im Fenster. Sie sagt, welche Stimme liest.
-// Beim Start ist die Auswahl der Stimmen offen. Eine andere Stimme gilt ab dem nächsten Satz. Das Vorlesen läuft dabei weiter.
-// Der Fokus bleibt, wo er ist. So stört die Leiste Bildschirm-Leser nicht.
-function vorleseLeiste(an) {
+// Während des Vorlesens: eine Zeile direkt unter dem Knopf „Vorlesen“. Sie sagt, welche Stimme liest,
+// und man kann eine andere Stimme wählen. Die neue Stimme gilt ab dem nächsten Satz. Das Vorlesen läuft dabei weiter.
+// Der Fokus bleibt, wo er ist. So stört die Zeile Bildschirm-Leser nicht.
+function vorleseLeiste(an, knopf) {
   $('#vorlese-leiste')?.remove();
-  vorleseLeiste.beobachter?.disconnect();
-  document.body.classList.toggle('mit-leiste', an);
-  document.body.style.paddingBottom = '';
   if (!an) return;
-  const wer = h('strong', {});
-  const zeigeWer = () => {
-    const id = vorlesen.piper();
-    const s = id && START.stimmen?.stimmen.find((x) => x.id === id);
-    wer.textContent = s ? t('vorlesen.leiste.stimme', { name: s.name, art: t('vorlesen.leiste.' + s.art) }) : t('vorlesen.leiste.computer');
-  };
-  zeigeWer();
-  const art = t('ein.art.' + (VORLESEART[EIN.vorleseart] ? EIN.vorleseart : 'sachlich'));
   const d = START.stimmen || {};
   const da = d.programm ? (d.stimmen || []).filter((x) => x.vorhanden) : [];
   const fehlen = d.programm && (d.stimmen || []).some((x) => !x.vorhanden);
   const gewaehlt = vorlesen.piper() || '';
-  const wahl = (id, name, unter) => h('label', { class: 'stimme-karte' },
-    h('input', { type: 'radio', name: 'leiste-stimme', value: id, checked: gewaehlt === id, onchange: async () => { await einstellen({ stimme: id }); zeigeWer(); ansage(wer.textContent); } }),
-    h('span', {}, h('strong', {}, name), h('span', { class: 'leise' }, unter)));
-  const offen = (() => { try { return sessionStorage.getItem('stimmen-zu') !== '1'; } catch { return true; } })();
-  const feld = h('fieldset', { class: 'stimmen-wahl', id: 'leiste-stimmen', hidden: !offen },
-    h('legend', {}, t('vorlesen.leiste.waehlen')),
-    h('div', { class: 'stimmen-karten' },
-      wahl('', t('ein.stimme.system'), t('vorlesen.leiste.computer.kurz')),
-      da.map((x) => wahl(x.id, x.name, t('ein.stimme.' + x.art)))),
-    fehlen || !da.length ? h('p', { class: 'leise' }, t('vorlesen.leiste.mehr'), ' ',
-      h('a', { href: '#/einstellungen/vorlesen', onclick: () => vorlesen.stopp() }, t('vorlesen.leiste.mehr.link'))) : null);
-  const auf = h('button', { type: 'button', class: 'klein', 'aria-expanded': String(offen), 'aria-controls': 'leiste-stimmen', onclick: () => {
-    const jetzt = feld.hidden; feld.hidden = !jetzt; auf.setAttribute('aria-expanded', String(jetzt));
-    try { sessionStorage.setItem('stimmen-zu', jetzt ? '0' : '1'); } catch { /* egal */ }
-  } }, t('vorlesen.leiste.aendern'));
-  const leiste = h('div', { id: 'vorlese-leiste', class: 'vorlese-leiste', role: 'region', 'aria-label': t('vorlesen.leiste.titel') },
-    h('div', { class: 'leiste-zeile' },
-      h('span', { class: 'leiste-symbol', 'aria-hidden': 'true' }, icon('lautsprecher')),
-      h('p', {}, wer, ' ', h('span', { class: 'leise' }, t('vorlesen.leiste.art', { art }))),
-      h('div', { class: 'reihe' }, auf, h('button', { type: 'button', class: 'klein', onclick: () => vorlesen.stopp() }, t('werk.stopp')))),
-    feld);
-  document.body.append(leiste);
-  // Platz unten, damit die Leiste keinen Text verdeckt.
-  if (window.ResizeObserver) {
-    vorleseLeiste.beobachter = new ResizeObserver(() => { document.body.style.paddingBottom = `calc(${leiste.offsetHeight}px + 2rem)`; });
-    vorleseLeiste.beobachter.observe(leiste);
-  }
+  const name = (id) => { const s = id && da.find((x) => x.id === id); return s ? t('vorlesen.leiste.stimme', { name: s.name, art: t('vorlesen.leiste.' + s.art) }) : t('vorlesen.leiste.computer'); };
+  const wahl = (id, text) => h('label', { class: 'stimme-chip' },
+    h('input', { type: 'radio', name: 'leiste-stimme', value: id, checked: gewaehlt === id, onchange: async () => { await einstellen({ stimme: id }); ansage(name(id)); } }),
+    h('span', {}, text));
+  const zeile = h('fieldset', { id: 'vorlese-leiste', class: 'vorlese-zeile' },
+    h('legend', {}, icon('lautsprecher'), t('vorlesen.leiste.waehlen')),
+    h('div', { class: 'stimmen-chips' }, wahl('', t('ein.stimme.system')),
+      da.map((x) => wahl(x.id, `${x.name} (${t('vorlesen.leiste.' + x.art)})`))),
+    fehlen || !da.length ? h('a', { class: 'mehr-stimmen', href: '#/einstellungen/vorlesen', onclick: () => vorlesen.stopp() }, t('vorlesen.leiste.mehr.link')) : null);
+  // Gleich nach der Zeile mit dem Knopf. Ohne Knopf (z. B. Probe in den Einstellungen): keine Zeile.
+  const ort = knopf?.closest('.vorlese-steuerung, .reihe');
+  if (ort) ort.after(zeile);
 }
 
 function vorleseKnopf(text, holeElemente, klasse = '') {
@@ -273,21 +247,21 @@ function vorleseKnopf(text, holeElemente, klasse = '') {
     onclick: () => (vorlesen.laeuft && vorlesen.knopf === k ? vorlesen.stopp() : vorlesen.liste(holeElemente(), k)) }, text);
   return k;
 }
-// Knopf „Vorlesen“ und daneben die Wahl „Zuerst das Original vorlesen“.
-// `holePaare()` gibt [[Original-Sätze, Sätze in Leichter Sprache], …] zurück. Mit der Wahl liest die App je Stück erst das Original, dann die Leichte Sprache.
+// Knopf „Vorlesen“ und daneben die Wahl „Danach das Original vorlesen“.
+// `holePaare()` gibt [[Original-Sätze, Sätze in Leichter Sprache], …] zurück. Mit der Wahl liest die App je Stück erst die Leichte Sprache, dann das Original.
 // `beiAenderung`: zeichnet die Ansicht neu, wenn sich die Wahl ändert (z. B. „Nur Text“ zeigt dann das Original).
 let steuerungNr = 0;
 function vorleseSteuerung(holePaare, klasse = '', beiAenderung = null) {
-  const id = 'original-zuerst-' + ++steuerungNr;
-  const knopf = vorleseKnopf(t('werk.vorlesen'), () => holePaare().flatMap(([o, l]) => (EIN.original_zuerst ? [...o, ...l] : l)), klasse);
-  const wahl = h('input', { type: 'checkbox', id, class: 'original-zuerst', checked: !!EIN.original_zuerst, onchange: async (e) => {
+  const id = 'original-dazu-' + ++steuerungNr;
+  const knopf = vorleseKnopf(t('werk.vorlesen'), () => holePaare().flatMap(([o, l]) => (EIN.original_dazu ? [...l, ...o] : l)), klasse);
+  const wahl = h('input', { type: 'checkbox', id, class: 'original-dazu', checked: !!EIN.original_dazu, onchange: async (e) => {
     vorlesen.stopp();
-    await einstellen({ original_zuerst: e.target.checked });
-    document.querySelectorAll('input.original-zuerst').forEach((x) => { x.checked = !!EIN.original_zuerst; });
+    await einstellen({ original_dazu: e.target.checked });
+    document.querySelectorAll('input.original-dazu').forEach((x) => { x.checked = !!EIN.original_dazu; });
     beiAenderung?.();
   } });
   return h('div', { class: 'reihe vorlese-steuerung' }, knopf,
-    h('label', { class: 'wahl schalter', for: id }, wahl, h('span', {}, t('vorlesen.original.zuerst'))));
+    h('label', { class: 'wahl schalter', for: id }, wahl, h('span', {}, t('vorlesen.original.dazu'))));
 }
 // Nach einem Wechsel der Stimme: Knöpfe zum Vorlesen frei geben oder sperren.
 function vorleseKnoepfePruefen() { document.querySelectorAll('button[aria-pressed][data-text]').forEach((k) => { k.disabled = !vorlesen.verfuegbar(); }); }
@@ -390,12 +364,12 @@ function nurTextKnopf(an, beiKlick) {
   return h('button', { type: 'button', class: 'nur-text-knopf', 'aria-pressed': String(!!an), onclick: beiKlick }, icon('lupe'), t('rolle.nurtext'));
 }
 // Nur der Text in Leichter Sprache, sehr groß. Mit Vorlesen.
-// `stuecke`: [{ original, leicht }]. Ist „Original zuerst vorlesen“ an, steht vor jedem Stück das Original (kleiner).
+// `stuecke`: [{ original, leicht }]. Ist „Danach das Original vorlesen“ an, steht nach jedem Stück das Original (kleiner).
 function nurTextKasten(stuecke) {
   const text = h('div', { class: 'nur-text' });
   const male = () => text.replaceChildren(...stuecke.map((x) => h('div', { class: 'nur-text-stueck' },
-    EIN.original_zuerst && x.original ? h('div', { class: 'nur-text-original' }, h('p', { class: 'spalte-titel' }, t('start.ue.original')), h('div', { class: 'text' }, saetze(x.original))) : null,
-    h('div', { class: 'nur-text-leicht' }, absaetze(x.leicht)))));
+    h('div', { class: 'nur-text-leicht' }, absaetze(x.leicht)),
+    EIN.original_dazu && x.original ? h('div', { class: 'nur-text-original' }, h('p', { class: 'spalte-titel' }, t('start.ue.original')), h('div', { class: 'text' }, saetze(x.original))) : null)));
   male();
   const paare = () => [...text.querySelectorAll('.nur-text-stueck')].map((s) => [[...s.querySelectorAll('.nur-text-original .satz')], [...s.querySelectorAll('.nur-text-leicht .satz')]]);
   return [vorleseSteuerung(paare, 'haupt gross', male), text];
@@ -779,7 +753,7 @@ async function seiteWerk(id, abschnitt) {
   function reiterText() {
     const ansichten = ['nebeneinander', 'abwechselnd', 'leicht'];
     const paare = h('div', { class: 'ansicht-' + (EIN.ansicht || 'nebeneinander'), id: 'paare' });
-    const wahl = h('div', { class: 'reihe', role: 'group', 'aria-label': t('werk.ansicht') }, h('span', {}, t('werk.ansicht') + ':'),
+    const wahl = h('div', { class: 'reihe', role: 'group', 'aria-label': t('werk.ansicht') }, 
       ansichten.map((a) => h('button', { type: 'button', class: 'klein', 'aria-pressed': String((EIN.ansicht || 'nebeneinander') === a),
         onclick: async (e) => { await einstellen({ ansicht: a }); paare.className = 'ansicht-' + a; wahl.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === e.target))); } }, t('werk.ansicht.' + a))));
     // Zum Vorlesen: je Gruppe (oder je Abschnitt) die Sätze vom Original und von der Leichten Sprache.

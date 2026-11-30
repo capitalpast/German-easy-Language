@@ -372,38 +372,24 @@ fieldset .wahl .leise { font-weight: 400; }
 .schnell-eigen { max-width: 60rem; }
 .schnell-eigen textarea { min-height: 18rem; }
 
-/* Leiste beim Vorlesen: welche Stimme liest, Auswahl der Stimmen, Stopp.
-   Die Auswahl ploppt beim Start auf. Sie liegt unten über dem Text und verdeckt nichts (Platz unten am Körper). */
-.vorlese-leiste { position: fixed; left: 50%; bottom: 1rem; translate: -50% 0; z-index: 20; width: min(50rem, calc(100% - 2rem)); max-height: calc(100vh - 2rem); overflow: auto;
-  background: var(--karte); color: var(--text); border: .15rem solid var(--akzent); border-radius: var(--rund); box-shadow: 0 1rem 2.5rem rgba(43, 41, 41, .25); padding: .8rem 1.1rem; }
-@media (prefers-reduced-motion: no-preference) { .vorlese-leiste { animation: hoch .22s ease-out; } @keyframes hoch { from { translate: -50% 1.5rem; opacity: 0; } } }
-.leiste-zeile { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; }
-.vorlese-leiste p { margin: 0; flex: 1 1 16rem; }
-.vorlese-leiste .reihe { margin: 0; }
-.vorlese-leiste .leiste-symbol { color: #ffffff; background: var(--verlauf); width: 2.8rem; height: 2.8rem; border-radius: .9rem; display: inline-grid; place-items: center; flex: none; }
-.vorlese-leiste .leiste-symbol .icon { width: 1.6rem; height: 1.6rem; }
-.stimmen-wahl { margin: .8rem 0 .2rem; padding: .6rem .8rem .8rem; background: var(--bg); border-color: var(--linie); }
-.stimmen-wahl[hidden] { display: none; }
-.stimmen-wahl legend { font-size: 1.05rem; }
-.stimmen-wahl > p { margin: .6rem 0 0; }
-.stimmen-karten { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: .5rem; }
-.stimme-karte { position: relative; display: flex; align-items: center; gap: .6rem; margin: 0; padding: .55rem .8rem; min-height: 3.2rem; background: var(--karte); border: .15rem solid var(--linie); border-radius: var(--rund-klein); cursor: pointer; font-weight: 600; }
-.stimme-karte input { width: 1.3rem; height: 1.3rem; flex: none; accent-color: var(--akzent); margin: 0; }
-.stimme-karte span { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
-.stimme-karte .leise { font-weight: 500; font-size: .9rem; }
-.stimme-karte:hover { border-color: var(--akzent); }
-.stimme-karte:has(input:checked) { border-color: var(--akzent); background: var(--akzent-sanft); }
-:root[data-kontrast="kontrast"] .stimme-karte { border-color: var(--rand); }
-body.mit-leiste { padding-bottom: 10rem; }
-:root[data-kontrast="kontrast"] .vorlese-leiste { border-color: var(--rand); }
+/* Beim Vorlesen: Zeile mit den Stimmen, direkt unter dem Knopf „Vorlesen“ */
+.vorlese-zeile { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .8rem; margin: 0 0 .6rem; padding: .5rem .9rem; background: var(--akzent-sanft); border: .12rem solid var(--akzent); border-radius: var(--rund-klein); }
+.vorlese-zeile legend { float: left; display: inline-flex; align-items: center; gap: .4rem; padding: 0; margin: 0 .3rem 0 0; font-weight: 800; }
+.vorlese-zeile legend .icon { color: var(--akzent); }
+.stimmen-chips { display: flex; flex-wrap: wrap; gap: .4rem; }
+.stimme-chip { display: inline-flex; align-items: center; gap: .45rem; margin: 0; padding: .3rem .85rem .3rem .55rem; min-height: 2.6rem; border-radius: 999rem; background: var(--karte); border: .12rem solid var(--linie); font-weight: 700; cursor: pointer; }
+.stimme-chip input { width: 1.2rem; height: 1.2rem; margin: 0; accent-color: var(--akzent); }
+.stimme-chip:has(input:checked) { border-color: var(--akzent); }
+.mehr-stimmen { font-weight: 700; }
+:root[data-kontrast="kontrast"] .vorlese-zeile, :root[data-kontrast="kontrast"] .stimme-chip { border-color: var(--rand); }
 
-/* Vorlesen und „Zuerst das Original vorlesen“ */
+/* Vorlesen und „Danach das Original vorlesen“ */
 .vorlese-steuerung { gap: .6rem 1rem; }
 .wahl.schalter { margin: 0; padding: .35rem .9rem .35rem .6rem; border-radius: 999rem; background: var(--karte); border: .12rem solid var(--linie); min-height: 2.9rem; cursor: pointer; }
 .wahl.schalter:has(input:checked) { border-color: var(--akzent); background: var(--akzent-sanft); }
 :root[data-kontrast="kontrast"] .wahl.schalter { border-color: var(--rand); }
 .nur-text-stueck + .nur-text-stueck { margin-top: 1.4em; }
-.nur-text-original { font-size: .72em; line-height: 1.6; color: var(--leise); border-left: .25rem solid var(--linie); padding-left: .9rem; margin-bottom: .7em; }
+.nur-text-original { font-size: .72em; line-height: 1.6; color: var(--leise); border-left: .25rem solid var(--linie); padding-left: .9rem; margin: .7em 0 0; }
 .nur-text-original .text { font-family: Georgia, "Times New Roman", serif; }
 .nur-text-original .spalte-titel { font-size: .85em; }
 
