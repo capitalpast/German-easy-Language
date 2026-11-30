@@ -3,6 +3,10 @@
    Meteorite als Schrift, Tibetan Red als Haupt-Farbe, Vintage Violet als zweite Farbe, Baroque Rose für Schmuck.
    Alle Maße in rem, damit die Einstellung „Schrift-Größe“ die ganze Oberfläche vergrößert.
    Alle Text-Farben erfüllen WCAG AAA (7:1) auf ihrem Hintergrund. */
+/* Schrift: Atkinson Hyperlegible Next (Braille Institute, freie Lizenz SIL OFL 1.1, siehe schrift/OFL.txt).
+   Sie liegt in der App, damit sie ohne Internet geht. Eine Datei enthält alle Stärken von 200 bis 800. */
+@font-face { font-family: "Atkinson Hyperlegible Next"; src: url("schrift/AtkinsonHyperlegibleNext.woff2") format("woff2"); font-weight: 200 800; font-style: normal; font-display: swap; }
+@font-face { font-family: "Atkinson Hyperlegible Next"; src: url("schrift/AtkinsonHyperlegibleNext-Italic.woff2") format("woff2"); font-weight: 200 800; font-style: italic; font-display: swap; }
 :root {
   --bg: #f2f0eb;          /* Antique White */
   --karte: #ffffff;       /* Karten */
@@ -24,6 +28,7 @@
   --schatten: 0 .1rem .25rem rgba(43, 41, 41, .06), 0 .6rem 1.6rem rgba(120, 42, 57, .08);
   --rund: 1.4rem; --rund-klein: .9rem;
   --zeile: 1.5;
+  --schrift: "Atkinson Hyperlegible Next", "Segoe UI", Verdana, Arial, sans-serif;
   color-scheme: light;
 }
 :root[data-kontrast="dunkel"] {
@@ -49,7 +54,7 @@
 * { box-sizing: border-box; }
 html { font-size: 112.5%; }
 /* Die Grund-Schrift ist fett (Wunsch aus dem Test): Sie ist so besser zu lesen. Hervorhebungen sind noch fetter. */
-body { margin: 0; background: var(--bg); color: var(--text); font-family: "Segoe UI", Verdana, "Helvetica Neue", Arial, sans-serif; font-size: 1rem; font-weight: 600; line-height: var(--zeile); text-align: left; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--schrift); font-size: 1rem; font-weight: 600; line-height: var(--zeile); text-align: left; }
 h1, h2, h3 { line-height: 1.25; margin: 1.4rem 0 .6rem; letter-spacing: -.01em; font-weight: 800; }
 strong, b { font-weight: 800; }
 h1 { font-size: 1.9rem; } h2 { font-size: 1.35rem; } h3 { font-size: 1.1rem; }
@@ -232,7 +237,7 @@ mark { background: var(--marke); color: var(--marke-text); padding: 0 .15rem; bo
 .ansicht-abwechselnd .paar.gruppiert .original.gruppe, .schmal .paar.gruppiert .original.gruppe { border-radius: var(--rund-klein); }
 .paar h3 { grid-column: 1 / -1; margin: 0; font-size: 1rem; color: var(--leise); }
 .spalte-titel { font-weight: bold; font-size: .9rem; color: var(--leise); margin: 0 0 .2rem; }
-.original .text { white-space: pre-line; font-family: Georgia, "Times New Roman", serif; }
+.original .text { white-space: pre-line; }
 .leicht .text { font-size: 1.1rem; }
 .satz { display: block; padding: .05rem .2rem; border-radius: .2rem; }
 .satz.spricht { background: var(--marke); color: var(--marke-text); }
@@ -387,7 +392,6 @@ fieldset .wahl .leise { font-weight: 400; }
 :root[data-kontrast="kontrast"] .wahl.schalter { border-color: var(--rand); }
 .nur-text-stueck + .nur-text-stueck { margin-top: 1.4em; }
 .nur-text-original { font-size: .72em; line-height: 1.6; color: var(--leise); border-left: .25rem solid var(--linie); padding-left: .9rem; margin: .7em 0 0; }
-.nur-text-original .text { font-family: Georgia, "Times New Roman", serif; }
 .nur-text-original .spalte-titel { font-size: .85em; }
 
 /* Feld „Mein Text“: wächst mit. Bei langem Text: Balken an der Seite, Verlauf unten, Zeile mit Länge. */

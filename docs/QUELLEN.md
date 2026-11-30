@@ -49,3 +49,11 @@ Alle Originaltexte stammen von Wikisource (<https://de.wikisource.org>). Die gen
 ## Bild auf der Start-Seite
 
 `app/ui/bilder/buecherwurm.jpg`: Carl Spitzweg, „Der Bücherwurm“, um 1850. Das Gemälde ist gemeinfrei (Public Domain).
+
+## Schrift
+
+Atkinson Hyperlegible Next, Braille Institute of America und die Atkinson Hyperlegible Next Project Authors,
+<https://github.com/googlefonts/atkinson-hyperlegible-next>. Lizenz: SIL Open Font License 1.1 (Text in `OFL.txt` bei den Dateien).
+
+- `app/ui/schrift/` und `docs/seite/schrift/`: die Schrift als WOFF2 (alle Stärken von 200 bis 800 in einer Datei, gerade und kursiv). App und Verkaufsseite laden sie von sich selbst, nicht aus dem Internet.
+- `kern/schrift/`: die Stärken Regular (400) und Bold (700) als TTF, aus der variablen Schrift erzeugt. Sie werden in jedes gespeicherte PDF und ODT eingebettet.
