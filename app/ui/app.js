@@ -247,7 +247,7 @@ function vorleseKnopf(text, holeElemente, klasse = '') {
     onclick: () => (vorlesen.laeuft && vorlesen.knopf === k ? vorlesen.stopp() : vorlesen.liste(holeElemente(), k)) }, text);
   return k;
 }
-// Knopf „Vorlesen“ und daneben die Wahl „Danach das Original vorlesen“.
+// Knopf „Vorlesen“ und daneben die Wahl „Das Original vorlesen“.
 // `holePaare()` gibt [[Original-Sätze, Sätze in Leichter Sprache], …] zurück. Mit der Wahl liest die App je Stück erst die Leichte Sprache, dann das Original.
 // `beiAenderung`: zeichnet die Ansicht neu, wenn sich die Wahl ändert (z. B. „Nur Text“ zeigt dann das Original).
 let steuerungNr = 0;
@@ -364,7 +364,7 @@ function nurTextKnopf(an, beiKlick) {
   return h('button', { type: 'button', class: 'nur-text-knopf', 'aria-pressed': String(!!an), onclick: beiKlick }, icon('lupe'), t('rolle.nurtext'));
 }
 // Nur der Text in Leichter Sprache, sehr groß. Mit Vorlesen.
-// `stuecke`: [{ original, leicht }]. Ist „Danach das Original vorlesen“ an, steht nach jedem Stück das Original (kleiner).
+// `stuecke`: [{ original, leicht }]. Ist „Das Original vorlesen“ an, steht nach jedem Stück das Original (kleiner).
 function nurTextKasten(stuecke) {
   const text = h('div', { class: 'nur-text' });
   const male = () => text.replaceChildren(...stuecke.map((x) => h('div', { class: 'nur-text-stueck' },
@@ -665,21 +665,16 @@ async function seiteBibliothek() {
       const neu = await api('bibliothek', { sortierung: sort.value });
       if (nr !== stand) return;
       werke = neu;
-      const autoren = new Set(werke.map((w) => w.autor_name)).size;
-      zahlen.replaceChildren(h('li', {}, h('strong', {}, String(werke.length)), ' ', t('bib.zahl.texte')),
-        h('li', {}, h('strong', {}, String(autoren)), ' ', t('bib.zahl.autoren')),
-        h('li', {}, icon('lautsprecher'), t('bib.zahl.vorlesen')));
       if (!ARTEN.some(([k]) => k === art)) art = 'alle';
       const n = werke.filter((w) => w.gesperrt).length;
       hinweis.replaceChildren(n ? sperrKasten(t('sperre.bib.titel'), t('sperre.bib.text', { n, frei: werke.length - n })) : '');
       zeichneKacheln(); zeigeWerke();
     });
   }
-  // Kopf der Bibliothek: ein farbiges Band mit Gruß, Einleitung und Zahlen. Die Suche steht darunter.
-  const zahlen = h('ul', { class: 'held-zahlen' });
+  // Kopf der Bibliothek: ein farbiges Band mit Gruß und Einleitung. Die Suche steht darunter.
   m.replaceChildren(h('section', { class: 'held', 'aria-labelledby': 'bib-gruss' },
     h('div', { class: 'held-text' }, h('p', { class: 'held-marke' }, icon('buch'), t('bib.marke')),
-      h('h1', { class: 'gruss', id: 'bib-gruss' }, t('bib.gruss')), h('p', { class: 'held-einleitung' }, saetze(t('bib.einleitung'))), zahlen),
+      h('h1', { class: 'gruss', id: 'bib-gruss' }, t('bib.gruss')), h('p', { class: 'held-einleitung' }, saetze(t('bib.einleitung')))),
     h('span', { class: 'held-bild', 'aria-hidden': 'true' }, icon('buch'))));
   if (!START.hat_inhalt) { m.append(h('div', { class: 'kasten warnung' }, h('p', {}, t('bib.leer')))); return; }
   m.append(

@@ -422,8 +422,5 @@
   "start.ue.ergebnis.umfang": "{n} Teile · {w} Wörter",
   "start.ue.zum.feld": "Nach oben zum Feld",
   "bib.marke": "Bibliothek",
-  "bib.zahl.texte": "Texte",
-  "bib.zahl.autoren": "Dichter",
-  "bib.zahl.vorlesen": "Alles mit Vorlesen",
-  "vorlesen.original.dazu": "Danach das Original vorlesen"
+  "vorlesen.original.dazu": "Das Original vorlesen"
 }

@@ -383,7 +383,7 @@ fieldset .wahl .leise { font-weight: 400; }
 .mehr-stimmen { font-weight: 700; }
 :root[data-kontrast="kontrast"] .vorlese-zeile, :root[data-kontrast="kontrast"] .stimme-chip { border-color: var(--rand); }
 
-/* Vorlesen und „Danach das Original vorlesen“ */
+/* Vorlesen und „Das Original vorlesen“ (nach der Leichten Sprache) */
 .vorlese-steuerung { gap: .6rem 1rem; }
 .wahl.schalter { margin: 0; padding: .35rem .9rem .35rem .6rem; border-radius: 999rem; background: var(--karte); border: .12rem solid var(--linie); min-height: 2.9rem; cursor: pointer; }
 .wahl.schalter:has(input:checked) { border-color: var(--akzent); background: var(--akzent-sanft); }
@@ -419,10 +419,6 @@ fieldset .wahl .leise { font-weight: 400; }
 .held-einleitung .satz { padding: 0; margin-bottom: .35rem; }
 .held-marke { display: inline-flex; align-items: center; gap: .4rem; margin: 0; padding: .2rem .8rem; border-radius: 999rem; background: rgba(255, 255, 255, .16); font-size: .95rem !important; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
 .held-marke .icon { width: 1.1em; height: 1.1em; }
-.held-zahlen { list-style: none; padding: 0; margin: 1rem 0 0; display: flex; flex-wrap: wrap; gap: .5rem; }
-.held-zahlen li { display: inline-flex; align-items: center; gap: .35rem; padding: .35rem .9rem; border-radius: 999rem; background: rgba(255, 255, 255, .14); border: .1rem solid rgba(255, 255, 255, .3); font-weight: 700; }
-.held-zahlen strong { font-size: 1.15rem; }
-.held-zahlen .icon { width: 1.2em; height: 1.2em; }
 .held-bild { position: relative; z-index: 1; flex: none; width: 7.5rem; height: 7.5rem; border-radius: 2rem; display: grid; place-items: center; background: rgba(255, 255, 255, .14); border: .1rem solid rgba(255, 255, 255, .3); rotate: 6deg; }
 .held-bild .icon { width: 3.6rem; height: 3.6rem; color: #ffffff; }
 @media (max-width: 40rem) { .held { padding: 1.4rem 1.2rem; } .held .gruss { font-size: 1.8rem; } }
