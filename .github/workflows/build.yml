@@ -31,7 +31,20 @@ jobs:
         run: cargo run -p kern --bin ls-werkzeug -- regeln inhalte
       - uses: cargo-bins/cargo-binstall@main
       - name: Tauri-CLI
-        run: cargo binstall tauri-cli --version "^2" --no-confirm
+        run: cargo binstall tauri-cli --version "2.13.0" --no-confirm
+      - name: GStreamer-Baustein für Linux geprüft vorbereiten
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          datei="$(mktemp)"
+          trap 'rm -f "$datei"' EXIT
+          curl --fail --location --retry 5 --retry-all-errors --retry-delay 2 \
+            --output "$datei" \
+            https://github.com/tauri-apps/tauri-gstreamer-plugin/releases/download/gst-plugin-tauri-v0.0.2/libgsttauriasset-x86_64.so
+          echo "7e94585bd146e20022df4fee574f10967840bae9ded3b5099a13b182cdb0d2f8  $datei" | sha256sum --check
+          cache="${XDG_CACHE_HOME:-$HOME/.cache}/tauri/gstreamer-1.0/x86_64"
+          install -D -m 0644 "$datei" "$cache/libgsttauriasset.so"
       - name: llama-server für Windows beilegen (für „Eigener Text“)
         if: runner.os == 'Windows'
         continue-on-error: true
