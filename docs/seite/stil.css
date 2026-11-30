@@ -45,8 +45,9 @@ details{background:var(--karte);border:1px solid var(--linie);border-radius:12px
 .bsp-knoepfe span{border:2px solid var(--akzent);color:var(--akzent);background:var(--karte);border-radius:999px;padding:3px 14px;font-size:.88rem;font-weight:700}
 .bsp-knoepfe span.voll{background:var(--akzent);color:var(--akzent-text)}
 .bsp-spalten{display:grid;grid-template-columns:1fr 1fr;gap:0;padding:0 18px;margin-bottom:4px}
-.bsp-spalten p{margin:0;font-size:.88rem;font-weight:700;color:var(--leise)}
-.bsp-spalten .l{color:var(--akzent);padding-left:18px}
+.bsp-spalten{margin-bottom:8px;padding:0 6px}
+.bsp-spalten p{margin:0;justify-self:start;padding:3px 12px;border-radius:999px;font-size:.95rem;font-weight:800;background:var(--karte);color:var(--text);border:2px solid var(--leise)}
+.bsp-spalten .l{background:var(--akzent);color:var(--akzent-text);border-color:var(--akzent);margin-left:12px}
 .bsp-strophe{background:var(--karte);border:1px solid var(--linie);border-radius:18px;padding:12px 12px 14px}
 .bsp-titel{margin:0 6px 6px;font-size:.88rem;font-weight:700;color:var(--leise)}
 .bsp-zeile{display:grid;grid-template-columns:1fr 1fr;font-size:.95rem;line-height:1.5;font-weight:600}

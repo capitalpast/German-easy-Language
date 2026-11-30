@@ -158,14 +158,16 @@ summary { cursor: pointer; min-height: 2.4rem; display: flex; align-items: cente
 .suche-feld input[type="search"] { border: 0; background: transparent; flex: 1 1 6rem; min-width: 0; width: 0; padding: .5rem .4rem; border-radius: var(--rund-klein); font-size: 1.05rem; }
 .suche-feld input[type="search"]:focus-visible { outline: .2rem solid var(--akzent); outline-offset: 0; }
 .suche-feld button { min-height: 2.6rem; }
-.arten { list-style: none; padding: 0; margin: .5rem 0 1.5rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr)); gap: 1rem; }
+.arten { list-style: none; padding: 0; margin: .5rem 0 1.5rem; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.2rem; }
+/* Sehr schmal (Handy, sehr große Schrift): untereinander */
+@media (max-width: 28rem) { .arten { grid-template-columns: minmax(0, 1fr); } }
 .arten li { display: flex; }
-.kachel { width: 100%; min-height: 8.5rem; flex-direction: column; justify-content: center; align-items: center; gap: .5rem; text-align: center;
+.kachel { width: 100%; min-height: 11rem; font-size: 1.35rem; padding: 1.2rem 1rem; flex-direction: column; justify-content: center; align-items: center; gap: .5rem; text-align: center;
   background: var(--karte); color: var(--text); border: .15rem solid var(--linie); border-radius: var(--rund); box-shadow: var(--schatten); padding: 1rem; }
 .kachel:hover { background: var(--karte); border-color: var(--akzent); }
-.kachel .blase { width: 3.4rem; height: 3.4rem; border-radius: 1.1rem; background: var(--gold-sanft); color: var(--gold-text); display: grid; place-items: center; }
-.kachel .blase .icon { width: 1.8rem; height: 1.8rem; }
-.kachel .anzahl { font-weight: normal; font-size: .9rem; color: var(--leise); }
+.kachel .blase { width: 4.6rem; height: 4.6rem; border-radius: 1.4rem; background: var(--gold-sanft); color: var(--gold-text); display: grid; place-items: center; }
+.kachel .blase .icon { width: 2.5rem; height: 2.5rem; }
+.kachel .anzahl { font-weight: normal; font-size: 1.05rem; color: var(--leise); }
 .kachel[aria-pressed="true"] { background: var(--akzent); color: var(--akzent-text); border-color: var(--akzent); }
 .kachel[aria-pressed="true"] .anzahl { color: var(--akzent-text); }
 .kachel[aria-pressed="true"] .blase { background: var(--gold-sanft); color: var(--gold-text); }
@@ -209,8 +211,10 @@ mark { background: var(--marke); color: var(--marke-text); padding: 0 .15rem; bo
 .paar .leicht .reihe { margin-bottom: 0; }
 .spalten-kopf { display: none; }
 .ansicht-nebeneinander:not(.schmal) > .spalten-kopf { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2rem; padding: 0 1.5rem; margin: 1.2rem 0 -.3rem; }
-.spalten-kopf p { margin: 0; font-weight: bold; color: var(--leise); }
-.spalten-kopf .kopf-leicht { color: var(--akzent); padding-left: 1.5rem; }
+/* Spalten-Köpfe als deutliche Schilder: Original ruhig mit Rahmen, Leichte Sprache voll in der Haupt-Farbe. */
+.spalten-kopf p { margin: 0; justify-self: start; display: inline-block; padding: .35rem 1.1rem; border-radius: .9rem; font-size: 1.2rem; font-weight: 800; line-height: 1.3; }
+.spalten-kopf .kopf-original { background: var(--karte); color: var(--text); border: .15rem solid var(--rand); }
+.spalten-kopf .kopf-leicht { background: var(--akzent); color: var(--akzent-text); border: .15rem solid var(--akzent); margin-left: 1.1rem; }
 /* Nebeneinander mit Kopf-Zeile: die Spalten-Namen im Abschnitt nur für Bildschirm-Leser */
 .ansicht-nebeneinander:not(.schmal) .paar .spalte-titel { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .ansicht-abwechselnd .paar, .schmal .paar { grid-template-columns: minmax(0, 1fr); }
@@ -236,7 +240,7 @@ mark { background: var(--marke); color: var(--marke-text); padding: 0 .15rem; bo
 .ansicht-abwechselnd .paar.gruppiert .leicht.gruppe, .schmal .paar.gruppiert .leicht.gruppe { margin: 0 0 .8rem; border-radius: 0 var(--rund-klein) var(--rund-klein) 0; }
 .ansicht-abwechselnd .paar.gruppiert .original.gruppe, .schmal .paar.gruppiert .original.gruppe { border-radius: var(--rund-klein); }
 .paar h3 { grid-column: 1 / -1; margin: 0; font-size: 1rem; color: var(--leise); }
-.spalte-titel { font-weight: bold; font-size: .9rem; color: var(--leise); margin: 0 0 .2rem; }
+.spalte-titel { font-weight: 800; font-size: 1.05rem; color: var(--leise); margin: 0 0 .3rem; }
 .original .text { white-space: pre-line; }
 .leicht .text { font-size: 1.1rem; }
 .satz { display: block; padding: .05rem .2rem; border-radius: .2rem; }
@@ -360,7 +364,12 @@ fieldset .wahl .leise { font-weight: 400; }
 
 /* Knopf „Nur Text“ */
 .nur-text-knopf { min-height: 3.4rem; font-size: 1.2rem; font-weight: 900; padding: .6rem 1.6rem; }
-.werk-kopf .nur-text-knopf { margin: .4rem 0 .2rem; }
+/* Knöpfe im Kopf vom Werk: „Nur Text“ und die 5 Reiter in einem gleichmäßigen Raster (3 × 2), alle gleich groß. */
+.werk-knoepfe { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .7rem; margin-top: .8rem; }
+.werk-knoepfe > .reihe { display: contents; }
+.werk-knoepfe .knopf, .werk-knoepfe button { width: 100%; min-height: 3.4rem; margin: 0; justify-content: center; text-align: center; font-size: 1.1rem; font-weight: 800; padding: .5rem .8rem; }
+@media (max-width: 44rem) { .werk-knoepfe { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 26rem) { .werk-knoepfe { grid-template-columns: minmax(0, 1fr); } }
 
 /* Nur Text: groß, ruhig, eine Spalte */
 .nur-text { font-size: 1.55rem; line-height: 1.8; max-width: 34em; background: var(--karte); color: var(--text); padding: 1.2rem 1.4rem; border-radius: var(--rund); border: .15rem solid var(--rand); margin: 1rem 0; overflow-wrap: break-word; hyphens: auto; }
@@ -442,6 +451,10 @@ fieldset .wahl .leise { font-weight: 400; }
 /* Leeres Feld „Mein Text“: Hinweis in der Mitte */
 .ablage-hinweis { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; gap: .5rem; text-align: center; padding: 1rem; color: var(--leise); font-size: 1.15rem; font-weight: 700; pointer-events: none; }
 .ablage-hinweis .icon { width: 2.2rem; height: 2.2rem; color: var(--akzent); }
+/* Stift und Ordner: Man kann schreiben oder eine Datei hinein-ziehen. Der Mauszeiger zeigt: hier kann man schreiben. */
+.ablage-symbole { display: inline-flex; gap: .9rem; }
+.ablage-hinweis { white-space: pre-line; line-height: 1.4; }
+.ablage textarea { cursor: text; }
 .ablage.leer:not(.ueber) .ablage-hinweis { display: flex; }
 
 /* Ergebnis speichern */
