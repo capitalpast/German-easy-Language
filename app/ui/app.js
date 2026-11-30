@@ -467,7 +467,7 @@ function schnellUebersetzen(seite = 'start') {
   const ergebnis = h('div', {});
   // Leeres Feld: Hinweis mit Bild in der Mitte. Er ist nur zum Sehen, das Feld hat seinen Namen über das Label.
   const ablage = h('div', { class: 'ablage leer', 'data-text': t('start.ue.loslassen') }, feld,
-    h('span', { class: 'ablage-hinweis', 'aria-hidden': 'true' }, icon('ordner'), t('start.ue.platz')));
+    h('span', { class: 'ablage-hinweis', 'aria-hidden': 'true' }, h('span', { class: 'ablage-symbole' }, icon('stift'), icon('ordner')), t('start.ue.platz')));
   // Das Feld wächst mit dem Text bis zu einer festen Höhe. Ist der Text länger, zeigt eine Zeile unter dem Feld:
   // wie lang der Text ist, wie weit man gescrollt hat, und einen Knopf für das ganze Feld.
   const info = h('div', { class: 'feld-info', id: 's-text-info' });
