@@ -226,6 +226,7 @@
   "eigen.frage.7": "Passt der Text zu den Menschen, die den Text lesen sollen?",
   "eigen.frage.8": "Haben Menschen mit Lern-Schwierigkeiten den Text geprüft? Nur dann ist es wirklich Leichte Sprache.",
   "eigen.kopieren": "Text kopieren",
+  "eigen.kopieren.fehler": "Der Text konnte nicht kopiert werden.",
   "eigen.kopiert": "Der Text ist kopiert.",
   "eigen.loeschen.frage": "Wollen Sie diesen Text wirklich löschen?",
   "eigen.modell.fehlt": "Zum Übersetzen braucht das Programm ein Sprach-Modell. Das Sprach-Modell ist noch nicht auf diesem Computer.",

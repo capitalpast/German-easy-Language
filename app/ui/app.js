@@ -101,6 +101,15 @@ const main = () => $('#inhalt');
 function ansage(text) { const a = $('#ansage'); a.textContent = ''; setTimeout(() => (a.textContent = text), 50); }
 function fehlerKasten(e) { return h('div', { class: 'kasten fehler', role: 'alert' }, h('p', { class: 'fehler-text' }, t('allg.fehler')), h('p', {}, String(e.message || e))); }
 async function versuche(ziel, fn) { try { return await fn(); } catch (e) { ziel.append(fehlerKasten(e)); ansage(t('allg.fehler') + ' ' + (e.message || e)); } }
+async function kopiereText(text, ziel) {
+  return versuche(ziel, async () => {
+    try {
+      if (!navigator.clipboard?.writeText) throw new Error();
+      await navigator.clipboard.writeText(trennung(text, EIN.trennung).replaceAll('**', ''));
+    } catch { throw new Error(t('eigen.kopieren.fehler')); }
+    ansage(t('eigen.kopiert'));
+  });
+}
 
 // ---------- Zustand ----------
 let EIN = {};          // Einstellungen
@@ -554,7 +563,7 @@ function schnellUebersetzen(seite = 'start') {
     const leicht = stuecke.map((x) => x.leicht).join('\n\n');
     let nurText = false;
     const ort = h('div', {});
-    const kopieren = () => h('button', { type: 'button', onclick: async () => { await navigator.clipboard?.writeText(trennung(leicht, EIN.trennung).replaceAll('**', '')); ansage(t('eigen.kopiert')); } }, t('eigen.kopieren'));
+    const kopieren = () => h('button', { type: 'button', onclick: () => kopiereText(leicht, ergebnis) }, t('eigen.kopieren'));
     const wechsel = () => nurTextKnopf(nurText, () => { nurText = !nurText; male(); $('#s-ergebnis').focus(); });
     function paarAnsicht() {
       const paare = h('div', { class: 'ansicht-nebeneinander ergebnis-paare' }, spaltenKopf(t('start.ue.original')), stuecke.map((x, i) => h('section', { class: 'paar', 'aria-label': t('start.ue.stueck', { n: i + 1 }) },
@@ -926,8 +935,9 @@ async function seiteEigen(id) {
   const lauf = h('div', { id: 'e-lauf', 'aria-live': 'polite' });
   const ergebnis = h('div', { id: 'e-ergebnis' });
 
+  let wortNummer = 0;
   function wortZeile(schwer = '', leicht = '') {
-    const n = woerter.children.length + 1;
+    const n = ++wortNummer;
     const z = h('div', { class: 'feld wort-zeile' },
       h('div', {}, h('label', { for: 'ws-' + n }, t('eigen.woerter.schwer')), h('input', { type: 'text', id: 'ws-' + n, class: 'w-schwer', value: schwer })),
       h('div', {}, h('label', { for: 'wl-' + n }, t('eigen.woerter.leicht')), h('input', { type: 'text', id: 'wl-' + n, class: 'w-leicht', value: leicht })),
@@ -1003,7 +1013,7 @@ async function seiteEigen(id) {
     feld.addEventListener('input', () => { zeigeVorschau(); if (e.status === 'maschinell') { e.status = 'bearbeitet'; $('input[name="e-status"][value="bearbeitet"]', ergebnis).checked = true; schildOrt.replaceChildren(statusKasten('bearbeitet')); } });
     ergebnis.replaceChildren(h('h2', { id: 'e-ergebnis-titel', tabindex: '-1' }, t('eigen.ergebnis')), schildOrt,
       h('div', { class: 'reihe' }, vorleseKnopf(t('werk.vorlesen'), () => [...vorschau.querySelectorAll('.satz')]),
-        h('button', { type: 'button', onclick: async () => { await navigator.clipboard?.writeText(trennung(feld.value, EIN.trennung).replaceAll('**', '')); ansage(t('eigen.kopiert')); } }, t('eigen.kopieren'))),
+        h('button', { type: 'button', onclick: () => kopiereText(feld.value, ergebnis) }, t('eigen.kopieren'))),
       vorschau, h('label', { for: 'e-leicht' }, t('eigen.ergebnis.feld')), feld,
       h('div', { class: 'reihe' }, h('button', { type: 'button', onclick: pruefe }, t('eigen.pruefen'))), pruefung,
       h('details', {}, h('summary', {}, h('strong', {}, t('eigen.liste.fragen'))), h('p', {}, t('eigen.liste.fragen.hilfe')),

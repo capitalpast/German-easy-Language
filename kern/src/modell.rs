@@ -254,19 +254,26 @@ pub fn teil_name(m: &Beschreibung, nr: usize, anzahl: usize) -> String {
 
 /// Sucht alle Teile eines Modells in den Ordnern. Gibt die Teile in der richtigen Reihenfolge zurück, aber nur, wenn alle da sind.
 pub fn teile_finden(ordner: &[PathBuf], m: &Beschreibung) -> Option<Vec<PathBuf>> {
+    use std::collections::BTreeMap;
+
     let muster = regex::Regex::new(&format!(r"^{}\.teil-(\d+)-von-(\d+)\.gguf$", regex::escape(m.datei.trim_end_matches(".gguf")))).ok()?;
     for o in ordner {
         let Ok(eintraege) = std::fs::read_dir(o) else { continue };
-        let mut gefunden: Vec<(usize, usize, PathBuf)> = vec![];
+        let mut saetze: BTreeMap<usize, BTreeMap<usize, PathBuf>> = BTreeMap::new();
         for e in eintraege.flatten() {
             let name = e.file_name().to_string_lossy().to_string();
             if let Some(c) = muster.captures(&name) {
-                gefunden.push((c[1].parse().unwrap_or(0), c[2].parse().unwrap_or(0), e.path()));
+                let (Ok(nr), Ok(anzahl)) = (c[1].parse::<usize>(), c[2].parse::<usize>()) else { continue };
+                if (1..=anzahl).contains(&nr) && e.path().is_file() {
+                    saetze.entry(anzahl).or_default().insert(nr, e.path());
+                }
             }
         }
-        let Some(anzahl) = gefunden.iter().map(|g| g.1).max() else { continue };
-        let teile: Option<Vec<PathBuf>> = (1..=anzahl).map(|nr| gefunden.iter().find(|g| g.0 == nr && g.1 == anzahl).map(|g| g.2.clone())).collect();
-        if teile.is_some() { return teile }
+        for (anzahl, teile) in saetze.into_iter().rev() {
+            if teile.len() == anzahl {
+                return Some(teile.into_values().collect());
+            }
+        }
     }
     None
 }
@@ -278,6 +285,23 @@ pub fn datei_pruefen(pfad: &Path, m: &Beschreibung) -> Result<()> {
     std::io::copy(&mut d, &mut h)?;
     let ist = hex::encode(h.finalize());
     if ist != m.sha256.to_lowercase() { bail!("Die Datei passt nicht zum Modell {}. Die Prüf-Summe ist falsch.", m.name) }
+    Ok(())
+}
+
+/// Erst vollständig kopieren und prüfen, dann das installierte Modell ersetzen.
+/// So bleiben Quelle und vorhandenes Modell auch bei einem fehlgeschlagenen Import erhalten.
+pub fn datei_importieren(quelle: &Path, ziel: &Path, m: &Beschreibung) -> Result<()> {
+    let quelle = quelle.canonicalize()?;
+    if ziel.canonicalize().is_ok_and(|pfad| pfad == quelle) {
+        return datei_pruefen(&quelle, m);
+    }
+
+    let ordner = ziel.parent().context("Der Modell-Ordner fehlt.")?;
+    let mut tmp = tempfile::NamedTempFile::new_in(ordner)?;
+    std::io::copy(&mut std::fs::File::open(quelle)?, tmp.as_file_mut())?;
+    tmp.as_file().sync_all()?;
+    datei_pruefen(tmp.path(), m)?;
+    tmp.persist(ziel)?;
     Ok(())
 }
 

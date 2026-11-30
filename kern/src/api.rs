@@ -440,8 +440,7 @@ impl Kern {
                 let dateiname = pfad.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
                 let m = liste.iter().find(|m| Some(m.id.as_str()) == a["id"].as_str()).or_else(|| liste.iter().find(|m| m.datei == dateiname))
                     .ok_or_else(|| anyhow!("Die Datei {dateiname} gehört zu keinem bekannten Modell."))?;
-                modell::datei_pruefen(pfad, m)?;
-                std::fs::copy(pfad, self.gguf_pfad(m))?;
+                modell::datei_importieren(pfad, &self.gguf_pfad(m), m)?;
                 json!({"id": m.id})
             }
             "modell_entladen" => { *self.server.lock().unwrap() = None; json!({"ok": true}) }
