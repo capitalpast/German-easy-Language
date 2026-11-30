@@ -60,3 +60,15 @@ details{background:var(--karte);border:1px solid var(--linie);border-radius:12px
 /* Schmal: wie in der App untereinander, erst Original, dann Leichte Sprache */
 @media(max-width:520px){.bsp-spalten{display:none}.bsp-zeile{grid-template-columns:1fr}.bsp-zeile .l{margin-bottom:6px}.bsp-zeile.getoent .o,.bsp-zeile.getoent .l{border-radius:12px}.bsp-fenster{padding:12px}}
 .beispiel figcaption{margin-top:18px;font-size:.95rem;color:var(--leise)}
+
+/* Hervorgehobener Kasten „Eigene Texte“: kurze Sätze, Schritte mit Zahlen, starke Kontraste (mind. 7:1) */
+.hervor{background:var(--karte);border:2px solid var(--akzent);border-left-width:10px;border-radius:20px;padding:22px 26px;margin:0 0 24px}
+.hervor-lead{font-size:1.4rem;font-weight:700;line-height:1.45;margin:0 0 14px}
+.hervor-lead strong{color:var(--akzent)}
+.hervor-klein{font-weight:700;margin:14px 0 8px}
+.punkte.gross li{font-size:1.1rem;font-weight:700;padding:6px 16px;border:2px solid var(--akzent)}
+.schritte-karte{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.schritte-karte li{display:flex;gap:16px;align-items:flex-start;background:var(--sanft);border-radius:14px;padding:12px 16px;font-size:1.15rem;line-height:1.5}
+.schritte-karte .nr{flex:none;width:2.2rem;height:2.2rem;border-radius:50%;background:var(--akzent);color:var(--akzent-text);display:grid;place-items:center;font-weight:800;font-size:1.2rem}
+.schritte-karte .leise{font-size:1rem;color:var(--leise)}
+@media(max-width:520px){.hervor{padding:16px 16px 18px;border-left-width:6px}.hervor-lead{font-size:1.25rem}}
