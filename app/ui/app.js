@@ -705,7 +705,7 @@ async function seiteBibliothek() {
   const zahlen = h('ul', { class: 'held-zahlen' });
   m.replaceChildren(h('section', { class: 'held', 'aria-labelledby': 'bib-gruss' },
     h('div', { class: 'held-text' }, h('p', { class: 'held-marke' }, icon('buch'), t('bib.marke')),
-      h('h1', { class: 'gruss', id: 'bib-gruss' }, t('bib.gruss')), h('p', {}, t('bib.einleitung')), zahlen),
+      h('h1', { class: 'gruss', id: 'bib-gruss' }, t('bib.gruss')), h('p', { class: 'held-einleitung' }, saetze(t('bib.einleitung'))), zahlen),
     h('span', { class: 'held-bild', 'aria-hidden': 'true' }, icon('buch'))));
   if (!START.hat_inhalt) { m.append(h('div', { class: 'kasten warnung' }, h('p', {}, t('bib.leer')))); return; }
   m.append(

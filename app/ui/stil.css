@@ -430,6 +430,7 @@ body.mit-leiste { padding-bottom: 10rem; }
 .held-text { position: relative; z-index: 1; min-width: 0; flex: 1 1 0; }
 .held .gruss { color: #ffffff; margin: .2rem 0 .5rem; font-size: 2.3rem; max-width: none; }
 .held p { color: #ffffff; font-size: 1.15rem; max-width: 40rem; }
+.held-einleitung .satz { padding: 0; margin-bottom: .35rem; }
 .held-marke { display: inline-flex; align-items: center; gap: .4rem; margin: 0; padding: .2rem .8rem; border-radius: 999rem; background: rgba(255, 255, 255, .16); font-size: .95rem !important; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
 .held-marke .icon { width: 1.1em; height: 1.1em; }
 .held-zahlen { list-style: none; padding: 0; margin: 1rem 0 0; display: flex; flex-wrap: wrap; gap: .5rem; }
