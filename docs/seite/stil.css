@@ -72,3 +72,11 @@ details{background:var(--karte);border:1px solid var(--linie);border-radius:12px
 .schritte-karte .nr{flex:none;width:2.2rem;height:2.2rem;border-radius:50%;background:var(--akzent);color:var(--akzent-text);display:grid;place-items:center;font-weight:800;font-size:1.2rem}
 .schritte-karte .leise{font-size:1rem;color:var(--leise)}
 @media(max-width:520px){.hervor{padding:16px 16px 18px;border-left-width:6px}.hervor-lead{font-size:1.25rem}}
+
+/* Merkmals-Karten: Symbol, fette Kernaussage, ein kurzer Satz. Als echte Liste für Bildschirm-Leser. */
+.merkmale{list-style:none;padding:0;margin:20px 0 28px;display:grid;gap:14px}
+@media(min-width:760px){.merkmale{grid-template-columns:repeat(3,1fr)}}
+.merkmale li{background:var(--karte);border:2px solid var(--linie);border-top:6px solid var(--akzent);border-radius:18px;padding:18px 20px}
+.merkmale p{margin:0;line-height:1.5}
+.merkmale strong{display:block;font-size:1.2rem;font-weight:800;margin:10px 0 6px;color:var(--text)}
+.merk-symbol{display:block;color:var(--akzent);background:var(--sanft);border-radius:14px;padding:8px;width:52px;height:52px}
