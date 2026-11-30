@@ -1,4 +1,4 @@
-# Deutsch. Direkt – Deutsch für Alle, leicht & einfach
+# Deutsch. Direkt. – Deutsch für Alle, leicht & einfach
 
 Eine App, die klassische Texte von Goethe und Schiller in Leichter Sprache zugänglich macht.
 Sie läuft ohne Internet, ohne Konto und ohne Tracking. Eigene Texte verlassen das Gerät nie.
