@@ -53,6 +53,27 @@ const SYMBOLE = {
   alle: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
   pfeil_links: 'M19 12H5M11 6l-6 6 6 6',
   pfeil_rechts: 'M5 12h14M13 6l6 6-6 6',
+  wort: 'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2zM8 9h8M8 13h5',
+  person: 'M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8',
+  werkzeug: 'M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9z',
+  hand: 'M18 11V6a2 2 0 0 0-4 0M14 10V4a2 2 0 0 0-4 0v2M10 10.5V6a2 2 0 0 0-4 0v8M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.9-6-2.4l-3.6-3.6a2 2 0 0 1 2.8-2.8L7 15',
+  zauber: 'M15 4V2M15 16v-2M8 9h2M20 9h2M17.8 11.8l1.2 1.2M17.8 6.2L19 5M3 21l9-9M12.2 6.2L11 5',
+  wasser: 'M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5S12.5 5 12 2.5C11.5 5 10 7.4 8 9s-3 3.5-3 5.5a7 7 0 0 0 7 7z',
+  waage: 'M12 3v18M7 21h10M3 7h18M6 7l-3 7a3 3 0 0 0 6 0zM18 7l-3 7a3 3 0 0 0 6 0z',
+  gott: 'M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8',
+  wetter: 'M17.5 19H9a7 7 0 1 1 6.7-9h1.8a4.5 4.5 0 1 1 0 9z',
+  schild: 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z',
+  ort: 'M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0zM12 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6',
+  kleid: 'M20.4 6.6L16 4a4 4 0 0 1-8 0L3.6 6.6a2 2 0 0 0-1.3 2.3l.6 2.6c.2.6.7 1 1.4 1H6v8a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-8h1.7c.7 0 1.2-.4 1.4-1l.6-2.6a2 2 0 0 0-1.3-2.3z',
+  glocke: 'M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0',
+  geist: 'M9 10h.01M15 10h.01M12 2a8 8 0 0 0-8 8v12l3-3 2.5 2.5L12 19l2.5 2.5L17 19l3 3V10a8 8 0 0 0-8-8z',
+  weg: 'M6 19a3 3 0 1 0 0-6 3 3 0 0 0 0 6M18 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6M9 16h5.5a3.5 3.5 0 0 0 0-7H9.5a3.5 3.5 0 0 1 0-7H15',
+  verbot: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20M4.9 4.9l14.2 14.2',
+  telefon: 'M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z',
+  tanz: 'M9 18V5l12-2v13M6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6M18 19a3 3 0 1 0 0-6 3 3 0 0 0 0 6',
+  licht: 'M9 18h6M10 22h4M15.1 14c.2-1 .7-1.7 1.4-2.5A5 5 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5',
+  feuer: 'M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.4-.5-2-1-3-1.1-2.1-.2-4 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.2.4-2.3 1-3.3.4 1.6 1.3 2.8 2.5 2.8',
+  engel: 'M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z',
   pfeil_oben: 'M12 20V8M6 14l6-6 6 6M5 4h14',
   pfeil_unten: 'M12 4v12M6 10l6 6 6-6M5 20h14',
   wlan_aus: 'M2 2l20 20M8.5 16.5a5 5 0 0 1 7 0M5 13a10 10 0 0 1 5.2-2.8M19 13a10 10 0 0 0-2-1.5M12 20h.01',
@@ -247,7 +268,7 @@ function vorleseKnopf(text, holeElemente, klasse = '') {
     onclick: () => (vorlesen.laeuft && vorlesen.knopf === k ? vorlesen.stopp() : vorlesen.liste(holeElemente(), k)) }, text);
   return k;
 }
-// Knopf „Vorlesen“ und daneben die Wahl „Danach das Original vorlesen“.
+// Knopf „Vorlesen“ und daneben die Wahl „Das Original vorlesen“.
 // `holePaare()` gibt [[Original-Sätze, Sätze in Leichter Sprache], …] zurück. Mit der Wahl liest die App je Stück erst die Leichte Sprache, dann das Original.
 // `beiAenderung`: zeichnet die Ansicht neu, wenn sich die Wahl ändert (z. B. „Nur Text“ zeigt dann das Original).
 let steuerungNr = 0;
@@ -364,7 +385,7 @@ function nurTextKnopf(an, beiKlick) {
   return h('button', { type: 'button', class: 'nur-text-knopf', 'aria-pressed': String(!!an), onclick: beiKlick }, icon('lupe'), t('rolle.nurtext'));
 }
 // Nur der Text in Leichter Sprache, sehr groß. Mit Vorlesen.
-// `stuecke`: [{ original, leicht }]. Ist „Danach das Original vorlesen“ an, steht nach jedem Stück das Original (kleiner).
+// `stuecke`: [{ original, leicht }]. Ist „Das Original vorlesen“ an, steht nach jedem Stück das Original (kleiner).
 function nurTextKasten(stuecke) {
   const text = h('div', { class: 'nur-text' });
   const male = () => text.replaceChildren(...stuecke.map((x) => h('div', { class: 'nur-text-stueck' },
@@ -431,11 +452,13 @@ function textsorteFuer(art, text) {
 // `seite`: 'start' (neben dem Bild) oder 'eigen' (Seite „Mein Text“, mehr Platz für den Text).
 function schnellUebersetzen(seite = 'start') {
   let textart = 'auto';
-  const feld = h('textarea', { id: 's-text', rows: seite === 'eigen' ? 14 : 6, placeholder: t('start.ue.platz') });
+  const feld = h('textarea', { id: 's-text', rows: seite === 'eigen' ? 14 : 6 });
   const meldung = h('div', { 'aria-live': 'polite' });
   const lauf = h('div', { 'aria-live': 'polite' });
   const ergebnis = h('div', {});
-  const ablage = h('div', { class: 'ablage', 'data-text': t('start.ue.loslassen') }, feld);
+  // Leeres Feld: Hinweis mit Bild in der Mitte. Er ist nur zum Sehen, das Feld hat seinen Namen über das Label.
+  const ablage = h('div', { class: 'ablage leer', 'data-text': t('start.ue.loslassen') }, feld,
+    h('span', { class: 'ablage-hinweis', 'aria-hidden': 'true' }, icon('ordner'), t('start.ue.platz')));
   // Das Feld wächst mit dem Text bis zu einer festen Höhe. Ist der Text länger, zeigt eine Zeile unter dem Feld:
   // wie lang der Text ist, wie weit man gescrollt hat, und einen Knopf für das ganze Feld.
   const info = h('div', { class: 'feld-info', id: 's-text-info' });
@@ -451,6 +474,7 @@ function schnellUebersetzen(seite = 'start') {
     const woerter = feld.value.trim() ? feld.value.trim().split(/\s+/).length : 0;
     const zeilen = feld.value ? feld.value.split('\n').length : 0;
     ablage.classList.toggle('voll', zuGross && !ganz);
+    ablage.classList.toggle('leer', !feld.value);
     lage();
     if (!woerter) { info.replaceChildren(); return; }
     info.replaceChildren(h('span', { class: 'pille' }, t('start.ue.umfang', { w: woerter, z: zeilen })),
@@ -556,8 +580,9 @@ function schnellUebersetzen(seite = 'start') {
     const woerter = leicht.replaceAll('**', '').trim().split(/\s+/).length;
     ergebnis.replaceChildren(h('div', { class: 'kasten ergebnis' },
       h('div', { class: 'ergebnis-kopf' }, h('h3', { id: 's-ergebnis', tabindex: '-1' }, t('eigen.ergebnis')),
-        h('span', { class: 'pille' }, t('start.ue.ergebnis.umfang', { n: stuecke.length, w: woerter }))),
+        h('span', { class: 'pille' }, t(stuecke.length === 1 ? 'start.ue.ergebnis.umfang.1' : 'start.ue.ergebnis.umfang', { n: stuecke.length, w: woerter }))),
       statusKasten('maschinell'), ort,
+      speichernKasten(leicht, original),
       h('div', { class: 'reihe ergebnis-ende' }, h('button', { type: 'button', class: 'klein', onclick: () => { ablage.scrollIntoView({ block: 'center' }); feld.focus({ preventScroll: true }); } }, icon('pfeil_oben'), t('start.ue.zum.feld')))));
     $('#s-ergebnis').focus();
   }
@@ -568,6 +593,44 @@ function schnellUebersetzen(seite = 'start') {
     h('div', { class: 'reihe' }, knopf, dateiKnopf, dateiFeld), frei, meldung, lauf, ergebnis,
     art,
     h('p', {}, h('a', { href: '#/eigen/werkzeuge' }, t('start.ue.mehr'))));
+}
+
+// Unter dem Ergebnis: als PDF oder als OpenDocument-Text (.odt) speichern. Das Original kann mit hinein.
+// In der App fragt das Fenster „Speichern unter“ nach dem Ort. Im Browser lädt der Browser die Datei herunter.
+function speichernKasten(leicht, original) {
+  const meldung = h('div', { 'aria-live': 'polite' });
+  const mit = h('input', { type: 'checkbox', id: 'export-original', checked: true });
+  async function speichern(art) {
+    meldung.replaceChildren();
+    const heute = new Date();
+    const datum = heute.toLocaleDateString('de-DE');
+    const name = `Leichte-Sprache-${heute.toISOString().slice(0, 10)}.${art}`;
+    const daten = { art, titel: t('export.titel'), leicht: trennung(leicht, EIN.trennung).replaceAll('**', ''),
+      original: mit.checked ? original : '', hinweis: t('export.hinweis', { datum }) + ' ' + t('status.maschinell.lang') };
+    try {
+      if (TAURI) {
+        const pfad = await TAURI.invoke('datei_speichern', { name, art });
+        if (!pfad) return;
+        await api('dokument_bauen', { ...daten, pfad });
+        meldung.replaceChildren(h('div', { class: 'kasten gut' }, h('p', { style: 'overflow-wrap: anywhere' }, t('export.ok', { pfad }))));
+      } else {
+        const { base64 } = await api('dokument_bauen', daten);
+        const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
+        const url = URL.createObjectURL(new Blob([bytes], { type: art === 'pdf' ? 'application/pdf' : 'application/vnd.oasis.opendocument.text' }));
+        const a = h('a', { href: url, download: name }); document.body.append(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 10000);
+        meldung.replaceChildren(h('div', { class: 'kasten gut' }, h('p', {}, t('export.ok.download', { name }))));
+      }
+    } catch (e) { meldung.replaceChildren(fehlerKasten(e)); }
+  }
+  return h('section', { class: 'export', 'aria-labelledby': 'export-titel' },
+    h('h4', { id: 'export-titel' }, icon('ordner'), t('export.kopf')),
+    h('p', {}, t('export.hilfe')),
+    h('label', { class: 'wahl', for: 'export-original' }, mit, t('export.mit.original')),
+    h('div', { class: 'reihe' },
+      h('button', { type: 'button', class: 'haupt', onclick: () => speichern('pdf') }, icon('pfeil_unten'), t('export.pdf')),
+      h('button', { type: 'button', onclick: () => speichern('odt') }, icon('pfeil_unten'), t('export.odt'))),
+    meldung);
 }
 
 // Kasten für gesperrte Texte: Was fehlt, und ein Knopf zum Freischalten.
@@ -665,21 +728,16 @@ async function seiteBibliothek() {
       const neu = await api('bibliothek', { sortierung: sort.value });
       if (nr !== stand) return;
       werke = neu;
-      const autoren = new Set(werke.map((w) => w.autor_name)).size;
-      zahlen.replaceChildren(h('li', {}, h('strong', {}, String(werke.length)), ' ', t('bib.zahl.texte')),
-        h('li', {}, h('strong', {}, String(autoren)), ' ', t('bib.zahl.autoren')),
-        h('li', {}, icon('lautsprecher'), t('bib.zahl.vorlesen')));
       if (!ARTEN.some(([k]) => k === art)) art = 'alle';
       const n = werke.filter((w) => w.gesperrt).length;
       hinweis.replaceChildren(n ? sperrKasten(t('sperre.bib.titel'), t('sperre.bib.text', { n, frei: werke.length - n })) : '');
       zeichneKacheln(); zeigeWerke();
     });
   }
-  // Kopf der Bibliothek: ein farbiges Band mit Gruß, Einleitung und Zahlen. Die Suche steht darunter.
-  const zahlen = h('ul', { class: 'held-zahlen' });
+  // Kopf der Bibliothek: ein farbiges Band mit Gruß und Einleitung. Die Suche steht darunter.
   m.replaceChildren(h('section', { class: 'held', 'aria-labelledby': 'bib-gruss' },
     h('div', { class: 'held-text' }, h('p', { class: 'held-marke' }, icon('buch'), t('bib.marke')),
-      h('h1', { class: 'gruss', id: 'bib-gruss' }, t('bib.gruss')), h('p', { class: 'held-einleitung' }, saetze(t('bib.einleitung'))), zahlen),
+      h('h1', { class: 'gruss', id: 'bib-gruss' }, t('bib.gruss')), h('p', { class: 'held-einleitung' }, saetze(t('bib.einleitung')))),
     h('span', { class: 'held-bild', 'aria-hidden': 'true' }, icon('buch'))));
   if (!START.hat_inhalt) { m.append(h('div', { class: 'kasten warnung' }, h('p', {}, t('bib.leer')))); return; }
   m.append(
@@ -734,7 +792,10 @@ async function seiteWerk(id, abschnitt) {
   }
   function reiterWoerter() {
     bereich.replaceChildren(h('h2', {}, t('werk.woerter')), h('p', {}, t('werk.woerter.einleitung')),
-      h('dl', { class: 'wort-liste' }, w.woerter.map((x) => [h('dt', {}, x.symbol ? h('span', { class: 'symbol', 'aria-hidden': 'true' }, x.symbol) : null, zeige(x.wort)), h('dd', {}, saetze(x.erklaerung))])));
+      // Karten: das schwere Wort groß, darunter die Erklärung. Das Bild links ist nur Schmuck.
+      h('dl', { class: 'wort-liste' }, w.woerter.map((x) => h('div', { class: 'wort-karte' },
+        h('span', { class: 'blase' }, icon(SYMBOLE[x.symbol] ? x.symbol : 'wort')),
+        h('div', {}, h('dt', {}, zeige(x.wort)), h('dd', {}, saetze(x.erklaerung)))))));
   }
   function reiterQuelle() {
     const q = w.quelle || {};

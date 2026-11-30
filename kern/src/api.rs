@@ -468,6 +468,19 @@ impl Kern {
                 let daten = base64::engine::general_purpose::STANDARD.decode(s(a, "base64")?).context("Die Datei ist beschädigt.")?;
                 json!({"text": crate::dokument::text_aus_datei(a["name"].as_str().unwrap_or("datei.pdf"), &daten)?})
             }
+            // Ergebnis als PDF oder OpenDocument. Mit „pfad“ schreibt der Kern die Datei dorthin, sonst kommt sie als base64 zurück.
+            "dokument_bauen" => {
+                let (titel, leicht, original, hinweis) = (s(a, "titel")?, s(a, "leicht")?, a["original"].as_str().unwrap_or(""), a["hinweis"].as_str().unwrap_or(""));
+                let daten = match s(a, "art")? {
+                    "pdf" => crate::ausgabe::pdf(titel, leicht, original, hinweis),
+                    "odt" => crate::ausgabe::odt(titel, leicht, original, hinweis)?,
+                    x => bail!("Unbekannte Art: {x}"),
+                };
+                match a["pfad"].as_str() {
+                    Some(p) if !p.is_empty() => { std::fs::write(p, &daten).with_context(|| format!("Die Datei kann nicht gespeichert werden: {p}"))?; json!({"pfad": p}) }
+                    _ => json!({"base64": base64::engine::general_purpose::STANDARD.encode(&daten)}),
+                }
+            }
             "update_stand" => self.update_stand()?,
             "update_bestaetigen" => { self.speicher.bestaetigen()?; self.update_stand()? }
             "update_zurueck" => { self.speicher.zuruecknehmen()?; self.update_stand()? }
