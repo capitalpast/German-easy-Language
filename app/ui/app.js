@@ -277,21 +277,13 @@ function vorleseKnopf(text, holeElemente, klasse = '') {
     onclick: () => (vorlesen.laeuft && vorlesen.knopf === k ? vorlesen.stopp() : vorlesen.liste(holeElemente(), k)) }, text);
   return k;
 }
-// Knopf „Vorlesen“ und daneben die Wahl „Das Original vorlesen“.
-// `holePaare()` gibt [[Original-Sätze, Sätze in Leichter Sprache], …] zurück. Mit der Wahl liest die App je Stück erst die Leichte Sprache, dann das Original.
-// `beiAenderung`: zeichnet die Ansicht neu, wenn sich die Wahl ändert (z. B. „Nur Text“ zeigt dann das Original).
-let steuerungNr = 0;
-function vorleseSteuerung(holePaare, klasse = '', beiAenderung = null) {
-  const id = 'original-dazu-' + ++steuerungNr;
-  const knopf = vorleseKnopf(t('werk.vorlesen'), () => holePaare().flatMap(([o, l]) => (EIN.original_dazu ? [...l, ...o] : l)), klasse);
-  const wahl = h('input', { type: 'checkbox', id, class: 'original-dazu', checked: !!EIN.original_dazu, onchange: async (e) => {
-    vorlesen.stopp();
-    await einstellen({ original_dazu: e.target.checked });
-    document.querySelectorAll('input.original-dazu').forEach((x) => { x.checked = !!EIN.original_dazu; });
-    beiAenderung?.();
-  } });
-  return h('div', { class: 'reihe vorlese-steuerung' }, knopf,
-    h('label', { class: 'wahl schalter', for: id }, wahl, h('span', {}, t('vorlesen.original.dazu'))));
+// Zwei Knöpfe: „Vorlesen in Leichter Sprache“ und „Original vorlesen“.
+// `holePaare()` gibt [[Original-Sätze, Sätze in Leichter Sprache], …] zurück.
+// `holeOriginal()`: welche Original-Sätze vorgelesen werden. Ohne Angabe: alle aus `holePaare()`. `null`: kein Knopf für das Original.
+function vorleseSteuerung(holePaare, klasse = '', holeOriginal = () => holePaare().flatMap(([o]) => o)) {
+  const leicht = vorleseKnopf(t('werk.vorlesen.leicht'), () => holePaare().flatMap(([, l]) => l), klasse);
+  return h('div', { class: 'reihe vorlese-steuerung' }, leicht,
+    holeOriginal ? vorleseKnopf(t('werk.vorlesen.original'), holeOriginal) : null);
 }
 // Nach einem Wechsel der Stimme: Knöpfe zum Vorlesen frei geben oder sperren.
 function vorleseKnoepfePruefen() { document.querySelectorAll('button[aria-pressed][data-text]').forEach((k) => { k.disabled = !vorlesen.verfuegbar(); }); }
@@ -394,15 +386,12 @@ function nurTextKnopf(an, beiKlick) {
   return h('button', { type: 'button', class: 'nur-text-knopf', 'aria-pressed': String(!!an), onclick: beiKlick }, icon('lupe'), t('rolle.nurtext'));
 }
 // Nur der Text in Leichter Sprache, sehr groß. Mit Vorlesen.
-// `stuecke`: [{ original, leicht }]. Ist „Das Original vorlesen“ an, steht nach jedem Stück das Original (kleiner).
+// `stuecke`: [{ original, leicht }]. Hier steht nur die Leichte Sprache, darum gibt es nur den Knopf für die Leichte Sprache.
 function nurTextKasten(stuecke) {
-  const text = h('div', { class: 'nur-text' });
-  const male = () => text.replaceChildren(...stuecke.map((x) => h('div', { class: 'nur-text-stueck' },
-    h('div', { class: 'nur-text-leicht' }, absaetze(x.leicht)),
-    EIN.original_dazu && x.original ? h('div', { class: 'nur-text-original' }, h('p', { class: 'spalte-titel' }, t('start.ue.original')), h('div', { class: 'text' }, saetze(x.original))) : null)));
-  male();
-  const paare = () => [...text.querySelectorAll('.nur-text-stueck')].map((s) => [[...s.querySelectorAll('.nur-text-original .satz')], [...s.querySelectorAll('.nur-text-leicht .satz')]]);
-  return [vorleseSteuerung(paare, 'haupt gross', male), text];
+  const text = h('div', { class: 'nur-text' }, ...stuecke.map((x) => h('div', { class: 'nur-text-stueck' },
+    h('div', { class: 'nur-text-leicht' }, absaetze(x.leicht)))));
+  const paare = () => [...text.querySelectorAll('.nur-text-stueck')].map((s) => [[], [...s.querySelectorAll('.nur-text-leicht .satz')]]);
+  return [vorleseSteuerung(paare, 'haupt gross', null), text];
 }
 
 // Der Name der App. „Deutsch“ ist hervorgehoben. Bildschirm-Leser lesen die Wörter ohne „Punkt“.
@@ -882,9 +871,7 @@ async function seiteWerk(id, abschnitt) {
     }
     bereich.replaceChildren(h('h2', { class: 'unsichtbar' }, t('werk.text')), w.auszug ? h('p', {}, w.auszug_hinweis || t('werk.auszug')) : null,
       h('div', { class: 'leiste' }, (() => {
-        const st = vorleseSteuerung(holePaare, 'haupt');
-        st.insertBefore(vorleseKnopf(t('werk.vorlesen.original'), () => abGewaehlt().flatMap((p) => [...p.querySelectorAll('.original .satz')])), st.lastChild);
-        return st;
+        return vorleseSteuerung(holePaare, 'haupt', () => abGewaehlt().flatMap((p) => [...p.querySelectorAll('.original .satz')]));
       })(), wahl),
       vorlesen.verfuegbar() ? null : h('p', {}, t('werk.vorlesen.fehlt')),
       paare,
