@@ -46,7 +46,8 @@ impl Speicher {
     pub fn aktuell(&self) -> Result<Aktuell> {
         match fs::read(self.wurzel.join("aktuell.json")) {
             Ok(b) => Ok(serde_json::from_slice(&b).context("aktuell.json ist beschädigt")?),
-            Err(_) => Ok(Aktuell { aktiv: 0, vorher: None, bestaetigt: true }),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(Aktuell { aktiv: 0, vorher: None, bestaetigt: true }),
+            Err(e) => Err(e).context("aktuell.json lässt sich nicht lesen"),
         }
     }
 
@@ -83,7 +84,13 @@ impl Speicher {
         let a = self.aktuell()?;
         let behalten: Vec<u64> = [Some(a.aktiv), a.vorher].into_iter().flatten().collect();
         let mut ordner_behalten = std::collections::HashSet::new();
-        for n in &behalten { for p in self.pakete(*n).unwrap_or_default() { ordner_behalten.insert(p.ordner); } }
+        // Erst alle Verweise lesen. Bei einer beschädigten Paketliste dürfen wir
+        // vorhandene Pakete nicht irrtümlich als unbenutzt löschen.
+        for n in &behalten {
+            for p in self.pakete(*n).with_context(|| format!("Die Paketliste der Version {n} lässt sich nicht lesen"))? {
+                ordner_behalten.insert(p.ordner);
+            }
+        }
         for e in fs::read_dir(self.wurzel.join("versionen"))? {
             let e = e?;
             let n: Option<u64> = e.file_name().to_string_lossy().parse().ok();
