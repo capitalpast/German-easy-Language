@@ -67,7 +67,7 @@ img { max-width: 100%; }
 header { background: var(--karte); box-shadow: var(--schatten); border-bottom: .1rem solid var(--linie); padding: 1.1rem 1.6rem; min-height: 5.6rem; display: flex; flex-wrap: wrap; gap: .6rem 1.5rem; align-items: center; justify-content: space-between; position: relative; z-index: 3; }
 .app-name { margin: 0; }
 /* Name der App: „Deutsch“ hervorgehoben, mit einem Strich in Schwarz, Rot und Gold darunter */
-.name-deutsch { color: var(--akzent); font-weight: 900; background: linear-gradient(90deg, #000 0 33.3%, #dd0000 33.3% 66.6%, #ffce00 66.6%) no-repeat left bottom / 100% .14em; padding-bottom: .12em; }
+.name-deutsch { color: var(--text); font-weight: 900; background: linear-gradient(90deg, #000 0 33.3%, #dd0000 33.3% 66.6%, #ffce00 66.6%) no-repeat left bottom / 100% .14em; padding-bottom: .12em; }
 :root[data-kontrast="kontrast"] .name-deutsch { background: none; text-decoration: underline; }
 .app-name a { display: inline-flex; align-items: center; gap: .8rem; font-weight: bold; font-size: 1.5rem; color: var(--text); text-decoration: none; min-height: 3rem; border-radius: var(--rund-klein); }
 .app-name .logo { width: 3.4rem; height: 3.4rem; border-radius: 1rem; background: var(--verlauf); color: #ffffff; display: inline-grid; place-items: center; flex: none; }
