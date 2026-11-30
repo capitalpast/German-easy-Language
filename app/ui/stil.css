@@ -434,3 +434,15 @@ fieldset .wahl .leise { font-weight: 400; }
 .wort-karte dd { margin: 0; font-size: 1.08rem; }
 .wort-karte dd .satz { padding: .1rem 0; }
 :root[data-kontrast="kontrast"] .wort-karte { border: .15rem solid var(--rand); }
+
+/* Leeres Feld „Mein Text“: Hinweis in der Mitte */
+.ablage-hinweis { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; gap: .5rem; text-align: center; padding: 1rem; color: var(--leise); font-size: 1.15rem; font-weight: 700; pointer-events: none; }
+.ablage-hinweis .icon { width: 2.2rem; height: 2.2rem; color: var(--akzent); }
+.ablage.leer:not(.ueber) .ablage-hinweis { display: flex; }
+
+/* Ergebnis speichern */
+.export { margin-top: 1.2rem; padding: 1rem 1.2rem; border-radius: var(--rund); background: var(--karte); border: .12rem dashed var(--akzent); }
+.export h4 { display: flex; align-items: center; gap: .5rem; margin: 0 0 .3rem; font-size: 1.15rem; }
+.export h4 .icon { color: var(--akzent); }
+.export .reihe { margin-bottom: 0; }
+:root[data-kontrast="kontrast"] .export { border-color: var(--rand); }

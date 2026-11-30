@@ -452,11 +452,13 @@ function textsorteFuer(art, text) {
 // `seite`: 'start' (neben dem Bild) oder 'eigen' (Seite „Mein Text“, mehr Platz für den Text).
 function schnellUebersetzen(seite = 'start') {
   let textart = 'auto';
-  const feld = h('textarea', { id: 's-text', rows: seite === 'eigen' ? 14 : 6, placeholder: t('start.ue.platz') });
+  const feld = h('textarea', { id: 's-text', rows: seite === 'eigen' ? 14 : 6 });
   const meldung = h('div', { 'aria-live': 'polite' });
   const lauf = h('div', { 'aria-live': 'polite' });
   const ergebnis = h('div', {});
-  const ablage = h('div', { class: 'ablage', 'data-text': t('start.ue.loslassen') }, feld);
+  // Leeres Feld: Hinweis mit Bild in der Mitte. Er ist nur zum Sehen, das Feld hat seinen Namen über das Label.
+  const ablage = h('div', { class: 'ablage leer', 'data-text': t('start.ue.loslassen') }, feld,
+    h('span', { class: 'ablage-hinweis', 'aria-hidden': 'true' }, icon('ordner'), t('start.ue.platz')));
   // Das Feld wächst mit dem Text bis zu einer festen Höhe. Ist der Text länger, zeigt eine Zeile unter dem Feld:
   // wie lang der Text ist, wie weit man gescrollt hat, und einen Knopf für das ganze Feld.
   const info = h('div', { class: 'feld-info', id: 's-text-info' });
@@ -472,6 +474,7 @@ function schnellUebersetzen(seite = 'start') {
     const woerter = feld.value.trim() ? feld.value.trim().split(/\s+/).length : 0;
     const zeilen = feld.value ? feld.value.split('\n').length : 0;
     ablage.classList.toggle('voll', zuGross && !ganz);
+    ablage.classList.toggle('leer', !feld.value);
     lage();
     if (!woerter) { info.replaceChildren(); return; }
     info.replaceChildren(h('span', { class: 'pille' }, t('start.ue.umfang', { w: woerter, z: zeilen })),
@@ -577,8 +580,9 @@ function schnellUebersetzen(seite = 'start') {
     const woerter = leicht.replaceAll('**', '').trim().split(/\s+/).length;
     ergebnis.replaceChildren(h('div', { class: 'kasten ergebnis' },
       h('div', { class: 'ergebnis-kopf' }, h('h3', { id: 's-ergebnis', tabindex: '-1' }, t('eigen.ergebnis')),
-        h('span', { class: 'pille' }, t('start.ue.ergebnis.umfang', { n: stuecke.length, w: woerter }))),
+        h('span', { class: 'pille' }, t(stuecke.length === 1 ? 'start.ue.ergebnis.umfang.1' : 'start.ue.ergebnis.umfang', { n: stuecke.length, w: woerter }))),
       statusKasten('maschinell'), ort,
+      speichernKasten(leicht, original),
       h('div', { class: 'reihe ergebnis-ende' }, h('button', { type: 'button', class: 'klein', onclick: () => { ablage.scrollIntoView({ block: 'center' }); feld.focus({ preventScroll: true }); } }, icon('pfeil_oben'), t('start.ue.zum.feld')))));
     $('#s-ergebnis').focus();
   }
@@ -589,6 +593,44 @@ function schnellUebersetzen(seite = 'start') {
     h('div', { class: 'reihe' }, knopf, dateiKnopf, dateiFeld), frei, meldung, lauf, ergebnis,
     art,
     h('p', {}, h('a', { href: '#/eigen/werkzeuge' }, t('start.ue.mehr'))));
+}
+
+// Unter dem Ergebnis: als PDF oder als OpenDocument-Text (.odt) speichern. Das Original kann mit hinein.
+// In der App fragt das Fenster „Speichern unter“ nach dem Ort. Im Browser lädt der Browser die Datei herunter.
+function speichernKasten(leicht, original) {
+  const meldung = h('div', { 'aria-live': 'polite' });
+  const mit = h('input', { type: 'checkbox', id: 'export-original', checked: true });
+  async function speichern(art) {
+    meldung.replaceChildren();
+    const heute = new Date();
+    const datum = heute.toLocaleDateString('de-DE');
+    const name = `Leichte-Sprache-${heute.toISOString().slice(0, 10)}.${art}`;
+    const daten = { art, titel: t('export.titel'), leicht: trennung(leicht, EIN.trennung).replaceAll('**', ''),
+      original: mit.checked ? original : '', hinweis: t('export.hinweis', { datum }) + ' ' + t('status.maschinell.lang') };
+    try {
+      if (TAURI) {
+        const pfad = await TAURI.invoke('datei_speichern', { name, art });
+        if (!pfad) return;
+        await api('dokument_bauen', { ...daten, pfad });
+        meldung.replaceChildren(h('div', { class: 'kasten gut' }, h('p', { style: 'overflow-wrap: anywhere' }, t('export.ok', { pfad }))));
+      } else {
+        const { base64 } = await api('dokument_bauen', daten);
+        const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
+        const url = URL.createObjectURL(new Blob([bytes], { type: art === 'pdf' ? 'application/pdf' : 'application/vnd.oasis.opendocument.text' }));
+        const a = h('a', { href: url, download: name }); document.body.append(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 10000);
+        meldung.replaceChildren(h('div', { class: 'kasten gut' }, h('p', {}, t('export.ok.download', { name }))));
+      }
+    } catch (e) { meldung.replaceChildren(fehlerKasten(e)); }
+  }
+  return h('section', { class: 'export', 'aria-labelledby': 'export-titel' },
+    h('h4', { id: 'export-titel' }, icon('ordner'), t('export.kopf')),
+    h('p', {}, t('export.hilfe')),
+    h('label', { class: 'wahl', for: 'export-original' }, mit, t('export.mit.original')),
+    h('div', { class: 'reihe' },
+      h('button', { type: 'button', class: 'haupt', onclick: () => speichern('pdf') }, icon('pfeil_unten'), t('export.pdf')),
+      h('button', { type: 'button', onclick: () => speichern('odt') }, icon('pfeil_unten'), t('export.odt'))),
+    meldung);
 }
 
 // Kasten für gesperrte Texte: Was fehlt, und ein Knopf zum Freischalten.

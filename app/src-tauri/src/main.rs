@@ -21,6 +21,14 @@ fn datei_waehlen(app: tauri::AppHandle, art: String) -> Option<String> {
     dialog.blocking_pick_file().and_then(|d| d.into_path().ok()).map(|p| p.to_string_lossy().to_string())
 }
 
+/// „Speichern unter“ des Betriebssystems für das Ergebnis (PDF oder OpenDocument). Gibt den gewählten Pfad zurück.
+#[tauri::command(async)]
+fn datei_speichern(app: tauri::AppHandle, name: String, art: String) -> Option<String> {
+    let dialog = app.dialog().file().set_file_name(&name);
+    let dialog = if art == "pdf" { dialog.add_filter("PDF", &["pdf"]) } else { dialog.add_filter("OpenDocument-Text", &["odt"]) };
+    dialog.blocking_save_file().and_then(|d| d.into_path().ok()).map(|p| p.to_string_lossy().to_string())
+}
+
 fn ressourcen(app: &tauri::App) -> PathBuf {
     if let Ok(p) = std::env::var("LS_RESSOURCEN") { return p.into() }
     let gebuendelt = app.path().resource_dir().map(|p| p.join("ressourcen")).unwrap_or_default();
@@ -43,7 +51,7 @@ fn main() {
                 if let Some(z) = fenster.try_state::<Zustand>() { let _ = z.0.aufruf("modell_entladen", &serde_json::Value::Null); }
             }
         })
-        .invoke_handler(tauri::generate_handler![aufruf, datei_waehlen])
+        .invoke_handler(tauri::generate_handler![aufruf, datei_waehlen, datei_speichern])
         .run(tauri::generate_context!())
         .expect("Die App kann nicht starten");
 }

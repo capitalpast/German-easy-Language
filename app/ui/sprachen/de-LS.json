@@ -422,5 +422,15 @@
   "start.ue.ergebnis.umfang": "{n} Teile · {w} Wörter",
   "start.ue.zum.feld": "Nach oben zum Feld",
   "bib.marke": "Bibliothek",
-  "vorlesen.original.dazu": "Das Original vorlesen"
+  "vorlesen.original.dazu": "Das Original vorlesen",
+  "export.kopf": "Ergebnis speichern",
+  "export.hilfe": "Speichern Sie den Text als Datei. Dann können Sie den Text drucken oder weiter-geben.",
+  "export.mit.original": "Das Original auch in die Datei schreiben",
+  "export.pdf": "Als PDF speichern",
+  "export.odt": "Als ODT speichern (LibreOffice, Word)",
+  "export.titel": "Mein Text in Leichter Sprache",
+  "export.hinweis": "Gespeichert am {datum} mit Deutsch. Direkt.",
+  "export.ok": "Die Datei ist gespeichert: {pfad}",
+  "export.ok.download": "Die Datei {name} ist im Ordner Downloads.",
+  "start.ue.ergebnis.umfang.1": "1 Teil · {w} Wörter"
 }
