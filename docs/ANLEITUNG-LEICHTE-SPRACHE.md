@@ -6,7 +6,7 @@ Vielleicht sind Fehler in der Anleitung.
 
 ## Was ist diese App?
 
-Die App heißt: Deutsch. Direkt
+Die App heißt: Deutsch. Direkt.
 Das bedeutet: Deutsch für Alle – leicht und einfach.
 In der App gibt es bekannte Texte von Dichtern.
 Zum Beispiel von Goethe und von Schiller.

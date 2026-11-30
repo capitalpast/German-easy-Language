@@ -401,7 +401,7 @@ function appName() {
   const [erstes, ...rest] = t('app.name').split('.').map((x) => x.trim()).filter(Boolean);
   // Nach dem Punkt steht ein Leerzeichen. Dort darf die Zeile umbrechen (große Schrift, schmales Fenster).
   return h('span', { class: 'name' }, h('span', { class: 'unsichtbar' }, [erstes, ...rest].join(' ')),
-    h('span', { 'aria-hidden': 'true' }, h('span', { class: 'name-deutsch' }, erstes), ...rest.flatMap((x) => ['. ', x])));
+    h('span', { 'aria-hidden': 'true' }, h('span', { class: 'name-deutsch' }, erstes), ...rest.flatMap((x) => ['. ', x]), t('app.name').trim().endsWith('.') ? '.' : ''));
 }
 
 function seiteStart() {

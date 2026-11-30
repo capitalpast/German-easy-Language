@@ -6,7 +6,7 @@
   "build": { "frontendDist": "../ui" },
   "app": {
     "withGlobalTauri": true,
-    "windows": [{ "title": "Deutsch. Direkt – Deutsch für Alle, leicht & einfach", "width": 1200, "height": 850, "minWidth": 360, "minHeight": 480, "dragDropEnabled": false }],
+    "windows": [{ "title": "Deutsch. Direkt. – Deutsch für Alle, leicht & einfach", "width": 1200, "height": 850, "minWidth": 360, "minHeight": 480, "dragDropEnabled": false }],
     "security": { "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' ipc: http://ipc.localhost; media-src 'self' blob:" }
   },
   "bundle": {
