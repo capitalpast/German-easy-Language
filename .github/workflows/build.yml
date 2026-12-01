@@ -18,6 +18,18 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
+      # Jeder Bau bekommt eine eigene, höhere Versionsnummer: die ersten zwei Zahlen aus tauri.conf.json,
+      # die dritte ist die laufende Nummer dieses Workflows. So erkennt die App, dass es eine neuere Fassung gibt.
+      - name: Versionsnummer setzen
+        shell: bash
+        run: |
+          basis=$(perl -ne 'print "$1.$2" if /"version":\s*"(\d+)\.(\d+)\.\d+"/' app/src-tauri/tauri.conf.json)
+          version="$basis.${{ github.run_number }}"
+          perl -pi.bak -e 's/"version":\s*"[^"]*"/"version": "'"$version"'"/' app/src-tauri/tauri.conf.json
+          perl -pi.bak -e 's/^version = "[^"]*"/version = "'"$version"'"/' app/src-tauri/Cargo.toml kern/Cargo.toml
+          rm -f app/src-tauri/tauri.conf.json.bak app/src-tauri/Cargo.toml.bak kern/Cargo.toml.bak
+          echo "APP_VERSION=$version" >> "$GITHUB_ENV"
+          echo "Version dieses Baus: $version"
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - name: Linux-Pakete für Tauri
@@ -57,14 +69,27 @@ jobs:
         continue-on-error: true
         shell: bash
         run: bash werkzeuge/piper-holen.sh
+      # Der Updater braucht eine Signatur. Den geheimen Schlüssel kennt nur das GitHub-Secret TAURI_SIGNING_PRIVATE_KEY.
+      # Ohne Secret wird die App trotzdem gebaut, aber ohne Update-Dateien.
       - name: App bauen
         working-directory: app/src-tauri
-        run: cargo tauri build
+        shell: bash
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: |
+          if [ -n "$TAURI_SIGNING_PRIVATE_KEY" ]; then
+            cargo tauri build
+          else
+            echo "::warning::Das Secret TAURI_SIGNING_PRIVATE_KEY fehlt. Die App wird ohne Update-Dateien gebaut."
+            cargo tauri build --config '{"bundle":{"createUpdaterArtifacts":false}}'
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: app-${{ matrix.os }}
           path: |
             target/release/bundle/**/*.exe
+            target/release/bundle/**/*.sig
             target/release/bundle/**/*.dmg
             target/release/bundle/**/*.deb
             target/release/bundle/**/*.AppImage
@@ -84,3 +109,14 @@ jobs:
           gh release view app-neueste >/dev/null 2>&1 || gh release create app-neueste --prerelease --target "${{ github.sha }}" --title "Deutsch. Direkt. – neueste Fassung" --notes "Installer für Windows. Das Sprach-Modell zum Übersetzen liegt in den Releases „modell-…“. Die App kann es auch beim ersten Übersetzen selbst laden."
           gh release edit app-neueste --title "Deutsch. Direkt. – neueste Fassung"
           gh release upload app-neueste Deutsch-Direkt-Setup-Windows.exe Deutsch-Klassik-Direkt-Setup-Windows.exe Klassik-Direkt-Setup-Windows.exe --clobber
+          # Für die automatische Aktualisierung: latest.json sagt der App, welche Version die neueste ist,
+          # wo der Installer liegt und wie seine Signatur lautet. Sie wird als Letztes hochgeladen.
+          if [ -f "$exe.sig" ]; then
+            jq -n --arg v "$APP_VERSION" --arg datum "$(date -u +%Y-%m-%dT%H:%M:%SZ)" --arg sig "$(cat "$exe.sig")" \
+              --arg url "https://github.com/${{ github.repository }}/releases/download/app-neueste/Deutsch-Direkt-Setup-Windows.exe" \
+              '{version: $v, notes: "Neue Fassung von Deutsch. Direkt.", pub_date: $datum, platforms: {"windows-x86_64": {signature: $sig, url: $url}}}' > latest.json
+            cat latest.json
+            gh release upload app-neueste latest.json --clobber
+          else
+            echo "::warning::Keine Signatur gefunden. latest.json wird nicht veröffentlicht, die App bekommt dieses Update nicht automatisch."
+          fi

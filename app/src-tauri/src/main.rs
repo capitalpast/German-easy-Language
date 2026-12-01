@@ -4,6 +4,7 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use tauri::Manager;
 use tauri_plugin_dialog::DialogExt;
+use tauri_plugin_updater::UpdaterExt;
 
 struct Zustand(Arc<kern::api::Kern>);
 
@@ -29,6 +30,32 @@ fn datei_speichern(app: tauri::AppHandle, name: String, art: String) -> Option<S
     dialog.blocking_save_file().and_then(|d| d.into_path().ok()).map(|p| p.to_string_lossy().to_string())
 }
 
+/// Sucht im Internet nach einer neuen Fassung des Programms (Release „app-neueste“).
+/// Gibt `null` zurück, wenn diese Fassung schon die neueste ist, sonst Version und Hinweise.
+#[tauri::command]
+async fn programm_update_suchen(app: tauri::AppHandle) -> Result<serde_json::Value, String> {
+    let update = app.updater().map_err(|e| e.to_string())?.check().await
+        .map_err(|e| { eprintln!("programm_update_suchen: {e}"); "Die Suche nach einer neuen Fassung klappt nicht. Sind Sie mit dem Internet verbunden?".to_string() })?;
+    Ok(match update {
+        Some(u) => serde_json::json!({"version": u.version, "jetzt": u.current_version, "notizen": u.body}),
+        None => serde_json::Value::Null,
+    })
+}
+
+/// Lädt die neue Fassung, prüft ihre Signatur und spielt sie ein. Danach startet die App neu.
+/// Ist die Signatur falsch, wird nichts eingespielt.
+#[tauri::command]
+async fn programm_update_einspielen(app: tauri::AppHandle, zustand: tauri::State<'_, Zustand>) -> Result<(), String> {
+    let fehler = |e: tauri_plugin_updater::Error| { eprintln!("programm_update_einspielen: {e}"); "Die neue Fassung lässt sich nicht laden. Bitte versuchen Sie es später noch einmal.".to_string() };
+    let Some(update) = app.updater().map_err(|e| e.to_string())?.check().await.map_err(fehler)? else { return Ok(()) };
+    let bytes = update.download(|_, _| {}, || {}).await.map_err(fehler)?;
+    // Vor dem Einspielen: Vorlesen beenden und das Sprach-Modell entladen. Sonst sperren laufende Teile ihre Dateien.
+    kern::sprache::stopp();
+    let _ = zustand.0.aufruf("modell_entladen", &serde_json::Value::Null);
+    update.install(bytes).map_err(fehler)?; // Unter Windows beendet sich die App hier, der Installer startet sie danach neu.
+    app.restart();
+}
+
 fn ressourcen(app: &tauri::App) -> PathBuf {
     if let Ok(p) = std::env::var("LS_RESSOURCEN") { return p.into() }
     let gebuendelt = app.path().resource_dir().map(|p| p.join("ressourcen")).unwrap_or_default();
@@ -38,6 +65,7 @@ fn ressourcen(app: &tauri::App) -> PathBuf {
 fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .setup(|app| {
             let daten = match std::env::var("LS_DATEN") { Ok(p) => PathBuf::from(p), Err(_) => app.path().app_data_dir()? };
             let kern = kern::api::Kern::neu(&daten, &ressourcen(app), kern::vertraute_schluessel()).map_err(|e| format!("{e:#}"))?;
@@ -51,7 +79,7 @@ fn main() {
                 if let Some(z) = fenster.try_state::<Zustand>() { let _ = z.0.aufruf("modell_entladen", &serde_json::Value::Null); }
             }
         })
-        .invoke_handler(tauri::generate_handler![aufruf, datei_waehlen, datei_speichern])
+        .invoke_handler(tauri::generate_handler![aufruf, datei_waehlen, datei_speichern, programm_update_suchen, programm_update_einspielen])
         .run(tauri::generate_context!())
         .expect("Die App kann nicht starten");
 }
