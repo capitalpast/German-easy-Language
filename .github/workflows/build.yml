@@ -14,7 +14,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-22.04, windows-latest, macos-latest]
+        # macOS ist nicht dabei: Der Job bekam nie einen Rechner und wurde abgebrochen. Dadurch war jeder Lauf rot,
+        # und ein echter Fehler fiel nicht auf. Für eine Mac-Fassung hier wieder „macos-latest“ ergänzen.
+        os: [ubuntu-22.04, windows-latest]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4

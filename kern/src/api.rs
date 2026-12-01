@@ -12,7 +12,18 @@ use std::sync::{Arc, Mutex};
 
 pub const UPDATE_QUELLE: &str = "https://github.com/capitalpast/German-easy-Language/releases/download/pakete/index.json";
 
-struct Lauf { stand: Arc<Mutex<modell::Auftrag>>, abbruch: Arc<AtomicBool> }
+/// Ein Übersetzungs-Auftrag. `abbruch`: endet nach dem laufenden Stück. `verworfen`: Niemand sieht das Ergebnis
+/// (die Seite wurde verlassen). Dann zählt der Auftrag nicht als kostenlose Übersetzung.
+struct Lauf { stand: Arc<Mutex<modell::Auftrag>>, abbruch: Arc<AtomicBool>, verworfen: Arc<AtomicBool> }
+
+/// Große Downloads (Sprach-Modell, Stimme, Paket): Kommen so lange keine Daten, bricht das Laden mit einer Meldung ab.
+/// Ohne diese Grenze wartet die App bei einer abgerissenen Verbindung endlos. Ein neuer Versuch ginge dann erst nach einem Neustart.
+pub const DOWNLOAD_STILLE: std::time::Duration = std::time::Duration::from_secs(60);
+pub fn download(url: &str, stille: std::time::Duration) -> ureq::Request {
+    ureq::AgentBuilder::new().timeout_read(stille).build().get(url)
+}
+/// Fehler beim Lesen eines Downloads, verständlich gesagt.
+fn abgerissen(e: std::io::Error) -> anyhow::Error { anyhow!("Die Verbindung zum Internet ist abgerissen. Bitte versuchen Sie es noch einmal. ({e})") }
 
 pub struct Kern {
     pub speicher: Speicher,
@@ -125,7 +136,8 @@ impl Kern {
     fn uebersetzen_start(self: &Arc<Self>, a: &Value) -> Result<Value> {
         let text = s(a, "text")?.trim().to_string();
         if text.is_empty() { bail!("Bitte schreiben Sie zuerst einen Text.") }
-        if self.laeufe.lock().unwrap().values().any(|l| l.stand.lock().unwrap().zustand == "laeuft") { bail!("Das Programm übersetzt gerade einen anderen Text.") }
+        // Ein abgebrochener Auftrag sperrt nicht: Er endet nach dem laufenden Stück, der neue wartet so lange auf das Sprach-Modell.
+        if self.laeufe.lock().unwrap().values().any(|l| !l.abbruch.load(Ordering::Relaxed) && l.stand.lock().unwrap().zustand == "laeuft") { bail!("Das Programm übersetzt gerade einen anderen Text.") }
         let stand_frei = self.uebersetzungen()?;
         if !stand_frei["unbegrenzt"].as_bool().unwrap_or(false) && stand_frei["rest"].as_i64().unwrap_or(0) <= 0 {
             bail!("Ihre {} kostenlosen Übersetzungen sind aufgebraucht. Mit einem Lizenz-Schlüssel übersetzen Sie so viel Sie wollen.", Self::FREIE_UEBERSETZUNGEN)
@@ -141,11 +153,13 @@ impl Kern {
         let vorlagen = modell::vorlagen_laden(&ordner)?;
         let id = self.naechster.fetch_add(1, Ordering::Relaxed);
         let stand = Arc::new(Mutex::new(modell::Auftrag { zustand: "laeuft".into(), gesamt: modell::segmente(&text, &textsorte).len(), modell: m.id.clone(), ..Default::default() }));
-        let abbruch = Arc::new(AtomicBool::new(false));
-        self.laeufe.lock().unwrap().insert(id, Lauf { stand: stand.clone(), abbruch: abbruch.clone() });
+        let (abbruch, verworfen) = (Arc::new(AtomicBool::new(false)), Arc::new(AtomicBool::new(false)));
+        self.laeufe.lock().unwrap().insert(id, Lauf { stand: stand.clone(), abbruch: abbruch.clone(), verworfen: verworfen.clone() });
         let kern = self.clone();
         std::thread::spawn(move || {
             let mut platz = kern.server.lock().unwrap();
+            // Schon abgebrochen, während ein anderer Auftrag das Modell hatte? Dann gar nicht erst anfangen.
+            if abbruch.load(Ordering::Relaxed) { stand.lock().unwrap().zustand = "abgebrochen".into(); return }
             if platz.as_ref().map_or(true, |sv| sv.modell.id != m.id) {
                 *platz = None; // altes Modell beenden, bevor das neue Speicher belegt
                 let kerne = std::thread::available_parallelism().map_or(4, |n| n.get());
@@ -158,7 +172,8 @@ impl Kern {
             let ende = modell::text_uebersetzen(platz.as_ref().unwrap(), &vorlagen, &textsorte, &text, &glossar, &abbruch, |z| *stand.lock().unwrap() = z.clone());
             if ende.zustand == "fehler" { *platz = None }
             // Gezählt wird jede Übersetzung mit Ergebnis. Auch abgebrochene, wenn schon ein Teil fertig ist.
-            if ende.fertig > 0 { let _ = kern.uebersetzung_zaehlen(); }
+            // Verworfene Aufträge zählen nicht: Die Seite wurde verlassen, niemand sieht das Ergebnis.
+            if ende.fertig > 0 && !verworfen.load(Ordering::Relaxed) { let _ = kern.uebersetzung_zaehlen(); }
         });
         Ok(json!({"auftrag": id}))
     }
@@ -168,7 +183,7 @@ impl Kern {
         let m = liste.iter().find(|m| m.id == a["id"].as_str().unwrap_or("")).ok_or_else(|| anyhow!("Dieses Modell gibt es nicht."))?.clone();
         let url = m.url.clone();
         self.einbauen(m, "internet", Box::new(move || {
-            let antwort = ureq::get(&url).call().map_err(|e| anyhow!("Das Laden klappt nicht: {e}"))?;
+            let antwort = download(&url, DOWNLOAD_STILLE).call().map_err(|e| anyhow!("Das Laden klappt nicht: {e}"))?;
             Ok(Box::new(antwort.into_reader()) as Box<dyn std::io::Read + Send>)
         }))
     }
@@ -206,7 +221,7 @@ impl Kern {
     fn einbauen(self: &Arc<Self>, m: modell::Beschreibung, quelle: &str, oeffnen: Box<dyn FnOnce() -> Result<Box<dyn std::io::Read + Send>> + Send>) -> Result<Value> {
         if matches!(self.laden.lock().unwrap()["zustand"].as_str(), Some("laeuft") | Some("pruefen")) { bail!("Es wird schon ein Modell geladen.") }
         *self.laden.lock().unwrap() = json!({"zustand": "laeuft", "id": m.id, "quelle": quelle, "geladen": 0, "gesamt": m.groesse});
-        let (kern, ziel) = (self.clone(), self.gguf_pfad(&m));
+        let (kern, ziel, internet) = (self.clone(), self.gguf_pfad(&m), quelle == "internet");
         std::thread::spawn(move || {
             let teil = ziel.with_extension("teil");
             let ergebnis = (|| -> Result<()> {
@@ -216,7 +231,7 @@ impl Kern {
                 let mut puffer = vec![0u8; 1 << 20];
                 let mut summe = 0u64;
                 loop {
-                    let n = std::io::Read::read(&mut ein, &mut puffer)?;
+                    let n = std::io::Read::read(&mut ein, &mut puffer).map_err(|e| if internet { abgerissen(e) } else { e.into() })?;
                     if n == 0 { break }
                     std::io::Write::write_all(&mut aus, &puffer[..n])?;
                     summe += n as u64;
@@ -256,14 +271,14 @@ impl Kern {
                 for (url, ziel, sha) in &teile {
                     let teil = ziel.with_extension("teil");
                     let r = (|| -> Result<()> {
-                        let antwort = ureq::get(url).call().map_err(|e| anyhow!("Die Stimme lässt sich nicht laden. Sind Sie mit dem Internet verbunden? ({e})"))?;
+                        let antwort = download(url, DOWNLOAD_STILLE).call().map_err(|e| anyhow!("Die Stimme lässt sich nicht laden. Sind Sie mit dem Internet verbunden? ({e})"))?;
                         let mut ein = std::io::Read::take(antwort.into_reader(), 300 << 20);
                         let mut aus = std::fs::File::create(&teil)?;
                         let mut puffer = vec![0u8; 1 << 20];
                         let start = kern.stimme_laden.lock().unwrap()["geladen"].as_u64().unwrap_or(0);
                         let mut summe = 0u64;
                         loop {
-                            let n = std::io::Read::read(&mut ein, &mut puffer)?;
+                            let n = std::io::Read::read(&mut ein, &mut puffer).map_err(abgerissen)?;
                             if n == 0 { break }
                             std::io::Write::write_all(&mut aus, &puffer[..n])?;
                             summe += n as u64;
@@ -345,8 +360,16 @@ impl Kern {
         let p = self.update_suchen()?.into_iter().find(|p| p["name"] == name).ok_or_else(|| anyhow!("Für {name} gibt es kein neues Paket."))?;
         let tmp = self.speicher.wurzel.join(format!("download-{}.lspaket", std::process::id()));
         let ergebnis = (|| -> Result<Value> {
-            let antwort = ureq::get(p["url"].as_str().unwrap()).call().map_err(|e| anyhow!("Das Laden klappt nicht: {e}"))?;
-            std::io::copy(&mut std::io::Read::take(antwort.into_reader(), 500 << 20), &mut std::fs::File::create(&tmp)?)?;
+            let antwort = download(p["url"].as_str().unwrap_or_default(), DOWNLOAD_STILLE).call().map_err(|e| anyhow!("Das Laden klappt nicht: {e}"))?;
+            let mut aus = std::fs::File::create(&tmp)?;
+            let mut ein = std::io::Read::take(antwort.into_reader(), 500 << 20);
+            let mut puffer = vec![0u8; 1 << 16];
+            loop {
+                let n = std::io::Read::read(&mut ein, &mut puffer).map_err(abgerissen)?;
+                if n == 0 { break }
+                std::io::Write::write_all(&mut aus, &puffer[..n])?;
+            }
+            drop(aus);
             self.installieren(&tmp) // Signatur und Prüfsummen werden wie beim Import von einer Datei geprüft
         })();
         let _ = std::fs::remove_file(&tmp);
@@ -451,7 +474,10 @@ impl Kern {
                 let v = serde_json::to_value(&*lauf.stand.lock().unwrap())?; v
             }
             "uebersetzen_abbrechen" => {
-                if let Some(l) = self.laeufe.lock().unwrap().get(&a["auftrag"].as_u64().unwrap_or(0)) { l.abbruch.store(true, Ordering::Relaxed) }
+                if let Some(l) = self.laeufe.lock().unwrap().get(&a["auftrag"].as_u64().unwrap_or(0)) {
+                    if a["verwerfen"].as_bool() == Some(true) { l.verworfen.store(true, Ordering::Relaxed) }
+                    l.abbruch.store(true, Ordering::Relaxed)
+                }
                 json!({"ok": true})
             }
             "paket_installieren" => self.installieren(Path::new(s(a, "pfad")?))?,

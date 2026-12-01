@@ -617,6 +617,9 @@ async function uebersetzungLaufen({ ort, knopf, text, textsorte, glossar = [], w
       stand = await api('uebersetzen_stand', { auftrag });
       if (stand.fertig !== letzter && stand.gesamt) { letzter = stand.fertig; balken.max = stand.gesamt; balken.value = stand.fertig; if (stand.fertig) zeile.textContent = t('eigen.laeuft', stand); }
     } while (stand.zustand === 'laeuft' && weiter());
+    // Seite verlassen: Die Übersetzung endet nach dem laufenden Stück. Niemand sieht das Ergebnis, also zählt sie nicht.
+    // Sonst liefe sie unsichtbar weiter, und eine neue Übersetzung müsste so lange warten.
+    if (stand.zustand === 'laeuft') api('uebersetzen_abbrechen', { auftrag, verwerfen: true }).catch(() => {});
     if (stand.zustand === 'fehler') throw new Error(stand.fehler);
     return stand;
   } finally { knopf.disabled = false; frei?.auffrischen(); }
@@ -1433,7 +1436,8 @@ function schwebeKnoepfe(oben, ziel, text) {
 async function zeigeSeite() {
   vorlesen.stopp();
   route.fokus = null;
-  const [, seite = '', a, b] = (location.hash || '#/').slice(1).split('/').map(decodeURIComponent);
+  // Eine kaputte Adresse (z. B. „%E0“) wirft beim Entschlüsseln einen Fehler. Dann gilt sie, wie sie ist.
+  const [, seite = '', a, b] = (location.hash || '#/').slice(1).split('/').map((x) => { try { return decodeURIComponent(x); } catch { return x; } });
   const aktiv = seite === 'werk' ? '#/' : '#/' + seite;
   document.querySelectorAll('#haupt-nav a').forEach((l) => (l.getAttribute('href') === aktiv ? l.setAttribute('aria-current', 'page') : l.removeAttribute('aria-current')));
   if (seite === 'werk' && a) await seiteWerk(a, b);

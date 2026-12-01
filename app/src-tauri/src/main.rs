@@ -6,12 +6,17 @@ use tauri::Manager;
 use tauri_plugin_dialog::DialogExt;
 use tauri_plugin_updater::UpdaterExt;
 
-struct Zustand(Arc<kern::api::Kern>);
+/// Der Kern, oder die Meldung, warum er nicht startet (zum Beispiel beschädigte Daten).
+/// Ohne Kern öffnet sich das Fenster trotzdem und zeigt diese Meldung. Vorher endete die App dann ohne jede Meldung.
+struct Zustand(Result<Arc<kern::api::Kern>, String>);
+impl Zustand {
+    fn kern(&self) -> Result<&Arc<kern::api::Kern>, String> { self.0.as_ref().map_err(String::clone) }
+}
 
 /// Der eine Befehl für alles: Name und Argumente gehen unverändert an `Kern::aufruf`.
 #[tauri::command(async)]
 fn aufruf(zustand: tauri::State<'_, Zustand>, name: String, args: serde_json::Value) -> Result<serde_json::Value, String> {
-    zustand.0.aufruf(&name, &args).map_err(|e| { eprintln!("{name}: {e:#}"); e.to_string() }) // die Oberfläche zeigt nur die verständliche oberste Meldung
+    zustand.kern()?.aufruf(&name, &args).map_err(|e| { eprintln!("{name}: {e:#}"); e.to_string() }) // die Oberfläche zeigt nur die verständliche oberste Meldung
 }
 
 /// Öffnet den Datei-Dialog des Betriebssystems. Nötig für große Modell-Dateien, die nicht durch die Oberfläche gereicht werden können.
@@ -51,7 +56,7 @@ async fn programm_update_einspielen(app: tauri::AppHandle, zustand: tauri::State
     let bytes = update.download(|_, _| {}, || {}).await.map_err(fehler)?;
     // Vor dem Einspielen: Vorlesen beenden und das Sprach-Modell entladen. Sonst sperren laufende Teile ihre Dateien.
     kern::sprache::stopp();
-    let _ = zustand.0.aufruf("modell_entladen", &serde_json::Value::Null);
+    if let Ok(k) = zustand.kern() { let _ = k.aufruf("modell_entladen", &serde_json::Value::Null); }
     update.install(bytes).map_err(fehler)?; // Unter Windows beendet sich die App hier, der Installer startet sie danach neu.
     app.restart();
 }
@@ -68,7 +73,10 @@ fn main() {
         .plugin(tauri_plugin_updater::Builder::new().build())
         .setup(|app| {
             let daten = match std::env::var("LS_DATEN") { Ok(p) => PathBuf::from(p), Err(_) => app.path().app_data_dir()? };
-            let kern = kern::api::Kern::neu(&daten, &ressourcen(app), kern::vertraute_schluessel()).map_err(|e| format!("{e:#}"))?;
+            let kern = kern::api::Kern::neu(&daten, &ressourcen(app), kern::vertraute_schluessel()).map_err(|e| {
+                eprintln!("Start: {e:#}");
+                format!("{e:#}. Die Daten der App liegen hier: {}", daten.display())
+            });
             app.manage(Zustand(kern));
             Ok(())
         })
@@ -76,7 +84,7 @@ fn main() {
             // Beim Schließen: Vorlesen beenden und das Sprach-Modell aus dem Speicher nehmen.
             if let tauri::WindowEvent::Destroyed = ereignis {
                 kern::sprache::stopp();
-                if let Some(z) = fenster.try_state::<Zustand>() { let _ = z.0.aufruf("modell_entladen", &serde_json::Value::Null); }
+                if let Some(Ok(k)) = fenster.try_state::<Zustand>().map(|z| z.kern().cloned()) { let _ = k.aufruf("modell_entladen", &serde_json::Value::Null); }
             }
         })
         .invoke_handler(tauri::generate_handler![aufruf, datei_waehlen, datei_speichern, programm_update_suchen, programm_update_einspielen])
