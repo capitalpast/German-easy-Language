@@ -94,9 +94,9 @@ jobs:
             target/release/bundle/**/*.deb
             target/release/bundle/**/*.AppImage
           if-no-files-found: warn
-      # Nach jedem Stand auf dem Haupt-Zweig des Repositorys: Windows-Installer unter einem festen Link veröffentlichen.
+      # Nach jedem Stand auf dem Haupt-Zweig des Repositorys (auch bei Bau von Hand): Windows-Installer unter einem festen Link veröffentlichen.
       - name: Windows-Installer veröffentlichen (Release „app-neueste“)
-        if: runner.os == 'Windows' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && github.event_name == 'push'
+        if: runner.os == 'Windows' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && github.event_name != 'pull_request'
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
