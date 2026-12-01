@@ -393,6 +393,9 @@ fieldset .wahl .leise { font-weight: 400; }
 .lernend .paar .leicht { font-size: 1.15em; }
 .schnell-eigen { max-width: 60rem; }
 .schnell-eigen textarea { min-height: 18rem; }
+.schnell-eigen .ablage-hinweis { font-size: 1.4rem; gap: .9rem; }
+.schnell-eigen .ablage-weg { width: 16rem; gap: .9rem; }
+.schnell-eigen .ablage-hinweis .ablage-weg .icon { width: 2.4rem; height: 2.4rem; }
 
 /* Beim Vorlesen: Zeile mit den Stimmen, direkt unter dem Knopf „Vorlesen“ */
 .vorlese-zeile { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .8rem; margin: 0 0 .6rem; padding: .5rem .9rem; background: var(--akzent-sanft); border: .12rem solid var(--akzent); border-radius: var(--rund-klein); }
