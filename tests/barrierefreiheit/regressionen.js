@@ -82,6 +82,19 @@ function bestanden(text) { anzahl++; console.log('  ok      ' + text); }
       zustand: 'fertig', fertig: 1, gesamt: 1, modell: 'test', stuecke: [{ original: 'Original.', leicht: LEICHT }],
     } }));
 
+    // Start-Seite: Text im kleinen Feld. Der Knopf öffnet „Mein Text“ mit dem Text und übersetzt gleich.
+    await oeffne('#/start');
+    await seite.locator('#start-los').click();
+    await seite.locator('.start-schnell .kasten.warnung').waitFor();
+    assert.equal(await seite.evaluate(() => document.activeElement.id), 'start-feld', 'Leeres Feld: Fokus zurück ins Feld');
+    await seite.getByRole('textbox', { name: 'Ihren Text gleich hier übersetzen' }).fill('Original vom Start.');
+    await seite.locator('#start-los').click();
+    await seite.waitForFunction(() => location.hash === '#/eigen');
+    await seite.locator('.ergebnis-text').waitFor();
+    assert.equal(await seite.locator('#s-text').inputValue(), 'Original vom Start.');
+    await seite.waitForFunction(() => document.activeElement?.id === 's-ergebnis');
+    bestanden('Start: kleines Feld gibt den Text an „Mein Text“ und übersetzt gleich');
+
     for (const weg of ['Bearbeitung', 'Schnellübersetzung']) {
       await oeffne(weg === 'Bearbeitung' ? '#/eigen/42' : '#/eigen');
       if (weg === 'Schnellübersetzung') {

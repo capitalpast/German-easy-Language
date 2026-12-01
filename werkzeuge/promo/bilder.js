@@ -22,11 +22,10 @@ const TEILE = [
   { original: 'Bitte reichen Sie eine Kopie Ihres Mietvertrags sowie die Kontoauszüge der letzten drei Monate bis zum 15. November ein.', leicht: 'Bitte schicken Sie uns diese Papiere:\n- eine Kopie von Ihrem Miet·vertrag\n- Ihre Konto·auszüge von den letzten 3 Monaten\n\nDie Papiere müssen bis zum 15. November bei uns sein.' },
   { original: 'Sollten die Unterlagen nicht fristgerecht eingehen, kann über Ihren Antrag nur nach Aktenlage entschieden werden.\n\nMit freundlichen Grüßen\nIhr Jobcenter', leicht: 'Kommen die Papiere zu spät?\nDann entscheiden wir nur mit den Papieren, die wir schon haben.\n\nViele Grüße\nIhr Jobcenter' },
 ];
+// Nur 2 Einträge: So passt auf der Start-Seite auch das kleine Feld „Ihren Text gleich hier übersetzen“ ganz ins Bild.
 const ZULETZT = [
   { art: 'werk', id: 'goethe-erlkoenig', titel: 'Erlkönig', autor: 'Johann Wolfgang von Goethe' },
   { art: 'werk', id: 'grundgesetz-grundrechte', titel: 'Grundgesetz: Die Grundrechte', autor: 'Parlamentarischer Rat' },
-  { art: 'werk', id: 'schiller-buergschaft', titel: 'Die Bürgschaft', autor: 'Friedrich Schiller' },
-  { art: 'werk', id: 'goethe-zauberlehrling', titel: 'Der Zauber·lehrling', autor: 'Johann Wolfgang von Goethe' },
 ];
 const GRUND = { warnung_gelesen: true, schrift: 100, kontrast: 'hell', zeilenabstand: 1.5, trennung: 'bindestrich', ansicht: 'nebeneinander', erklaerungen: false, stimme: '', zuletzt: ZULETZT };
 
