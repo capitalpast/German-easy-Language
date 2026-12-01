@@ -82,11 +82,12 @@ const SYMBOLE = {
   ordner: 'M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v9.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z',
   haus: 'M3 11l9-7 9 7M5 9.5V20h5v-6h4v6h5V9.5',
   herz: 'M12 20s-8-4.8-8-10.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8 2.5C20 15.2 12 20 12 20z',
+  haken: 'M5 12.5l4.5 4.5L19 7.5',
 };
-function icon(name) {
+function icon(name, klasse = '') {
   const ns = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(ns, 'svg');
-  svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('class', 'icon'); svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('focusable', 'false');
+  svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('class', 'icon' + (klasse ? ' ' + klasse : '')); svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('focusable', 'false');
   const p = document.createElementNS(ns, 'path'); p.setAttribute('d', SYMBOLE[name]); svg.append(p);
   return svg;
 }
@@ -687,18 +688,21 @@ function sperrKasten(titel, text) {
 }
 
 // ---------- Seite: Bibliothek ----------
+// Oben nur die Überschrift. Gleich darunter: Suche, Filter nach Art und Sortieren. Dann die Bücher.
+// Gesperrte Texte zeigen das Schloss an der Karte. Eine ruhige Zeile führt zum Freischalten.
 async function seiteBibliothek() {
   const m = main();
   const sortierung = sessionStorage.getItem('sortierung') || 'titel';
   let art = sessionStorage.getItem('art') || 'alle';
   const liste = h('div', { id: 'bib-liste' });
   const hinweis = h('div', {});
+  const anzahl = h('p', {});
   let stand = 0; // zählt Anfragen, damit eine langsame alte Antwort keine neuere überschreibt
   let werke = [];
   const sort = h('select', { id: 'sortierung', onchange: (e) => { sessionStorage.setItem('sortierung', e.target.value); zeichne(); } },
     ['titel', 'autor', 'jahr', 'schwierigkeit'].map((s) => h('option', { value: s, selected: s === sortierung }, t('bib.sort.' + s))));
   const feld = h('input', { type: 'search', id: 'suchfeld', autocomplete: 'off', placeholder: t('bib.suche.platzhalter') });
-  const kacheln = h('ul', { class: 'arten', 'aria-label': t('bib.arten') });
+  const kacheln = h('ul', { class: 'schalter-gruppe arten', 'aria-labelledby': 'art-name' });
   const suchen = async (e) => {
     e?.preventDefault();
     const wort = feld.value.trim();
@@ -708,8 +712,8 @@ async function seiteBibliothek() {
       const treffer = await api('suche', { anfrage: wort });
       if (nr !== stand) return; // eine neuere Anfrage hat schon geantwortet
       liste.replaceChildren(
-        h('h2', { tabindex: '-1', id: 'treffer-titel' }, treffer.length ? t('bib.suche.treffer', { n: treffer.length, wort }) : t('bib.suche.keine')),
-        h('button', { type: 'button', onclick: () => { feld.value = ''; zeichne(); } }, t('bib.suche.ende')),
+        h('div', { class: 'liste-kopf' }, h('h2', { tabindex: '-1', id: 'treffer-titel' }, treffer.length ? t('bib.suche.treffer', { n: treffer.length, wort }) : t('bib.suche.keine')),
+          h('button', { type: 'button', onclick: () => { feld.value = ''; zeichne(); feld.focus(); } }, t('bib.suche.ende'))),
         h('ul', { class: 'treffer' }, treffer.map((x) => h('li', {},
           h('a', { href: `#/werk/${x.werk}${x.abschnitt ? '/' + x.abschnitt : ''}` }, `${x.titel} – ${x.autor_name}`), ' ',
           h('span', { class: 'leise' }, '(' + t('art.' + x.art) + ')'),
@@ -720,22 +724,27 @@ async function seiteBibliothek() {
   function zeichneKacheln() {
     kacheln.replaceChildren(ARTEN.map(([k, s]) => {
       const n = k === 'alle' ? werke.length : werke.filter((w) => artVon(w.gattung) === k).length;
-      return h('li', {}, h('button', { type: 'button', class: 'kachel', 'aria-pressed': String(art === k), onclick: () => { art = k; sessionStorage.setItem('art', k); zeichneKacheln(); zeigeWerke(); } },
-        h('span', { class: 'blase' }, icon(s)), h('span', {}, t('bib.art.' + k)), h('span', { class: 'anzahl' }, t(n === 0 ? 'bib.art.anzahl.0' : n === 1 ? 'bib.art.anzahl.1' : 'bib.art.anzahl', { n }))));
+      return h('li', {}, h('button', { type: 'button', class: 'schalter', 'aria-pressed': String(art === k), onclick: () => { art = k; sessionStorage.setItem('art', k); zeichneKacheln(); zeigeWerke(); } },
+        icon('haken', 'haken'), h('span', {}, t('bib.art.' + k)), h('span', { class: 'anzahl', 'aria-hidden': 'true' }, String(n)),
+        h('span', { class: 'unsichtbar' }, t(n === 1 ? 'bib.art.anzahl.1' : 'bib.art.anzahl', { n }))));
     }));
+  }
+  // Die ganze Karte ist ein Link. Gesperrt: Schloss und „Nur Probe“ direkt am Titel.
+  function karte(w) {
+    return h('li', {}, h('a', { class: 'werk-karte', href: '#/werk/' + w.id },
+      h('span', { class: 'blase' }, icon(symbolVon(w.gattung))),
+      h('h3', {}, zeige(w.titel)),
+      h('p', { class: 'autor' }, `${w.autor_name}, ${w.jahr}`),
+      w.gesperrt ? h('span', { class: 'probe-marke' }, icon('schloss'), t('bib.marke.probe')) : null,
+      h('span', { class: 'karte-fuss' }, h('span', { class: 'gattung' }, w.gattung),
+        h('span', { class: 'lesen' }, t(w.gesperrt ? 'bib.probe' : 'bib.lesen'), icon('pfeil_rechts')))));
   }
   function zeigeWerke() {
     const auswahl = art === 'alle' ? werke : werke.filter((w) => artVon(w.gattung) === art);
     liste.replaceChildren(
-      h('div', { class: 'liste-kopf' }, h('h2', {}, t('bib.art.' + art)),
-        h('div', { class: 'sortieren' }, h('label', { for: 'sortierung' }, t('bib.sortieren')), sort)),
-      auswahl.length ? null : h('div', { class: 'kasten' }, h('p', {}, t('bib.art.leer')), h('p', {}, h('a', { href: '#/start' }, t('bib.art.leer.eigen')))),
-      auswahl.length ? h('ul', { class: 'werk-liste' }, auswahl.map((w) => h('li', {}, h('article', { class: 'werk-karte' },
-        h('div', { class: 'karte-kopf' }, h('span', { class: 'blase' }, icon(symbolVon(w.gattung))),
-          h('div', {}, h('h2', {}, zeige(w.titel)), h('p', { class: 'autor' }, `${w.autor_name}, ${w.jahr}`),
-            w.gesperrt ? h('p', { class: 'schloss-marke' }, icon('schloss'), t('bib.gesperrt')) : null)),
-        h('a', { class: w.gesperrt ? 'knopf' : 'knopf haupt', href: '#/werk/' + w.id, 'aria-label': `${t(w.gesperrt ? 'bib.probe' : 'bib.lesen')}: ${trennung(w.titel, 'bindestrich')}` },
-          t(w.gesperrt ? 'bib.probe' : 'bib.lesen'), icon('pfeil_rechts')))))) : null);
+      h('h2', { class: 'unsichtbar' }, t('bib.art.' + art)),
+      auswahl.length ? null : h('div', { class: 'kasten' }, h('p', {}, t('bib.art.leer')), h('p', {}, h('a', { href: '#/eigen' }, t('bib.art.leer.eigen')))),
+      auswahl.length ? h('ul', { class: 'werk-liste' }, auswahl.map(karte)) : null);
   }
   async function zeichne() {
     const nr = ++stand;
@@ -745,22 +754,22 @@ async function seiteBibliothek() {
       werke = neu;
       if (!ARTEN.some(([k]) => k === art)) art = 'alle';
       const n = werke.filter((w) => w.gesperrt).length;
-      hinweis.replaceChildren(n ? sperrKasten(t('sperre.bib.titel'), t('sperre.bib.text', { n, frei: werke.length - n })) : '');
+      anzahl.textContent = t(werke.length === 1 ? 'bib.art.anzahl.1' : 'bib.art.anzahl', { n: werke.length });
+      hinweis.replaceChildren(n ? h('p', { class: 'probe-hinweis' }, icon('schloss'), h('span', {}, t('bib.proben', { n, frei: werke.length - n })),
+        h('a', { href: '#/einstellungen/lizenz' }, t('sperre.knopf'))) : '');
       zeichneKacheln(); zeigeWerke();
     });
   }
-  // Kopf der Bibliothek: ein farbiges Band mit Gruß und Einleitung. Die Suche steht darunter.
-  m.replaceChildren(h('section', { class: 'held', 'aria-labelledby': 'bib-gruss' },
-    h('div', { class: 'held-text' }, h('p', { class: 'held-marke' }, icon('buch'), t('bib.marke')),
-      h('h1', { class: 'gruss', id: 'bib-gruss' }, t('bib.gruss')), h('p', { class: 'held-einleitung' }, saetze(t('bib.einleitung')))),
-    h('span', { class: 'held-bild', 'aria-hidden': 'true' }, icon('buch'))));
+  m.replaceChildren(h('div', { class: 'seiten-kopf' }, h('h1', {}, t('bib.titel')), anzahl));
   if (!START.hat_inhalt) { m.append(h('div', { class: 'kasten warnung' }, h('p', {}, t('bib.leer')))); return; }
   m.append(
-    h('form', { class: 'suche', role: 'search', onsubmit: suchen },
-      h('label', { for: 'suchfeld', class: 'unsichtbar' }, t('bib.suche.feld')),
-      h('div', { class: 'suche-feld' }, icon('lupe'), feld, h('button', { type: 'submit', class: 'haupt' }, t('bib.suche.knopf')))),
+    h('div', { class: 'bib-werkzeuge' },
+      h('form', { class: 'suche', role: 'search', onsubmit: suchen },
+        h('label', { for: 'suchfeld', class: 'unsichtbar' }, t('bib.suche.feld')),
+        h('div', { class: 'suche-feld' }, icon('lupe'), feld, h('button', { type: 'submit', class: 'haupt' }, t('bib.suche.knopf')))),
+      h('div', { class: 'sortieren' }, h('label', { for: 'sortierung' }, t('bib.sortieren')), sort)),
+    h('div', { class: 'filter-art' }, h('span', { class: 'filter-name', id: 'art-name' }, t('bib.arten.kurz')), kacheln),
     hinweis,
-    h('h2', { class: 'unsichtbar' }, t('bib.arten')), kacheln,
     liste);
   await zeichne();
 }
@@ -1238,12 +1247,12 @@ function route() { return (route.kette = (route.kette || Promise.resolve()).then
 // Beim Scrollen: Unten links ein mitlaufender Knopf „Zurück“, unten rechts „Nach oben“.
 // Sie erscheinen erst, wenn der „Zurück“-Knopf oben nicht mehr zu sehen ist. So muss man nicht weit hoch-scrollen.
 let schwebeBeobachter = null;
-function schwebeKnoepfe(oben, ziel, name) {
+function schwebeKnoepfe(oben, ziel, text) {
   schwebeBeobachter?.disconnect(); schwebeBeobachter = null;
   $('#schwebe')?.remove();
   if (!oben || !window.IntersectionObserver) return;
   const leiste = h('div', { id: 'schwebe', class: 'schwebe', hidden: true },
-    h('a', { class: 'knopf zurueck schwebe-zurueck', href: ziel, 'aria-label': t('allg.zurueck.zu', { ziel: t(name) }) }, icon('pfeil_links'), t('allg.zurueck')),
+    h('a', { class: 'knopf zurueck schwebe-zurueck', href: ziel }, icon('pfeil_links'), text),
     h('button', { type: 'button', class: 'schwebe-oben', onclick: () => {
       window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
       oben.focus({ preventScroll: true });
@@ -1268,12 +1277,12 @@ async function zeigeSeite() {
   else if (seite === 'hilfe') seiteHilfe();
   else if (seite === 'start') seiteStart();
   else await seiteBibliothek();
-  // Jede Seite außer dem Start hat oben links den gleichen „Zurück“-Knopf. Er führt eine Ebene nach oben.
+  // Jede Seite außer dem Start hat oben links einen Weg zurück. Er führt eine Ebene nach oben und sagt, wohin.
   if (seite !== 'start') {
-    const [ziel, name] = seite === 'werk' && a ? ['#/', 'nav.bibliothek'] : seite === 'eigen' && a && a !== 'neu' ? ['#/eigen', 'nav.eigen'] : ['#/start', 'nav.startseite'];
-    const oben = h('a', { class: 'knopf zurueck', href: ziel, 'aria-label': t('allg.zurueck.zu', { ziel: t(name) }) }, icon('pfeil_links'), t('allg.zurueck'));
+    const [ziel, name] = seite === 'werk' && a ? ['#/', 'zurueck.bibliothek'] : seite === 'eigen' && a && a !== 'neu' ? ['#/eigen', 'zurueck.eigen'] : ['#/start', 'zurueck.start'];
+    const oben = h('a', { class: 'knopf zurueck', href: ziel }, icon('pfeil_links'), t(name));
     main().prepend(oben);
-    schwebeKnoepfe(oben, ziel, name);
+    schwebeKnoepfe(oben, ziel, t(name));
   } else schwebeKnoepfe(null);
   const titel = $('h1', main());
   document.title = (titel && !$('.name', titel) ? titel.textContent + ' – ' : '') + t('app.name');

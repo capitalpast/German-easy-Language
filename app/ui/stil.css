@@ -1,4 +1,6 @@
-/* Aussehen der App: wie eine Handy-App. Runde Karten, viel Platz, eine Haupt-Farbe.
+/* Aussehen der App: eine ruhige Arbeits-Oberfläche für den Computer. Wenig Schmuck, klare Knopf-Arten, eine Haupt-Farbe.
+   Knopf-Arten: Haupt-Aktion (gefüllt, 1 pro Bereich), Neben-Aktion (Rahmen), Schalter für die Ansicht (Gruppe mit Haken),
+   Menü (Reiter mit Strich), Weg zu einer anderen Seite (Pfeil und Unterstreichung).
    Die Farben kommen aus der Farb-Tabelle „CS – Colors V.1.0“: Papyrus und Antique White als Papier,
    Meteorite als Schrift, Tibetan Red als Haupt-Farbe, Vintage Violet als zweite Farbe, Baroque Rose für Schmuck.
    Alle Maße in rem, damit die Einstellung „Schrift-Größe“ die ganze Oberfläche vergrößert.
@@ -25,8 +27,8 @@
   --gold-text: #782a39;
   --marke: #f6df8a; --marke-text: #2b2929;
   --warn-bg: #fff3d4; --warn-rand: #7a5200; --gut-bg: #e6f0e9; --gut-rand: #314f40; --fehler: #9b1111;
-  --schatten: 0 .1rem .25rem rgba(43, 41, 41, .06), 0 .6rem 1.6rem rgba(120, 42, 57, .08);
-  --rund: 1.4rem; --rund-klein: .9rem;
+  --schatten: 0 .05rem .2rem rgba(43, 41, 41, .07);
+  --rund: .8rem; --rund-klein: .55rem; --rund-knopf: .6rem;
   --zeile: 1.5;
   --schrift: "Atkinson Hyperlegible Next", "Segoe UI", Verdana, Arial, sans-serif;
   color-scheme: light;
@@ -57,7 +59,7 @@ html { font-size: 112.5%; }
 body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--schrift); font-size: 1rem; font-weight: 600; line-height: var(--zeile); text-align: left; }
 h1, h2, h3 { line-height: 1.25; margin: 1.4rem 0 .6rem; letter-spacing: -.01em; font-weight: 800; }
 strong, b { font-weight: 800; }
-h1 { font-size: 1.9rem; } h2 { font-size: 1.35rem; } h3 { font-size: 1.1rem; }
+h1 { font-size: 1.65rem; } h2 { font-size: 1.3rem; } h3 { font-size: 1.1rem; }
 p { margin: .5rem 0; max-width: 38rem; }
 a { color: var(--akzent); text-underline-offset: .2em; }
 img { max-width: 100%; }
@@ -69,48 +71,68 @@ img { max-width: 100%; }
 .icon { width: 1.35em; height: 1.35em; flex: none; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
 /* ---------- Kopf-Leiste ---------- */
-header { background: var(--karte); box-shadow: var(--schatten); border-bottom: .1rem solid var(--linie); padding: 1.1rem 1.6rem; min-height: 5.6rem; display: flex; flex-wrap: wrap; gap: .6rem 1.5rem; align-items: center; justify-content: space-between; position: relative; z-index: 3; }
+/* Flach: Sie soll wenig Platz brauchen. Die Seite darunter ist wichtiger. */
+header { background: var(--karte); border-bottom: .1rem solid var(--linie); padding: .3rem 1.4rem; min-height: 4rem; display: flex; flex-wrap: wrap; gap: .3rem 1.5rem; align-items: center; justify-content: space-between; position: relative; z-index: 3; }
 .app-name { margin: 0; }
 /* Name der App: „Deutsch“ hervorgehoben, mit einem Strich in Schwarz, Rot und Gold darunter */
 .name-deutsch { color: var(--text); font-weight: 900; background: linear-gradient(90deg, #000 0 33.3%, #dd0000 33.3% 66.6%, #ffce00 66.6%) no-repeat left bottom / 100% .14em; padding-bottom: .12em; }
 :root[data-kontrast="kontrast"] .name-deutsch { background: none; text-decoration: underline; }
-.app-name a { display: inline-flex; align-items: center; gap: .8rem; font-weight: bold; font-size: 1.5rem; color: var(--text); text-decoration: none; min-height: 3rem; border-radius: var(--rund-klein); }
-.app-name .logo { width: 3.4rem; height: 3.4rem; border-radius: 1rem; background: var(--verlauf); color: #ffffff; display: inline-grid; place-items: center; flex: none; }
-.app-name .logo .icon { width: 1.9rem; height: 1.9rem; }
+.app-name a { display: inline-flex; align-items: center; gap: .65rem; font-weight: bold; font-size: 1.3rem; color: var(--text); text-decoration: none; min-height: 3rem; border-radius: var(--rund-klein); }
+.app-name .logo { width: 2.5rem; height: 2.5rem; border-radius: .65rem; background: var(--verlauf); color: #ffffff; display: inline-grid; place-items: center; flex: none; }
+.app-name .logo .icon { width: 1.45rem; height: 1.45rem; }
 :root[data-kontrast="kontrast"] .app-name .logo { border: .15rem solid var(--rand); }
-nav { display: flex; flex-wrap: wrap; gap: .4rem; }
-nav { gap: .5rem; }
-/* Groß, aber bei sehr großer Schrift in schmalen Fenstern nicht breiter als das Fenster */
-nav .knopf { border-color: transparent; background: transparent; color: var(--text); border-radius: 999rem; padding: .55em 1.05em; font-size: min(1.25rem, 7vw); font-weight: 800; min-height: 3.6rem; }
-nav .knopf .icon { width: 1.5em; height: 1.5em; }
+nav { display: flex; flex-wrap: wrap; gap: .3rem; }
+/* Das Menü sieht aus wie Reiter: ohne Rahmen. Die offene Seite hat einen dicken Strich darunter und fette Schrift.
+   So sieht man den Unterschied zu Knöpfen, die etwas tun. Bei sehr großer Schrift in schmalen Fenstern nicht breiter als das Fenster. */
+nav .knopf { position: relative; border: 0; background: transparent; color: var(--text); border-radius: var(--rund-klein); padding: .45em .9em; font-size: min(1.12rem, 7vw); font-weight: 700; min-height: 3rem; }
+nav .knopf .icon { width: 1.4em; height: 1.4em; }
 nav .knopf:hover { background: var(--flaeche); }
-nav .knopf[aria-current="page"] { background: var(--akzent); color: var(--akzent-text); box-shadow: 0 .3rem .9rem rgba(120, 42, 57, .25); }
-@media (max-width: 40rem) { nav .knopf { font-size: 1.02rem; padding: .45rem .8rem; min-height: 2.9rem; } .app-name a { font-size: 1.15rem; } }
-main { padding: .5rem 1.2rem 4rem; max-width: 72rem; margin: 0 auto; }
+nav .knopf[aria-current="page"] { background: transparent; color: var(--akzent); font-weight: 800; }
+nav .knopf[aria-current="page"]::after { content: ""; position: absolute; left: .7em; right: .7em; bottom: -.05rem; height: .26rem; border-radius: .2rem; background: var(--akzent); }
+/* Schmales Fenster (z. B. Anzeige 150 %): Der Name neben dem Bild fällt weg, damit das Menü in 1 Zeile passt.
+   Bildschirm-Leser lesen den Namen weiter vor. */
+@media (max-width: 52rem) { .app-name .name > [aria-hidden] { display: none; } nav .knopf { padding: .45em .7em; } }
+@media (max-width: 40rem) { nav .knopf { font-size: 1.02rem; padding: .4rem .7rem; min-height: 2.9rem; } .app-name a { font-size: 1.15rem; } }
+@media (forced-colors: active) { nav .knopf[aria-current="page"]::after { background: Highlight; } }
+main { padding: .3rem 1.5rem 4rem; max-width: 76rem; margin: 0 auto; }
 main:focus, h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus, h3[tabindex="-1"]:focus { outline: none; }
 
 /* ---------- Knöpfe und Felder ---------- */
 button, .knopf, select, input, textarea { font: inherit; color: inherit; }
-button, .knopf { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 2.9rem; padding: .5rem 1.3rem; border: .15rem solid var(--akzent); border-radius: 999rem;
-  background: var(--karte); color: var(--akzent); font-weight: bold; cursor: pointer; text-decoration: none; text-align: left; transition: background-color .15s, transform .1s; }
-button:hover, .knopf:hover { background: var(--akzent-sanft); }
+/* Neben-Aktion: ruhiger Rahmen, dunkle Schrift. Haupt-Aktion: gefüllt in der Haupt-Farbe. Beide gleich groß und gut zu treffen. */
+button, .knopf { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 2.9rem; padding: .45rem 1.15rem; border: .12rem solid var(--rand); border-radius: var(--rund-knopf);
+  background: var(--karte); color: var(--text); font-weight: 700; cursor: pointer; text-decoration: none; text-align: left; transition: background-color .15s, transform .1s; }
+button:hover, .knopf:hover { background: var(--flaeche); }
 button:active, .knopf:active { transform: scale(.98); }
-button.haupt, .knopf.haupt, .knopf[aria-current="page"] { background: var(--akzent); color: var(--akzent-text); box-shadow: 0 .25rem .8rem rgba(120, 42, 57, .22); }
-:root[data-kontrast="kontrast"] button.haupt, :root[data-kontrast="kontrast"] .knopf.haupt { box-shadow: none; }
+button.haupt, .knopf.haupt { background: var(--akzent); color: var(--akzent-text); border-color: var(--akzent); }
 button.haupt:hover, .knopf.haupt:hover { filter: brightness(1.12); background: var(--akzent); }
-button[aria-pressed="true"] { background: var(--akzent); color: var(--akzent-text); }
+button[aria-pressed="true"] { background: var(--akzent); color: var(--akzent-text); border-color: var(--akzent); }
 button:disabled { opacity: .55; cursor: not-allowed; }
-button.klein { min-height: 2.4rem; padding: .25rem .9rem; font-weight: 600; }
-button.gross, .knopf.gross { min-height: 3.6rem; padding: .7rem 2.2rem; font-size: 1.2rem; }
-.zurueck { border-color: transparent; background: var(--karte); box-shadow: var(--schatten); color: var(--text); margin: .4rem 0 1.2rem; font-size: 1.35rem; font-weight: 700; min-height: 3.6rem; padding: .6rem 1.8rem .6rem 1.3rem; }
-.zurueck .icon { width: 1.5em; height: 1.5em; }
-:root[data-kontrast="kontrast"] .zurueck { border-color: var(--rand); }
+button.klein { min-height: 2.4rem; padding: .25rem .85rem; font-weight: 600; }
+button.gross, .knopf.gross { min-height: 3.4rem; padding: .65rem 1.8rem; font-size: 1.15rem; }
+/* Schalter für die Ansicht: eine Gruppe in einem Rahmen. Der gewählte Schalter hat einen Rahmen in der Haupt-Farbe und einen Haken.
+   So erkennt man ihn auch ohne Farbe. */
+.schalter-gruppe { display: inline-flex; flex-wrap: wrap; gap: .25rem; padding: .25rem; margin: 0; list-style: none; border-radius: calc(var(--rund-knopf) + .25rem); background: var(--flaeche); border: .1rem solid var(--linie); max-width: 100%; }
+.schalter-gruppe > li { display: flex; }
+.schalter { min-height: 2.6rem; padding: .3rem .9rem; border: .12rem solid transparent; background: transparent; color: var(--text); font-weight: 600; gap: .45rem; }
+.schalter:hover { background: var(--karte); border-color: var(--linie); }
+button.schalter[aria-pressed="true"] { background: var(--karte); color: var(--text); border-color: var(--akzent); font-weight: 800; box-shadow: var(--schatten); }
+.schalter .haken { display: none; color: var(--akzent); }
+.schalter[aria-pressed="true"] .haken { display: inline; }
+:root[data-kontrast="kontrast"] .schalter-gruppe { border-color: var(--rand); }
+@media (forced-colors: active) { button.schalter[aria-pressed="true"] { outline: .2rem solid Highlight; } }
+/* Weg zurück: sagt das Ziel. Sieht aus wie ein Weg (Pfeil und Unterstreichung), nicht wie ein Knopf, der etwas tut. */
+.zurueck { border: 0; background: transparent; color: var(--akzent); margin: .4rem 0 0 -.5rem; font-size: 1.05rem; font-weight: 700; min-height: 2.6rem; padding: .25rem .8rem .25rem .5rem; text-decoration: underline; text-decoration-thickness: .08em; }
+.zurueck:hover { background: var(--flaeche); }
+.zurueck .icon { width: 1.3em; height: 1.3em; }
+main > .zurueck + h1, main > .zurueck + * h1:first-child { margin-top: .4rem; }
 /* Mitlaufende Knöpfe beim Scrollen: unten links „Zurück“, unten rechts „Nach oben“. Groß und mit Schatten, damit man sie gut sieht. */
 .schwebe { position: fixed; left: 1rem; right: 1rem; bottom: 1rem; display: flex; justify-content: space-between; gap: 1rem; pointer-events: none; z-index: 5; }
 .schwebe[hidden] { display: none; }
 .schwebe > * { pointer-events: auto; }
-.schwebe .schwebe-zurueck { white-space: nowrap; margin: 0; border: .15rem solid var(--akzent); box-shadow: 0 .4rem 1.2rem rgba(43, 41, 41, .25); }
-.schwebe-oben { white-space: nowrap; display: inline-flex; align-items: center; gap: .5rem; min-height: 3.6rem; font-size: 1.2rem; font-weight: 700; border-radius: 999rem; padding: .5rem 1.3rem; background: var(--akzent); color: var(--akzent-text); border: .15rem solid var(--akzent); box-shadow: 0 .4rem 1.2rem rgba(43, 41, 41, .25); }
+.schwebe .schwebe-zurueck { white-space: nowrap; margin: 0; min-height: 3.2rem; padding: .4rem 1.1rem .4rem .8rem; background: var(--karte); border: .15rem solid var(--akzent); text-decoration: none; box-shadow: 0 .3rem 1rem rgba(43, 41, 41, .22); }
+.schwebe .schwebe-zurueck:hover { background: var(--akzent-sanft); }
+.schwebe-oben { white-space: nowrap; display: inline-flex; align-items: center; gap: .5rem; min-height: 3.2rem; font-size: 1.05rem; font-weight: 700; border-radius: var(--rund-knopf); padding: .4rem 1.1rem; background: var(--karte); color: var(--text); border: .15rem solid var(--rand); box-shadow: 0 .3rem 1rem rgba(43, 41, 41, .22); }
 .schwebe-oben .icon { width: 1.4em; height: 1.4em; }
 :root[data-kontrast="kontrast"] .schwebe .schwebe-zurueck, :root[data-kontrast="kontrast"] .schwebe-oben { border-color: var(--rand); box-shadow: none; }
 /* Damit die Knöpfe unten nichts verdecken */
@@ -131,7 +153,7 @@ details { background: var(--karte); border: .1rem solid var(--linie); border-rad
 summary { cursor: pointer; min-height: 2.4rem; display: flex; align-items: center; }
 
 /* ---------- Kästen und Schilder ---------- */
-.kasten { border: .1rem solid var(--linie); border-radius: var(--rund); padding: .9rem 1.2rem; margin: 1rem 0; background: var(--karte); box-shadow: var(--schatten); }
+.kasten { border: .1rem solid var(--linie); border-radius: var(--rund); padding: .9rem 1.2rem; margin: 1rem 0; background: var(--karte); }
 :root[data-kontrast="kontrast"] .kasten { border-color: var(--rand); border-width: .15rem; }
 .kasten > :first-child { margin-top: 0; } .kasten > :last-child { margin-bottom: 0; }
 .kasten.warnung { background: var(--warn-bg); border-color: var(--warn-rand); box-shadow: none; }
@@ -161,48 +183,52 @@ summary { cursor: pointer; min-height: 2.4rem; display: flex; align-items: cente
 .vorteile .icon { width: 1.25rem; height: 1.25rem; color: var(--akzent); flex: none; }
 .start-knoepfe { display: flex; flex-wrap: wrap; gap: .8rem; margin-top: 1.8rem; }
 
-/* ---------- Bibliothek ---------- */
-.gruss { font-size: 2rem; margin-top: 1.6rem; max-width: 30rem; }
-.suche { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin: 1.2rem 0; }
-.suche-feld { flex: 1 1 min(18rem, 100%); max-width: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; background: var(--karte); border: .15rem solid var(--rand); border-radius: 1.7rem; padding: .3rem .4rem .3rem 1.1rem; min-height: 3.4rem; box-shadow: var(--schatten); }
+/* ---------- Bibliothek ----------
+   Oben nur eine kleine Überschrift. Gleich darunter Suche und Filter, dann die Bücher. */
+.seiten-kopf { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem 1rem; margin: .2rem 0 .6rem; }
+.seiten-kopf h1 { margin: 0; }
+.seiten-kopf p { margin: 0; color: var(--leise); }
+/* Suche und Sortieren in einer Zeile, darunter der Filter nach Art */
+.bib-werkzeuge { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.5rem; margin: .5rem 0; }
+.suche { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin: 0; flex: 1 1 20rem; min-width: 0; }
+.suche-feld { flex: 1 1 min(18rem, 100%); max-width: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; background: var(--karte); border: .12rem solid var(--rand); border-radius: var(--rund-knopf); padding: .2rem .25rem .2rem .9rem; min-height: 3.2rem; }
+.suche-feld:focus-within { outline: .2rem solid var(--akzent); outline-offset: .1rem; }
 .suche-feld .icon { color: var(--leise); }
-.suche-feld input[type="search"] { border: 0; background: transparent; flex: 1 1 6rem; min-width: 0; width: 0; padding: .5rem .4rem; border-radius: var(--rund-klein); font-size: 1.05rem; }
+.suche-feld input[type="search"] { border: 0; background: transparent; flex: 1 1 6rem; min-width: 0; width: 0; padding: .45rem .3rem; border-radius: var(--rund-klein); font-size: 1.05rem; }
 .suche-feld input[type="search"]:focus-visible { outline: .2rem solid var(--akzent); outline-offset: 0; }
 .suche-feld button { min-height: 2.6rem; }
-.arten { list-style: none; padding: 0; margin: .5rem 0 1.5rem; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.2rem; }
-/* Sehr schmal (Handy, sehr große Schrift): untereinander */
-@media (max-width: 28rem) { .arten { grid-template-columns: minmax(0, 1fr); } }
-.arten li { display: flex; }
-.kachel { width: 100%; min-height: 11rem; font-size: 1.35rem; padding: 1.2rem 1rem; flex-direction: column; justify-content: center; align-items: center; gap: .5rem; text-align: center;
-  background: var(--karte); color: var(--text); border: .15rem solid var(--linie); border-radius: var(--rund); box-shadow: var(--schatten); padding: 1rem; }
-.kachel:hover { background: var(--karte); border-color: var(--akzent); }
-.kachel .blase { width: 4.6rem; height: 4.6rem; border-radius: 1.4rem; background: var(--gold-sanft); color: var(--gold-text); display: grid; place-items: center; }
-.kachel .blase .icon { width: 2.5rem; height: 2.5rem; }
-.kachel .anzahl { font-weight: normal; font-size: 1.05rem; color: var(--leise); }
-.kachel[aria-pressed="true"] { background: var(--akzent); color: var(--akzent-text); border-color: var(--akzent); }
-.kachel[aria-pressed="true"] .anzahl { color: var(--akzent-text); }
-.kachel[aria-pressed="true"] .blase { background: var(--gold-sanft); color: var(--gold-text); }
-:root[data-kontrast="kontrast"] .kachel { border-color: var(--rand); }
-:root[data-kontrast="kontrast"] .kachel[aria-pressed="true"] .blase { background: #000; color: #fff; }
-.liste-kopf { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: .6rem 1.5rem; margin-top: 1.5rem; }
-.liste-kopf h2 { margin: 0; }
-.liste-kopf label { margin: 0 0 .2rem; font-weight: normal; }
-.liste-kopf .sortieren { display: flex; flex-wrap: wrap; gap: .3rem .6rem; align-items: center; }
+.filter-art { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .7rem; min-width: 0; margin: .5rem 0; }
+.filter-name { font-weight: 800; }
+.schalter .anzahl { min-width: 1.6rem; padding: 0 .4rem; border-radius: 999rem; background: var(--karte); border: .1rem solid var(--linie); font-size: .9rem; font-weight: 700; text-align: center; }
+.schalter[aria-pressed="true"] .anzahl { background: var(--akzent-sanft); border-color: var(--akzent); }
+.sortieren { display: flex; flex-wrap: wrap; gap: .3rem .6rem; align-items: center; }
+.sortieren label { margin: 0; font-weight: 600; }
+/* Hinweis auf die Proben: eine ruhige Zeile. Das Schloss steht außerdem an jedem gesperrten Text. */
+.probe-hinweis { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .6rem; margin: .4rem 0 .2rem; color: var(--text); max-width: none; }
+.probe-hinweis .icon { color: var(--gold-text); }
+.probe-hinweis a { font-weight: 700; }
 
-.werk-liste { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(19rem, 100%), 1fr)); gap: 1.1rem; }
-.werk-karte { background: var(--karte); border: .1rem solid var(--linie); border-radius: var(--rund); box-shadow: var(--schatten); padding: 1.1rem 1.2rem; height: 100%; display: flex; flex-direction: column; gap: .45rem; }
+/* Bücher: ganze Karte ist der Link. Groß genug zum Treffen, ohne Schatten. */
+.werk-liste { list-style: none; padding: 0; margin: .8rem 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr)); gap: .8rem; }
+.werk-liste > li { display: flex; }
+.werk-karte { position: relative; width: 100%; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto 1fr auto; column-gap: .9rem; row-gap: .15rem; align-items: start;
+  background: var(--karte); border: .12rem solid var(--linie); border-radius: var(--rund); padding: .85rem 1rem; color: var(--text); text-decoration: none; font-weight: 600; }
+.werk-karte:hover { border-color: var(--akzent); background: var(--karte); }
+.werk-karte .blase { grid-row: 1 / span 3; width: 2.6rem; height: 2.6rem; border-radius: .65rem; background: var(--gold-sanft); color: var(--gold-text); display: grid; place-items: center; }
+.werk-karte .blase .icon { width: 1.5rem; height: 1.5rem; }
+.werk-karte h3 { margin: 0; font-size: 1.2rem; overflow-wrap: break-word; hyphens: auto; }
+.werk-karte .autor { margin: 0; font-weight: 600; }
+.werk-karte .karte-fuss { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .3rem .8rem; margin-top: .5rem; padding-top: .5rem; border-top: .1rem solid var(--linie); }
+.werk-karte .gattung { color: var(--leise); }
+.werk-karte .lesen { display: inline-flex; align-items: center; gap: .3rem; color: var(--akzent); font-weight: 800; }
+.werk-karte:hover .lesen { text-decoration: underline; }
+.werk-karte .probe-marke { grid-column: 2; justify-self: start; margin-top: .25rem; }
+.probe-marke { display: inline-flex; align-items: center; gap: .3rem; padding: .05rem .55rem; border-radius: 999rem; background: var(--gold-sanft); color: var(--gold-text); border: .1rem solid var(--gold); font-size: .9rem; font-weight: 800; }
+.probe-marke .icon { width: 1.05em; height: 1.05em; }
 :root[data-kontrast="kontrast"] .werk-karte { border: .15rem solid var(--rand); }
-.werk-karte .karte-kopf { display: flex; flex-wrap: wrap; gap: .9rem; align-items: flex-start; }
-.werk-karte .karte-kopf > div { min-width: 0; flex: 1 1 8rem; hyphens: auto; }
-.werk-karte .blase { width: 3rem; height: 3rem; border-radius: 1rem; background: var(--gold-sanft); color: var(--gold-text); display: grid; place-items: center; flex: none; }
-.werk-karte h2 { margin: .1rem 0 0; font-size: 1.3rem; }
-.werk-karte .autor { font-size: 1.15rem; font-weight: 700; color: var(--text); margin-top: .2rem; }
-.werk-karte .knopf { margin-top: .6rem; font-size: 1.1rem; min-height: 3.2rem; }
-.werk-karte p { margin: 0; }
-.werk-karte .pillen { display: flex; flex-wrap: wrap; gap: .4rem; margin: .3rem 0; }
-.werk-karte .knopf { margin-top: auto; align-self: stretch; }
+:root[data-kontrast="kontrast"] .werk-karte:hover { border-color: var(--akzent); }
 .treffer { list-style: none; padding: 0; }
-.treffer li { background: var(--karte); border: .1rem solid var(--linie); border-radius: var(--rund); padding: .8rem 1.1rem; margin: .7rem 0; box-shadow: var(--schatten); }
+.treffer li { background: var(--karte); border: .1rem solid var(--linie); border-radius: var(--rund); padding: .7rem 1rem; margin: .6rem 0; }
 :root[data-kontrast="kontrast"] .treffer li { border-color: var(--rand); }
 mark { background: var(--marke); color: var(--marke-text); padding: 0 .15rem; border-radius: .2rem; }
 
@@ -266,7 +292,7 @@ dialog::backdrop { background: rgba(10, 20, 12, .6); }
 table { border-collapse: collapse; } th, td { border: .1rem solid var(--rand); padding: .35rem .6rem; text-align: left; vertical-align: top; }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
-@media (forced-colors: active) { .paar.gewaehlt, .satz.spricht { outline: .2rem solid Highlight; } .kachel[aria-pressed="true"] { outline: .3rem solid Highlight; } }
+@media (forced-colors: active) { .paar.gewaehlt, .satz.spricht { outline: .2rem solid Highlight; } }
 
 /* Auch bei Schrift 300 % in einem schmalen Fenster darf nichts über den Rand ragen (WCAG 1.4.10). */
 main, header { overflow-wrap: break-word; }
@@ -432,24 +458,6 @@ fieldset .wahl .leise { font-weight: 400; }
 .ergebnis-kopf h3 { margin: 0; }
 .ergebnis-kopf .pille { font-weight: 700; }
 .ergebnis-ende { border-top: .1rem solid var(--linie); padding-top: .8rem; margin-bottom: 0; }
-
-/* Bibliothek: Kopf als farbiges Band */
-.held { container-type: inline-size; position: relative; overflow: hidden; display: flex; align-items: center; gap: 1.5rem; margin: 1.2rem 0 1.4rem; padding: 2rem 2.2rem; border-radius: calc(var(--rund) + .4rem); background: var(--verlauf); color: #ffffff; box-shadow: 0 1rem 2.4rem rgba(120, 42, 57, .22); }
-.held::before { content: ""; position: absolute; width: 22rem; height: 22rem; right: -6rem; top: -9rem; border-radius: 50%; background: rgba(255, 255, 255, .07); }
-.held::after { content: ""; position: absolute; width: 12rem; height: 12rem; right: 9rem; bottom: -8rem; border-radius: 50%; background: rgba(179, 90, 102, .35); }
-.held-text { position: relative; z-index: 1; min-width: 0; flex: 1 1 0; }
-.held .gruss { color: #ffffff; margin: .2rem 0 .5rem; font-size: 2.3rem; max-width: none; }
-.held p { color: #ffffff; font-size: 1.15rem; max-width: 40rem; }
-.held-einleitung .satz { padding: 0; margin-bottom: .35rem; }
-.held-marke { display: inline-flex; align-items: center; gap: .4rem; margin: 0; padding: .2rem .8rem; border-radius: 999rem; background: rgba(255, 255, 255, .16); font-size: .95rem !important; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
-.held-marke .icon { width: 1.1em; height: 1.1em; }
-.held-bild { position: relative; z-index: 1; flex: none; width: 7.5rem; height: 7.5rem; border-radius: 2rem; display: grid; place-items: center; background: rgba(255, 255, 255, .14); border: .1rem solid rgba(255, 255, 255, .3); rotate: 6deg; }
-.held-bild .icon { width: 3.6rem; height: 3.6rem; color: #ffffff; }
-@media (max-width: 40rem) { .held { padding: 1.4rem 1.2rem; } .held .gruss { font-size: 1.8rem; } }
-@container (max-width: 34em) { .held-bild { display: none; } }
-:root[data-kontrast="kontrast"] .held { border: .2rem solid var(--rand); box-shadow: none; }
-:root[data-kontrast="kontrast"] .held::before, :root[data-kontrast="kontrast"] .held::after { display: none; }
-.held a { color: #ffffff; }
 
 /* Schwere Wörter: Karten. Das Wort groß, darunter die Erklärung. */
 .wort-liste { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(22rem, 100%), 1fr)); gap: 1rem; margin: 1.2rem 0; }
