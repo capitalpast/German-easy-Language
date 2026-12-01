@@ -78,12 +78,21 @@ jobs:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         run: |
-          if [ -n "$TAURI_SIGNING_PRIVATE_KEY" ]; then
-            cargo tauri build
-          else
+          extra=()
+          if [ -z "$TAURI_SIGNING_PRIVATE_KEY" ]; then
             echo "::warning::Das Secret TAURI_SIGNING_PRIVATE_KEY fehlt. Die App wird ohne Update-Dateien gebaut."
-            cargo tauri build --config '{"bundle":{"createUpdaterArtifacts":false}}'
+            extra=(--config '{"bundle":{"createUpdaterArtifacts":false}}')
           fi
+          # Tauri lädt beim Bauen Werkzeuge für den Installer (NSIS, WiX) von GitHub. Manchmal kommt die Datei
+          # kaputt an („hash mismatch of downloaded file“). Dann bis zu zweimal neu versuchen; das Programm selbst
+          # ist schon übersetzt, ein neuer Versuch dauert nur kurz.
+          for versuch in 1 2 3; do
+            if cargo tauri build "${extra[@]}" 2>&1 | tee bau.log; then exit 0; fi
+            grep -q "hash mismatch" bau.log || exit 1
+            echo "::warning::Download beim Bauen kaputt (Versuch $versuch). Neuer Versuch …"
+            sleep 20
+          done
+          exit 1
       - uses: actions/upload-artifact@v4
         with:
           name: app-${{ matrix.os }}
