@@ -332,6 +332,22 @@ function meldungen() {
   }
 }
 
+// ---------- Neue Fassung des Programms ----------
+// Die App sucht im Release „app-neueste“ nach einer neuen Fassung. Sie spielt nur Fassungen mit gültiger Signatur ein.
+async function programmUpdateSuchen() { return TAURI ? TAURI.invoke('programm_update_suchen') : null; }
+function programmUpdateKasten(u) {
+  const ort = h('div', { 'aria-live': 'polite' });
+  const knopf = h('button', { type: 'button', class: 'haupt', id: 'programm-einspielen', onclick: async () => {
+    if (!(await dialog(t('prog.frage'), [h('p', {}, t('prog.frage.text'))], [[t('allg.ja'), true], [t('allg.nein'), false, true]]))) return;
+    knopf.disabled = true;
+    ort.replaceChildren(h('p', {}, t('prog.laedt')));
+    ansage(t('prog.laedt'));
+    try { await TAURI.invoke('programm_update_einspielen'); } catch (e) { knopf.disabled = false; ort.replaceChildren(fehlerKasten(e)); ansage(t('allg.fehler') + ' ' + (e.message || e)); }
+  } }, icon('pfeil_unten'), t('prog.einspielen'));
+  return h('div', { class: 'kasten gut', role: 'status' }, h('p', {}, h('strong', {}, t('prog.neu', u))), h('p', {}, t('prog.hinweis')),
+    h('div', { class: 'reihe' }, knopf), ort);
+}
+
 // ---------- Sprach-Modell bei Bedarf laden ----------
 // Fehlt das Modell, fragt die App einmal und lädt es dann. Danach geht das Übersetzen sofort weiter.
 // Gibt true zurück, wenn das Modell bereit ist.
@@ -1117,6 +1133,7 @@ async function seiteEinstellungen(sprung) {
     zeigePakete(); meldungen(); zeigeModelle();
     if (START.update.konflikte.length) konflikteKlaeren();
   }
+  const programmMeldung = h('div', { 'aria-live': 'polite' });
   const dateiFeld = h('input', { type: 'file', id: 'paket-datei', hidden: true, tabindex: '-1', accept: '.lspaket,.zip', onchange: async (e) => {
     const datei = e.target.files[0];
     if (!datei) return;
@@ -1174,6 +1191,14 @@ async function seiteEinstellungen(sprung) {
         h('div', { class: 'reihe' }, h('button', { type: 'button', class: 'haupt', id: 'update-suchen', onclick: imInternetSuchen }, icon('lupe'), t('ein.pakete.internet'))),
         h('label', { class: 'wahl' }, h('input', { type: 'checkbox', id: 'auto-update', checked: !!EIN.auto_update, onchange: (e) => einstellen({ auto_update: e.target.checked }) }), t('ein.pakete.auto')),
         paketMeldung),
+      TAURI ? h('section', { class: 'kasten', 'aria-labelledby': 'programm-upd' }, h('h3', { id: 'programm-upd' }, t('prog.titel')),
+        h('p', {}, t('prog.hilfe')),
+        h('div', { class: 'reihe' }, h('button', { type: 'button', id: 'programm-suchen', onclick: async () => {
+          programmMeldung.replaceChildren(h('p', {}, t('allg.laedt')));
+          try { const u = await programmUpdateSuchen(); programmMeldung.replaceChildren(u ? programmUpdateKasten(u) : h('p', {}, t('prog.keine', { version: START.app_version }))); }
+          catch (e) { programmMeldung.replaceChildren(fehlerKasten(e)); }
+        } }, icon('lupe'), t('prog.suchen'))),
+        programmMeldung) : '',
       h('section', { class: 'kasten', 'aria-labelledby': 'pakete-datei' }, h('h3', { id: 'pakete-datei' }, t('ein.pakete.datei')),
         h('p', {}, t('ein.pakete.datei.hilfe')),
         h('div', { class: 'reihe' }, h('button', { type: 'button', onclick: () => dateiFeld.click() }, icon('ordner'), t('ein.pakete.datei.feld')), dateiFeld))),
@@ -1278,6 +1303,10 @@ async function start() {
       if (!neu.length) return;
       $('#meldungen').append(h('div', { class: 'kasten gut', role: 'status', style: 'margin: 1rem' }, h('p', {}, h('strong', {}, t('upd.neu', { n: neu.length }))),
         h('a', { class: 'knopf haupt', href: '#/einstellungen/pakete' }, t('upd.neu.zeigen'))));
+    }).catch(() => {}); // ohne Internet: still bleiben
+    programmUpdateSuchen().then((u) => {
+      if (!u) return;
+      $('#meldungen').append(h('div', { style: 'margin: 1rem' }, programmUpdateKasten(u)));
     }).catch(() => {}); // ohne Internet: still bleiben
   }
 }
