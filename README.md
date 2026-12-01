@@ -80,6 +80,6 @@ Siehe Abschnitt „Offene Punkte“ im [Testbericht](docs/TESTBERICHT.md). Die w
 
 ![Bibliothek](docs/bilder/buecherei.png)
 
-![Parallelansicht: Original und Leichte Sprache](docs/bilder/parallelansicht.png)
+![Parallelansicht: Original und Leichte Sprache, unten die mitlaufenden Knöpfe „Zurück“ und „Nach oben“](docs/bilder/parallelansicht.png)
 
 ![Starker Kontrast und große Schrift](docs/bilder/kontrast-gross.png)
