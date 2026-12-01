@@ -589,3 +589,38 @@ label.schalter:has(input:focus-visible) { outline: .2rem solid var(--akzent); ou
 .teil-original summary::before { content: "▸"; display: inline-block; width: 1.1em; color: var(--akzent); }
 .teil-original[open] summary::before { content: "▾"; }
 :root[data-kontrast="kontrast"] .teil-original { border: .1rem solid var(--rand); }
+
+/* ---------- Einstellungen ----------
+   Reihenfolge: Lesen, Vorlesen, Übersetzen, Vollversion, Technik.
+   Oben Sprung-Links: Sie sehen aus wie Links (unterstrichen), nicht wie Knöpfe. */
+.sprung-leiste { display: flex; flex-wrap: wrap; align-items: center; gap: .1rem 1.1rem; margin: -.2rem 0 .6rem; }
+.sprung-leiste a { display: inline-flex; align-items: center; min-height: 2.6rem; padding: 0 .2rem; font-weight: 700; color: var(--akzent); text-decoration: underline; text-decoration-thickness: .08em; text-underline-offset: .2em; }
+.sprung-leiste a:hover { background: var(--flaeche); }
+.ein-bereich { margin: 0 0 2rem; scroll-margin-top: 5rem; }
+.ein-bereich > h2 { font-size: 1.4rem; margin: 1.4rem 0 .7rem; scroll-margin-top: 5rem; }
+.ein-bereich h3[id] { scroll-margin-top: 5rem; }
+.karten-reihe.breit { grid-template-columns: repeat(auto-fit, minmax(min(24rem, 100%), 1fr)); }
+.karten-reihe fieldset { margin: 0; }
+.karten-reihe legend, .karten-reihe h3, .karten-reihe h4 { font-size: 1.15rem; font-weight: 800; margin-top: 0; }
+.karten-reihe .kasten > h3 { margin-bottom: .4rem; }
+.stapel { display: grid; gap: 1rem; align-content: start; min-width: 0; }
+#stimmen-ort > fieldset { margin: 0; }
+.kasten.antwort { max-width: 46rem; }
+.kasten.antwort h3 { margin: 0 0 .3rem; font-size: 1.1rem; }
+.antwort-zeile { display: flex; align-items: center; gap: .5rem; font-size: 1.2rem; }
+.antwort-zeile .icon { width: 1.5rem; height: 1.5rem; flex: none; }
+.kasten.gut .antwort-zeile .icon { color: var(--gut-rand); }
+.kasten.warnung .antwort-zeile .icon { color: var(--warn-rand); }
+.kasten.antwort .reihe a:not(.knopf) { font-weight: 700; color: var(--akzent); }
+/* Technik: eigener, ruhiger Bereich am Ende. Eine Linie trennt ihn ab. */
+.technik { border-top: .2rem solid var(--linie); margin-top: 2.6rem; padding-top: .4rem; }
+.technik > p { color: var(--leise); }
+.technik h4 { margin: 0 0 .4rem; }
+.technik .kasten h4 + .schild { margin-left: .4rem; }
+:root[data-kontrast="kontrast"] .technik { border-top-color: var(--rand); }
+/* Gruppen-Namen stehen in der Karte, wie die Überschrift „Schrift-Größe“ (nicht auf dem Rahmen). */
+.ein-bereich fieldset { padding: .9rem 1.2rem 1rem; }
+.ein-bereich fieldset > legend { float: left; width: 100%; padding: 0; margin: 0 0 .3rem; font-size: 1.15rem; font-weight: 800; }
+.ein-bereich fieldset > legend + * { clear: both; }
+#stimmen-ort { display: grid; gap: .8rem; align-content: start; min-width: 0; }
+#stimmen-ort > * { margin: 0; }

@@ -267,7 +267,7 @@
   "ein.art.dichterisch.hilfe": "Langsam. Mit Pausen nach jeder Zeile. Lange Pause nach jeder Strophe.",
   "ein.probe": "Probe hören",
   "ein.probe.text": "Wer reitet so spät durch Nacht und Wind?\nEs ist der Vater mit seinem Kind.\n\nSo klingt die Stimme mit diesen Einstellungen.",
-  "ein.tempo": "Vorlesen: Wie schnell?",
+  "ein.tempo": "Wie schnell soll die Stimme lesen?",
   "ein.tempo.0.7": "Langsam",
   "ein.tempo.1": "Normal",
   "ein.tempo.1.3": "Schnell",
@@ -287,9 +287,9 @@
   "ein.modell.prueft": "Das Programm prüft die Datei.",
   "ein.modell.fertig": "Das Modell ist jetzt auf diesem Computer.",
   "ein.modell.ordner": "Sie können die Modell-Datei auch selbst in diesen Ordner legen: {ordner}",
-  "ein.pakete": "Text-Pakete und Updates",
+  "ein.pakete": "Neue Texte und Updates",
   "ein.pakete.hilfe": "Neue Texte kommen als Paket. Ein Paket ist 1 Datei. Das Programm prüft jedes Paket: Ist das Paket echt? Ist das Paket vollständig?",
-  "ein.pakete.da": "Diese Pakete sind da",
+  "ein.pakete.da": "Diese Pakete sind auf dem Computer",
   "ein.pakete.zeile": "{name}, Version {version}",
   "ein.pakete.datei": "Paket von Datei oder USB-Stick",
   "ein.pakete.datei.feld": "Paket-Datei auswählen",
@@ -356,7 +356,8 @@
         "Suchen Sie einen Text aus.",
         "Drücken Sie auf: Lesen.",
         "Links steht das Original. Rechts steht die Leichte Sprache.",
-        "Drücken Sie auf: Vorlesen. Dann liest die App den Text vor."
+        "Drücken Sie auf: Vorlesen. Dann liest die App den Text vor.",
+        "Drücken Sie auf: Erklärungen. Dann sehen Sie zum Beispiel: Worum geht es? Und: Schwere Wörter."
       ]
     ],
     [
@@ -393,8 +394,9 @@
       [
         "Neue Texte kommen als Paket.",
         "Sie bekommen ein Paket zum Beispiel auf einem USB-Stick.",
-        "Drücken Sie auf: Einstellungen.",
-        "Drücken Sie auf: Paket von Datei oder USB-Stick einspielen.",
+        "Drücken Sie oben auf: Einstellungen.",
+        "Gehen Sie nach unten zu: Technik und Updates.",
+        "Drücken Sie auf: Paket-Datei auswählen.",
         "Danach fragt die App: Wollen Sie das neue Paket behalten?",
         "Sie können auch zurück zu den alten Texten."
       ]
@@ -457,5 +459,22 @@
   "eigen.woerter.titel": "Schwere Wörter (freiwillig)",
   "werk.ansicht.kurz": "Ansicht:",
   "werk.erklaerungen": "Erklärungen",
-  "werk.erklaerungen.zu": "Schließen"
+  "werk.erklaerungen.zu": "Schließen",
+  "ein.bereiche": "Auf dieser Seite:",
+  "ein.lesen": "Lesen",
+  "ein.ue": "Übersetzen",
+  "ein.ue.frage": "Kann ich jetzt übersetzen?",
+  "ein.ue.ja": "Ja. Die App kann übersetzen.",
+  "ein.ue.ja.text": "Das Übersetzen geht ohne Internet. Ihr Text bleibt auf diesem Computer.",
+  "ein.ue.nein": "Noch nicht.",
+  "ein.ue.programm": "Auf diesem Computer fehlt ein Teil der App. Bitte installieren Sie die App noch einmal.",
+  "ein.ue.modell.fehlt": "Die App braucht noch ein Sprach-Modell. Das ist eine große Datei: {gb} GB.",
+  "ein.ue.modell.einmal": "Die App lädt die Datei 1 Mal aus dem Internet. Danach übersetzt die App ohne Internet.",
+  "ein.ue.modell.laden": "Sprach-Modell jetzt laden",
+  "ein.ue.usb": "Kein Internet? Sprach-Modell von Datei oder USB-Stick einspielen",
+  "ein.ue.aufgebraucht": "Die kostenlosen Übersetzungen sind aufgebraucht. Mit der Vollversion übersetzen Sie ohne Grenze.",
+  "ein.ue.unbegrenzt": "Sie haben die Vollversion. Sie können ohne Grenze übersetzen.",
+  "ein.technik": "Technik und Updates",
+  "ein.technik.hilfe": "Das brauchen Sie selten. Zum Beispiel für neue Texte, für Updates oder wenn etwas nicht geht.",
+  "ein.version": "Diese App hat die Version {version}."
 }

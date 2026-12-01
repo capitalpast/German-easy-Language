@@ -43,6 +43,13 @@ function bestanden(text) { anzahl++; console.log('  ok      ' + text); }
     }
 
     schrift = 100;
+    // Sprung-Links in den Einstellungen: Der Bereich steht danach oben und hat den Fokus (auch ohne neues Laden der Seite).
+    await oeffne('#/einstellungen');
+    await seite.getByRole('navigation', { name: 'Auf dieser Seite:' }).getByRole('link', { name: 'Übersetzen', exact: true }).click();
+    await seite.waitForFunction(() => document.activeElement?.id === 'uebersetzen');
+    await seite.waitForFunction(() => { const r = document.querySelector('#uebersetzen').getBoundingClientRect(); return r.top >= 0 && r.top < 200; });
+    bestanden('Einstellungen: Sprung-Link setzt Fokus und scrollt zum Bereich');
+
     await oeffne('#/eigen/werkzeuge');
     for (let i = 0; i < 3; i++) await seite.getByRole('button', { name: 'Wort tauschen', exact: true }).click();
     await seite.getByRole('button', { name: 'Wort 2 entfernen', exact: true }).click();
