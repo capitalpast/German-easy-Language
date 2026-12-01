@@ -443,10 +443,36 @@ function seiteStart() {
             h('span', { class: 'blase' }, icon(x.art === 'werk' ? 'buch' : 'stift')),
             h('span', { class: 'zuletzt-text' }, h('span', { class: 'zuletzt-titel' }, zeige(x.titel || t('eigen.ohne.titel'))),
               h('span', { class: 'leise' }, x.art === 'werk' ? x.autor || '' : t('start.zuletzt.eigen')))))))
-        : h('p', { class: 'leise' }, t('start.zuletzt.leer'))),
+        : h('p', { class: 'leise' }, t('start.zuletzt.leer')),
+      schnellText()),
     h('figure', { class: 'start-bild' },
       h('img', { src: 'bilder/buecherwurm.jpg', alt: t('start.bild'), width: 680, height: 1266 }),
       h('figcaption', {}, t('start.bild.name')))), 46));
+}
+
+// Auf der Start-Seite: „Mein Text“ ganz klein. Nur das Feld und der Knopf zum Übersetzen.
+// Der Knopf öffnet „Mein Text“ mit dem Text. Dort läuft die Übersetzung und dort steht das Ergebnis.
+function schnellText() {
+  const feld = h('textarea', { id: 'start-feld', spellcheck: 'true' });
+  const meldung = h('div', { 'aria-live': 'polite' });
+  const ablage = textAblage(feld, meldung, () => { if (feld.value.trim()) meldung.replaceChildren(); });
+  function los() {
+    const text = feld.value.trim();
+    if (!text) { meldung.replaceChildren(h('div', { class: 'kasten warnung' }, h('p', {}, t('start.ue.leer')))); feld.focus(); return; }
+    startText = text;
+    location.hash = '#/eigen';
+  }
+  // „Datei öffnen“ gibt es auch hier: Nicht jeder kann eine Datei mit der Maus ziehen.
+  const dateiFeld = h('input', { type: 'file', id: 'start-datei', hidden: true, tabindex: '-1', accept: '.txt,.md,.pdf,.docx,.odt,text/plain,application/pdf', onchange: async (e) => { if (e.target.files[0]) await ablage.lies(e.target.files[0]); e.target.value = ''; } });
+  const dateiKnopf = h('button', { type: 'button', id: 'start-datei-knopf', onclick: () => dateiFeld.click() }, icon('ordner'), t('eigen.datei.oeffnen'));
+  return h('section', { class: 'start-schnell', 'aria-labelledby': 'start-schnell-titel' },
+    h('h2', { id: 'start-schnell-titel', class: 'start-schnell-titel' }, h('label', { for: 'start-feld' }, t('start.schnell'))),
+    h('div', { class: 'flaeche' },
+      h('div', { class: 'flaeche-inhalt' }, ablage, meldung),
+      h('div', { class: 'flaeche-fuss' },
+        h('button', { type: 'button', class: 'haupt', id: 'start-los', 'aria-describedby': 'start-schnell-hilfe', onclick: los }, icon('stift'), t('eigen.uebersetzen')),
+        h('p', { class: 'leise', id: 'start-schnell-hilfe' }, t('start.schnell.hilfe')),
+        dateiKnopf, dateiFeld)));
 }
 
 // Textarten zum Auswählen. Alle sind gleich wichtig. „Weiß nicht“ lässt die App entscheiden.
@@ -847,6 +873,32 @@ function ersterSatz(text) {
   return satz.slice(0, 60).replace(/\s+\S*$/, '') + ' …';
 }
 
+// Feld für Ihren Text: schreiben, einfügen oder eine Datei hineinziehen. Leer zeigt es diese drei Wege.
+// `geaendert()` läuft nach jeder Änderung. `ablage.lies(datei)` liest eine Datei in das Feld.
+function textAblage(feld, meldung, geaendert = () => {}) {
+  const ablage = h('div', { class: 'ablage leer', 'data-text': t('start.ue.loslassen') }, feld,
+    h('span', { class: 'ablage-hinweis', 'aria-hidden': 'true' }, [['stift', 'start.ue.schreiben'], ['kopieren', 'start.ue.einfuegen'], ['ordner', 'start.ue.ziehen']].map(([s, k]) => h('span', { class: 'ablage-weg' }, icon(s), t(k)))));
+  ablage.auffrischen = () => { ablage.classList.toggle('leer', !feld.value); geaendert(); };
+  feld.addEventListener('input', ablage.auffrischen);
+  ablage.addEventListener('dragover', (e) => { e.preventDefault(); ablage.classList.add('ueber'); });
+  ablage.addEventListener('dragleave', () => ablage.classList.remove('ueber'));
+  ablage.addEventListener('drop', async (e) => {
+    ablage.classList.remove('ueber');
+    const datei = e.dataTransfer?.files?.[0];
+    e.preventDefault();
+    if (!datei) { const text = e.dataTransfer?.getData('text/plain'); if (text) feld.value = text; ablage.auffrischen(); feld.focus(); return; }
+    await ablage.lies(datei);
+  });
+  ablage.lies = async (datei) => {
+    meldung.replaceChildren(h('p', {}, t('start.ue.pdf')));
+    try { feld.value = await dateiAlsText(datei); ablage.auffrischen(); meldung.replaceChildren(); feld.focus(); ansage(t('eigen.datei.ok', { name: datei.name })); }
+    catch (err) { meldung.replaceChildren(h('div', { class: 'kasten warnung', role: 'alert' }, h('p', {}, String(err.message || err)))); }
+  };
+  return ablage;
+}
+// Text von der Start-Seite: „Mein Text“ übernimmt ihn und übersetzt gleich.
+let startText = null;
+
 // Seite „Mein Text“: eine Arbeits-Fläche. Links Ihr Text, rechts die Leichte Sprache.
 // Feste Plätze: „Datei öffnen“ oben links, „Übersetzen“ unten links, „Speichern“ unten rechts.
 // Das Ergebnis heißt deutlich „Entwurf vom Computer“. So sieht es nicht aus wie geprüfte Leichte Sprache.
@@ -856,32 +908,16 @@ function seiteMeinText() {
   let gross = false;
   const hier = location.hash;
   const feld = h('textarea', { id: 's-text', 'aria-describedby': 's-text-info', spellcheck: 'true' });
-  const ablage = h('div', { class: 'ablage leer', 'data-text': t('start.ue.loslassen') }, feld,
-    h('span', { class: 'ablage-hinweis', 'aria-hidden': 'true' }, [['stift', 'start.ue.schreiben'], ['kopieren', 'start.ue.einfuegen'], ['ordner', 'start.ue.ziehen']].map(([s, k]) => h('span', { class: 'ablage-weg' }, icon(s), t(k)))));
   const umfang = h('span', { class: 'pille', id: 's-text-info', hidden: true });
   const meldung = h('div', { 'aria-live': 'polite' });
   function zaehle() {
     const woerter = feld.value.trim() ? feld.value.trim().split(/\s+/).length : 0;
     umfang.hidden = !woerter;
     umfang.textContent = t('start.ue.umfang', { w: woerter, z: feld.value.split('\n').length });
-    ablage.classList.toggle('leer', !feld.value);
   }
-  feld.addEventListener('input', zaehle);
   // Datei in das Feld ziehen. Oder mit dem Knopf „Datei öffnen“ wählen: Das ist der gleiche Weg mit dem Fenster von Windows.
-  ablage.addEventListener('dragover', (e) => { e.preventDefault(); ablage.classList.add('ueber'); });
-  ablage.addEventListener('dragleave', () => ablage.classList.remove('ueber'));
-  ablage.addEventListener('drop', async (e) => {
-    ablage.classList.remove('ueber');
-    const datei = e.dataTransfer?.files?.[0];
-    e.preventDefault();
-    if (!datei) { const text = e.dataTransfer?.getData('text/plain'); if (text) feld.value = text; zaehle(); feld.focus(); return; }
-    await dateiLesen(datei);
-  });
-  async function dateiLesen(datei) {
-    meldung.replaceChildren(h('p', {}, t('start.ue.pdf')));
-    try { feld.value = await dateiAlsText(datei); zaehle(); meldung.replaceChildren(); feld.focus(); ansage(t('eigen.datei.ok', { name: datei.name })); }
-    catch (err) { meldung.replaceChildren(h('div', { class: 'kasten warnung', role: 'alert' }, h('p', {}, String(err.message || err)))); }
-  }
+  const ablage = textAblage(feld, meldung, zaehle);
+  const dateiLesen = ablage.lies;
   const dateiFeld = h('input', { type: 'file', id: 's-datei', hidden: true, tabindex: '-1', accept: '.txt,.md,.pdf,.docx,.odt,text/plain,application/pdf', onchange: async (e) => { if (e.target.files[0]) await dateiLesen(e.target.files[0]); e.target.value = ''; } });
   const dateiKnopf = h('button', { type: 'button', id: 's-datei-knopf', onclick: () => dateiFeld.click() }, icon('ordner'), t('eigen.datei.oeffnen'));
   const knopf = h('button', { type: 'button', class: 'haupt gross', id: 's-start', onclick: uebersetzen }, icon('stift'), t('eigen.uebersetzen'));
@@ -960,6 +996,15 @@ function seiteMeinText() {
   main().replaceChildren(h('div', { class: 'seiten-kopf arbeit-leiste' }, h('h1', { id: 'eigen-titel' }, t('eigen.titel')), textartWahl('s-art', textart, (k) => { textart = k; })),
     arbeit,
     h('p', { class: 'arbeit-mehr' }, h('a', { href: '#/eigen/werkzeuge' }, t('start.ue.mehr'))));
+  // Text von der Start-Seite: ins Feld schreiben und gleich übersetzen. Der Fokus geht zum Ergebnis, dort läuft die Übersetzung.
+  if (startText) {
+    feld.value = startText; startText = null;
+    ablage.auffrischen();
+    // Schmales Fenster: Das Ergebnis steht unter dem Feld. Dann nach unten zum Ergebnis scrollen.
+    const em = parseFloat(getComputedStyle(main()).fontSize) || 16;
+    route.fokus = [$('#s-ergebnis'), $('#s-ergebnis'), { block: main().clientWidth >= 50 * em ? 'nearest' : 'start' }];
+    uebersetzen();
+  }
 }
 
 async function seiteEigen(id) {

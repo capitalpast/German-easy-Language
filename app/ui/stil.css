@@ -171,15 +171,15 @@ summary { cursor: pointer; min-height: 2.4rem; display: flex; align-items: cente
 /* ---------- Start-Seite ----------
    Zwei Wege als große Karten: „Text lesen“ und „Eigenen Text vereinfachen“. Darunter „Zuletzt benutzt“.
    Das Bild ist klein und steht rechts (schmal: unter dem Inhalt). Ob Platz für 2 Spalten ist, prüft app.js. */
-.start { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem 3rem; align-items: start; padding: .8rem 0 2rem; }
+.start { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem 3rem; align-items: start; padding: .5rem 0 2rem; }
 .start.zwei { grid-template-columns: minmax(0, 1fr) minmax(9rem, 12rem); }
 .start-text { min-width: 0; }
 .start-text h1.start-name { font-size: 2rem; margin: 0; }
 .start-text .motto { font-size: 1.15rem; margin: .3rem 0 0; }
-.start-frage { font-size: 1.3rem; margin: 1.6rem 0 .7rem; }
-.start-text h2 { margin-top: 1.8rem; }
+.start-frage { font-size: 1.3rem; margin: 1.1rem 0 .7rem; }
+.start-text h2 { margin-top: 1.3rem; }
 .wege { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(19rem, 100%), 1fr)); gap: 1rem; }
-.weg-karte { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .6rem 1rem; min-height: 7rem; padding: 1.1rem 1.2rem;
+.weg-karte { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .6rem 1rem; min-height: 6.5rem; padding: .9rem 1.2rem;
   background: var(--karte); color: var(--text); text-decoration: none; border: .15rem solid var(--linie); border-radius: var(--rund); box-shadow: var(--schatten); }
 .weg-karte:hover { border-color: var(--akzent); }
 .weg-karte .blase { width: 3.4rem; height: 3.4rem; border-radius: 1rem; background: var(--akzent); color: var(--akzent-text); display: grid; place-items: center; }
@@ -574,3 +574,15 @@ label.schalter:has(input:focus-visible) { outline: .2rem solid var(--akzent); ou
 .ein-bereich fieldset > legend + * { clear: both; }
 #stimmen-ort { display: grid; gap: .8rem; align-content: start; min-width: 0; }
 #stimmen-ort > * { margin: 0; }
+
+/* Start-Seite: „Mein Text“ ganz klein. Feld und Knopf, sonst nichts. Die drei Wege stehen in einer Zeile. */
+.start-text h2.start-schnell-titel { margin-top: 1.2rem; }
+.start-text h2 label { display: inline; margin: 0; font-weight: inherit; cursor: pointer; }
+.start-schnell .flaeche { margin-top: .6rem; }
+.start-schnell .flaeche-inhalt { padding: .7rem .8rem; }
+.start-schnell .flaeche .ablage { min-height: 5.5rem; }
+.start-schnell .ablage-hinweis { flex-direction: row; flex-wrap: wrap; gap: .4rem 1.6rem; font-size: 1.05rem; }
+.start-schnell .ablage-hinweis .ablage-weg { width: auto; }
+.start-schnell .ablage-hinweis .ablage-weg .icon { width: 1.5rem; height: 1.5rem; }
+.start-schnell .flaeche-fuss { padding: .6rem .8rem; }
+.start-schnell .flaeche-fuss .leise { flex: 1 1 12rem; margin: 0; font-size: .95rem; color: var(--text); }

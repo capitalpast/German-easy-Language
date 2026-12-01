@@ -440,5 +440,7 @@
   "start.weg.eigen.text": "Zum Beispiel einen Brief vom Amt. Die App übersetzt ihn in Leichte Sprache.",
   "start.zuletzt": "Zuletzt benutzt",
   "start.zuletzt.leer": "Hier stehen später die Texte, die Sie zuletzt gelesen oder gespeichert haben.",
-  "start.zuletzt.eigen": "Ihr eigener Text"
+  "start.zuletzt.eigen": "Ihr eigener Text",
+  "start.schnell": "Ihren Text gleich hier übersetzen",
+  "start.schnell.hilfe": "Das Ergebnis sehen Sie dann bei „Mein Text“."
 }
