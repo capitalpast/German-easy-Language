@@ -92,7 +92,7 @@ Neben jedem Schild ist ein Knopf: **Vorlesen**.
 3. Die App zeigt mit Farbe: Diesen Satz lese ich gerade.
 
 Sie wollen das Vorlesen beenden?
-Dann drücken Sie auf: **Beenden**.
+Dann drücken Sie auf: **Vorlesen beenden**.
 Oder drücken Sie auf die Taste Escape.
 
 Die App kann auch das Original vorlesen.

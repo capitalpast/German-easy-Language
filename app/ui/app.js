@@ -272,6 +272,7 @@ const vorlesen = {
 // Der Fokus bleibt, wo er ist. So stört die Zeile Bildschirm-Leser nicht.
 function vorleseLeiste(an, knopf) {
   $('#vorlese-leiste')?.remove();
+  document.querySelectorAll('.text-kopf.liest').forEach((e) => { e.classList.remove('liest'); kopfReihenfolge(e, false); kopfHoehe(e); });
   if (!an) return;
   const d = START.stimmen || {};
   const da = d.programm ? (d.stimmen || []).filter((x) => x.vorhanden) : [];
@@ -287,9 +288,26 @@ function vorleseLeiste(an, knopf) {
       da.map((x) => wahl(x.id, `${x.name} (${t('vorlesen.leiste.' + x.art)})`))),
     fehlen || !da.length ? h('a', { class: 'mehr-stimmen', href: '#/einstellungen/vorlesen', onclick: () => vorlesen.stopp() }, t('vorlesen.leiste.mehr.link')) : null);
   // Gleich nach der Zeile mit dem Knopf. Ohne Knopf (z. B. Probe in den Einstellungen): keine Zeile.
+  // Kopf über dem Text: Die Zeile steht dort in einer Reihe mit den Knöpfen. Der Kopf zeigt dann den Zustand „liest“ (CSS).
   const ort = knopf?.closest('.vorlese-steuerung, .reihe');
-  if (ort) ort.after(zeile);
+  if (ort?.classList.contains('text-kopf')) { ort.classList.add('liest'); kopfReihenfolge(ort, true); ort.append(zeile); kopfHoehe(ort); }
+  else if (ort) ort.after(zeile);
 }
+
+// Kopf über dem Text, Reihenfolge der zwei Zellen. Sonst: Original links, Leichte Sprache rechts, wie die Spalten.
+// Vorlesen läuft: Die Knöpfe stehen in einer Reihe, der Knopf für die Leichte Sprache zuerst.
+// Die Zelle mit dem Fokus bleibt an ihrem Platz, die andere wandert. So geht der Fokus nicht verloren, und die Tab-Reihenfolge passt zum Bild.
+function kopfReihenfolge(kopf, liest) {
+  const o = $('.kopf-o', kopf), l = $('.kopf-l', kopf);
+  const [erst, dann] = liest ? [l, o] : [o, l];
+  if (erst.compareDocumentPosition(dann) & Node.DOCUMENT_POSITION_FOLLOWING) return;
+  if (dann.contains(document.activeElement)) dann.before(erst); else erst.after(dann);
+}
+
+// Der Kopf über dem Text bleibt beim Scrollen oben stehen. Ist er sehr hoch (große Schrift, schmales Fenster, viele Stimmen),
+// würde er den Text verdecken. Dann scrollt er mit (CSS: .hoch).
+function kopfHoehe(kopf = $('.text-kopf')) { if (kopf) kopf.classList.toggle('hoch', kopf.offsetHeight > window.innerHeight * 0.3); }
+window.addEventListener('resize', () => kopfHoehe());
 
 // `kurz`: Der Knopf steht neben einem Schild mit dem Namen (z. B. „Übersetzung in Leichte Sprache“). Dann steht auf dem Knopf
 // nur „Vorlesen“, mit Lautsprecher. Bildschirm-Leser hören immer den ganzen Namen. Ohne Platz für das Schild zeigt der Knopf den ganzen Namen (CSS).
@@ -299,9 +317,9 @@ function vorleseKnopf(text, holeElemente, klasse = '', kurz = '') {
   k.beschrifte = (laeuft) => {
     const name = laeuft ? t('werk.stopp') : text;
     if (!kurz) { k.textContent = name; return; }
-    // Kurz und gleich breit: „Vorlesen“ wird zu „Beenden“. So springt die Zeile nicht, wenn das Vorlesen beginnt.
+    // Kurz neben dem Schild. Der ganze Name steht da, wenn kein Schild zu sehen ist oder wenn das Vorlesen läuft (CSS).
     k.setAttribute('aria-label', name);
-    k.replaceChildren(icon(laeuft ? 'stopp' : 'lautsprecher'), h('span', { class: 'kurz' }, laeuft ? t('werk.stopp.kurz') : kurz), h('span', { class: 'lang' }, name));
+    k.replaceChildren(icon(laeuft ? 'stopp' : 'lautsprecher'), h('span', { class: 'kurz' }, kurz), h('span', { class: 'lang' }, name));
   };
   k.beschrifte(false);
   return k;
@@ -310,7 +328,7 @@ function vorleseKnopf(text, holeElemente, klasse = '', kurz = '') {
 // `holePaare()` gibt [[Original-Sätze, Sätze in Leichter Sprache], …] zurück. `holeOriginal()`: welche Original-Sätze vorgelesen werden.
 // Die Schilder sind nur für das Auge: Jeder Abschnitt nennt die Spalten noch einmal, und die Knöpfe tragen den ganzen Namen.
 function textKopf(holePaare, holeOriginal) {
-  const zelle = (klasse, schild, name, knopf) => h('div', { class: 'kopf-zelle ' + klasse }, h('p', { class: schild, 'aria-hidden': 'true' }, name), knopf);
+  const zelle = (klasse, schild, name, knopf) => h('div', { class: 'kopf-zelle ' + klasse }, h('p', { class: 'kopf-schild', 'aria-hidden': 'true' }, h('span', { class: schild }, name)), knopf);
   return h('div', { class: 'text-kopf vorlese-steuerung' },
     zelle('kopf-o', 'kopf-original', t('werk.original.kurz'), vorleseKnopf(t('werk.vorlesen.original'), holeOriginal, 'klein', t('werk.vorlesen'))),
     // Das Schild hat zwei Längen. Bei wenig Platz („eng“) steht nur „Leichte Sprache“ da.
@@ -773,7 +791,7 @@ async function seiteWerk(id, abschnitt) {
   for (const a of w.abschnitte) paare.append(paarElement(a));
   // Wenig Platz (schmales Fenster, große Schrift oder offene Erklärungen): Original und Leichte Sprache untereinander.
   // „eng“: Platz für zwei Spalten, aber nicht für die langen Schilder im Kopf über dem Text.
-  if (window.ResizeObserver) new ResizeObserver(() => { const em = parseFloat(getComputedStyle(paare).fontSize) || 16; paare.classList.toggle('schmal', paare.clientWidth < 38 * em); paare.classList.toggle('eng', paare.clientWidth < 50 * em); }).observe(paare);
+  if (window.ResizeObserver) new ResizeObserver(() => { const em = parseFloat(getComputedStyle(paare).fontSize) || 16; paare.classList.toggle('schmal', paare.clientWidth < 38 * em); paare.classList.toggle('eng', paare.clientWidth < 50 * em); kopfHoehe(kopf); }).observe(paare);
 
   // Leiste über dem Text. Links: der große Knopf „Nur Leichte Sprache, groß“ und darunter die Ansicht (neben-einander oder unter-einander).
   // Rechts: die Erklärungen mit ihren Themen. „Vorlesen“ steht nicht hier, sondern direkt über dem Text (textKopf).

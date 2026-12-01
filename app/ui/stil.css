@@ -313,16 +313,18 @@ button.schalter[aria-expanded="false"] { border-color: var(--rand); background: 
 .paar .leicht .spalte-titel { color: var(--akzent); }
 .paar .leicht .reihe { margin-bottom: 0; }
 /* Kopf über dem Text: zu jeder Spalte ihr Name als Schild und ihr Knopf „Vorlesen“. Er bleibt beim Scrollen oben:
-   So kann man das Vorlesen immer beenden. Original ruhig mit Rahmen, Leichte Sprache voll in der Haupt-Farbe. */
+   So kann man das Vorlesen immer beenden. Nur wenn er sehr hoch ist (.hoch, setzt app.js), scrollt er mit.
+   Original ruhig mit Rahmen, Leichte Sprache voll in der Haupt-Farbe. */
 .text-kopf { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.6rem; margin: .5rem 0 -.4rem; padding: .45rem 0; background: var(--bg); }
+.text-kopf.hoch { position: static; }
 .kopf-zelle { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .7rem; min-width: 0; }
 .kopf-zelle[hidden] { display: none; }
-.kopf-zelle p { margin: 0; padding: .2rem .8rem; border-radius: var(--rund-klein); font-size: 1rem; font-weight: 800; line-height: 1.3; max-width: none; }
+.kopf-schild { margin: 0; max-width: none; line-height: 1.3; }
+.kopf-schild span { display: inline-block; padding: .2rem .8rem; border-radius: var(--rund-klein); font-size: 1rem; font-weight: 800; }
 .kopf-original { background: var(--karte); color: var(--text); border: .15rem solid var(--rand); }
 .kopf-leicht { background: var(--akzent); color: var(--akzent-text); border: .15rem solid var(--akzent); }
 .text-kopf .lang { display: none; }
 .text-kopf .vorlesen-fehlt { flex: 1 1 100%; grid-column: 1 / -1; margin: 0; }
-.text-kopf + .vorlese-zeile { margin-top: .8rem; }
 /* Nebeneinander: Die zwei Zellen stehen genau über den zwei Spalten. */
 .ansicht-nebeneinander:not(.schmal) > .text-kopf { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .5rem 2rem; padding-left: 1.5rem; padding-right: 1.5rem; }
 .ansicht-nebeneinander:not(.schmal) > .text-kopf .kopf-l { padding-left: 1.1rem; }
@@ -330,8 +332,20 @@ button.schalter[aria-expanded="false"] { border-color: var(--rand); background: 
 .ansicht-nebeneinander.eng:not(.schmal) > .text-kopf { align-items: start; }
 .ansicht-nebeneinander.eng:not(.schmal) > .text-kopf .kopf-zelle { flex-direction: column; align-items: flex-start; }
 /* Wenig Platz: ohne Schilder. Dann steht der ganze Name auf dem Knopf. */
-.schmal > .text-kopf .kopf-zelle p, .schmal > .text-kopf .kurz { display: none; }
+.schmal > .text-kopf .kopf-schild, .schmal > .text-kopf .kurz { display: none; }
 .schmal > .text-kopf .lang { display: inline; }
+/* Vorlesen läuft: eine Reihe mit den beiden Knöpfen (ganzer Name, der laufende heißt „Vorlesen beenden“) und der Zeile für die Stimme.
+   Die Zellen lösen sich dafür auf (display: contents). Neben-einander: Die Schilder stehen darunter, jedes über seiner Spalte. */
+.text-kopf.liest, .ansicht-nebeneinander:not(.schmal) > .text-kopf.liest { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem .8rem; padding-left: 0; padding-right: 0; }
+.text-kopf.liest .kopf-zelle:not([hidden]) { display: contents; }
+.text-kopf.liest .kurz, .text-kopf.liest .kopf-schild { display: none; }
+.text-kopf.liest .lang { display: inline; }
+.text-kopf.liest button { order: 1; }
+.text-kopf.liest button .icon { display: none; }
+.text-kopf.liest .vorlese-zeile { order: 2; flex: 1 1 22rem; margin: 0; }
+.ansicht-nebeneinander:not(.schmal) > .text-kopf.liest::after { content: ""; order: 3; flex: 0 0 100%; height: 0; }
+.ansicht-nebeneinander:not(.schmal) > .text-kopf.liest .kopf-schild { display: block; order: 4; box-sizing: border-box; flex: 0 0 calc(50% - .8rem); margin-top: -.6rem; padding-left: 1.5rem; }
+.ansicht-nebeneinander:not(.schmal) > .text-kopf.liest .kopf-l .kopf-schild { order: 5; flex: 1 1 0; min-width: 0; padding-left: 2.1rem; }
 /* Mit Schildern im Kopf (nebeneinander, oder nur Leichte Sprache): die Spalten-Namen im Abschnitt nur für Bildschirm-Leser */
 .ansicht-nebeneinander:not(.schmal) .paar .spalte-titel, .ansicht-leicht:not(.schmal) .paar .spalte-titel { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .ansicht-abwechselnd .paar, .schmal .paar { grid-template-columns: minmax(0, 1fr); }
