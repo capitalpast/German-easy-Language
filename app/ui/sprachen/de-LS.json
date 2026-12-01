@@ -81,7 +81,6 @@
   "art.inhaltsangabe": "Worum geht es?",
   "art.hintergrund": "Mehr wissen",
   "art.besonderheiten": "Was ist besonders?",
-  "werk.reiter": "Bereiche von diesem Text",
   "werk.text": "Text",
   "werk.inhalt": "Worum geht es?",
   "werk.besonders": "Was ist besonders?",
@@ -321,8 +320,9 @@
         "Suchen Sie einen Text aus.",
         "Drücken Sie auf: Lesen.",
         "Links steht das Original. Rechts steht die Leichte Sprache.",
-        "Drücken Sie auf: Vorlesen. Dann liest die App den Text vor.",
-        "Drücken Sie auf: Erklärungen. Dann sehen Sie zum Beispiel: Worum geht es? Und: Schwere Wörter."
+        "Über dem Text steht: Vorlesen. Drücken Sie darauf. Dann liest die App den Text vor.",
+        "Drücken Sie auf: Nur Leichte Sprache, groß. Dann sehen Sie nur die Leichte Sprache. Die Schrift ist dann groß.",
+        "Bei Erklärungen gibt es Knöpfe. Zum Beispiel: Worum geht es? Und: Schwere Wörter. Drücken Sie auf einen Knopf. Dann sehen Sie die Erklärung."
       ]
     ],
     [
@@ -442,5 +442,7 @@
   "start.zuletzt.leer": "Hier stehen später die Texte, die Sie zuletzt gelesen oder gespeichert haben.",
   "start.zuletzt.eigen": "Ihr eigener Text",
   "start.schnell": "Ihren Text gleich hier übersetzen",
-  "start.schnell.hilfe": "Das Ergebnis sehen Sie dann bei „Mein Text“."
+  "start.schnell.hilfe": "Das Ergebnis sehen Sie dann bei „Mein Text“.",
+  "werk.original.kurz": "Original",
+  "werk.leicht.kurz": "Leichte Sprache"
 }

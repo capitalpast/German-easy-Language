@@ -49,6 +49,71 @@ function bestanden(text) { anzahl++; console.log('  ok      ' + text); }
     assert.match(await seite.locator('.zuletzt a').first().textContent(), /Bürgschaft/);
     bestanden('Start: zuletzt gelesener Text steht oben in „Zuletzt benutzt“');
 
+    // Lese-Ansicht: Der große Knopf zeigt nur die Leichte Sprache. Noch einmal drücken: wieder die Ansicht von vorher.
+    await oeffne('#/werk/goethe-erlkoenig');
+    const unter = seite.getByRole('button', { name: 'Unter-einander', exact: true });
+    const gross = seite.getByRole('button', { name: 'Nur Leichte Sprache, groß', exact: true });
+    await unter.click();
+    await seite.waitForSelector('#paare.ansicht-abwechselnd');
+    await gross.click();
+    await seite.waitForSelector('#paare.ansicht-leicht');
+    assert.equal(await gross.getAttribute('aria-pressed'), 'true');
+    assert.ok(await seite.locator('#ab-a01 .original').first().isHidden());
+    assert.ok(await seite.locator('.text-kopf .kopf-o').isHidden(), '„Original vorlesen“ ist weg, wenn es kein Original zu sehen gibt');
+    assert.ok(await unter.isDisabled());
+    assert.equal(await unter.getAttribute('aria-pressed'), 'true', 'Die Ansicht zeigt weiter, wohin der große Knopf zurück geht');
+    await gross.click();
+    await seite.waitForSelector('#paare.ansicht-abwechselnd');
+    assert.equal(await gross.getAttribute('aria-pressed'), 'false');
+    assert.ok(await seite.locator('#ab-a01 .original').first().isVisible());
+    assert.ok(await unter.isEnabled());
+    await seite.getByRole('button', { name: 'Neben-einander', exact: true }).click();
+    await seite.waitForSelector('#paare.ansicht-nebeneinander');
+    bestanden('Lese-Ansicht: großer Knopf zeigt nur Leichte Sprache und geht zurück zur Ansicht von vorher');
+
+    // Erklärungen: Jedes Thema hat einen Knopf. „Schließen“ gibt den Fokus an den Knopf vom Thema zurück.
+    await seite.getByRole('button', { name: 'Schwere Wörter', exact: true }).click();
+    assert.ok(await seite.locator('#erklaerungen dl.wort-liste').isVisible());
+    await seite.getByRole('button', { name: 'Über den Text', exact: true }).click();
+    assert.equal(await seite.locator('#erklaerungen dl.wort-liste').count(), 0);
+    assert.equal(await seite.locator('.themen [aria-expanded="true"]').count(), 1);
+    await seite.locator('#erklaerungen').getByRole('button', { name: 'Schließen', exact: true }).click();
+    assert.ok(await seite.locator('#erklaerungen').isHidden());
+    assert.equal(await seite.evaluate(() => document.activeElement.id), 'thema-quelle');
+    bestanden('Lese-Ansicht: Themen der Erklärungen öffnen, wechseln und schließen');
+
+    // Vorlesen steht über dem Text, bei jeder Spalte. Läuft das Vorlesen, stehen die Knöpfe in einer Reihe:
+    // zuerst „Vorlesen beenden“, dann „Original vorlesen“, dann die Zeile für die Stimme.
+    // Die Stimme ist nachgemacht: Sie liest nie zu Ende. So bleibt der Zustand „liest gerade“ prüfbar.
+    await seite.addInitScript(() => {
+      window.SpeechSynthesisUtterance = function (text) { this.text = text; };
+      Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: { getVoices: () => [{ lang: 'de-DE', name: 'Test' }], speak: () => {}, cancel: () => {} } });
+    });
+    await oeffne('#/werk/goethe-erlkoenig');
+    const kopfKnoepfe = (wert) => seite.locator('.text-kopf button').evaluateAll((knoepfe, wert) => knoepfe.map((k) => (wert === 'name' ? k.getAttribute('aria-label') : k.innerText.trim())), wert);
+    assert.deepEqual(await kopfKnoepfe('name'), ['Original vorlesen', 'Vorlesen in Leichter Sprache']);
+    assert.deepEqual(await kopfKnoepfe('text'), ['Vorlesen', 'Vorlesen']);
+    const lesen = seite.getByRole('button', { name: 'Vorlesen in Leichter Sprache', exact: true });
+    await lesen.click();
+    const beenden = seite.locator('.text-kopf').getByRole('button', { name: 'Vorlesen beenden', exact: true });
+    await beenden.waitFor();
+    assert.deepEqual(await kopfKnoepfe('text'), ['Vorlesen beenden', 'Original vorlesen']);
+    assert.ok(await seite.locator('.text-kopf #vorlese-leiste').isVisible(), 'Die Zeile für die Stimme steht in der Reihe mit den Knöpfen');
+    assert.ok(await beenden.evaluate((k) => document.activeElement === k), 'Der Fokus bleibt auf dem gedrückten Knopf');
+    await beenden.click();
+    await lesen.waitFor();
+    assert.deepEqual(await kopfKnoepfe('name'), ['Original vorlesen', 'Vorlesen in Leichter Sprache']);
+    assert.equal(await seite.locator('#vorlese-leiste').count(), 0);
+    assert.ok(await lesen.evaluate((k) => document.activeElement === k), 'Nach dem Beenden bleibt der Fokus auf dem Knopf');
+    // Das Original vorlesen: Der gedrückte Knopf heißt „Vorlesen beenden“ und behält den Fokus.
+    await seite.getByRole('button', { name: 'Original vorlesen', exact: true }).click();
+    await beenden.waitFor();
+    assert.deepEqual(await kopfKnoepfe('text'), ['Vorlesen in Leichter Sprache', 'Vorlesen beenden']);
+    assert.ok(await beenden.evaluate((k) => document.activeElement === k));
+    await seite.keyboard.press('Escape');
+    await lesen.waitFor();
+    bestanden('Lese-Ansicht: „Vorlesen“ über dem Text, beim Lesen eine Reihe mit „Vorlesen beenden“ und der Stimme');
+
     // Sprung-Links in den Einstellungen: Der Bereich steht danach oben und hat den Fokus (auch ohne neues Laden der Seite).
     await oeffne('#/einstellungen');
     await seite.getByRole('navigation', { name: 'Auf dieser Seite:' }).getByRole('link', { name: 'Übersetzen', exact: true }).click();

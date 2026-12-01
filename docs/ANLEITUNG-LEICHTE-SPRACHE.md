@@ -35,10 +35,26 @@ Klicken Sie auf einen Abschnitt.
 Dann bekommt der Abschnitt einen Rahmen.
 So sehen Sie: Diese 2 Texte gehören zusammen.
 
-Über dem Text sind 5 Knöpfe:
+Über dem Text ist ein großer Knopf:
+**Nur Leichte Sprache, groß**
 
-- **Text lesen**
-  Hier lesen Sie den Text.
+Drücken Sie auf den Knopf.
+Dann sehen Sie nur den Text in Leichter Sprache.
+Die Schrift ist dann groß.
+
+Drücken Sie noch einmal auf den Knopf.
+Dann sehen Sie wieder beide Texte.
+
+Bei **Ansicht** wählen Sie:
+
+- **Neben-einander**
+  Das Original steht links.
+  Die Leichte Sprache steht rechts.
+- **Unter-einander**
+  Die Leichte Sprache steht unter dem Original.
+
+Bei **Erklärungen** sind 4 Knöpfe:
+
 - **Worum geht es?**
   Hier steht kurz: Das passiert in dem Text.
 - **Was ist besonders?**
@@ -48,6 +64,12 @@ So sehen Sie: Diese 2 Texte gehören zusammen.
 - **Über den Text**
   Hier steht: Woher kommt der Text?
   Und: Wer hat die Leichte Sprache gemacht?
+
+Drücken Sie auf einen Knopf.
+Dann steht die Erklärung neben dem Text.
+
+Sie wollen die Erklärung nicht mehr sehen?
+Dann drücken Sie auf: **Schließen**.
 
 ## Einen Text suchen
 
@@ -61,7 +83,11 @@ Die App zeigt alle Stellen mit diesem Wort.
 
 Die App kann die Texte vorlesen.
 
-1. Drücken Sie auf: **Vorlesen**.
+Über dem Text stehen 2 Schilder:
+**Original** und **Leichte Sprache**.
+Neben jedem Schild ist ein Knopf: **Vorlesen**.
+
+1. Drücken Sie auf **Vorlesen** neben dem Schild **Leichte Sprache**.
 2. Die App liest den Text in Leichter Sprache vor.
 3. Die App zeigt mit Farbe: Diesen Satz lese ich gerade.
 
@@ -70,7 +96,7 @@ Dann drücken Sie auf: **Vorlesen beenden**.
 Oder drücken Sie auf die Taste Escape.
 
 Die App kann auch das Original vorlesen.
-Drücken Sie dafür auf: **Original vorlesen**.
+Drücken Sie dafür auf **Vorlesen** neben dem Schild **Original**.
 
 ## Wie gut sind die Texte in Leichter Sprache?
 

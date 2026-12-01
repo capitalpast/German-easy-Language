@@ -261,13 +261,28 @@ mark { background: var(--marke); color: var(--marke-text); padding: 0 .15rem; bo
 .werk-kopf h1 { margin: 0; }
 .werk-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .6rem; margin: 0; color: var(--leise); max-width: none; }
 .werk-meta .schild { color: var(--text); }
-/* Leiste über dem Text: bleibt beim Scrollen oben. Vorlesen links, Ansicht in der Mitte, Erklärungen rechts. */
-.lese-leiste { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.2rem; margin: 0 0 .6rem; padding: .5rem 0; }
-.lese-leiste .vorlese-steuerung { margin: 0; gap: .5rem; }
+/* Leiste über dem Text, eine Karte mit zwei Teilen. Links: der große Knopf „Nur Leichte Sprache, groß“, darunter die Ansicht.
+   Rechts: die Erklärungen mit ihren Themen. Ob Platz für 2 Teile nebeneinander ist, prüft app.js. */
+.lese-leiste { display: grid; grid-template-columns: minmax(0, 1fr); margin: .7rem 0 .4rem; background: var(--karte); border: .12rem solid var(--linie); border-radius: var(--rund); box-shadow: var(--schatten); }
+.lese-leiste.zwei { grid-template-columns: auto minmax(0, 1fr); }
+.leiste-teil { display: grid; gap: .6rem; align-content: start; justify-items: start; min-width: 0; padding: .75rem 1.1rem .85rem; }
+.leiste-teil + .leiste-teil { border-top: .1rem solid var(--linie); justify-items: stretch; }
+.lese-leiste.zwei .leiste-teil + .leiste-teil { border-top: 0; border-left: .1rem solid var(--linie); }
+.leiste-name { display: flex; align-items: center; gap: .4rem; margin: 0; font-weight: 800; max-width: none; }
+.leiste-name .icon { color: var(--akzent); }
 .ansicht-wahl { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .6rem; }
-#erklaerungen-knopf { margin-left: auto; align-self: center; }
 .werk-kopf { align-items: center; }
-.lese-leiste .vorlesen-fehlt { flex: 1 1 100%; margin: 0; }
+/* Der große Knopf: Rahmen und Schrift in der Haupt-Farbe. Gedrückt: voll in der Haupt-Farbe, mit Haken statt Bild. */
+button.nur-leicht { border: .16rem solid var(--akzent); color: var(--akzent); background: var(--karte); font-weight: 800; gap: .6rem; text-align: left; }
+button.nur-leicht:hover { background: var(--akzent-sanft); }
+button.nur-leicht .icon { width: 1.6em; height: 1.6em; }
+button.nur-leicht .haken, button.nur-leicht[aria-pressed="true"] .bild { display: none; }
+button.nur-leicht[aria-pressed="true"] { background: var(--akzent); color: var(--akzent-text); }
+button.nur-leicht[aria-pressed="true"] .haken { display: inline; }
+@media (forced-colors: active) { button.nur-leicht[aria-pressed="true"] { outline: .2rem solid Highlight; } }
+/* Themen der Erklärungen: gleich breite Knöpfe, links-bündig. Das offene Thema hat den Haken. */
+.themen { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: .45rem; }
+.themen button { justify-content: flex-start; text-align: left; min-height: 2.9rem; }
 button.schalter[aria-expanded="true"] { background: var(--karte); color: var(--text); border-color: var(--akzent); font-weight: 800; box-shadow: var(--schatten); }
 button.schalter[aria-expanded="true"] .haken { display: inline; }
 button.schalter[aria-expanded="false"] { border-color: var(--rand); background: var(--karte); }
@@ -278,9 +293,9 @@ button.schalter[aria-expanded="false"] { border-color: var(--rand); background: 
 .lese-raum:not(.zwei) .seite { order: -1; }
 .lese-text { min-width: 0; }
 .seite { background: var(--karte); border: .12rem solid var(--linie); border-radius: var(--rund); padding: .6rem 1rem 1rem; min-width: 0; }
-.lese-raum.zwei .seite { position: sticky; top: 5rem; max-height: calc(100vh - 6rem); overflow: auto; margin-top: .9rem; }
+.lese-raum.zwei .seite { position: sticky; top: 1rem; max-height: calc(100vh - 2rem); overflow: auto; margin-top: .9rem; }
 .seite-kopf { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; }
-.seite-kopf h2, .reiter button { overflow-wrap: anywhere; min-width: 0; }
+.seite-kopf h2 { overflow-wrap: anywhere; min-width: 0; }
 .seite-kopf h2 { margin: 0; font-size: 1.2rem; }
 .seite h3 { margin: 1rem 0 .4rem; }
 .seite .erklaerung { font-size: 1.08rem; }
@@ -289,13 +304,6 @@ button.schalter[aria-expanded="false"] { border-color: var(--rand); background: 
 .seite .wort-karte dt { font-size: 1.2rem; }
 .seite .wort-karte .blase { width: 2.4rem; height: 2.4rem; }
 :root[data-kontrast="kontrast"] .seite { border-color: var(--rand); }
-/* Reiter im Seiten-Bereich: wie das Menü oben, mit Strich unter dem offenen Reiter */
-.reiter { display: flex; flex-wrap: wrap; gap: .1rem .3rem; margin: .5rem 0 0; border-bottom: .1rem solid var(--linie); }
-.reiter button { position: relative; border: 0; background: transparent; color: var(--text); border-radius: var(--rund-klein) var(--rund-klein) 0 0; padding: .3rem .6rem; min-height: 2.6rem; font-weight: 700; }
-.reiter button:hover { background: var(--flaeche); }
-.reiter button[aria-pressed="true"] { background: transparent; color: var(--akzent); font-weight: 800; }
-.reiter button[aria-pressed="true"]::after { content: ""; position: absolute; left: .4rem; right: .4rem; bottom: -.1rem; height: .24rem; border-radius: .2rem; background: var(--akzent); }
-@media (forced-colors: active) { .reiter button[aria-pressed="true"]::after { background: Highlight; } }
 .paar { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .5rem 2rem; background: var(--karte); border: .1rem solid var(--linie); padding: 1rem 1.4rem 1.2rem; border-radius: var(--rund); margin: .9rem 0; cursor: pointer; }
 .paar:hover { border-color: var(--akzent); }
 /* Ruhige Darstellung: keine Kästen im Kasten. Das Original steht links ohne Rahmen.
@@ -304,14 +312,42 @@ button.schalter[aria-expanded="false"] { border-color: var(--rand); background: 
 .paar .leicht { border-left: .3rem solid var(--akzent); padding-left: 1.2rem; }
 .paar .leicht .spalte-titel { color: var(--akzent); }
 .paar .leicht .reihe { margin-bottom: 0; }
-.spalten-kopf { display: none; }
-.ansicht-nebeneinander:not(.schmal) > .spalten-kopf { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2rem; padding: 0 1.5rem; margin: .6rem 0 -.4rem; }
-/* Spalten-Köpfe als deutliche Schilder: Original ruhig mit Rahmen, Leichte Sprache voll in der Haupt-Farbe. */
-.spalten-kopf p { margin: 0; justify-self: start; display: inline-block; padding: .2rem .8rem; border-radius: var(--rund-klein); font-size: 1rem; font-weight: 800; line-height: 1.3; }
-.spalten-kopf .kopf-original { background: var(--karte); color: var(--text); border: .15rem solid var(--rand); }
-.spalten-kopf .kopf-leicht { background: var(--akzent); color: var(--akzent-text); border: .15rem solid var(--akzent); margin-left: 1.1rem; }
-/* Nebeneinander mit Kopf-Zeile: die Spalten-Namen im Abschnitt nur für Bildschirm-Leser */
-.ansicht-nebeneinander:not(.schmal) .paar .spalte-titel { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* Kopf über dem Text: zu jeder Spalte ihr Name als Schild und ihr Knopf „Vorlesen“. Er bleibt beim Scrollen oben:
+   So kann man das Vorlesen immer beenden. Nur wenn er sehr hoch ist (.hoch, setzt app.js), scrollt er mit.
+   Original ruhig mit Rahmen, Leichte Sprache voll in der Haupt-Farbe. */
+.text-kopf { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.6rem; margin: .5rem 0 -.4rem; padding: .45rem 0; background: var(--bg); }
+.text-kopf.hoch { position: static; }
+.kopf-zelle { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .7rem; min-width: 0; }
+.kopf-zelle[hidden] { display: none; }
+.kopf-schild { margin: 0; max-width: none; line-height: 1.3; }
+.kopf-schild span { display: inline-block; padding: .2rem .8rem; border-radius: var(--rund-klein); font-size: 1rem; font-weight: 800; }
+.kopf-original { background: var(--karte); color: var(--text); border: .15rem solid var(--rand); }
+.kopf-leicht { background: var(--akzent); color: var(--akzent-text); border: .15rem solid var(--akzent); }
+.text-kopf .lang { display: none; }
+.text-kopf .vorlesen-fehlt { flex: 1 1 100%; grid-column: 1 / -1; margin: 0; }
+/* Nebeneinander: Die zwei Zellen stehen genau über den zwei Spalten. */
+.ansicht-nebeneinander:not(.schmal) > .text-kopf { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .5rem 2rem; padding-left: 1.5rem; padding-right: 1.5rem; }
+.ansicht-nebeneinander:not(.schmal) > .text-kopf .kopf-l { padding-left: 1.1rem; }
+/* Schmale Spalten (zum Beispiel neben den Erklärungen): Name über dem Knopf, in beiden Spalten gleich. */
+.ansicht-nebeneinander.eng:not(.schmal) > .text-kopf { align-items: start; }
+.ansicht-nebeneinander.eng:not(.schmal) > .text-kopf .kopf-zelle { flex-direction: column; align-items: flex-start; }
+/* Wenig Platz: ohne Schilder. Dann steht der ganze Name auf dem Knopf. */
+.schmal > .text-kopf .kopf-schild, .schmal > .text-kopf .kurz { display: none; }
+.schmal > .text-kopf .lang { display: inline; }
+/* Vorlesen läuft: eine Reihe mit den beiden Knöpfen (ganzer Name, der laufende heißt „Vorlesen beenden“) und der Zeile für die Stimme.
+   Die Zellen lösen sich dafür auf (display: contents). Neben-einander: Die Schilder stehen darunter, jedes über seiner Spalte. */
+.text-kopf.liest, .ansicht-nebeneinander:not(.schmal) > .text-kopf.liest { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem .8rem; padding-left: 0; padding-right: 0; }
+.text-kopf.liest .kopf-zelle:not([hidden]) { display: contents; }
+.text-kopf.liest .kurz, .text-kopf.liest .kopf-schild { display: none; }
+.text-kopf.liest .lang { display: inline; }
+.text-kopf.liest button { order: 1; }
+.text-kopf.liest button .icon { display: none; }
+.text-kopf.liest .vorlese-zeile { order: 2; flex: 1 1 22rem; margin: 0; }
+.ansicht-nebeneinander:not(.schmal) > .text-kopf.liest::after { content: ""; order: 3; flex: 0 0 100%; height: 0; }
+.ansicht-nebeneinander:not(.schmal) > .text-kopf.liest .kopf-schild { display: block; order: 4; box-sizing: border-box; flex: 0 0 calc(50% - .8rem); margin-top: -.6rem; padding-left: 1.5rem; }
+.ansicht-nebeneinander:not(.schmal) > .text-kopf.liest .kopf-l .kopf-schild { order: 5; flex: 1 1 0; min-width: 0; padding-left: 2.1rem; }
+/* Mit Schildern im Kopf (nebeneinander, oder nur Leichte Sprache): die Spalten-Namen im Abschnitt nur für Bildschirm-Leser */
+.ansicht-nebeneinander:not(.schmal) .paar .spalte-titel, .ansicht-leicht:not(.schmal) .paar .spalte-titel { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .ansicht-abwechselnd .paar, .schmal .paar { grid-template-columns: minmax(0, 1fr); }
 .ansicht-abwechselnd .paar .leicht, .schmal .paar .leicht { margin-top: .6rem; }
 .ansicht-leicht .paar { grid-template-columns: minmax(0, 1fr); }
@@ -341,7 +377,6 @@ button.schalter[aria-expanded="false"] { border-color: var(--rand); background: 
 .satz { display: block; padding: .05rem .2rem; border-radius: .2rem; }
 .satz.spricht { background: var(--marke); color: var(--marke-text); }
 .leerzeile { display: block; height: .7rem; }
-.leiste { position: sticky; top: 0; background: var(--bg); padding: .4rem 0; border-bottom: .1rem solid var(--linie); z-index: 2; }
 /* Nur Leichte Sprache: groß und ruhig, eine Spalte (früher „Nur Text“) */
 .ansicht-leicht .paar { max-width: 46rem; }
 .ansicht-leicht .paar .leicht .text { font-size: 1.5rem; line-height: 1.8; }
@@ -436,9 +471,6 @@ fieldset .wahl .leise { font-weight: 400; }
 .stimme-chip:has(input:checked) { border-color: var(--akzent); }
 .mehr-stimmen { font-weight: 700; }
 :root[data-kontrast="kontrast"] .vorlese-zeile, :root[data-kontrast="kontrast"] .stimme-chip { border-color: var(--rand); }
-
-/* Vorlesen und „Das Original vorlesen“ (nach der Leichten Sprache) */
-.vorlese-steuerung { gap: .6rem 1rem; }
 
 /* Feld „Mein Text“: wächst mit. Bei langem Text: Balken an der Seite, Verlauf unten, Zeile mit Länge. */
 .ablage textarea { resize: vertical; overflow-y: auto; scrollbar-width: auto; scrollbar-color: var(--akzent) var(--flaeche); padding-right: 1.6rem; }
