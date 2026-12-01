@@ -148,6 +148,13 @@ async function einstellen(werte) {
   einstellungenAnwenden();
 }
 
+// Zuletzt benutzte Texte (für die Start-Seite). Sie stehen in den Einstellungen, also nur auf diesem Computer.
+function merkeZuletzt(eintrag) {
+  const liste = (EIN.zuletzt || []).filter((x) => !(x.art === eintrag.art && String(x.id) === String(eintrag.id)));
+  EIN.zuletzt = [eintrag, ...liste].slice(0, 6);
+  api('einstellungen_speichern', { werte: { zuletzt: EIN.zuletzt } }).catch(() => {});
+}
+
 function schild(status) {
   return h('span', { class: 'schild ' + status }, t('status.' + status));
 }
@@ -838,77 +845,20 @@ async function seiteWerk(id, abschnitt) {
   m.replaceChildren(h('p', {}, t('allg.laedt')));
   let w;
   try { w = await api('werk', { id }); } catch (e) { m.replaceChildren(fehlerKasten(e)); return; }
-  // „Nur Text“: nur die Leichte Sprache, sehr groß. Ohne Reiter und ohne Spalten.
-  if (abschnitt === 'nurtext') {
-    m.replaceChildren(h('div', { class: 'werk-kopf' }, h('h1', {}, zeige(w.titel)), h('p', {}, `${w.autor_name}, ${w.jahr}`)),
-      ...nurTextKasten(w.abschnitte),
-      w.gesperrt ? sperrKasten(t('sperre.werk.titel'), t('sperre.werk.text')) : null,
-      h('p', {}, h('a', { href: '#/werk/' + w.id }, t('werk.alle.ansichten'))));
-    return;
-  }
-  const bereich = h('div', {});
-  // Ein gesperrter Text zeigt nur eine Probe: den ersten Abschnitt und die Quelle.
-  // Oben: Knopf „Nur Text“ und die Reiter.
-  const reiter = [['text', 'werk.text'], ['inhalt', 'werk.inhalt'], ['besonders', 'werk.besonders'], ['woerter', 'werk.woerter'], ['quelle', 'werk.quelle']]
-    .filter(([k]) => !w.gesperrt || k === 'quelle' || k === 'text');
-  const leiste = h('div', { class: 'reihe', role: 'group', 'aria-label': t('werk.reiter') },
-    reiter.map(([k, name]) => h('button', { type: 'button', 'data-reiter': k, 'aria-pressed': 'false', onclick: () => waehle(k) }, t(name))));
-  const nurTextOrt = h('div', { class: 'reihe' }, h('a', { class: 'knopf nur-text-knopf', href: '#/werk/' + w.id + '/nurtext' }, icon('lupe'), t('rolle.nurtext')));
-  function waehle(k) {
-    vorlesen.stopp();
-    leiste.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.reiter === k)));
-    ({ text: reiterText, inhalt: reiterInhalt, besonders: reiterBesonders, woerter: reiterWoerter, quelle: reiterQuelle })[k]();
-  }
-  const beigabe = (art, titel) => {
-    const kasten = h('div', { class: 'erklaerung' }, absaetze(w.beigaben[art] || ''));
-    return [h('h2', {}, t(titel)), h('div', { class: 'reihe' }, vorleseKnopf(t('werk.vorlesen'), () => [...kasten.querySelectorAll('.satz')])), kasten];
-  };
-  function reiterInhalt() { bereich.replaceChildren(...beigabe('inhaltsangabe', 'werk.inhaltsangabe')); }
-  function reiterBesonders() {
-    bereich.replaceChildren(...beigabe('besonderheiten', 'werk.besonderheiten'), ...beigabe('hintergrund', 'werk.hintergrund'),
-      h('h2', {}, t('werk.autor')), h('p', {}, h('strong', {}, `${w.autor_name} (${w.autor_geboren}–${w.autor_gestorben})`)), h('div', { class: 'erklaerung' }, absaetze(w.autor_leicht || '')));
-  }
-  function reiterWoerter() {
-    bereich.replaceChildren(h('h2', {}, t('werk.woerter')), h('p', {}, t('werk.woerter.einleitung')),
-      // Karten: das schwere Wort groß, darunter die Erklärung. Das Bild links ist nur Schmuck.
-      h('dl', { class: 'wort-liste' }, w.woerter.map((x) => h('div', { class: 'wort-karte' },
-        h('span', { class: 'blase' }, icon(SYMBOLE[x.symbol] ? x.symbol : 'wort')),
-        h('div', {}, h('dt', {}, zeige(x.wort)), h('dd', {}, saetze(x.erklaerung)))))));
-  }
-  function reiterQuelle() {
-    const q = w.quelle || {};
-    bereich.replaceChildren(
-      h('h2', {}, t('werk.wer')), statusKasten(w.status),
-      h('p', {}, t('werk.urheber', { urheber: w.ue_urheber })),
-      (w.pruefungen || []).length ? h('ul', {}, w.pruefungen.map((p) => h('li', {}, t('werk.pruefung', { wer: p.wer || '', rolle: p.rolle || '', datum: p.datum || '' })))) : h('p', {}, t('werk.pruefung.keine')),
-      h('p', {}, t('werk.lizenz', { lizenz: w.ue_lizenz })),
-      h('h2', {}, t('werk.quelle.titel')),
-      h('p', {}, t('werk.quelle.name', { name: q.name || '' })), h('p', {}, t('werk.quelle.vorlage', { vorlage: q.vorlage || '' })),
-      h('p', {}, t('werk.quelle.lizenz', { lizenz: q.lizenz || '' })), h('p', {}, t('werk.quelle.abruf', { abruf: q.abruf || '' })),
-      h('p', { style: 'overflow-wrap: anywhere' }, t('werk.quelle.link', { url: q.url || '' })),
-      w.auszug ? h('p', {}, w.auszug_hinweis || t('werk.auszug')) : null,
-      h('p', { class: 'leise' }, t('werk.paket', { paket: w.paket, version: w.paket_version })));
-  }
-  function reiterText() {
-    const ansichten = ['nebeneinander', 'abwechselnd', 'leicht'];
-    const paare = h('div', { class: 'ansicht-' + (EIN.ansicht || 'nebeneinander'), id: 'paare' });
-    const wahl = h('div', { class: 'reihe', role: 'group', 'aria-label': t('werk.ansicht') }, 
-      ansichten.map((a) => h('button', { type: 'button', class: 'klein', 'aria-pressed': String((EIN.ansicht || 'nebeneinander') === a),
-        onclick: async (e) => { await einstellen({ ansicht: a }); paare.className = 'ansicht-' + a; wahl.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === e.target))); } }, t('werk.ansicht.' + a))));
-    // Zum Vorlesen: je Gruppe (oder je Abschnitt) die Sätze vom Original und von der Leichten Sprache.
-    const holePaare = () => abGewaehlt().flatMap((p) => {
-      const o = [...p.querySelectorAll('.original.gruppe')], l = [...p.querySelectorAll('.leicht.gruppe')];
-      if (o.length && o.length === l.length) return o.map((x, i) => [[...x.querySelectorAll('.satz')], [...l[i].querySelectorAll('.satz')]]);
-      return [[[...p.querySelectorAll('.original .satz')], [...p.querySelectorAll('.leicht .satz')]]];
-    });
-    const abGewaehlt = () => { const g = $('.paar.gewaehlt', paare); return g ? [g, ...[...paare.querySelectorAll('.paar')].filter((p) => g.compareDocumentPosition(p) & Node.DOCUMENT_POSITION_FOLLOWING)] : [...paare.querySelectorAll('.paar')]; };
+  merkeZuletzt({ art: 'werk', id: w.id, titel: w.titel, autor: w.autor_name });
+  // Ansicht: nebeneinander, untereinander oder nur Leichte Sprache (groß). „nurtext“ in der Adresse zeigt nur die Leichte Sprache.
+  let ansicht = abschnitt === 'nurtext' ? 'leicht' : (EIN.ansicht || 'nebeneinander');
+  const paare = h('div', { class: 'ansicht-' + ansicht, id: 'paare' });
+  // Zum Vorlesen: je Gruppe (oder je Abschnitt) die Sätze vom Original und von der Leichten Sprache.
+  const holePaare = () => abGewaehlt().flatMap((p) => {
+    const o = [...p.querySelectorAll('.original.gruppe')], l = [...p.querySelectorAll('.leicht.gruppe')];
+    if (o.length && o.length === l.length) return o.map((x, i) => [[...x.querySelectorAll('.satz')], [...l[i].querySelectorAll('.satz')]]);
+    return [[[...p.querySelectorAll('.original .satz')], [...p.querySelectorAll('.leicht .satz')]]];
+  });
+  const abGewaehlt = () => { const g = $('.paar.gewaehlt', paare); return g ? [g, ...[...paare.querySelectorAll('.paar')].filter((p) => g.compareDocumentPosition(p) & Node.DOCUMENT_POSITION_FOLLOWING)] : [...paare.querySelectorAll('.paar')]; };
     // Leerzeilen teilen einen Abschnitt in Gruppen: Gruppe 1 links gehört zu Gruppe 1 rechts.
     // Dann stehen die Gruppen in Zeilen nebeneinander. Passen die Gruppen nicht (z. B. nach eigener Änderung), steht alles in einem Block.
     const gruppen = (text) => text.split(/\n\s*\n/).map((g) => g.trim()).filter(Boolean);
-    paare.append(spaltenKopf(t('werk.original', { autor: w.autor_name })));
-    for (const a of w.abschnitte) paare.append(paarElement(a));
-    // Wenig Platz (schmales Fenster oder große Schrift): Original und Leichte Sprache untereinander.
-    if (window.ResizeObserver) new ResizeObserver(() => { const em = parseFloat(getComputedStyle(paare).fontSize) || 16; paare.classList.toggle('schmal', paare.clientWidth < 40 * em); }).observe(paare);
     function paarElement(a, ganz = false) {
       const go = gruppen(a.original), gl = gruppen(a.leicht);
       const gepaart = !ganz && go.length > 1 && go.length === gl.length;
@@ -949,17 +899,98 @@ async function seiteWerk(id, abschnitt) {
         h('button', { type: 'button', onclick: () => p.replaceWith(paarElement(a)) }, t('allg.abbrechen'))));
       feld.focus();
     }
-    bereich.replaceChildren(h('h2', { class: 'unsichtbar' }, t('werk.text')), w.auszug ? h('p', {}, w.auszug_hinweis || t('werk.auszug')) : null,
-      h('div', { class: 'leiste' }, (() => {
-        return vorleseSteuerung(holePaare, 'haupt', () => abGewaehlt().flatMap((p) => [...p.querySelectorAll('.original .satz')]));
-      })(), wahl),
-      vorlesen.verfuegbar() ? null : h('p', {}, t('werk.vorlesen.fehlt')),
-      paare,
-      w.gesperrt ? sperrKasten(t('sperre.werk.titel'), t('sperre.werk.text')) : null);
-    if (abschnitt && abschnitt !== 'ueber') { const ziel = $('#ab-' + CSS.escape(abschnitt), paare); if (ziel) { ziel.classList.add('gewaehlt'); ziel.scrollIntoView({ block: 'center' }); } }
+  paare.append(spaltenKopf(t('werk.original', { autor: w.autor_name })));
+  for (const a of w.abschnitte) paare.append(paarElement(a));
+  // Wenig Platz (schmales Fenster, große Schrift oder offene Erklärungen): Original und Leichte Sprache untereinander.
+  if (window.ResizeObserver) new ResizeObserver(() => { const em = parseFloat(getComputedStyle(paare).fontSize) || 16; paare.classList.toggle('schmal', paare.clientWidth < 38 * em); }).observe(paare);
+
+  // Leiste über dem Text: Vorlesen (Haupt-Aktion), Ansicht (Schalter), Erklärungen (Seiten-Bereich ein und aus).
+  const steuerung = vorleseSteuerung(holePaare, 'haupt', () => abGewaehlt().flatMap((p) => [...p.querySelectorAll('.original .satz')]));
+  const originalKnopf = steuerung.children[1];
+  const wahl = h('div', { class: 'schalter-gruppe', role: 'group', 'aria-labelledby': 'ansicht-name' },
+    ['nebeneinander', 'abwechselnd', 'leicht'].map((a) => h('button', { type: 'button', class: 'schalter klein', 'data-ansicht': a, 'aria-pressed': String(ansicht === a),
+      onclick: async () => { vorlesen.stopp(); ansicht = a; await einstellen({ ansicht: a }); zeigeAnsicht(); } }, icon('haken', 'haken'), t('werk.ansicht.' + a))));
+  function zeigeAnsicht() {
+    paare.className = 'ansicht-' + ansicht;
+    wahl.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.ansicht === ansicht)));
+    if (originalKnopf) originalKnopf.hidden = ansicht === 'leicht';
   }
-  m.replaceChildren(h('div', { class: 'werk-kopf' }, h('h1', {}, zeige(w.titel)), h('p', {}, `${w.autor_name}, ${w.jahr} · ${w.gattung}`), h('div', { class: 'werk-knoepfe' }, nurTextOrt, leiste)), bereich);
-  waehle(abschnitt === 'ueber' ? 'quelle' : abschnitt && /^(inhaltsangabe)$/.test(abschnitt) ? 'inhalt' : 'text');
+
+  // Seiten-Bereich mit den Erklärungen. Er ist zu, bis man ihn öffnet. Die App merkt sich, ob er offen war.
+  const reiter = [['inhalt', 'werk.inhalt'], ['besonders', 'werk.besonders'], ['woerter', 'werk.woerter'], ['quelle', 'werk.quelle']]
+    .filter(([k]) => !w.gesperrt || k === 'quelle');
+  const reiterLeiste = h('div', { class: 'reiter', role: 'group', 'aria-label': t('werk.reiter') },
+    reiter.map(([k, name]) => h('button', { type: 'button', 'data-reiter': k, 'aria-pressed': 'false', onclick: () => waehle(k) }, t(name))));
+  const bereich = h('div', { class: 'seite-inhalt' });
+  const seite = h('aside', { class: 'seite', id: 'erklaerungen', 'aria-labelledby': 'erklaerungen-titel', hidden: true },
+    h('div', { class: 'seite-kopf' }, h('h2', { id: 'erklaerungen-titel' }, t('werk.erklaerungen')),
+      h('button', { type: 'button', class: 'klein', onclick: () => oeffne(false) }, t('werk.erklaerungen.zu'))),
+    reiterLeiste, bereich);
+  const seiteKnopf = h('button', { type: 'button', class: 'schalter', id: 'erklaerungen-knopf', 'aria-expanded': 'false', 'aria-controls': 'erklaerungen',
+    onclick: () => oeffne(seite.hidden) }, icon('haken', 'haken'), icon('wort'), t('werk.erklaerungen'));
+  const raum = spaltenWennPlatz(h('div', { class: 'lese-raum' }), 52);
+  // Ein Link direkt zu einer Erklärung öffnet den Bereich nur dieses Mal (merken = false).
+  function oeffne(an, k, merken = true) {
+    seite.hidden = !an;
+    raum.classList.toggle('mit-seite', an);
+    seiteKnopf.setAttribute('aria-expanded', String(an));
+    if (merken && !!EIN.erklaerungen !== an) { EIN.erklaerungen = an; api('einstellungen_speichern', { werte: { erklaerungen: an } }).catch(() => {}); }
+    if (an) waehle(k || reiterLeiste.querySelector('[aria-pressed="true"]')?.dataset.reiter || reiter[0][0]);
+  }
+  function waehle(k) {
+    if (vorlesen.knopf && bereich.contains(vorlesen.knopf)) vorlesen.stopp();
+    reiterLeiste.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.reiter === k)));
+    ({ inhalt: reiterInhalt, besonders: reiterBesonders, woerter: reiterWoerter, quelle: reiterQuelle })[k]();
+  }
+  const beigabe = (art, titel) => {
+    const kasten = h('div', { class: 'erklaerung' }, absaetze(w.beigaben[art] || ''));
+    return [h('h3', {}, t(titel)), h('div', { class: 'reihe' }, vorleseKnopf(t('werk.vorlesen'), () => [...kasten.querySelectorAll('.satz')], 'klein')), kasten];
+  };
+  function reiterInhalt() { bereich.replaceChildren(...beigabe('inhaltsangabe', 'werk.inhaltsangabe')); }
+  function reiterBesonders() {
+    bereich.replaceChildren(...beigabe('besonderheiten', 'werk.besonderheiten'), ...beigabe('hintergrund', 'werk.hintergrund'),
+      h('h3', {}, t('werk.autor')), h('p', {}, h('strong', {}, `${w.autor_name} (${w.autor_geboren}–${w.autor_gestorben})`)), h('div', { class: 'erklaerung' }, absaetze(w.autor_leicht || '')));
+  }
+  function reiterWoerter() {
+    bereich.replaceChildren(h('h3', {}, t('werk.woerter')), h('p', {}, t('werk.woerter.einleitung')),
+      // Karten: das schwere Wort groß, darunter die Erklärung. Das Bild links ist nur Schmuck.
+      h('dl', { class: 'wort-liste' }, w.woerter.map((x) => h('div', { class: 'wort-karte' },
+        h('span', { class: 'blase' }, icon(SYMBOLE[x.symbol] ? x.symbol : 'wort')),
+        h('div', {}, h('dt', {}, zeige(x.wort)), h('dd', {}, saetze(x.erklaerung)))))));
+  }
+  function reiterQuelle() {
+    const q = w.quelle || {};
+    bereich.replaceChildren(
+      h('h3', {}, t('werk.wer')), statusKasten(w.status),
+      h('p', {}, t('werk.urheber', { urheber: w.ue_urheber })),
+      (w.pruefungen || []).length ? h('ul', {}, w.pruefungen.map((p) => h('li', {}, t('werk.pruefung', { wer: p.wer || '', rolle: p.rolle || '', datum: p.datum || '' })))) : h('p', {}, t('werk.pruefung.keine')),
+      h('p', {}, t('werk.lizenz', { lizenz: w.ue_lizenz })),
+      h('h3', {}, t('werk.quelle.titel')),
+      h('p', {}, t('werk.quelle.name', { name: q.name || '' })), h('p', {}, t('werk.quelle.vorlage', { vorlage: q.vorlage || '' })),
+      h('p', {}, t('werk.quelle.lizenz', { lizenz: q.lizenz || '' })), h('p', {}, t('werk.quelle.abruf', { abruf: q.abruf || '' })),
+      h('p', { style: 'overflow-wrap: anywhere' }, t('werk.quelle.link', { url: q.url || '' })),
+      w.auszug ? h('p', {}, w.auszug_hinweis || t('werk.auszug')) : null,
+      h('p', { class: 'leise' }, t('werk.paket', { paket: w.paket, version: w.paket_version })));
+  }
+
+  raum.append(h('div', { class: 'lese-text' }, h('h2', { class: 'unsichtbar' }, t('werk.text')),
+    w.auszug ? h('p', { class: 'leise' }, w.auszug_hinweis || t('werk.auszug')) : null,
+    paare,
+    w.gesperrt ? sperrKasten(t('sperre.werk.titel'), t('sperre.werk.text')) : null), seite);
+  m.replaceChildren(
+    h('div', { class: 'werk-kopf' }, h('h1', {}, zeige(w.titel)),
+      h('p', { class: 'werk-meta' }, `${w.autor_name}, ${w.jahr} · ${w.gattung}`, ' ', schild(w.status), w.gesperrt ? h('span', { class: 'probe-marke' }, icon('schloss'), t('bib.marke.probe')) : null),
+      seiteKnopf),
+    h('div', { class: 'leiste lese-leiste' }, steuerung,
+      h('div', { class: 'ansicht-wahl' }, h('span', { class: 'filter-name', id: 'ansicht-name' }, t('werk.ansicht.kurz')), wahl),
+      vorlesen.verfuegbar() ? null : h('p', { class: 'leise vorlesen-fehlt' }, t('werk.vorlesen.fehlt'))),
+    raum);
+  zeigeAnsicht();
+  if (abschnitt === 'ueber') oeffne(true, 'quelle', false);
+  else if (abschnitt === 'inhaltsangabe') oeffne(true, 'inhalt', false);
+  // Im schmalen Fenster stünde der Bereich über dem Text. Dort öffnet er sich nur auf Klick, nicht von selbst.
+  else if (EIN.erklaerungen && m.clientWidth >= 55 * (parseFloat(getComputedStyle(m).fontSize) || 16)) oeffne(true, null, false);
+  if (abschnitt && !['ueber', 'inhaltsangabe', 'nurtext'].includes(abschnitt)) { const ziel = $('#ab-' + CSS.escape(abschnitt), paare); if (ziel) { ziel.classList.add('gewaehlt'); ziel.scrollIntoView({ block: 'center' }); } }
 }
 
 // ---------- Seite: Eigener Text ----------

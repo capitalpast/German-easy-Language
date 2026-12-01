@@ -106,7 +106,7 @@
   "art.hintergrund": "Mehr wissen",
   "art.besonderheiten": "Was ist besonders?",
   "werk.reiter": "Bereiche von diesem Text",
-  "werk.text": "Text lesen",
+  "werk.text": "Text",
   "werk.inhalt": "Worum geht es?",
   "werk.besonders": "Was ist besonders?",
   "werk.woerter": "Schwere Wörter",
@@ -114,7 +114,7 @@
   "werk.ansicht": "Ansicht",
   "werk.ansicht.nebeneinander": "Neben-einander",
   "werk.ansicht.abwechselnd": "Unter-einander",
-  "werk.ansicht.leicht": "Nur Leichte Sprache",
+  "werk.ansicht.leicht": "Nur Leichte Sprache, groß",
   "werk.vorlesen": "Vorlesen",
   "werk.vorlesen.original": "Original vorlesen",
   "werk.vorlesen.leicht": "Vorlesen in Leichter Sprache",
@@ -411,7 +411,6 @@
   "start.ue.gross": "Die Datei ist zu groß. Die App liest Dateien bis 50 MB.",
   "rolle.nurtext": "Nur Text",
   "bib.ueber": "Über den Text",
-  "werk.alle.ansichten": "Alle Ansichten und Erklärungen zu diesem Text",
   "start.ue.original": "Original",
   "start.ue.stueck": "Teil {n}",
   "start.ue.bearbeiten": "Bearbeiten und speichern",
@@ -455,5 +454,8 @@
   "eigen.entwurf": "Entwurf vom Computer.",
   "eigen.warnung": "Das Computer-Programm macht Fehler. Vielleicht ist etwas falsch erklärt. Vielleicht fehlt etwas Wichtiges. Bitte prüfen Sie den Text.",
   "eigen.neu.uebersetzen": "Noch einmal übersetzen",
-  "eigen.woerter.titel": "Schwere Wörter (freiwillig)"
+  "eigen.woerter.titel": "Schwere Wörter (freiwillig)",
+  "werk.ansicht.kurz": "Ansicht:",
+  "werk.erklaerungen": "Erklärungen",
+  "werk.erklaerungen.zu": "Schließen"
 }
