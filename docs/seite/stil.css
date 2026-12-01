@@ -44,13 +44,14 @@ details{background:var(--karte);border:1px solid var(--linie);border-radius:12px
 .bsp-kopf strong{font-size:1.5rem;font-weight:800}
 .bsp-autor{font-size:.95rem;font-weight:600;color:var(--leise)}
 .bsp-marke{background:var(--akzent);color:var(--akzent-text);border-radius:999px;padding:2px 12px;font-size:.9rem;font-weight:700;flex:none}
-.bsp-knoepfe{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
-.bsp-knoepfe span{border:2px solid var(--akzent);color:var(--akzent);background:var(--karte);border-radius:999px;padding:3px 14px;font-size:.88rem;font-weight:700}
-.bsp-knoepfe span.voll{background:var(--akzent);color:var(--akzent-text)}
-.bsp-spalten{display:grid;grid-template-columns:1fr 1fr;gap:0;padding:0 18px;margin-bottom:4px}
-.bsp-spalten{margin-bottom:8px;padding:0 6px}
-.bsp-spalten p{margin:0;justify-self:start;padding:3px 12px;border-radius:999px;font-size:.95rem;font-weight:800;background:var(--karte);color:var(--text);border:2px solid var(--leise)}
-.bsp-spalten .l{background:var(--akzent);color:var(--akzent-text);border-color:var(--akzent);margin-left:12px}
+.bsp-knoepfe{display:none;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.bsp-knoepfe span,.bsp-knopf{border:2px solid var(--leise);color:var(--text);background:var(--karte);border-radius:999px;padding:3px 14px;font-size:.88rem;font-weight:700}
+.bsp-knoepfe span.voll,.bsp-knopf.voll{background:var(--akzent);color:var(--akzent-text);border-color:var(--akzent)}
+.bsp-spalten{display:grid;grid-template-columns:1fr 1fr;gap:0;margin-bottom:8px;padding:0 6px}
+.bsp-spalten div{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.bsp-spalten .l{margin-left:12px}
+.bsp-spalten p{margin:0;padding:3px 12px;border-radius:9px;font-size:.95rem;font-weight:800;background:var(--karte);color:var(--text);border:2px solid var(--leise)}
+.bsp-spalten .l p{background:var(--akzent);color:var(--akzent-text);border-color:var(--akzent)}
 .bsp-strophe{background:var(--karte);border:1px solid var(--linie);border-radius:18px;padding:12px 12px 14px}
 .bsp-titel{margin:0 6px 6px;font-size:.88rem;font-weight:700;color:var(--leise)}
 .bsp-zeile{display:grid;grid-template-columns:1fr 1fr;font-size:.95rem;line-height:1.5;font-weight:600}
@@ -62,7 +63,7 @@ details{background:var(--karte);border:1px solid var(--linie);border-radius:12px
 .spricht{background:var(--marke);color:var(--marke-text);border-radius:4px;padding:0 4px;margin-left:-4px}
 .unsichtbar{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 /* Schmal: wie in der App untereinander, erst Original, dann Leichte Sprache */
-@media(max-width:520px){.bsp-spalten{display:none}.bsp-zeile{grid-template-columns:1fr}.bsp-zeile .l{margin-bottom:6px}.bsp-zeile.getoent .o,.bsp-zeile.getoent .l{border-radius:12px}.bsp-fenster{padding:12px}}
+@media(max-width:520px){.bsp-spalten{display:none}.bsp-knoepfe{display:flex}.bsp-zeile{grid-template-columns:1fr}.bsp-zeile .l{margin-bottom:6px}.bsp-zeile.getoent .o,.bsp-zeile.getoent .l{border-radius:12px}.bsp-fenster{padding:12px}}
 .beispiel figcaption{margin-top:18px;font-size:.95rem;color:var(--leise)}
 
 /* Hervorgehobener Kasten „Eigene Texte“: kurze Sätze, Schritte mit Zahlen, starke Kontraste (mind. 7:1) */

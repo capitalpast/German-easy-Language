@@ -27,7 +27,9 @@ const ZULETZT = [
   { art: 'werk', id: 'goethe-erlkoenig', titel: 'Erlkönig', autor: 'Johann Wolfgang von Goethe' },
   { art: 'werk', id: 'grundgesetz-grundrechte', titel: 'Grundgesetz: Die Grundrechte', autor: 'Parlamentarischer Rat' },
 ];
-const GRUND = { warnung_gelesen: true, schrift: 100, kontrast: 'hell', zeilenabstand: 1.5, trennung: 'bindestrich', ansicht: 'nebeneinander', erklaerungen: false, stimme: '', zuletzt: ZULETZT };
+const GRUND = { warnung_gelesen: true, schrift: 100, kontrast: 'hell', zeilenabstand: 1.5, trennung: 'bindestrich', ansicht: 'nebeneinander', ansicht_davor: 'nebeneinander', erklaerungen: false, stimme: '', zuletzt: ZULETZT };
+
+const OHNE_AKTIONEN = '.paar .aktionen { display: none !important; }';
 
 async function neueSeite(browser, { breite = 1200, hoehe = 850, skala = 2, werte = {}, stimmen = false, modell = false } = {}) {
   const s = await browser.newPage({ viewport: { width: breite, height: hoehe }, deviceScaleFactor: skala });
@@ -49,6 +51,8 @@ async function neueSeite(browser, { breite = 1200, hoehe = 850, skala = 2, werte
     await s.route('**/api/uebersetzen_stand', (r) => r.fulfill({ json: { zustand: 'fertig', fertig: 3, gesamt: 3, modell: 'test', stuecke: TEILE } }));
   }
   await s.goto(URL + '/');
+  // Warten, bis die App fertig gestartet ist. Sonst kann ihr Sprung zur Start-Seite den nächsten Seiten-Wechsel überholen.
+  await s.waitForSelector('main h1');
   await s.evaluate((w) => fetch('/api/einstellungen_speichern', { method: 'POST', body: JSON.stringify({ werte: w }) }), { ...GRUND, ...werte });
   return s;
 }
@@ -124,19 +128,23 @@ async function promo(browser, datei, daten) {
   const browser = await chromium.launch();
   try {
     console.log('Aufnahmen aus der App');
-    // Lese-Ansicht, Vorlesen läuft: Knöpfe, Stimmen-Zeile, Strophe 1.
+    // Lese-Ansicht: Titel, Leiste (großer Knopf, Ansicht, Erklärungen), Kopf über dem Text, Strophe 1.
     let s = await neueSeite(browser, { hoehe: 1100, stimmen: true });
     await oeffne(s, '#/werk/goethe-erlkoenig', { ausschnitt: true });
-    await s.click('.vorlese-steuerung button >> nth=0');
+    // Ohne „Text ändern“: Der Knopf wäre am Rand vom Bild halb abgeschnitten.
+    await s.addStyleTag({ content: OHNE_AKTIONEN });
+    const zeilen = await ausschnitt(s, '.werk-kopf', '#ab-a01');
+    // Vorlesen läuft: Knöpfe über dem Text, Stimmen-Zeile, gelber Satz.
+    await s.click('.text-kopf .kopf-l button');
     await s.waitForSelector('.leicht .satz.spricht');
     await s.mouse.move(0, 0); await s.waitForTimeout(300);
-    const hoeren = await ausschnitt(s, '.werk-kopf', '#ab-a01');
-    const zeilen = await ausschnitt(s, '.spalten-kopf', '#ab-a01');
+    const hoeren = await ausschnitt(s, '.text-kopf', '#ab-a01');
     await s.close();
 
     // Nur Leichte Sprache, groß.
     s = await neueSeite(browser, { werte: { ansicht: 'leicht' } });
     await oeffne(s, '#/werk/goethe-erlkoenig/nurtext', { ausschnitt: true });
+    await s.addStyleTag({ content: OHNE_AKTIONEN });
     const ruhe = await ausschnitt(s, '#ab-a01', '#ab-a01', -3);
     await s.close();
 

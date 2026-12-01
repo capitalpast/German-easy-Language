@@ -65,14 +65,19 @@ async function oeffne(seite, hash) {
   melde(await seite.evaluate(() => document.activeElement.id === 'inhalt'), 'Nach dem Seitenwechsel liegt der Fokus auf dem Inhalt');
   melde((await seite.title()).startsWith('Erlkönig'), 'Der Fenstertitel nennt die neue Seite: ' + (await seite.title()));
   melde(await seite.locator('#erklaerungen').isHidden(), 'Die Erklärungen sind zu Beginn zu, der Text steht oben');
-  await seite.focus('#erklaerungen-knopf');
+  await seite.focus('#thema-inhalt');
   await seite.keyboard.press('Enter');
-  melde(await seite.locator('#erklaerungen').isVisible() && await seite.getAttribute('#erklaerungen-knopf', 'aria-expanded') === 'true', 'Knopf „Erklärungen“ öffnet den Seiten-Bereich, Zustand ist für Screenreader erkennbar');
-  await seite.focus('[data-reiter="woerter"]');
+  melde(await seite.locator('#erklaerungen').isVisible() && await seite.getAttribute('#thema-inhalt', 'aria-expanded') === 'true', 'Knopf „Worum geht es?“ öffnet die Erklärungen, Zustand ist für Screenreader erkennbar');
+  await seite.focus('#thema-woerter');
   await seite.keyboard.press('Space');
-  melde(await seite.locator('dl.wort-liste').count() === 1 && await seite.getAttribute('[data-reiter="woerter"]', 'aria-pressed') === 'true', 'Bereich „Schwere Wörter“ mit Leertaste wählbar, Zustand ist für Screenreader erkennbar');
-  await seite.focus('#erklaerungen-knopf'); await seite.keyboard.press('Enter');
-  melde(await seite.locator('#erklaerungen').isHidden(), 'Derselbe Knopf schließt die Erklärungen wieder');
+  melde(await seite.locator('dl.wort-liste').count() === 1 && await seite.getAttribute('#thema-woerter', 'aria-expanded') === 'true' && await seite.getAttribute('#thema-inhalt', 'aria-expanded') === 'false', 'Thema „Schwere Wörter“ mit Leertaste wählbar, Zustand ist für Screenreader erkennbar');
+  await seite.keyboard.press('Enter');
+  melde(await seite.locator('#erklaerungen').isHidden() && await seite.getAttribute('#thema-woerter', 'aria-expanded') === 'false', 'Derselbe Knopf schließt die Erklärungen wieder');
+  await seite.focus('#nur-leicht');
+  await seite.keyboard.press('Space');
+  melde(await seite.getAttribute('#nur-leicht', 'aria-pressed') === 'true' && await seite.locator('#ab-a01 .original').first().isHidden(), 'Großer Knopf „Nur Leichte Sprache, groß“ mit Leertaste: Zustand ist für Screenreader erkennbar, das Original ist weg');
+  await seite.keyboard.press('Space');
+  melde(await seite.getAttribute('#nur-leicht', 'aria-pressed') === 'false' && await seite.locator('#ab-a01 .original').first().isVisible() && await seite.evaluate(() => document.activeElement.id === 'nur-leicht'), 'Derselbe Knopf zeigt wieder beide Texte, der Fokus bleibt auf dem Knopf');
   await seite.focus('#ab-a01 button'); await seite.keyboard.press('Enter');
   melde(await seite.evaluate(() => document.activeElement.tagName === 'TEXTAREA' && !!document.querySelector(`label[for="${document.activeElement.id}"]`)), '„Text ändern“ öffnet ein beschriftetes Textfeld und setzt den Fokus hinein');
 
@@ -118,7 +123,7 @@ async function oeffne(seite, hash) {
     Object.defineProperty(window, 'speechSynthesis', { value: { getVoices: () => [stimme], speak: (u) => { window.__gesprochen = (window.__gesprochen || []).concat(u.text); lauf = setTimeout(() => u.onend(), 400); }, cancel: () => clearTimeout(lauf) } });
   });
   await oeffne(seite, '#/werk/goethe-erlkoenig');
-  await seite.click('button:has-text("Vorlesen") >> nth=0');
+  await seite.click('.text-kopf .kopf-l button');
   await seite.waitForSelector('.leicht .satz.spricht');
   melde(true, 'Der gesprochene Satz ist hervorgehoben');
   melde(await seite.evaluate(() => window.__gesprochen[0] === 'Es ist spät in der Nacht.'), 'Gesprochen wird der Text in Leichter Sprache ab dem ersten Satz');
@@ -127,7 +132,7 @@ async function oeffne(seite, hash) {
   melde(await seite.locator('.spricht').count() === 0 && await seite.evaluate(() => window.__gesprochen.length <= 2), 'Escape beendet das Vorlesen');
   await seite.goto(URL + '/#/werk/schiller-buergschaft'); await seite.reload(); await seite.waitForSelector('.paar');
   await api(seite, 'einstellungen_speichern', { werte: { trennung: 'bindestrich' } });
-  await seite.click('button:has-text("Vorlesen") >> nth=0');
+  await seite.click('.text-kopf .kopf-l button');
   await seite.waitForSelector('.satz.spricht');
   melde(await seite.evaluate(() => !window.__gesprochen.join(' ').includes('·') && !window.__gesprochen.join(' ').includes('**')), 'Trennzeichen und Fett-Marken werden nicht mitgesprochen');
   await seite.keyboard.press('Escape');

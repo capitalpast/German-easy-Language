@@ -78,6 +78,8 @@ const SYMBOLE = {
   pfeil_unten: 'M12 4v12M6 10l6 6 6-6M5 20h14',
   wlan_aus: 'M2 2l20 20M8.5 16.5a5 5 0 0 1 7 0M5 13a10 10 0 0 1 5.2-2.8M19 13a10 10 0 0 0-2-1.5M12 20h.01',
   lautsprecher: 'M4 9h4l5-4v14l-5-4H4zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12',
+  gross: 'M2.5 18l3.5-9 3.5 9M3.8 15h4.4M12 18l5-13 5 13M13.9 13.5h6.2',
+  stopp: 'M7 7h10v10H7z',
   kopieren: 'M9 9h11v11H9zM5 15H4V4h11v1',
   ordner: 'M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v9.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z',
   haus: 'M3 11l9-7 9 7M5 9.5V20h5v-6h4v6h5V9.5',
@@ -229,7 +231,7 @@ const vorlesen = {
     const lauf = ++this.lauf;
     this.laeuft = true; this.knopf = knopf;
     vorleseLeiste(true, knopf);
-    if (knopf) { knopf.setAttribute('aria-pressed', 'true'); knopf.textContent = t('werk.stopp'); }
+    if (knopf) { knopf.setAttribute('aria-pressed', 'true'); knopf.beschrifte(true); }
     const text = (e) => e.dataset.sprich || e.textContent;
     const art = this.art();
     const bereite = (e) => { if (!this.piper() || !e) return null; const p = this.aufnahme(text(e)); p.catch(() => {}); p.stimme = this.piper(); return p; };
@@ -253,7 +255,7 @@ const vorlesen = {
   ende() {
     this.laeuft = false;
     vorleseLeiste(false);
-    if (this.knopf) { this.knopf.setAttribute('aria-pressed', 'false'); this.knopf.textContent = this.knopf.dataset.text; }
+    if (this.knopf) { this.knopf.setAttribute('aria-pressed', 'false'); this.knopf.beschrifte(false); }
     document.querySelectorAll('.spricht').forEach((e) => e.classList.remove('spricht'));
   },
   stopp() {
@@ -289,18 +291,32 @@ function vorleseLeiste(an, knopf) {
   if (ort) ort.after(zeile);
 }
 
-function vorleseKnopf(text, holeElemente, klasse = '') {
+// `kurz`: Der Knopf steht neben einem Schild mit dem Namen (z. B. „Übersetzung in Leichte Sprache“). Dann steht auf dem Knopf
+// nur „Vorlesen“, mit Lautsprecher. Bildschirm-Leser hören immer den ganzen Namen. Ohne Platz für das Schild zeigt der Knopf den ganzen Namen (CSS).
+function vorleseKnopf(text, holeElemente, klasse = '', kurz = '') {
   const k = h('button', { type: 'button', class: klasse, 'aria-pressed': 'false', 'data-text': text, disabled: !vorlesen.verfuegbar(),
-    onclick: () => (vorlesen.laeuft && vorlesen.knopf === k ? vorlesen.stopp() : vorlesen.liste(holeElemente(), k)) }, text);
+    onclick: () => (vorlesen.laeuft && vorlesen.knopf === k ? vorlesen.stopp() : vorlesen.liste(holeElemente(), k)) });
+  k.beschrifte = (laeuft) => {
+    const name = laeuft ? t('werk.stopp') : text;
+    if (!kurz) { k.textContent = name; return; }
+    // Kurz und gleich breit: „Vorlesen“ wird zu „Beenden“. So springt die Zeile nicht, wenn das Vorlesen beginnt.
+    k.setAttribute('aria-label', name);
+    k.replaceChildren(icon(laeuft ? 'stopp' : 'lautsprecher'), h('span', { class: 'kurz' }, laeuft ? t('werk.stopp.kurz') : kurz), h('span', { class: 'lang' }, name));
+  };
+  k.beschrifte(false);
   return k;
 }
-// Zwei Knöpfe: „Vorlesen in Leichter Sprache“ und „Original vorlesen“.
-// `holePaare()` gibt [[Original-Sätze, Sätze in Leichter Sprache], …] zurück.
-// `holeOriginal()`: welche Original-Sätze vorgelesen werden. Ohne Angabe: alle aus `holePaare()`. `null`: kein Knopf für das Original.
-function vorleseSteuerung(holePaare, klasse = '', holeOriginal = () => holePaare().flatMap(([o]) => o)) {
-  const leicht = vorleseKnopf(t('werk.vorlesen.leicht'), () => holePaare().flatMap(([, l]) => l), klasse);
-  return h('div', { class: 'reihe vorlese-steuerung' }, leicht,
-    holeOriginal ? vorleseKnopf(t('werk.vorlesen.original'), holeOriginal) : null);
+// Kopf über dem Text: zu jeder Spalte ihr Name als Schild und ihr Knopf „Vorlesen“. So sieht man, welcher Text vorgelesen wird.
+// `holePaare()` gibt [[Original-Sätze, Sätze in Leichter Sprache], …] zurück. `holeOriginal()`: welche Original-Sätze vorgelesen werden.
+// Die Schilder sind nur für das Auge: Jeder Abschnitt nennt die Spalten noch einmal, und die Knöpfe tragen den ganzen Namen.
+function textKopf(holePaare, holeOriginal) {
+  const zelle = (klasse, schild, name, knopf) => h('div', { class: 'kopf-zelle ' + klasse }, h('p', { class: schild, 'aria-hidden': 'true' }, name), knopf);
+  return h('div', { class: 'text-kopf vorlese-steuerung' },
+    zelle('kopf-o', 'kopf-original', t('werk.original.kurz'), vorleseKnopf(t('werk.vorlesen.original'), holeOriginal, 'klein', t('werk.vorlesen'))),
+    // Das Schild hat zwei Längen. Bei wenig Platz („eng“) steht nur „Leichte Sprache“ da.
+    zelle('kopf-l', 'kopf-leicht', t('werk.leicht.kurz'),
+      vorleseKnopf(t('werk.vorlesen.leicht'), () => holePaare().flatMap(([, l]) => l), 'haupt klein', t('werk.vorlesen'))),
+    vorlesen.verfuegbar() ? null : h('p', { class: 'leise vorlesen-fehlt' }, t('werk.vorlesen.fehlt')));
 }
 // Nach einem Wechsel der Stimme: Knöpfe zum Vorlesen frei geben oder sperren.
 function vorleseKnoepfePruefen() { document.querySelectorAll('button[aria-pressed][data-text]').forEach((k) => { k.disabled = !vorlesen.verfuegbar(); }); }
@@ -527,12 +543,6 @@ async function speichernFenster(leicht, original, meldung) {
 
 // Kasten für gesperrte Texte: Was fehlt, und ein Knopf zum Freischalten.
 // Kostenlose Übersetzungen: Zeile „Noch 7 kostenlose Übersetzungen“. Mit Lizenz-Schlüssel ohne Grenze.
-// Überschrift der zwei Spalten, einmal über allen Abschnitten (nur nebeneinander und mit genug Platz sichtbar).
-// Jeder Abschnitt hat die Spalten-Namen noch einmal für Bildschirm-Leser und für die Ansicht untereinander.
-function spaltenKopf(original) {
-  return h('div', { class: 'spalten-kopf', 'aria-hidden': 'true' }, h('p', { class: 'kopf-original' }, original), h('p', { class: 'kopf-leicht' }, t('werk.leicht')));
-}
-
 function freiZeile() {
   const z = h('p', { class: 'frei-zeile', role: 'status' });
   z.auffrischen = async () => {
@@ -758,48 +768,57 @@ async function seiteWerk(id, abschnitt) {
         h('button', { type: 'button', onclick: () => p.replaceWith(paarElement(a)) }, t('allg.abbrechen'))));
       feld.focus();
     }
-  paare.append(spaltenKopf(t('werk.original', { autor: w.autor_name })));
+  const kopf = textKopf(holePaare, () => abGewaehlt().flatMap((p) => [...p.querySelectorAll('.original .satz')]));
+  paare.append(kopf);
   for (const a of w.abschnitte) paare.append(paarElement(a));
   // Wenig Platz (schmales Fenster, große Schrift oder offene Erklärungen): Original und Leichte Sprache untereinander.
-  if (window.ResizeObserver) new ResizeObserver(() => { const em = parseFloat(getComputedStyle(paare).fontSize) || 16; paare.classList.toggle('schmal', paare.clientWidth < 38 * em); }).observe(paare);
+  // „eng“: Platz für zwei Spalten, aber nicht für die langen Schilder im Kopf über dem Text.
+  if (window.ResizeObserver) new ResizeObserver(() => { const em = parseFloat(getComputedStyle(paare).fontSize) || 16; paare.classList.toggle('schmal', paare.clientWidth < 38 * em); paare.classList.toggle('eng', paare.clientWidth < 50 * em); }).observe(paare);
 
-  // Leiste über dem Text: Vorlesen (Haupt-Aktion), Ansicht (Schalter), Erklärungen (Seiten-Bereich ein und aus).
-  const steuerung = vorleseSteuerung(holePaare, 'haupt', () => abGewaehlt().flatMap((p) => [...p.querySelectorAll('.original .satz')]));
-  const originalKnopf = steuerung.children[1];
+  // Leiste über dem Text. Links: der große Knopf „Nur Leichte Sprache, groß“ und darunter die Ansicht (neben-einander oder unter-einander).
+  // Rechts: die Erklärungen mit ihren Themen. „Vorlesen“ steht nicht hier, sondern direkt über dem Text (textKopf).
+  // `davor`: die Ansicht, zu der der große Knopf zurück geht.
+  let davor = ansicht !== 'leicht' ? ansicht : (['nebeneinander', 'abwechselnd'].includes(EIN.ansicht_davor) ? EIN.ansicht_davor : 'nebeneinander');
+  const nurLeicht = h('button', { type: 'button', class: 'gross nur-leicht', id: 'nur-leicht', 'aria-pressed': 'false',
+    onclick: () => { vorlesen.stopp(); ansicht = ansicht === 'leicht' ? davor : 'leicht'; zeigeAnsicht(); einstellen({ ansicht, ansicht_davor: davor }).catch(() => {}); } },
+  icon('gross', 'bild'), icon('haken', 'haken'), t('werk.ansicht.leicht'));
   const wahl = h('div', { class: 'schalter-gruppe', role: 'group', 'aria-labelledby': 'ansicht-name' },
-    ['nebeneinander', 'abwechselnd', 'leicht'].map((a) => h('button', { type: 'button', class: 'schalter klein', 'data-ansicht': a, 'aria-pressed': String(ansicht === a),
-      onclick: async () => { vorlesen.stopp(); ansicht = a; await einstellen({ ansicht: a }); zeigeAnsicht(); } }, icon('haken', 'haken'), t('werk.ansicht.' + a))));
+    ['nebeneinander', 'abwechselnd'].map((a) => h('button', { type: 'button', class: 'schalter klein', 'data-ansicht': a, 'aria-pressed': 'false',
+      onclick: () => { vorlesen.stopp(); ansicht = davor = a; zeigeAnsicht(); einstellen({ ansicht: a, ansicht_davor: a }).catch(() => {}); } }, icon('haken', 'haken'), t('werk.ansicht.' + a))));
   function zeigeAnsicht() {
-    paare.className = 'ansicht-' + ansicht;
-    wahl.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.ansicht === ansicht)));
-    if (originalKnopf) originalKnopf.hidden = ansicht === 'leicht';
+    const gross = ansicht === 'leicht';
+    // Nur die Klasse für die Ansicht wechselt. „schmal“ und „eng“ setzt der Beobachter oben, sie bleiben.
+    paare.classList.remove('ansicht-nebeneinander', 'ansicht-abwechselnd', 'ansicht-leicht');
+    paare.classList.add('ansicht-' + ansicht);
+    nurLeicht.setAttribute('aria-pressed', String(gross));
+    // Groß: Die Ansicht ruht. Sie zeigt weiter, wohin der große Knopf zurück geht.
+    wahl.querySelectorAll('button').forEach((b) => { b.setAttribute('aria-pressed', String(b.dataset.ansicht === (gross ? davor : ansicht))); b.disabled = gross; });
+    $('.kopf-o', kopf).hidden = gross;
   }
 
-  // Seiten-Bereich mit den Erklärungen. Er ist zu, bis man ihn öffnet. Die App merkt sich, ob er offen war.
+  // Seiten-Bereich mit den Erklärungen. Er ist zu, bis man ein Thema wählt. Die App merkt sich das offene Thema.
   const reiter = [['inhalt', 'werk.inhalt'], ['besonders', 'werk.besonders'], ['woerter', 'werk.woerter'], ['quelle', 'werk.quelle']]
     .filter(([k]) => !w.gesperrt || k === 'quelle');
-  const reiterLeiste = h('div', { class: 'reiter', role: 'group', 'aria-label': t('werk.reiter') },
-    reiter.map(([k, name]) => h('button', { type: 'button', 'data-reiter': k, 'aria-pressed': 'false', onclick: () => waehle(k) }, t(name))));
+  let thema = null;
+  const themen = h('div', { class: 'themen' },
+    reiter.map(([k, name]) => h('button', { type: 'button', class: 'schalter', id: 'thema-' + k, 'data-reiter': k, 'aria-expanded': 'false', 'aria-controls': 'erklaerungen',
+      onclick: () => zeigeThema(thema === k ? null : k) }, icon('haken', 'haken'), t(name))));
   const bereich = h('div', { class: 'seite-inhalt' });
   const seite = h('aside', { class: 'seite', id: 'erklaerungen', 'aria-labelledby': 'erklaerungen-titel', hidden: true },
     h('div', { class: 'seite-kopf' }, h('h2', { id: 'erklaerungen-titel' }, t('werk.erklaerungen')),
-      h('button', { type: 'button', class: 'klein', onclick: () => oeffne(false) }, t('werk.erklaerungen.zu'))),
-    reiterLeiste, bereich);
-  const seiteKnopf = h('button', { type: 'button', class: 'schalter', id: 'erklaerungen-knopf', 'aria-expanded': 'false', 'aria-controls': 'erklaerungen',
-    onclick: () => oeffne(seite.hidden) }, icon('haken', 'haken'), icon('wort'), t('werk.erklaerungen'));
+      // Schließen: Der Fokus geht zurück zum Knopf vom Thema. Sonst wäre er weg.
+      h('button', { type: 'button', class: 'klein', onclick: () => { const k = thema; zeigeThema(null); $('#thema-' + k)?.focus(); } }, t('werk.erklaerungen.zu'))),
+    bereich);
   const raum = spaltenWennPlatz(h('div', { class: 'lese-raum' }), 52);
-  // Ein Link direkt zu einer Erklärung öffnet den Bereich nur dieses Mal (merken = false).
-  function oeffne(an, k, merken = true) {
-    seite.hidden = !an;
-    raum.classList.toggle('mit-seite', an);
-    seiteKnopf.setAttribute('aria-expanded', String(an));
-    if (merken && !!EIN.erklaerungen !== an) { EIN.erklaerungen = an; api('einstellungen_speichern', { werte: { erklaerungen: an } }).catch(() => {}); }
-    if (an) waehle(k || reiterLeiste.querySelector('[aria-pressed="true"]')?.dataset.reiter || reiter[0][0]);
-  }
-  function waehle(k) {
+  // `k`: das Thema, das offen sein soll. null: Der Bereich ist zu. Ein Link direkt zu einer Erklärung öffnet nur dieses Mal (merken = false).
+  function zeigeThema(k, merken = true) {
     if (vorlesen.knopf && bereich.contains(vorlesen.knopf)) vorlesen.stopp();
-    reiterLeiste.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.reiter === k)));
-    ({ inhalt: reiterInhalt, besonders: reiterBesonders, woerter: reiterWoerter, quelle: reiterQuelle })[k]();
+    thema = k;
+    seite.hidden = !k;
+    raum.classList.toggle('mit-seite', !!k);
+    themen.querySelectorAll('button').forEach((b) => b.setAttribute('aria-expanded', String(b.dataset.reiter === k)));
+    if (merken && (EIN.erklaerungen || false) !== (k || false)) { EIN.erklaerungen = k || false; api('einstellungen_speichern', { werte: { erklaerungen: k || false } }).catch(() => {}); }
+    if (k) ({ inhalt: reiterInhalt, besonders: reiterBesonders, woerter: reiterWoerter, quelle: reiterQuelle })[k]();
   }
   const beigabe = (art, titel) => {
     const kasten = h('div', { class: 'erklaerung' }, absaetze(w.beigaben[art] || ''));
@@ -838,17 +857,20 @@ async function seiteWerk(id, abschnitt) {
     w.gesperrt ? sperrKasten(t('sperre.werk.titel'), t('sperre.werk.text')) : null), seite);
   m.replaceChildren(
     h('div', { class: 'werk-kopf' }, h('h1', {}, zeige(w.titel)),
-      h('p', { class: 'werk-meta' }, `${w.autor_name}, ${w.jahr} · ${w.gattung}`, ' ', schild(w.status), w.gesperrt ? h('span', { class: 'probe-marke' }, icon('schloss'), t('bib.marke.probe')) : null),
-      seiteKnopf),
-    h('div', { class: 'leiste lese-leiste' }, steuerung,
-      h('div', { class: 'ansicht-wahl' }, h('span', { class: 'filter-name', id: 'ansicht-name' }, t('werk.ansicht.kurz')), wahl),
-      vorlesen.verfuegbar() ? null : h('p', { class: 'leise vorlesen-fehlt' }, t('werk.vorlesen.fehlt'))),
+      h('p', { class: 'werk-meta' }, `${w.autor_name}, ${w.jahr} · ${w.gattung}`, ' ', schild(w.status), w.gesperrt ? h('span', { class: 'probe-marke' }, icon('schloss'), t('bib.marke.probe')) : null)),
+    spaltenWennPlatz(h('div', { class: 'lese-leiste' },
+      h('div', { class: 'leiste-teil' }, nurLeicht,
+        h('div', { class: 'ansicht-wahl' }, h('span', { class: 'filter-name', id: 'ansicht-name' }, t('werk.ansicht.kurz')), wahl)),
+      h('div', { class: 'leiste-teil', role: 'group', 'aria-labelledby': 'themen-name' },
+        h('p', { class: 'leiste-name', id: 'themen-name' }, icon('wort'), t('werk.erklaerungen')), themen)), 50),
     raum);
   zeigeAnsicht();
-  if (abschnitt === 'ueber') oeffne(true, 'quelle', false);
-  else if (abschnitt === 'inhaltsangabe') oeffne(true, 'inhalt', false);
+  const erstes = reiter[0][0];
+  const gemerkt = reiter.some(([k]) => k === EIN.erklaerungen) ? EIN.erklaerungen : erstes;
+  if (abschnitt === 'ueber') zeigeThema('quelle', false);
+  else if (abschnitt === 'inhaltsangabe') zeigeThema(reiter.some(([k]) => k === 'inhalt') ? 'inhalt' : erstes, false);
   // Im schmalen Fenster stünde der Bereich über dem Text. Dort öffnet er sich nur auf Klick, nicht von selbst.
-  else if (EIN.erklaerungen && m.clientWidth >= 55 * (parseFloat(getComputedStyle(m).fontSize) || 16)) oeffne(true, null, false);
+  else if (EIN.erklaerungen && m.clientWidth >= 55 * (parseFloat(getComputedStyle(m).fontSize) || 16)) zeigeThema(gemerkt, false);
   if (abschnitt && !['ueber', 'inhaltsangabe', 'nurtext'].includes(abschnitt)) { const ziel = $('#ab-' + CSS.escape(abschnitt), paare); if (ziel) { ziel.classList.add('gewaehlt'); route.fokus = [m, ziel, { block: 'center' }]; } }
 }
 
