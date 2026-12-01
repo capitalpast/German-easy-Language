@@ -83,6 +83,7 @@ const SYMBOLE = {
   haus: 'M3 11l9-7 9 7M5 9.5V20h5v-6h4v6h5V9.5',
   herz: 'M12 20s-8-4.8-8-10.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8 2.5C20 15.2 12 20 12 20z',
   haken: 'M5 12.5l4.5 4.5L19 7.5',
+  hinweis: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 7v6.5M12 16.8v.01',
 };
 function icon(name, klasse = '') {
   const ns = 'http://www.w3.org/2000/svg';
@@ -990,7 +991,7 @@ async function seiteWerk(id, abschnitt) {
   else if (abschnitt === 'inhaltsangabe') oeffne(true, 'inhalt', false);
   // Im schmalen Fenster stünde der Bereich über dem Text. Dort öffnet er sich nur auf Klick, nicht von selbst.
   else if (EIN.erklaerungen && m.clientWidth >= 55 * (parseFloat(getComputedStyle(m).fontSize) || 16)) oeffne(true, null, false);
-  if (abschnitt && !['ueber', 'inhaltsangabe', 'nurtext'].includes(abschnitt)) { const ziel = $('#ab-' + CSS.escape(abschnitt), paare); if (ziel) { ziel.classList.add('gewaehlt'); ziel.scrollIntoView({ block: 'center' }); } }
+  if (abschnitt && !['ueber', 'inhaltsangabe', 'nurtext'].includes(abschnitt)) { const ziel = $('#ab-' + CSS.escape(abschnitt), paare); if (ziel) { ziel.classList.add('gewaehlt'); route.fokus = [m, ziel, { block: 'center' }]; } }
 }
 
 // ---------- Seite: Eigener Text ----------
@@ -1301,7 +1302,7 @@ async function seiteEinstellungen(sprung) {
         laden.zustand === 'pruefen' ? h('p', {}, t('ein.modell.prueft')) : null,
         laden.zustand === 'fehler' ? h('div', { class: 'kasten fehler' }, h('p', { class: 'fehler-text' }, laden.fehler)) : null,
         ...d.modelle.map((x) => h('div', { class: 'kasten' },
-          h('h3', {}, x.name, ' ', x.empfohlen ? h('span', { class: 'schild' }, t('ein.modell.empfohlen')) : null),
+          h('h4', {}, x.name, ' ', x.empfohlen ? h('span', { class: 'schild' }, t('ein.modell.empfohlen')) : null),
           h('p', {}, t('ein.modell.daten', { gb: (x.groesse / 1e9).toFixed(1).replace('.', ','), ram: String(x.ram_gb).replace('.', ','), lizenz: x.lizenz, hersteller: x.hersteller })),
           h('p', {}, h('strong', {}, t(x.vorhanden ? 'ein.modell.da' : 'ein.modell.fehlt')), x.id === d.gewaehlt && x.vorhanden ? ' ' + t('ein.modell.gewaehlt') : ''),
           h('div', { class: 'reihe' },
@@ -1375,48 +1376,111 @@ async function seiteEinstellungen(sprung) {
       } }, icon('schloss'), t('lizenz.knopf'))));
   }
 
+  // „Kann ich jetzt übersetzen?“ Eine klare Antwort. Wenn nein: was ist zu tun?
+  const uebersetzenOrt = h('div', { id: 'uebersetzen-ort' });
+  async function zeigeUebersetzen() {
+    await versuche(uebersetzenOrt, async () => {
+      const [d, u] = await Promise.all([api('modelle'), api('uebersetzungen')]);
+      START.uebersetzungen = u;
+      const m = d.modelle.find((x) => x.id === d.gewaehlt);
+      const laden = d.laden || {};
+      // Das Sprach-Modell lädt gerade: Fortschritt zeigen. Nicht darauf warten, damit die Seite fertig wird.
+      if (d.programm && (laden.zustand === 'laeuft' || laden.zustand === 'pruefen')) {
+        const ort = h('div');
+        uebersetzenOrt.replaceChildren(h('h3', {}, t('ein.ue.frage')), ort);
+        modellBereit(ort).then(() => { if (uebersetzenOrt.isConnected) zeigeUebersetzen(); }, (e) => ort.append(fehlerKasten(e)));
+        return;
+      }
+      let art = 'gut', antwort = t('ein.ue.ja'), zeilen = [t('ein.ue.ja.text')], knoepfe = [];
+      if (!d.programm) { art = 'warnung'; antwort = t('ein.ue.nein'); zeilen = [t('ein.ue.programm')]; }
+      else if (!m?.vorhanden) {
+        art = 'warnung'; antwort = t('ein.ue.nein');
+        zeilen = [t('ein.ue.modell.fehlt', { gb: ((m?.groesse || 0) / 1e9).toFixed(1).replace('.', ',') }), t('ein.ue.modell.einmal')];
+        knoepfe = [h('button', { type: 'button', class: 'haupt', id: 'modell-jetzt', onclick: async () => {
+          const ort = h('div');
+          uebersetzenOrt.replaceChildren(h('h3', {}, t('ein.ue.frage')), ort);
+          try { await modellBereit(ort); } catch (e) { ort.append(fehlerKasten(e)); return; }
+          if (uebersetzenOrt.isConnected) { zeigeUebersetzen(); zeigeModelle(); }
+        } }, icon('pfeil_unten'), t('ein.ue.modell.laden')),
+        h('a', { href: '#/einstellungen/modell' }, t('ein.ue.usb'))];
+      } else if (!u.unbegrenzt && u.rest === 0) {
+        art = 'warnung'; antwort = t('ein.ue.nein'); zeilen = [t('ein.ue.aufgebraucht')];
+        knoepfe = [h('a', { class: 'knopf haupt', href: '#/einstellungen/lizenz' }, icon('schloss'), t('sperre.knopf'))];
+      } else zeilen.push(u.unbegrenzt ? t('ein.ue.unbegrenzt') : t(u.rest === 1 ? 'frei.rest.1' : 'frei.rest', { n: u.rest, g: u.grenze }));
+      uebersetzenOrt.replaceChildren(h('div', { class: 'kasten antwort ' + art },
+        h('h3', {}, t('ein.ue.frage')),
+        h('p', { class: 'antwort-zeile' }, icon(art === 'gut' ? 'haken' : 'hinweis'), h('strong', {}, antwort)),
+        zeilen.map((z) => h('p', {}, z)),
+        knoepfe.length ? h('div', { class: 'reihe' }, knoepfe) : null));
+    });
+  }
+
+  const bereich = (id, titel, ...inhalt) => h('section', { class: 'ein-bereich', 'aria-labelledby': id }, h('h2', { id, tabindex: '-1' }, t(titel)), ...inhalt);
+  const karte = (titel, ...inhalt) => h('section', { class: 'kasten' }, h('h3', {}, t(titel)), ...inhalt);
+  const gruppe = (legende, ...inhalt) => h('fieldset', {}, h('legend', {}, t(legende)), ...inhalt);
+  const probe = h('div', { hidden: true }, saetze(t('ein.probe.text')));
+
   m.replaceChildren(h('h1', {}, t('ein.titel')),
-    // Text-Pakete und Updates ganz oben: Dort schaut man am häufigsten nach.
-    h('h2', { id: 'pakete', tabindex: '-1' }, t('ein.pakete')), h('p', {}, t('ein.pakete.hilfe')),
-    h('div', { class: 'karten-reihe' },
-      h('section', { class: 'kasten', 'aria-labelledby': 'pakete-da' }, h('h3', { id: 'pakete-da' }, t('ein.pakete.da')), paketOrt),
-      h('section', { class: 'kasten', 'aria-labelledby': 'pakete-upd' }, h('h3', { id: 'pakete-upd' }, t('ein.pakete.updates')),
-        h('p', {}, t('ein.pakete.internet.hinweis')),
-        h('div', { class: 'reihe' }, h('button', { type: 'button', class: 'haupt', id: 'update-suchen', onclick: imInternetSuchen }, icon('lupe'), t('ein.pakete.internet'))),
-        h('label', { class: 'wahl' }, h('input', { type: 'checkbox', id: 'auto-update', checked: !!EIN.auto_update, onchange: (e) => einstellen({ auto_update: e.target.checked }) }), t('ein.pakete.auto')),
-        paketMeldung),
-      TAURI ? h('section', { class: 'kasten', 'aria-labelledby': 'programm-upd' }, h('h3', { id: 'programm-upd' }, t('prog.titel')),
-        h('p', {}, t('prog.hilfe')),
-        h('div', { class: 'reihe' }, h('button', { type: 'button', id: 'programm-suchen', onclick: async () => {
-          programmMeldung.replaceChildren(h('p', {}, t('allg.laedt')));
-          try { const u = await programmUpdateSuchen(); programmMeldung.replaceChildren(u ? programmUpdateKasten(u) : h('p', {}, t('prog.keine', { version: START.app_version }))); }
-          catch (e) { programmMeldung.replaceChildren(fehlerKasten(e)); }
-        } }, icon('lupe'), t('prog.suchen'))),
-        programmMeldung) : '',
-      h('section', { class: 'kasten', 'aria-labelledby': 'pakete-datei' }, h('h3', { id: 'pakete-datei' }, t('ein.pakete.datei')),
-        h('p', {}, t('ein.pakete.datei.hilfe')),
-        h('div', { class: 'reihe' }, h('button', { type: 'button', onclick: () => dateiFeld.click() }, icon('ordner'), t('ein.pakete.datei.feld')), dateiFeld))),
-    h('h2', { id: 'lizenz', tabindex: '-1' }, t('lizenz.titel')), lizenzOrt,
-    h('h2', {}, t('ein.schrift')), h('div', { class: 'reihe' },
-      h('button', { type: 'button', id: 'schrift-kleiner', onclick: () => schrift(-25) }, 'A−  ', t('ein.schrift.kleiner')),
-      h('button', { type: 'button', id: 'schrift-groesser', onclick: () => schrift(25) }, 'A+  ', t('ein.schrift.groesser'))), schriftText,
-    h('fieldset', {}, h('legend', {}, t('ein.zeile')), [1.5, 1.8, 2.1].map((z) => radio('zeile', z, t('ein.zeile.' + z), EIN.zeilenabstand, (w) => einstellen({ zeilenabstand: w })))),
-    h('fieldset', {}, h('legend', {}, t('ein.farben')), ['hell', 'dunkel', 'kontrast'].map((k) => radio('kontrast', k, t('ein.farben.' + k), EIN.kontrast, (w) => einstellen({ kontrast: w })))),
-    h('fieldset', {}, h('legend', {}, t('ein.trennung')), ['bindestrich', 'mediopunkt'].map((k) => radio('trennung', k, t('ein.trennung.' + k), EIN.trennung, (w) => einstellen({ trennung: w })))),
-    h('h2', { id: 'vorlesen', tabindex: '-1' }, t('ein.vorlesen')), h('p', {}, t('ein.vorlesen.hilfe')), stimmenOrt,
-    h('fieldset', {}, h('legend', {}, t('ein.art')), ['sachlich', 'erzaehlend', 'dichterisch'].map((k) =>
-      h('label', { class: 'wahl' }, h('input', { type: 'radio', name: 'vorleseart', value: k, checked: (EIN.vorleseart || 'sachlich') === k, onchange: () => einstellen({ vorleseart: k }) }),
-        h('span', {}, h('strong', {}, t('ein.art.' + k)), h('br'), h('span', { class: 'leise' }, t('ein.art.' + k + '.hilfe')))))),
-    h('fieldset', {}, h('legend', {}, t('ein.tempo')), [0.7, 1, 1.3].map((k) => radio('tempo', k, t('ein.tempo.' + k), EIN.tempo, (w) => einstellen({ tempo: w })))),
-    h('div', { class: 'reihe' }, (() => { const probe = h('div', { hidden: true }, saetze(t('ein.probe.text'))); return [vorleseKnopf(t('ein.probe'), () => [...probe.querySelectorAll('.satz')]), probe]; })()),
-    h('h2', { id: 'modell', tabindex: '-1' }, t('ein.modell')), h('p', {}, t('ein.modell.hilfe')), modellOrt,
-    h('h2', {}, t('ein.daten')), h('p', {}, t('ein.daten.text')), h('p', { class: 'leise' }, 'Version ' + START.app_version));
+    // Sprung-Links zu den Bereichen. Sie sehen aus wie Links, nicht wie Knöpfe.
+    h('nav', { class: 'sprung-leiste', 'aria-label': t('ein.bereiche') }, h('span', { class: 'filter-name' }, t('ein.bereiche')),
+      [['lesen', 'ein.lesen'], ['vorlesen', 'ein.vorlesen'], ['uebersetzen', 'ein.ue'], ['lizenz', 'lizenz.titel'], ['technik', 'ein.technik']]
+        .map(([id, name]) => h('a', { href: '#/einstellungen/' + id }, t(name)))),
+
+    // 1. Lesen: Schrift, Zeilen, Farben, Trennung. Das braucht man am häufigsten.
+    bereich('lesen', 'ein.lesen', h('div', { class: 'karten-reihe breit' },
+      karte('ein.schrift', h('div', { class: 'reihe' },
+        h('button', { type: 'button', id: 'schrift-kleiner', onclick: () => schrift(-25) }, 'A−  ', t('ein.schrift.kleiner')),
+        h('button', { type: 'button', id: 'schrift-groesser', onclick: () => schrift(25) }, 'A+  ', t('ein.schrift.groesser'))), schriftText),
+      gruppe('ein.farben', ['hell', 'dunkel', 'kontrast'].map((k) => radio('kontrast', k, t('ein.farben.' + k), EIN.kontrast, (w) => einstellen({ kontrast: w })))),
+      gruppe('ein.zeile', [1.5, 1.8, 2.1].map((z) => radio('zeile', z, t('ein.zeile.' + z), EIN.zeilenabstand, (w) => einstellen({ zeilenabstand: w })))),
+      gruppe('ein.trennung', ['bindestrich', 'mediopunkt'].map((k) => radio('trennung', k, t('ein.trennung.' + k), EIN.trennung, (w) => einstellen({ trennung: w })))))),
+
+    // 2. Vorlesen: Stimme, Art, Tempo. „Probe hören“ ist die Haupt-Aktion.
+    bereich('vorlesen', 'ein.vorlesen', h('div', { class: 'karten-reihe breit' },
+      stimmenOrt,
+      h('div', { class: 'stapel' },
+        gruppe('ein.art', ['sachlich', 'erzaehlend', 'dichterisch'].map((k) =>
+          h('label', { class: 'wahl' }, h('input', { type: 'radio', name: 'vorleseart', value: k, checked: (EIN.vorleseart || 'sachlich') === k, onchange: () => einstellen({ vorleseart: k }) }),
+            h('span', {}, h('strong', {}, t('ein.art.' + k)), h('br'), h('span', { class: 'leise' }, t('ein.art.' + k + '.hilfe')))))),
+        gruppe('ein.tempo', [0.7, 1, 1.3].map((k) => radio('tempo', k, t('ein.tempo.' + k), EIN.tempo, (w) => einstellen({ tempo: w })))))),
+      h('div', { class: 'reihe' }, vorleseKnopf(t('ein.probe'), () => [...probe.querySelectorAll('.satz')], 'haupt'), probe)),
+
+    // 3. Übersetzen: nur die Antwort. Die Einzelheiten zum Sprach-Modell stehen unten bei Technik.
+    bereich('uebersetzen', 'ein.ue', uebersetzenOrt),
+
+    // 4. Vollversion
+    bereich('lizenz', 'lizenz.titel', lizenzOrt),
+
+    // 5. Technik: Updates, Pakete, Sprach-Modelle, Version. Eigener Bereich, ruhiger gestaltet.
+    h('section', { class: 'ein-bereich technik', 'aria-labelledby': 'technik' },
+      h('h2', { id: 'technik', tabindex: '-1' }, t('ein.technik')), h('p', {}, t('ein.technik.hilfe')),
+      h('h3', { id: 'pakete', tabindex: '-1' }, t('ein.pakete')), h('p', {}, t('ein.pakete.hilfe')),
+      h('div', { class: 'karten-reihe' },
+        h('section', { class: 'kasten', 'aria-labelledby': 'pakete-upd' }, h('h4', { id: 'pakete-upd' }, t('ein.pakete.updates')),
+          h('p', {}, t('ein.pakete.internet.hinweis')),
+          h('div', { class: 'reihe' }, h('button', { type: 'button', id: 'update-suchen', onclick: imInternetSuchen }, icon('lupe'), t('ein.pakete.internet'))),
+          h('label', { class: 'wahl' }, h('input', { type: 'checkbox', id: 'auto-update', checked: !!EIN.auto_update, onchange: (e) => einstellen({ auto_update: e.target.checked }) }), t('ein.pakete.auto')),
+          paketMeldung),
+        h('section', { class: 'kasten', 'aria-labelledby': 'pakete-datei' }, h('h4', { id: 'pakete-datei' }, t('ein.pakete.datei')),
+          h('p', {}, t('ein.pakete.datei.hilfe')),
+          h('div', { class: 'reihe' }, h('button', { type: 'button', onclick: () => dateiFeld.click() }, icon('ordner'), t('ein.pakete.datei.feld')), dateiFeld)),
+        TAURI ? h('section', { class: 'kasten', 'aria-labelledby': 'programm-upd' }, h('h4', { id: 'programm-upd' }, t('prog.titel')),
+          h('p', {}, t('prog.hilfe')),
+          h('div', { class: 'reihe' }, h('button', { type: 'button', id: 'programm-suchen', onclick: async () => {
+            programmMeldung.replaceChildren(h('p', {}, t('allg.laedt')));
+            try { const u = await programmUpdateSuchen(); programmMeldung.replaceChildren(u ? programmUpdateKasten(u) : h('p', {}, t('prog.keine', { version: START.app_version }))); }
+            catch (e) { programmMeldung.replaceChildren(fehlerKasten(e)); }
+          } }, icon('lupe'), t('prog.suchen'))),
+          programmMeldung) : '',
+        h('section', { class: 'kasten', 'aria-labelledby': 'pakete-da' }, h('h4', { id: 'pakete-da' }, t('ein.pakete.da')), paketOrt)),
+      h('h3', { id: 'modell', tabindex: '-1' }, t('ein.modell')), h('p', {}, t('ein.modell.hilfe')), modellOrt,
+      h('h3', {}, t('ein.daten')), h('p', {}, t('ein.daten.text')), h('p', { class: 'leise' }, t('ein.version', { version: START.app_version }))));
   zeigeLizenz(START.lizenz || { aktiv: false });
   zeigePakete();
-  await zeigeStimmen();
-  await zeigeModelle();
-  if (sprung === 'lizenz') { $('#lizenz').scrollIntoView(); (START.lizenz?.aktiv ? $('#lizenz') : $('#lizenz-feld')).focus(); }
-  if (sprung === 'modell' || sprung === 'pakete' || sprung === 'vorlesen') { $('#' + sprung).scrollIntoView(); $('#' + sprung).focus(); }
+  await Promise.all([zeigeStimmen(), zeigeModelle(), zeigeUebersetzen()]);
+  // Sprung zu einem Bereich: Fokus und Scrollen macht zeigeSeite() am Ende (route.fokus).
+  const ziel = sprung && $('#' + CSS.escape(sprung));
+  if (ziel) route.fokus = [sprung === 'lizenz' && !START.lizenz?.aktiv ? $('#lizenz-feld') : ziel, ziel];
 }
 
 // ---------- Seite: Hilfe ----------
@@ -1449,6 +1513,7 @@ function schwebeKnoepfe(oben, ziel, text) {
 
 async function zeigeSeite() {
   vorlesen.stopp();
+  route.fokus = null;
   const [, seite = '', a, b] = (location.hash || '#/').slice(1).split('/').map(decodeURIComponent);
   const aktiv = seite === 'werk' ? '#/' : '#/' + seite;
   document.querySelectorAll('#haupt-nav a').forEach((l) => (l.getAttribute('href') === aktiv ? l.setAttribute('aria-current', 'page') : l.removeAttribute('aria-current')));
@@ -1471,7 +1536,12 @@ async function zeigeSeite() {
   } else schwebeKnoepfe(null);
   const titel = $('h1', main());
   document.title = (titel && !$('.name', titel) ? titel.textContent + ' – ' : '') + t('app.name');
-  if (route.schon) { main().focus(); window.scrollTo(0, 0); }
+  // Neue Seite: Fokus auf den Inhalt, nach oben scrollen. Will die Seite zu einer Stelle springen, steht das in route.fokus.
+  // Erst der Fokus (ohne Scrollen), dann das Scrollen. Sonst bricht der Fokus das weiche Scrollen ab.
+  const [fokus, stelle, wie] = route.fokus || [];
+  route.fokus = null;
+  if (stelle) { fokus.focus({ preventScroll: true }); stelle.scrollIntoView(wie); }
+  else if (route.schon) { main().focus(); window.scrollTo(0, 0); }
   route.schon = true;
 }
 
