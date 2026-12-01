@@ -234,11 +234,46 @@ summary { cursor: pointer; min-height: 2.4rem; display: flex; align-items: cente
 mark { background: var(--marke); color: var(--marke-text); padding: 0 .15rem; border-radius: .2rem; }
 
 /* ---------- Werk ---------- */
-.werk-kopf { background: var(--karte); border-radius: var(--rund); box-shadow: var(--schatten); padding: 1.2rem 1.4rem; margin: 1rem 0; border: .1rem solid var(--linie); }
-:root[data-kontrast="kontrast"] .werk-kopf { border: .15rem solid var(--rand); }
-.werk-kopf h1 { margin: 0 0 .2rem; }
-.werk-kopf > p { margin: 0 0 .4rem; color: var(--leise); }
-.werk-kopf .reihe { margin-bottom: 0; }
+/* Kopf vom Werk: Titel und eine Zeile mit Dichter, Jahr, Art und Prüf-Stand. Kein Kasten, damit der Text früh beginnt. */
+.werk-kopf { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem 1.2rem; margin: .3rem 0 .4rem; }
+.werk-kopf h1 { margin: 0; }
+.werk-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .6rem; margin: 0; color: var(--leise); max-width: none; }
+.werk-meta .schild { color: var(--text); }
+/* Leiste über dem Text: bleibt beim Scrollen oben. Vorlesen links, Ansicht in der Mitte, Erklärungen rechts. */
+.lese-leiste { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.2rem; margin: 0 0 .6rem; padding: .5rem 0; }
+.lese-leiste .vorlese-steuerung { margin: 0; gap: .5rem; }
+.ansicht-wahl { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .6rem; }
+#erklaerungen-knopf { margin-left: auto; align-self: center; }
+.werk-kopf { align-items: center; }
+.lese-leiste .vorlesen-fehlt { flex: 1 1 100%; margin: 0; }
+button.schalter[aria-expanded="true"] { background: var(--karte); color: var(--text); border-color: var(--akzent); font-weight: 800; box-shadow: var(--schatten); }
+button.schalter[aria-expanded="true"] .haken { display: inline; }
+button.schalter[aria-expanded="false"] { border-color: var(--rand); background: var(--karte); }
+@media (forced-colors: active) { button.schalter[aria-expanded="true"] { outline: .2rem solid Highlight; } }
+/* Text und Seiten-Bereich mit den Erklärungen. Breit genug: nebeneinander. Sonst stehen die Erklärungen über dem Text. */
+.lese-raum { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.2rem; align-items: start; }
+.lese-raum.zwei.mit-seite { grid-template-columns: minmax(0, 1fr) minmax(17rem, 22rem); }
+.lese-raum:not(.zwei) .seite { order: -1; }
+.lese-text { min-width: 0; }
+.seite { background: var(--karte); border: .12rem solid var(--linie); border-radius: var(--rund); padding: .6rem 1rem 1rem; min-width: 0; }
+.lese-raum.zwei .seite { position: sticky; top: 5rem; max-height: calc(100vh - 6rem); overflow: auto; margin-top: .9rem; }
+.seite-kopf { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; }
+.seite-kopf h2, .reiter button { overflow-wrap: anywhere; min-width: 0; }
+.seite-kopf h2 { margin: 0; font-size: 1.2rem; }
+.seite h3 { margin: 1rem 0 .4rem; }
+.seite .erklaerung { font-size: 1.08rem; }
+.seite .wort-liste { grid-template-columns: minmax(0, 1fr); gap: .6rem; margin: .6rem 0; }
+.seite .wort-karte { padding: .7rem .8rem; gap: .7rem; }
+.seite .wort-karte dt { font-size: 1.2rem; }
+.seite .wort-karte .blase { width: 2.4rem; height: 2.4rem; }
+:root[data-kontrast="kontrast"] .seite { border-color: var(--rand); }
+/* Reiter im Seiten-Bereich: wie das Menü oben, mit Strich unter dem offenen Reiter */
+.reiter { display: flex; flex-wrap: wrap; gap: .1rem .3rem; margin: .5rem 0 0; border-bottom: .1rem solid var(--linie); }
+.reiter button { position: relative; border: 0; background: transparent; color: var(--text); border-radius: var(--rund-klein) var(--rund-klein) 0 0; padding: .3rem .6rem; min-height: 2.6rem; font-weight: 700; }
+.reiter button:hover { background: var(--flaeche); }
+.reiter button[aria-pressed="true"] { background: transparent; color: var(--akzent); font-weight: 800; }
+.reiter button[aria-pressed="true"]::after { content: ""; position: absolute; left: .4rem; right: .4rem; bottom: -.1rem; height: .24rem; border-radius: .2rem; background: var(--akzent); }
+@media (forced-colors: active) { .reiter button[aria-pressed="true"]::after { background: Highlight; } }
 .paar { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .5rem 2rem; background: var(--karte); border: .1rem solid var(--linie); padding: 1rem 1.4rem 1.2rem; border-radius: var(--rund); margin: .9rem 0; cursor: pointer; }
 .paar:hover { border-color: var(--akzent); }
 /* Ruhige Darstellung: keine Kästen im Kasten. Das Original steht links ohne Rahmen.
@@ -248,9 +283,9 @@ mark { background: var(--marke); color: var(--marke-text); padding: 0 .15rem; bo
 .paar .leicht .spalte-titel { color: var(--akzent); }
 .paar .leicht .reihe { margin-bottom: 0; }
 .spalten-kopf { display: none; }
-.ansicht-nebeneinander:not(.schmal) > .spalten-kopf { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2rem; padding: 0 1.5rem; margin: 1.2rem 0 -.3rem; }
+.ansicht-nebeneinander:not(.schmal) > .spalten-kopf { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2rem; padding: 0 1.5rem; margin: .6rem 0 -.4rem; }
 /* Spalten-Köpfe als deutliche Schilder: Original ruhig mit Rahmen, Leichte Sprache voll in der Haupt-Farbe. */
-.spalten-kopf p { margin: 0; justify-self: start; display: inline-block; padding: .35rem 1.1rem; border-radius: .9rem; font-size: 1.2rem; font-weight: 800; line-height: 1.3; }
+.spalten-kopf p { margin: 0; justify-self: start; display: inline-block; padding: .2rem .8rem; border-radius: var(--rund-klein); font-size: 1rem; font-weight: 800; line-height: 1.3; }
 .spalten-kopf .kopf-original { background: var(--karte); color: var(--text); border: .15rem solid var(--rand); }
 .spalten-kopf .kopf-leicht { background: var(--akzent); color: var(--akzent-text); border: .15rem solid var(--akzent); margin-left: 1.1rem; }
 /* Nebeneinander mit Kopf-Zeile: die Spalten-Namen im Abschnitt nur für Bildschirm-Leser */
@@ -285,6 +320,10 @@ mark { background: var(--marke); color: var(--marke-text); padding: 0 .15rem; bo
 .satz.spricht { background: var(--marke); color: var(--marke-text); }
 .leerzeile { display: block; height: .7rem; }
 .leiste { position: sticky; top: 0; background: var(--bg); padding: .4rem 0; border-bottom: .1rem solid var(--linie); z-index: 2; }
+/* Nur Leichte Sprache: groß und ruhig, eine Spalte (früher „Nur Text“) */
+.ansicht-leicht .paar { max-width: 46rem; }
+.ansicht-leicht .paar .leicht .text { font-size: 1.5rem; line-height: 1.8; }
+.ansicht-leicht .paar h3 { font-size: .95rem; }
 .befunde { padding-left: 1.2rem; } .befunde li { margin: .4rem 0; }
 progress { width: 100%; max-width: 30rem; height: 1.4rem; accent-color: var(--akzent); }
 dialog { border: 0; border-radius: 1.6rem; background: var(--karte); color: var(--text); max-width: min(40rem, 92vw); padding: 1.4rem 1.8rem; box-shadow: 0 1rem 3rem rgba(0, 0, 0, .35); }
@@ -402,13 +441,6 @@ fieldset .wahl .leise { font-weight: 400; }
 
 /* Knopf „Nur Text“ */
 .nur-text-knopf { min-height: 3.4rem; font-size: 1.2rem; font-weight: 900; padding: .6rem 1.6rem; }
-/* Knöpfe im Kopf vom Werk: „Nur Text“ und die 5 Reiter in einem gleichmäßigen Raster (3 × 2), alle gleich groß. */
-.werk-knoepfe { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .7rem; margin-top: .8rem; }
-.werk-knoepfe > .reihe { display: contents; }
-.werk-knoepfe .knopf, .werk-knoepfe button { width: 100%; min-height: 3.4rem; margin: 0; justify-content: center; text-align: center; font-size: 1.1rem; font-weight: 800; padding: .5rem .8rem; }
-@media (max-width: 44rem) { .werk-knoepfe { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 26rem) { .werk-knoepfe { grid-template-columns: minmax(0, 1fr); } }
-
 /* Nur Text: groß, ruhig, eine Spalte */
 .nur-text { font-size: 1.55rem; line-height: 1.8; max-width: 34em; background: var(--karte); color: var(--text); padding: 1.2rem 1.4rem; border-radius: var(--rund); border: .15rem solid var(--rand); margin: 1rem 0; overflow-wrap: break-word; hyphens: auto; }
 .nur-text p { margin: 0 0 1.1em; }
