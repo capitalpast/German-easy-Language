@@ -78,6 +78,7 @@ const SYMBOLE = {
   pfeil_unten: 'M12 4v12M6 10l6 6 6-6M5 20h14',
   wlan_aus: 'M2 2l20 20M8.5 16.5a5 5 0 0 1 7 0M5 13a10 10 0 0 1 5.2-2.8M19 13a10 10 0 0 0-2-1.5M12 20h.01',
   lautsprecher: 'M4 9h4l5-4v14l-5-4H4zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12',
+  kopieren: 'M9 9h11v11H9zM5 15H4V4h11v1',
   ordner: 'M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v9.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z',
   haus: 'M3 11l9-7 9 7M5 9.5V20h5v-6h4v6h5V9.5',
   herz: 'M12 20s-8-4.8-8-10.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8 2.5C20 15.2 12 20 12 20z',
@@ -456,7 +457,7 @@ function schnellUebersetzen(seite = 'start') {
   const ergebnis = h('div', {});
   // Leeres Feld: Hinweis mit Bild in der Mitte. Er ist nur zum Sehen, das Feld hat seinen Namen über das Label.
   const ablage = h('div', { class: 'ablage leer', 'data-text': t('start.ue.loslassen') }, feld,
-    h('span', { class: 'ablage-hinweis', 'aria-hidden': 'true' }, h('span', { class: 'ablage-symbole' }, icon('stift'), icon('ordner')), t('start.ue.platz')));
+    h('span', { class: 'ablage-hinweis', 'aria-hidden': 'true' }, [['stift', 'start.ue.schreiben'], ['kopieren', 'start.ue.kopieren'], ['ordner', 'start.ue.ziehen']].map(([s, k]) => h('span', { class: 'ablage-weg' }, icon(s), t(k)))));
   // Das Feld wächst mit dem Text bis zu einer festen Höhe. Ist der Text länger, zeigt eine Zeile unter dem Feld:
   // wie lang der Text ist, wie weit man gescrollt hat, und einen Knopf für das ganze Feld.
   const info = h('div', { class: 'feld-info', id: 's-text-info' });
