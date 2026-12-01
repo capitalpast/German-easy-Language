@@ -83,3 +83,5 @@ Siehe Abschnitt „Offene Punkte“ im [Testbericht](docs/TESTBERICHT.md). Die w
 ![Parallelansicht: Original und Leichte Sprache, unten die mitlaufenden Knöpfe „Zurück“ und „Nach oben“](docs/bilder/parallelansicht.png)
 
 ![Starker Kontrast und große Schrift](docs/bilder/kontrast-gross.png)
+
+![Mein Text: links Ihr Text, rechts der Entwurf in Leichter Sprache](docs/bilder/eigener-text.png)
