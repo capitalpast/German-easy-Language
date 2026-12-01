@@ -160,6 +160,31 @@ function bestanden(text) { anzahl++; console.log('  ok      ' + text); }
     await seite.waitForFunction(() => document.activeElement?.id === 's-ergebnis');
     bestanden('Start: kleines Feld gibt den Text an „Mein Text“ und übersetzt gleich');
 
+    // Seite verlassen, während die Übersetzung läuft: Die App bricht sie ab und verwirft sie (sie zählt nicht).
+    // Vorher lief sie unsichtbar weiter, zählte als kostenlose Übersetzung und sperrte eine neue.
+    const abbrueche = [];
+    await seite.route('**/api/uebersetzen_stand', (route) => route.fulfill({ json: { zustand: 'laeuft', fertig: 0, gesamt: 3, modell: 'test', stuecke: [] } }));
+    await seite.route('**/api/uebersetzen_abbrechen', (route) => { abbrueche.push(JSON.parse(route.request().postData())); route.fulfill({ json: { ok: true } }); });
+    await oeffne('#/eigen');
+    await seite.locator('#s-text').fill('Ein langer Text.');
+    await seite.locator('#s-start').click();
+    await seite.locator('.kasten.lauf').waitFor();
+    await seite.evaluate(() => { location.hash = '#/hilfe'; });
+    await seite.waitForFunction(() => document.querySelector('main h1')?.textContent === 'Hilfe');
+    await seite.waitForTimeout(1200);
+    assert.deepEqual(abbrueche, [{ auftrag: 1, verwerfen: true }]);
+    bestanden('Mein Text: Seite verlassen bricht die laufende Übersetzung ab und verwirft sie');
+    await seite.unroute('**/api/uebersetzen_abbrechen');
+    await seite.unroute('**/api/uebersetzen_stand');
+    await seite.route('**/api/uebersetzen_stand', (route) => route.fulfill({ json: {
+      zustand: 'fertig', fertig: 1, gesamt: 1, modell: 'test', stuecke: [{ original: 'Original.', leicht: LEICHT }],
+    } }));
+
+    // Kaputte Adresse: Die App bleibt bedienbar und zeigt eine Seite, kein Fehler im Browser.
+    await seite.evaluate(() => { location.hash = '#/%E0%A4%A'; });
+    await seite.waitForFunction(() => document.querySelector('main h1')?.textContent === 'Bibliothek');
+    bestanden('Kaputte Adresse: Die App zeigt die Bibliothek statt eines Fehlers');
+
     for (const weg of ['Bearbeitung', 'Schnellübersetzung']) {
       await oeffne(weg === 'Bearbeitung' ? '#/eigen/42' : '#/eigen');
       if (weg === 'Schnellübersetzung') {
