@@ -54,6 +54,7 @@
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html { font-size: 112.5%; }
 /* Die Grund-Schrift ist fett (Wunsch aus dem Test): Sie ist so besser zu lesen. Hervorhebungen sind noch fetter. */
 body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--schrift); font-size: 1rem; font-weight: 600; line-height: var(--zeile); text-align: left; }
@@ -486,3 +487,73 @@ fieldset .wahl .leise { font-weight: 400; }
 .export h4 .icon { color: var(--akzent); }
 .export .reihe { margin-bottom: 0; }
 :root[data-kontrast="kontrast"] .export { border-color: var(--rand); }
+
+/* ---------- Arbeits-Fläche „Mein Text“ ----------
+   Breit genug: links Ihr Text, rechts die Leichte Sprache. Beide Flächen sind gleich hoch und haben feste Plätze für die Knöpfe:
+   oben „Datei öffnen“ und die Textart, unten links „Übersetzen“, unten rechts „Speichern“. Schmal: untereinander. */
+.arbeit-leiste { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 2rem; margin: .3rem 0 .8rem; }
+.arbeit { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+.arbeit.zwei { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.flaeche { display: flex; flex-direction: column; min-width: 0; background: var(--karte); border: .12rem solid var(--linie); border-radius: var(--rund); }
+.arbeit.zwei:not(.arbeit-lang) .flaeche { height: clamp(18rem, calc(100vh - 15.5rem), 50rem); }
+.arbeit-lang.zwei { align-items: start; }
+.flaeche-kopf, .flaeche-fuss { flex: none; }
+.flaeche-kopf { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem .8rem; padding: .55rem 1rem; border-bottom: .1rem solid var(--linie); min-height: 3.6rem; }
+.flaeche-kopf h2 { display: flex; align-items: center; gap: .55rem; margin: 0; font-size: 1.2rem; }
+.flaeche-kopf h2 label { display: inline; margin: 0; font-weight: inherit; cursor: pointer; }
+.flaeche-kopf .kopf-knoepfe { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-left: auto; }
+.flaeche-kopf .kopf-knoepfe .reihe { margin: 0; }
+.flaeche-kopf .kopf-knoepfe .schalter-gruppe { padding: .15rem; }
+.flaeche-kopf > button { margin-left: auto; }
+.flaeche-kopf .schild { font-size: .85rem; }
+.feld-umfang { margin: .4rem 0 0; text-align: right; max-width: none; }
+.feld-umfang:has(> [hidden]) { display: none; }
+.frei-zeile.kompakt { font-size: .92rem; gap: .5rem; border: 0; background: none; padding: 0; color: var(--text); }
+.frei-zeile.kompakt .frei-zahl { min-width: 1.8rem; height: 1.8rem; font-size: .95rem; }
+.frei-zeile.kompakt .frei-punkte { display: none; }
+.schritt-nr { display: inline-grid; place-items: center; width: 1.8rem; height: 1.8rem; border-radius: 50%; background: var(--akzent); color: var(--akzent-text); font-size: 1rem; flex: none; }
+.flaeche-inhalt { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; padding: .8rem 1rem; overflow: auto; }
+.flaeche-inhalt > :first-child { margin-top: 0; }
+.flaeche-fuss { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; padding: .7rem 1rem; border-top: .1rem solid var(--linie); background: var(--flaeche); border-radius: 0 0 calc(var(--rund) - .12rem) calc(var(--rund) - .12rem); }
+.flaeche-fuss .reihe { margin: 0; gap: .5rem; flex: 1 1 auto; }
+.flaeche-fuss .reihe button { padding-left: .85rem; padding-right: .85rem; }
+.flaeche-fuss .reihe .haupt { margin-left: auto; }
+.flaeche-fuss .frei-zeile { margin: 0; }
+.fuss-meldung { flex: 1 1 100%; }
+.fuss-meldung:empty { display: none; }
+.fuss-meldung .kasten { margin: .3rem 0 0; }
+.flaeche .ablage { flex: 1 1 auto; display: flex; min-height: 12rem; }
+.flaeche .ablage textarea { flex: 1 1 auto; min-height: 0; height: auto; resize: none; background: var(--karte); border-style: dashed; }
+.flaeche .ablage .ablage-hinweis { font-size: 1.15rem; }
+.arbeit:not(.zwei) .flaeche .ablage { min-height: 14rem; }
+/* Rechts: Entwurf vom Computer. Ein gelber Streifen sagt: Das ist noch nicht geprüft. */
+.entwurf-hinweis { margin: 0 0 .8rem; padding: .5rem .8rem; border-left: .35rem solid var(--warn-rand); background: var(--warn-bg); border-radius: 0 var(--rund-klein) var(--rund-klein) 0; max-width: none; }
+main > .entwurf-hinweis { margin: .2rem 0 .9rem; }
+.leer-hinweis { margin: auto; max-width: 26rem; text-align: center; color: var(--leise); padding: 1rem; }
+.leer-hinweis p { margin: .4rem 0; }
+.ergebnis-text { font-size: 1.1rem; }
+.ergebnis-text.gross-text { font-size: 1.5rem; line-height: 1.8; }
+.ergebnis-text p { margin: 0 0 .9rem; }
+.ergebnis-text .teil + .teil { margin-top: 1rem; padding-top: .8rem; border-top: .1rem solid var(--linie); }
+.teil-name { margin: 0 0 .2rem; font-size: .9rem; font-weight: 800; color: var(--leise); }
+.teil-original { margin: .2rem 0 0; padding: .3rem .8rem; font-size: 1rem; border-radius: var(--rund-klein); background: var(--flaeche); border: 0; }
+.teil-original .text { white-space: pre-line; color: var(--text); padding: .3rem 0 .5rem; }
+.ergebnis-inhalt .ergebnis-ende { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1rem; margin-top: .6rem; padding-top: .6rem; border-top: .1rem solid var(--linie); }
+.ergebnis-inhalt .ergebnis-ende p { margin: 0; }
+.ergebnis-inhalt .lauf { margin: 0; }
+.arbeit-mehr { margin: .8rem 0 0; }
+/* Textart: Schalter mit echten Radio-Knöpfen. Der Radio-Knopf liegt unsichtbar über dem ganzen Schalter. */
+.art-wahl { border: 0; padding: 0; margin: 0; background: none; display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .7rem; min-width: 0; }
+.art-wahl legend { float: left; padding: 0; margin: 0 .7rem 0 0; font-weight: 800; line-height: 2.6rem; }
+label.schalter { position: relative; display: inline-flex; align-items: center; margin: 0; border-radius: var(--rund-knopf); cursor: pointer; }
+label.schalter input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; border-radius: inherit; }
+label.schalter:has(input:checked) { background: var(--karte); border-color: var(--akzent); font-weight: 800; box-shadow: var(--schatten); }
+label.schalter:has(input:checked) .haken { display: inline; }
+label.schalter:has(input:focus-visible) { outline: .2rem solid var(--akzent); outline-offset: .15rem; }
+@media (forced-colors: active) { label.schalter:has(input:checked) { outline: .2rem solid Highlight; } }
+.flaeche-inhalt .art-wahl { margin: 1rem 0 .4rem; }
+.flaeche-inhalt textarea#e-text { min-height: 12rem; }
+.speichern-reihe { padding-top: .8rem; border-top: .1rem solid var(--linie); }
+.teil-original summary::before { content: "▸"; display: inline-block; width: 1.1em; color: var(--akzent); }
+.teil-original[open] summary::before { content: "▾"; }
+:root[data-kontrast="kontrast"] .teil-original { border: .1rem solid var(--rand); }

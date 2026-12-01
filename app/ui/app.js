@@ -474,7 +474,7 @@ function schnellUebersetzen(seite = 'start') {
   const ergebnis = h('div', {});
   // Leeres Feld: Hinweis mit Bild in der Mitte. Er ist nur zum Sehen, das Feld hat seinen Namen über das Label.
   const ablage = h('div', { class: 'ablage leer', 'data-text': t('start.ue.loslassen') }, feld,
-    h('span', { class: 'ablage-hinweis', 'aria-hidden': 'true' }, [['stift', 'start.ue.schreiben'], ['kopieren', 'start.ue.kopieren'], ['ordner', 'start.ue.ziehen']].map(([s, k]) => h('span', { class: 'ablage-weg' }, icon(s), t(k)))));
+    h('span', { class: 'ablage-hinweis', 'aria-hidden': 'true' }, [['stift', 'start.ue.schreiben'], ['kopieren', 'start.ue.einfuegen'], ['ordner', 'start.ue.ziehen']].map(([s, k]) => h('span', { class: 'ablage-weg' }, icon(s), t(k)))));
   // Das Feld wächst mit dem Text bis zu einer festen Höhe. Ist der Text länger, zeigt eine Zeile unter dem Feld:
   // wie lang der Text ist, wie weit man gescrollt hat, und einen Knopf für das ganze Feld.
   const info = h('div', { class: 'feld-info', id: 's-text-info' });
@@ -613,32 +613,42 @@ function schnellUebersetzen(seite = 'start') {
 
 // Unter dem Ergebnis: als PDF oder als OpenDocument-Text (.odt) speichern. Das Original kann mit hinein.
 // In der App fragt das Fenster „Speichern unter“ nach dem Ort. Im Browser lädt der Browser die Datei herunter.
+async function dateiSpeichern(art, leicht, original, meldung) {
+  meldung.replaceChildren();
+  const heute = new Date();
+  const datum = heute.toLocaleDateString('de-DE');
+  const name = `Leichte-Sprache-${heute.toISOString().slice(0, 10)}.${art}`;
+  const daten = { art, titel: t('export.titel'), leicht: trennung(leicht, EIN.trennung).replaceAll('**', ''),
+    original, hinweis: t('export.hinweis', { datum }) + ' ' + t('status.maschinell.lang') };
+  try {
+    if (TAURI) {
+      const pfad = await TAURI.invoke('datei_speichern', { name, art });
+      if (!pfad) return;
+      await api('dokument_bauen', { ...daten, pfad });
+      meldung.replaceChildren(h('div', { class: 'kasten gut' }, h('p', { style: 'overflow-wrap: anywhere' }, t('export.ok', { pfad }))));
+    } else {
+      const { base64 } = await api('dokument_bauen', daten);
+      const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
+      const url = URL.createObjectURL(new Blob([bytes], { type: art === 'pdf' ? 'application/pdf' : 'application/vnd.oasis.opendocument.text' }));
+      const a = h('a', { href: url, download: name }); document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+      meldung.replaceChildren(h('div', { class: 'kasten gut' }, h('p', {}, t('export.ok.download', { name }))));
+    }
+    ansage(meldung.textContent);
+  } catch (e) { meldung.replaceChildren(fehlerKasten(e)); }
+}
+// Knopf „Speichern“ auf der Arbeits-Fläche: Ein Fenster fragt nach der Art der Datei.
+async function speichernFenster(leicht, original, meldung) {
+  const mit = h('input', { type: 'checkbox', id: 'export-original', checked: true });
+  const art = await dialog(t('export.kopf'), [h('p', {}, t('export.hilfe')),
+    h('label', { class: 'wahl', for: 'export-original' }, mit, t('export.mit.original'))],
+  [[t('export.pdf'), 'pdf', true], [t('export.odt'), 'odt'], [t('allg.abbrechen'), null]]);
+  if (art) await dateiSpeichern(art, leicht, mit.checked ? original : '', meldung);
+}
 function speichernKasten(leicht, original) {
   const meldung = h('div', { 'aria-live': 'polite' });
   const mit = h('input', { type: 'checkbox', id: 'export-original', checked: true });
-  async function speichern(art) {
-    meldung.replaceChildren();
-    const heute = new Date();
-    const datum = heute.toLocaleDateString('de-DE');
-    const name = `Leichte-Sprache-${heute.toISOString().slice(0, 10)}.${art}`;
-    const daten = { art, titel: t('export.titel'), leicht: trennung(leicht, EIN.trennung).replaceAll('**', ''),
-      original: mit.checked ? original : '', hinweis: t('export.hinweis', { datum }) + ' ' + t('status.maschinell.lang') };
-    try {
-      if (TAURI) {
-        const pfad = await TAURI.invoke('datei_speichern', { name, art });
-        if (!pfad) return;
-        await api('dokument_bauen', { ...daten, pfad });
-        meldung.replaceChildren(h('div', { class: 'kasten gut' }, h('p', { style: 'overflow-wrap: anywhere' }, t('export.ok', { pfad }))));
-      } else {
-        const { base64 } = await api('dokument_bauen', daten);
-        const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
-        const url = URL.createObjectURL(new Blob([bytes], { type: art === 'pdf' ? 'application/pdf' : 'application/vnd.oasis.opendocument.text' }));
-        const a = h('a', { href: url, download: name }); document.body.append(a); a.click(); a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 10000);
-        meldung.replaceChildren(h('div', { class: 'kasten gut' }, h('p', {}, t('export.ok.download', { name }))));
-      }
-    } catch (e) { meldung.replaceChildren(fehlerKasten(e)); }
-  }
+  const speichern = (art) => dateiSpeichern(art, leicht, mit.checked ? original : '', meldung);
   return h('section', { class: 'export', 'aria-labelledby': 'export-titel' },
     h('h4', { id: 'export-titel' }, icon('ordner'), t('export.kopf')),
     h('p', {}, t('export.hilfe')),
@@ -685,6 +695,50 @@ function sperrKasten(titel, text) {
     h('span', { class: 'blase' }, icon('schloss')),
     h('div', {}, h('h2', {}, titel), h('p', {}, text),
       h('a', { class: 'knopf haupt', href: '#/einstellungen/lizenz' }, icon('schloss'), t('sperre.knopf'))));
+}
+
+// ---------- Eigenen Text übersetzen: gemeinsame Teile ----------
+// Datei lesen: Text, PDF, Word und OpenDocument liest der Kern. Er erkennt auch Text im alten Windows-Zeichensatz.
+async function dateiAlsText(datei) {
+  if (datei.size > 50e6) throw new Error(t('start.ue.gross'));
+  const bytes = new Uint8Array(await datei.arrayBuffer());
+  let bin = ''; for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return (await api('datei_text', { name: datei.name, base64: btoa(bin) })).text;
+}
+// Übersetzen mit Fortschritt in `ort`. Gibt den Stand zurück. null: gesperrt oder kein Sprach-Modell.
+// `weiter()`: Solange das stimmt, fragt die App nach dem Stand (false, wenn die Seite gewechselt ist).
+async function uebersetzungLaufen({ ort, knopf, text, textsorte, glossar = [], weiter, frei }) {
+  if (!(await uebersetzenErlaubt(ort))) return null;
+  knopf.disabled = true;
+  try {
+    if (!(await modellBereit(ort))) return null;
+    const { auftrag } = await api('uebersetzen_start', { text, textsorte, glossar });
+    const balken = h('progress', { max: 1, value: 0, 'aria-label': t('eigen.schritt3') });
+    const zeile = h('p', {}, t('eigen.laeuft.start'));
+    ort.replaceChildren(h('div', { class: 'kasten lauf' }, zeile, balken, h('p', { class: 'leise' }, t('eigen.laeuft.dauer')),
+      h('button', { type: 'button', onclick: () => api('uebersetzen_abbrechen', { auftrag }) }, t('eigen.abbrechen'))));
+    let stand, letzter = -1;
+    do {
+      await new Promise((r) => setTimeout(r, 700));
+      stand = await api('uebersetzen_stand', { auftrag });
+      if (stand.fertig !== letzter && stand.gesamt) { letzter = stand.fertig; balken.max = stand.gesamt; balken.value = stand.fertig; if (stand.fertig) zeile.textContent = t('eigen.laeuft', stand); }
+    } while (stand.zustand === 'laeuft' && weiter());
+    if (stand.zustand === 'fehler') throw new Error(stand.fehler);
+    return stand;
+  } finally { knopf.disabled = false; frei?.auffrischen(); }
+}
+// Textart als Reihe von Schaltern. Echte Radio-Knöpfe: Pfeil-Tasten und Bildschirm-Leser gehen.
+// „Weiß nicht“ ist vorgewählt. Dann entscheidet die App.
+function textartWahl(name, aktuell, beiWahl) {
+  return h('fieldset', { class: 'art-wahl' }, h('legend', {}, t('eigen.feld.art.kurz')),
+    h('div', { class: 'schalter-gruppe' }, TEXTARTEN.map((k) => h('label', { class: 'schalter' },
+      h('input', { type: 'radio', name, value: k, checked: k === aktuell, onchange: () => beiWahl && beiWahl(k) }),
+      icon('haken', 'haken'), h('span', {}, t('eigen.art.' + k))))));
+}
+// Zwei Spalten nur, wenn genug Platz ist (Fenster breit genug und Schrift nicht zu groß).
+function spaltenWennPlatz(e, ab = 50) {
+  if (window.ResizeObserver) new ResizeObserver(() => { const em = parseFloat(getComputedStyle(e).fontSize) || 16; e.classList.toggle('zwei', e.clientWidth >= ab * em); }).observe(e);
+  return e;
 }
 
 // ---------- Seite: Bibliothek ----------
@@ -929,9 +983,119 @@ function ersterSatz(text) {
   return satz.slice(0, 60).replace(/\s+\S*$/, '') + ' …';
 }
 
-// Seite „Mein Text“: wie auf der Start-Seite, aber ohne Bild. So ist mehr vom Text zu sehen.
+// Seite „Mein Text“: eine Arbeits-Fläche. Links Ihr Text, rechts die Leichte Sprache.
+// Feste Plätze: „Datei öffnen“ oben links, „Übersetzen“ unten links, „Speichern“ unten rechts.
+// Das Ergebnis heißt deutlich „Entwurf vom Computer“. So sieht es nicht aus wie geprüfte Leichte Sprache.
 function seiteMeinText() {
-  main().replaceChildren(h('h1', { id: 'eigen-titel' }, t('eigen.titel')), schnellUebersetzen('eigen'));
+  let textart = 'auto';
+  let ergebnis = null;
+  let gross = false;
+  const hier = location.hash;
+  const feld = h('textarea', { id: 's-text', 'aria-describedby': 's-text-info', spellcheck: 'true' });
+  const ablage = h('div', { class: 'ablage leer', 'data-text': t('start.ue.loslassen') }, feld,
+    h('span', { class: 'ablage-hinweis', 'aria-hidden': 'true' }, [['stift', 'start.ue.schreiben'], ['kopieren', 'start.ue.einfuegen'], ['ordner', 'start.ue.ziehen']].map(([s, k]) => h('span', { class: 'ablage-weg' }, icon(s), t(k)))));
+  const umfang = h('span', { class: 'pille', id: 's-text-info', hidden: true });
+  const meldung = h('div', { 'aria-live': 'polite' });
+  function zaehle() {
+    const woerter = feld.value.trim() ? feld.value.trim().split(/\s+/).length : 0;
+    umfang.hidden = !woerter;
+    umfang.textContent = t('start.ue.umfang', { w: woerter, z: feld.value.split('\n').length });
+    ablage.classList.toggle('leer', !feld.value);
+  }
+  feld.addEventListener('input', zaehle);
+  // Datei in das Feld ziehen. Oder mit dem Knopf „Datei öffnen“ wählen: Das ist der gleiche Weg mit dem Fenster von Windows.
+  ablage.addEventListener('dragover', (e) => { e.preventDefault(); ablage.classList.add('ueber'); });
+  ablage.addEventListener('dragleave', () => ablage.classList.remove('ueber'));
+  ablage.addEventListener('drop', async (e) => {
+    ablage.classList.remove('ueber');
+    const datei = e.dataTransfer?.files?.[0];
+    e.preventDefault();
+    if (!datei) { const text = e.dataTransfer?.getData('text/plain'); if (text) feld.value = text; zaehle(); feld.focus(); return; }
+    await dateiLesen(datei);
+  });
+  async function dateiLesen(datei) {
+    meldung.replaceChildren(h('p', {}, t('start.ue.pdf')));
+    try { feld.value = await dateiAlsText(datei); zaehle(); meldung.replaceChildren(); feld.focus(); ansage(t('eigen.datei.ok', { name: datei.name })); }
+    catch (err) { meldung.replaceChildren(h('div', { class: 'kasten warnung', role: 'alert' }, h('p', {}, String(err.message || err)))); }
+  }
+  const dateiFeld = h('input', { type: 'file', id: 's-datei', hidden: true, tabindex: '-1', accept: '.txt,.md,.pdf,.docx,.odt,text/plain,application/pdf', onchange: async (e) => { if (e.target.files[0]) await dateiLesen(e.target.files[0]); e.target.value = ''; } });
+  const dateiKnopf = h('button', { type: 'button', id: 's-datei-knopf', onclick: () => dateiFeld.click() }, icon('ordner'), t('eigen.datei.oeffnen'));
+  const knopf = h('button', { type: 'button', class: 'haupt gross', id: 's-start', onclick: uebersetzen }, icon('stift'), t('eigen.uebersetzen'));
+  const frei = freiZeile();
+  frei.classList.add('kompakt');
+
+  // Rechte Seite: Ergebnis und die Knöpfe dazu. Ohne Ergebnis sind die Knöpfe gesperrt, aber an ihrem Platz.
+  const inhalt = h('div', { class: 'flaeche-inhalt ergebnis-inhalt' });
+  const speicherMeldung = h('div', { class: 'fuss-meldung', 'aria-live': 'polite' });
+  const vorlese = vorleseKnopf(t('werk.vorlesen'), () => [...inhalt.querySelectorAll('.ergebnis-text .satz')], 'klein');
+  const kopieren = h('button', { type: 'button', onclick: () => kopiereText(ergebnis.leicht, speicherMeldung) }, t('eigen.kopieren'));
+  const bearbeiten = h('button', { type: 'button', onclick: () => {
+    entwurf = { titel: '', textsorte: ergebnis.textsorte, original: ergebnis.original, leicht: ergebnis.leicht, glossar: [], status: 'maschinell', modell: '', pruefer: '' };
+    location.hash = '#/eigen/bearbeiten';
+  } }, t('eigen.bearbeiten'));
+  const speichern = h('button', { type: 'button', class: 'haupt', onclick: () => speichernFenster(ergebnis.leicht, ergebnis.original, speicherMeldung) }, t('allg.speichern'));
+  const grossKnopf = h('button', { type: 'button', class: 'schalter klein', 'aria-pressed': 'false', onclick: () => {
+    gross = !gross; grossKnopf.setAttribute('aria-pressed', String(gross)); $('.ergebnis-text', inhalt)?.classList.toggle('gross-text', gross);
+  } }, icon('haken', 'haken'), t('eigen.gross'));
+  const grossOrt = h('div', { class: 'schalter-gruppe', hidden: true }, grossKnopf);
+  function knoepfe(an) {
+    for (const k of [kopieren, bearbeiten, speichern]) k.disabled = !an;
+    vorlese.disabled = !an || !vorlesen.verfuegbar();
+    grossOrt.hidden = !an;
+  }
+  function leer() {
+    inhalt.replaceChildren(h('div', { class: 'leer-hinweis' }, h('p', {}, h('strong', {}, t('eigen.leer.1'))), h('p', {}, t('eigen.leer.2'))));
+  }
+
+  async function uebersetzen() {
+    vorlesen.stopp();
+    meldung.replaceChildren(); speicherMeldung.replaceChildren();
+    const text = feld.value.trim();
+    if (!text) { meldung.replaceChildren(h('div', { class: 'kasten warnung' }, h('p', {}, t('start.ue.leer')))); feld.focus(); return; }
+    ergebnis = null; knoepfe(false); inhalt.replaceChildren();
+    const textsorte = textsorteFuer(textart, text);
+    await versuche(inhalt, async () => {
+      const stand = await uebersetzungLaufen({ ort: inhalt, knopf, text, textsorte, weiter: () => location.hash === hier, frei });
+      if (!stand || stand.zustand === 'laeuft') return;
+      if (!stand.stuecke.length) { inhalt.replaceChildren(h('p', {}, h('strong', {}, t('eigen.abgebrochen')))); return; }
+      zeigeErgebnis(stand, text, textsorte);
+    });
+  }
+  function zeigeErgebnis(stand, original, textsorte) {
+    const stuecke = stand.stuecke;
+    const leicht = stuecke.map((x) => x.leicht).join('\n\n');
+    ergebnis = { original, textsorte, leicht };
+    const woerter = leicht.replaceAll('**', '').trim().split(/\s+/).length;
+    const pruefung = h('p', { class: 'leise' });
+    api('regeln_pruefen', { text: leicht, glossar: [] }).then((b) => { pruefung.textContent = t('start.ue.pruefung', { v: b.verstoesse, h: b.befunde.length - b.verstoesse }); }).catch(() => {});
+    // Mehrere Teile: zu jedem Teil kann man das Original aufklappen. So kann man Teil für Teil prüfen.
+    const text = h('div', { class: 'ergebnis-text' + (gross ? ' gross-text' : '') }, stuecke.length === 1 ? absaetze(stuecke[0].leicht)
+      : stuecke.map((x, i) => h('section', { class: 'teil', 'aria-label': t('start.ue.stueck', { n: i + 1 }) },
+        h('p', { class: 'teil-name' }, t('start.ue.stueck', { n: i + 1 })), absaetze(x.leicht),
+        h('details', { class: 'teil-original' }, h('summary', {}, t('eigen.teil.original', { n: i + 1 })), h('div', { class: 'text' }, saetze(x.original))))));
+    inhalt.replaceChildren(h('p', { class: 'entwurf-hinweis' }, h('strong', {}, t('eigen.entwurf')), ' ', t('status.maschinell.lang')),
+      stand.zustand === 'fertig' ? null : h('p', {}, h('strong', {}, t('eigen.abgebrochen'))),
+      text,
+      h('div', { class: 'ergebnis-ende' }, h('span', { class: 'pille' }, t(stuecke.length === 1 ? 'start.ue.ergebnis.umfang.1' : 'start.ue.ergebnis.umfang', { n: stuecke.length, w: woerter })), pruefung));
+    knoepfe(true);
+    inhalt.scrollTop = 0;
+    $('#s-ergebnis').focus();
+  }
+
+  const arbeit = spaltenWennPlatz(h('div', { class: 'arbeit' },
+    h('section', { class: 'flaeche', 'aria-labelledby': 's-titel-1' },
+      h('div', { class: 'flaeche-kopf' }, h('h2', { id: 's-titel-1' }, h('span', { class: 'schritt-nr', 'aria-hidden': 'true' }, '1'), h('label', { for: 's-text' }, t('eigen.feld.original'))), dateiKnopf, dateiFeld),
+      h('div', { class: 'flaeche-inhalt' }, ablage, h('p', { class: 'feld-umfang' }, umfang), meldung),
+      h('div', { class: 'flaeche-fuss' }, knopf, frei)),
+    h('section', { class: 'flaeche flaeche-ergebnis', 'aria-labelledby': 's-ergebnis' },
+      h('div', { class: 'flaeche-kopf' }, h('h2', { id: 's-ergebnis', tabindex: '-1' }, h('span', { class: 'schritt-nr', 'aria-hidden': 'true' }, '2'), t('eigen.ergebnis.titel')),
+        h('div', { class: 'kopf-knoepfe' }, h('div', { class: 'reihe' }, vorlese), grossOrt)),
+      inhalt,
+      h('div', { class: 'flaeche-fuss' }, h('div', { class: 'reihe' }, kopieren, bearbeiten, speichern), speicherMeldung))));
+  leer(); knoepfe(false);
+  main().replaceChildren(h('div', { class: 'seiten-kopf arbeit-leiste' }, h('h1', { id: 'eigen-titel' }, t('eigen.titel')), textartWahl('s-art', textart, (k) => { textart = k; })),
+    arbeit,
+    h('p', { class: 'arbeit-mehr' }, h('a', { href: '#/eigen/werkzeuge' }, t('start.ue.mehr'))));
 }
 
 async function seiteEigen(id) {
@@ -966,36 +1130,20 @@ async function seiteEigen(id) {
     lies(); vorlesen.stopp();
     lauf.replaceChildren(); ergebnis.replaceChildren();
     await versuche(lauf, async () => {
-      if (!(await uebersetzenErlaubt(lauf))) return;
-      knopf.disabled = true;
-      try { if (!(await modellBereit(lauf))) return; } finally { knopf.disabled = false; }
-      const { auftrag } = await api('uebersetzen_start', { text: e.original, textsorte: textsorteFuer(e.textsorte, e.original), glossar: e.glossar });
-      const balken = h('progress', { max: 1, value: 0, 'aria-label': t('eigen.schritt3') });
-      const text = h('p', {}, t('eigen.laeuft.start'));
-      lauf.replaceChildren(h('div', { class: 'kasten' }, text, balken, h('p', { class: 'leise' }, t('eigen.laeuft.dauer')),
-        h('button', { type: 'button', onclick: () => api('uebersetzen_abbrechen', { auftrag }) }, t('eigen.abbrechen'))));
-      knopf.disabled = true;
-      let stand, letzter = -1;
-      do {
-        await new Promise((r) => setTimeout(r, 700));
-        stand = await api('uebersetzen_stand', { auftrag });
-        if (stand.fertig !== letzter && stand.gesamt) { letzter = stand.fertig; balken.max = stand.gesamt; balken.value = stand.fertig; if (stand.fertig) text.textContent = t('eigen.laeuft', stand); }
-      } while (stand.zustand === 'laeuft' && location.hash.startsWith('#/eigen'));
-      knopf.disabled = false; frei.auffrischen();
-      if (stand.zustand === 'fehler') throw new Error(stand.fehler);
+      const stand = await uebersetzungLaufen({ ort: lauf, knopf, text: e.original, textsorte: textsorteFuer(e.textsorte, e.original), glossar: e.glossar, weiter: () => location.hash.startsWith('#/eigen'), frei });
+      if (!stand || stand.zustand === 'laeuft') return;
       lauf.replaceChildren(h('p', {}, h('strong', {}, t(stand.zustand === 'fertig' ? 'eigen.fertig' : 'eigen.abgebrochen'))));
       if (stand.stuecke.length) {
         e.leicht = stand.stuecke.map((x) => x.leicht).join('\n\n');
         e.modell = stand.modell; e.status = 'maschinell'; e.pruefer = '';
         zeigeErgebnis();
         $('#e-ergebnis-titel').focus();
-      }
+      } else zeigeErgebnis();
     });
-    knopf.disabled = false;
   }
 
   function zeigeErgebnis() {
-    if (!e.leicht) { ergebnis.replaceChildren(); return; }
+    if (!e.leicht) { ergebnis.replaceChildren(h('div', { class: 'leer-hinweis' }, h('p', {}, h('strong', {}, t('eigen.leer.1'))), h('p', {}, t('eigen.leer.2')))); return; }
     const feld = h('textarea', { id: 'e-leicht', rows: Math.min(30, e.leicht.split('\n').length + 2), value: e.leicht });
     const pruefung = h('div', { id: 'e-pruefung', 'aria-live': 'polite' });
     const vorschau = h('div', { class: 'kasten', id: 'e-vorschau' });
@@ -1024,7 +1172,7 @@ async function seiteEigen(id) {
     }
     const meldung = h('span', { role: 'status' });
     feld.addEventListener('input', () => { zeigeVorschau(); if (e.status === 'maschinell') { e.status = 'bearbeitet'; $('input[name="e-status"][value="bearbeitet"]', ergebnis).checked = true; schildOrt.replaceChildren(statusKasten('bearbeitet')); } });
-    ergebnis.replaceChildren(h('h2', { id: 'e-ergebnis-titel', tabindex: '-1' }, t('eigen.ergebnis')), schildOrt,
+    ergebnis.replaceChildren(schildOrt,
       h('div', { class: 'reihe' }, vorleseKnopf(t('werk.vorlesen'), () => [...vorschau.querySelectorAll('.satz')]),
         h('button', { type: 'button', onclick: () => kopiereText(feld.value, ergebnis) }, t('eigen.kopieren'))),
       vorschau, h('label', { for: 'e-leicht' }, t('eigen.ergebnis.feld')), feld,
@@ -1034,25 +1182,31 @@ async function seiteEigen(id) {
       h('fieldset', {}, h('legend', {}, t('eigen.status')), status('maschinell'), status('bearbeitet'), status('geprueft'), pruefer),
       // Titel erst beim Speichern. Vorschlag: der Anfang vom Text.
       h('label', { for: 'e-titel' }, t('eigen.feld.titel')), h('p', { class: 'leise', id: 'e-titel-hilfe' }, t('eigen.feld.titel.hilfe')), feldTitel,
-      h('div', { class: 'reihe' }, h('button', { type: 'button', class: 'haupt', onclick: speichern }, t('allg.speichern')), meldung,
+      h('div', { class: 'reihe speichern-reihe' }, h('button', { type: 'button', class: 'haupt', onclick: speichern }, icon('pfeil_unten'), t('allg.speichern')), meldung,
         e.id ? h('button', { type: 'button', onclick: async () => { if (await dialog(t('eigen.loeschen.frage'), [], [[t('allg.ja'), true], [t('allg.nein'), false, true]])) { await api('eigener_loeschen', { id: e.id }); location.hash = '#/eigen'; } } }, t('allg.loeschen')) : null));
     if (!feldTitel.value.trim()) feldTitel.value = ersterSatz(feldText.value);
     zeigeVorschau();
     pruefe();
   }
 
-  const knopf = h('button', { type: 'button', class: 'haupt', id: 'e-start', onclick: uebersetzen }, t('eigen.uebersetzen'));
+  // Wie „Mein Text“: links das Original mit Textart und Wörter-Liste, rechts die Leichte Sprache mit Prüfen und Speichern.
+  const knopf = h('button', { type: 'button', class: 'haupt', id: 'e-start', onclick: uebersetzen }, icon('stift'), t(e.leicht ? 'eigen.neu.uebersetzen' : 'eigen.uebersetzen'));
   const frei = freiZeile();
-  m.replaceChildren(h('h1', {}, id === 'neu' ? t('eigen.neu') : id === 'bearbeiten' ? t('start.ue.bearbeiten') : e.titel),
-    h('div', { class: 'kasten warnung' }, h('p', {}, t('warn.3') + ' ' + t('warn.4') + ' ' + t('warn.5'))),
-    h('h2', {}, t('eigen.schritt1')),
-    h('label', { for: 'e-text' }, t('eigen.feld.text')), feldText,
-    textartRad('e-art', TEXTARTEN.includes(e.textsorte) ? e.textsorte : 'auto'),
-    h('h2', {}, t('eigen.schritt2')), h('p', {}, t('eigen.schritt2.hilfe')), woerter,
-    h('div', { class: 'reihe' },
-      h('button', { type: 'button', onclick: async () => { const da = glossar().map((x) => x.schwer.toLowerCase()); for (const wort of await api('schwere_woerter', { text: feldText.value })) if (!da.includes(wort.toLowerCase())) wortZeile(wort, ''); } }, t('eigen.woerter.suchen')),
-      h('button', { type: 'button', onclick: () => $('input', wortZeile()).focus() }, t('eigen.woerter.dazu'))),
-    h('h2', {}, t('eigen.schritt3')), h('div', { class: 'reihe' }, knopf), frei, lauf, ergebnis);
+  m.replaceChildren(h('div', { class: 'seiten-kopf' }, h('h1', {}, id === 'neu' ? t('eigen.neu') : id === 'bearbeiten' ? t('eigen.bearbeiten') : e.titel)),
+    h('p', { class: 'entwurf-hinweis' }, t('eigen.warnung')),
+    spaltenWennPlatz(h('div', { class: 'arbeit arbeit-lang' },
+      h('section', { class: 'flaeche', 'aria-labelledby': 'e-titel-1' },
+        h('div', { class: 'flaeche-kopf' }, h('h2', { id: 'e-titel-1' }, h('span', { class: 'schritt-nr', 'aria-hidden': 'true' }, '1'), h('label', { for: 'e-text' }, t('eigen.feld.original')))),
+        h('div', { class: 'flaeche-inhalt' }, feldText,
+          textartWahl('e-art', TEXTARTEN.includes(e.textsorte) ? e.textsorte : 'auto'),
+          h('h3', {}, t('eigen.woerter.titel')), h('p', {}, t('eigen.schritt2.hilfe')), woerter,
+          h('div', { class: 'reihe' },
+            h('button', { type: 'button', onclick: async () => { const da = glossar().map((x) => x.schwer.toLowerCase()); for (const wort of await api('schwere_woerter', { text: feldText.value })) if (!da.includes(wort.toLowerCase())) wortZeile(wort, ''); } }, t('eigen.woerter.suchen')),
+            h('button', { type: 'button', onclick: () => $('input', wortZeile()).focus() }, t('eigen.woerter.dazu')))),
+        h('div', { class: 'flaeche-fuss' }, knopf, frei)),
+      h('section', { class: 'flaeche flaeche-ergebnis', 'aria-labelledby': 'e-ergebnis-titel' },
+        h('div', { class: 'flaeche-kopf' }, h('h2', { id: 'e-ergebnis-titel', tabindex: '-1' }, h('span', { class: 'schritt-nr', 'aria-hidden': 'true' }, '2'), t('eigen.ergebnis.titel'))),
+        h('div', { class: 'flaeche-inhalt' }, lauf, ergebnis)))));
   zeigeErgebnis();
 }
 
