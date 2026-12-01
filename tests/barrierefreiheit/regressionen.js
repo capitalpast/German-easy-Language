@@ -32,17 +32,23 @@ function bestanden(text) { anzahl++; console.log('  ok      ' + text); }
       await seite.setViewportSize({ width: breite, height: 900 });
       for (schrift of [100, 300]) {
         await oeffne('#/start');
-        const grenzen = await seite.locator('.rad-teil').evaluateAll((felder) => felder.map((feld) => {
-          const r = feld.getBoundingClientRect();
+        const grenzen = await seite.locator('.weg-karte').evaluateAll((karten) => karten.map((karte) => {
+          const r = karte.getBoundingClientRect();
           return { links: r.left, rechts: r.right, breite: document.documentElement.clientWidth };
         }));
-        assert.equal(grenzen.length, 4);
+        assert.equal(grenzen.length, 2);
         assert.ok(grenzen.every((g) => g.links >= 0 && g.rechts <= g.breite + 1), JSON.stringify(grenzen));
-        bestanden(`Start: alle Textarten bei ${breite}px und ${schrift}% Schrift im Fenster`);
+        bestanden(`Start: beide Wege bei ${breite}px und ${schrift}% Schrift im Fenster`);
       }
     }
 
     schrift = 100;
+    await oeffne('#/werk/schiller-buergschaft');
+    await oeffne('#/start');
+    assert.equal(await seite.locator('.zuletzt a').first().getAttribute('href'), '#/werk/schiller-buergschaft');
+    assert.match(await seite.locator('.zuletzt a').first().textContent(), /Bürgschaft/);
+    bestanden('Start: zuletzt gelesener Text steht oben in „Zuletzt benutzt“');
+
     // Sprung-Links in den Einstellungen: Der Bereich steht danach oben und hat den Fokus (auch ohne neues Laden der Seite).
     await oeffne('#/einstellungen');
     await seite.getByRole('navigation', { name: 'Auf dieser Seite:' }).getByRole('link', { name: 'Übersetzen', exact: true }).click();

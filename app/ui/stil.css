@@ -168,21 +168,43 @@ summary { cursor: pointer; min-height: 2.4rem; display: flex; align-items: cente
 :root[data-kontrast="kontrast"] .pille { border: .1rem solid var(--rand); }
 .leise { color: var(--leise); }
 
-/* ---------- Start-Seite ---------- */
-.start { overflow-x: clip; display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; align-items: start; padding: 1.5rem 0 2rem; }
-@media (min-width: 56rem) { .start { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 3.5rem; padding-top: 2.5rem; } .start-bild { position: sticky; top: 1.5rem; } }
-.start-bild { margin: 0; position: relative; }
-.start-bild::before { content: ""; position: absolute; inset: 8% -1.2rem -1rem 10%; background: var(--gold); border-radius: 2.5rem; transform: rotate(4deg); opacity: .55; }
-.start-bild img { position: relative; display: block; width: 100%; max-height: min(34rem, 62vh); object-fit: cover; object-position: 50% 30%; border-radius: 2rem; box-shadow: var(--schatten); aspect-ratio: 4 / 5; }
-.start-bild figcaption { position: relative; font-size: .85rem; color: var(--leise); margin-top: .7rem; }
-.start-text h1 { font-size: 2.4rem; margin-top: 0; }
-.start-text > p { font-size: 1.2rem; }
-.start-unter { font-size: 1.5rem; margin: 1.4rem 0 .3rem; }
-/* Merkmale: nur Info, keine Knöpfe. Darum kein Rahmen, kein Schatten, keine Pille. */
-.vorteile { list-style: none; padding: 0; margin: 1.2rem 0; display: flex; flex-wrap: wrap; gap: .4rem 1.6rem; }
-.vorteile li { display: inline-flex; align-items: center; gap: .45rem; color: var(--leise); font-size: 1.05rem; font-weight: 500; }
-.vorteile .icon { width: 1.25rem; height: 1.25rem; color: var(--akzent); flex: none; }
-.start-knoepfe { display: flex; flex-wrap: wrap; gap: .8rem; margin-top: 1.8rem; }
+/* ---------- Start-Seite ----------
+   Zwei Wege als große Karten: „Text lesen“ und „Eigenen Text vereinfachen“. Darunter „Zuletzt benutzt“.
+   Das Bild ist klein und steht rechts (schmal: unter dem Inhalt). Ob Platz für 2 Spalten ist, prüft app.js. */
+.start { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem 3rem; align-items: start; padding: .8rem 0 2rem; }
+.start.zwei { grid-template-columns: minmax(0, 1fr) minmax(9rem, 12rem); }
+.start-text { min-width: 0; }
+.start-text h1.start-name { font-size: 2rem; margin: 0; }
+.start-text .motto { font-size: 1.15rem; margin: .3rem 0 0; }
+.start-frage { font-size: 1.3rem; margin: 1.6rem 0 .7rem; }
+.start-text h2 { margin-top: 1.8rem; }
+.wege { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(19rem, 100%), 1fr)); gap: 1rem; }
+.weg-karte { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .6rem 1rem; min-height: 7rem; padding: 1.1rem 1.2rem;
+  background: var(--karte); color: var(--text); text-decoration: none; border: .15rem solid var(--linie); border-radius: var(--rund); box-shadow: var(--schatten); }
+.weg-karte:hover { border-color: var(--akzent); }
+.weg-karte .blase { width: 3.4rem; height: 3.4rem; border-radius: 1rem; background: var(--akzent); color: var(--akzent-text); display: grid; place-items: center; }
+.weg-karte .blase .icon { width: 1.8rem; height: 1.8rem; }
+.weg-text { display: grid; gap: .3rem; min-width: 0; }
+.weg-titel { font-size: 1.4rem; font-weight: 800; color: var(--akzent); overflow-wrap: break-word; hyphens: auto; }
+.weg-karte:hover .weg-titel { text-decoration: underline; }
+.weg-hilfe { font-weight: 500; line-height: 1.45; }
+.weg-pfeil { width: 1.6rem; height: 1.6rem; color: var(--akzent); }
+.zuletzt { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr)); gap: .6rem; }
+.zuletzt a { display: flex; align-items: center; gap: .8rem; height: 100%; box-sizing: border-box; min-height: 3.8rem; padding: .6rem .9rem;
+  background: var(--karte); color: var(--text); text-decoration: none; border: .1rem solid var(--linie); border-radius: var(--rund-klein); }
+.zuletzt a:hover { border-color: var(--akzent); }
+.zuletzt a:hover .zuletzt-titel { text-decoration: underline; }
+.zuletzt .blase { width: 2.4rem; height: 2.4rem; border-radius: .7rem; background: var(--gold-sanft); color: var(--gold-text); display: grid; place-items: center; flex: none; }
+.zuletzt .blase .icon { width: 1.4rem; height: 1.4rem; }
+.zuletzt-text { display: grid; min-width: 0; }
+.zuletzt-titel { font-weight: 800; color: var(--akzent); overflow-wrap: break-word; hyphens: auto; }
+:root[data-kontrast="kontrast"] .weg-karte, :root[data-kontrast="kontrast"] .zuletzt a { border-color: var(--rand); }
+:root[data-kontrast="kontrast"] .weg-karte:hover, :root[data-kontrast="kontrast"] .zuletzt a:hover { border-color: var(--akzent); }
+.start-bild { margin: 0; }
+.start-bild img { display: block; width: 100%; height: auto; max-height: 18rem; object-fit: cover; object-position: 50% 25%; border-radius: 1.2rem; box-shadow: var(--schatten); }
+.start:not(.zwei) .start-bild { max-width: 15rem; }
+.start:not(.zwei) .start-bild img { max-height: 12rem; }
+.start-bild figcaption { font-size: .85rem; color: var(--leise); margin-top: .5rem; }
 
 /* ---------- Bibliothek ----------
    Oben nur eine kleine Überschrift. Gleich darunter Suche und Filter, dann die Bücher. */
@@ -341,18 +363,11 @@ input[type="text"] { width: 22rem; }
 input[type="file"] { width: 100%; }
 input, select, textarea, button, .knopf { max-width: 100%; }
 button, .knopf { white-space: normal; }
-@media (max-width: 55.99rem) { .start-bild img { max-height: 42vh; aspect-ratio: auto; } .start { gap: 1.5rem; padding-top: 1rem; } .start-text h1 { font-size: 2rem; } }
 
-/* Kasten „Eigenen Text übersetzen“ auf der Start-Seite */
-.schnell { margin-top: 2rem; }
-.schnell h2 { display: flex; align-items: center; gap: .6rem; margin-top: 0; }
-.schnell h2 .icon { color: var(--akzent); }
 .ablage { position: relative; border-radius: var(--rund-klein); }
 .ablage textarea { border-style: dashed; min-height: 10.5rem; background: var(--bg); }
 .ablage.ueber textarea { border-style: solid; border-color: var(--akzent); background: var(--akzent-sanft); }
 .ablage.ueber::after { content: attr(data-text); position: absolute; inset: 0; display: grid; place-items: center; font-weight: bold; font-size: 1.2rem; color: var(--akzent); pointer-events: none; }
-.ergebnis { box-shadow: none; background: var(--bg); }
-.ergebnis h3 { margin-top: 0; }
 .ergebnis-text { font-size: 1.1rem; }
 .motto { font-size: 1.45rem; font-weight: bold; color: var(--text); margin: -.2rem 0 .8rem; }
 
@@ -388,35 +403,6 @@ button, .knopf { white-space: normal; }
 .schloss-marke .icon { width: 1.1em; height: 1.1em; }
 #lizenz-feld { font-family: ui-monospace, Consolas, monospace; font-size: 1rem; overflow-wrap: anywhere; }
 
-/* ---------- Textart als Rad ----------
-   Echte Radio-Knöpfe (Pfeil-Tasten, Bildschirm-Leser). Schmal oder große Schrift: Liste untereinander. Breit genug: Rad. */
-.rad-feld { border: 0; padding: 0; margin: 1rem 0; background: none; min-width: 0; }
-.rad-feld legend { padding: 0; margin-bottom: .8rem; font-weight: bold; font-size: 1.4rem; }
-.rad { display: grid; grid-template-columns: minmax(0, 1fr); gap: .6rem; }
-.rad-teil { position: relative; display: flex; align-items: center; gap: .7rem; min-height: 3rem; padding: .6rem 1rem; border: .18rem solid var(--akzent); border-radius: 1rem; background: var(--karte); font-weight: 700; cursor: pointer; color: var(--akzent); box-shadow: 0 .25rem 0 var(--akzent-sanft), var(--schatten); transition: transform .12s, box-shadow .12s, background-color .12s; }
-.rad-teil input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; border-radius: inherit; }
-.rad-teil .icon { width: 1.5rem; height: 1.5rem; flex: none; color: var(--akzent); }
-.rad-teil span { min-width: 0; overflow-wrap: break-word; hyphens: auto; }
-.rad-teil:hover { background: var(--akzent-sanft); transform: translateY(-.15rem); }
-.rad-teil:active { transform: translateY(.1rem); box-shadow: none; }
-/* Haken am gewählten Feld */
-.rad-teil::after { content: ""; position: absolute; top: -.35rem; right: -.35rem; width: 1.7rem; height: 1.7rem; border-radius: 50%; background: var(--gold) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / 1.1rem no-repeat; box-shadow: 0 0 0 .15rem var(--karte); opacity: 0; transform: scale(.5); transition: opacity .12s, transform .12s; pointer-events: none; }
-.rad-teil:has(input:checked)::after { opacity: 1; transform: none; }
-.rad-teil:has(input:checked) { background: var(--akzent); border-color: var(--akzent); color: var(--akzent-text); }
-.rad-teil:has(input:checked) .icon { color: inherit; }
-.rad-teil:has(input:focus-visible) { outline: .2rem solid var(--akzent); outline-offset: .2rem; }
-:root[data-kontrast="kontrast"] .rad-teil { border-color: var(--rand); }
-/* Das Rad nur, wenn genug Platz ist. Das prüft textartRad() in app.js. */
-.als-rad .rad { position: relative; width: 26em; height: 24.5em; margin: 0; display: block; }
-.schnell .als-rad .rad { margin: 0 auto; }
-.als-rad .rad::before { content: ""; position: absolute; left: 50%; top: 14.5em; width: 20em; height: 20em; translate: -50% -50%; border: .15em dashed var(--linie); border-radius: 50%; }
-.als-rad .rad-teil { position: absolute; width: 8.4em; height: 8.4em; border-radius: 50%; flex-direction: column; justify-content: center; text-align: center; gap: .3rem; padding: .6em; line-height: 1.2; translate: -50% -50%; }
-.als-rad .rad-teil::after { top: .2em; right: .2em; }
-.als-rad .rad-teil .icon { width: 1.8rem; height: 1.8rem; }
-.als-rad .rad-auto { left: 50%; top: 14.5em; width: 9.2em; height: 9.2em; border-width: .18em; }
-.als-rad .rad-alltag { left: 50%; top: 4.5em; }
-.als-rad .rad-geschichte { left: calc(50% - 8.66em); top: 19.5em; }
-.als-rad .rad-gedicht { left: calc(50% + 8.66em); top: 19.5em; }
 
 /* Kasten mit den kostenlosen Übersetzungen: große Zahl, Satz, 10 Punkte */
 .frei-zeile { display: inline-flex; max-width: 100%; box-sizing: border-box; align-items: center; gap: .8rem; margin: .6rem 0; padding: .55rem 1.1rem .55rem .6rem; border-radius: 999rem; background: var(--gold-sanft); color: var(--gold-text); border: .12rem solid var(--gold); }
@@ -428,7 +414,6 @@ button, .knopf { white-space: normal; }
 .frei-punkte { display: flex; gap: .25rem; margin-top: .3rem; }
 .frei-punkte span { width: .7rem; height: .7rem; border-radius: 50%; border: .12rem solid var(--akzent); }
 .frei-punkte span.voll { background: var(--akzent); }
-.rad-hilfe { margin: -.3rem 0 .8rem; color: var(--leise); }
 
 /* Vorlesen: Stimmen zur Auswahl */
 .stimme-zeile { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem 1rem;
@@ -439,22 +424,7 @@ button, .knopf { white-space: normal; }
 .stimme-zeile .wahl strong { font-weight: 700; }
 fieldset .wahl .leise { font-weight: 400; }
 
-/* Knopf „Nur Text“ */
-.nur-text-knopf { min-height: 3.4rem; font-size: 1.2rem; font-weight: 900; padding: .6rem 1.6rem; }
-/* Nur Text: groß, ruhig, eine Spalte */
-.nur-text { font-size: 1.55rem; line-height: 1.8; max-width: 34em; background: var(--karte); color: var(--text); padding: 1.2rem 1.4rem; border-radius: var(--rund); border: .15rem solid var(--rand); margin: 1rem 0; overflow-wrap: break-word; hyphens: auto; }
-.nur-text p { margin: 0 0 1.1em; }
-.nur-text .satz { display: block; }
 .gross-text { font-size: 1.25rem; }
-.original-zeigen { margin: 1rem 0; }
-.original-zeigen summary { font-weight: 700; cursor: pointer; min-height: 2.4rem; display: flex; align-items: center; }
-.original-text { background: var(--flaeche); padding: .8rem 1rem; border-radius: var(--rund-klein); }
-.lernend .paar .leicht { font-size: 1.15em; }
-.schnell-eigen { max-width: 60rem; }
-.schnell-eigen textarea { min-height: 18rem; }
-.schnell-eigen .ablage-hinweis { font-size: 1.4rem; gap: .9rem; }
-.schnell-eigen .ablage-weg { width: 16rem; gap: .9rem; }
-.schnell-eigen .ablage-hinweis .ablage-weg .icon { width: 2.4rem; height: 2.4rem; }
 
 /* Beim Vorlesen: Zeile mit den Stimmen, direkt unter dem Knopf „Vorlesen“ */
 .vorlese-zeile { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .8rem; margin: 0 0 .6rem; padding: .5rem .9rem; background: var(--akzent-sanft); border: .12rem solid var(--akzent); border-radius: var(--rund-klein); }
@@ -469,27 +439,12 @@ fieldset .wahl .leise { font-weight: 400; }
 
 /* Vorlesen und „Das Original vorlesen“ (nach der Leichten Sprache) */
 .vorlese-steuerung { gap: .6rem 1rem; }
-.wahl.schalter { margin: 0; padding: .35rem .9rem .35rem .6rem; border-radius: 999rem; background: var(--karte); border: .12rem solid var(--linie); min-height: 2.9rem; cursor: pointer; }
-.wahl.schalter:has(input:checked) { border-color: var(--akzent); background: var(--akzent-sanft); }
-:root[data-kontrast="kontrast"] .wahl.schalter { border-color: var(--rand); }
-.nur-text-stueck + .nur-text-stueck { margin-top: 1.4em; }
-.nur-text-original { font-size: .72em; line-height: 1.6; color: var(--leise); border-left: .25rem solid var(--linie); padding-left: .9rem; margin: .7em 0 0; }
-.nur-text-original .spalte-titel { font-size: .85em; }
 
 /* Feld „Mein Text“: wächst mit. Bei langem Text: Balken an der Seite, Verlauf unten, Zeile mit Länge. */
 .ablage textarea { resize: vertical; overflow-y: auto; scrollbar-width: auto; scrollbar-color: var(--akzent) var(--flaeche); padding-right: 1.6rem; }
 .ablage textarea::-webkit-scrollbar { width: 1rem; }
 .ablage textarea::-webkit-scrollbar-track { background: var(--flaeche); border-radius: 999rem; }
 .ablage textarea::-webkit-scrollbar-thumb { background: var(--akzent); border-radius: 999rem; border: .2rem solid var(--flaeche); }
-.ablage.voll::before { content: ""; position: absolute; left: .2rem; right: 1.4rem; bottom: .2rem; height: 3.5rem; border-radius: 0 0 var(--rund-klein) var(--rund-klein); background: linear-gradient(transparent, var(--bg)); pointer-events: none; z-index: 1; transition: opacity .15s; }
-.ablage.voll.unten::before { opacity: 0; }
-.feld-info { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .8rem; margin: .5rem 0 0; }
-.feld-info:empty { display: none; }
-.feld-info .pille { font-weight: 700; }
-.feld-mehr { display: inline-flex; align-items: center; gap: .35rem; color: var(--akzent); font-weight: 700; }
-.ergebnis-kopf { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem 1rem; }
-.ergebnis-kopf h3 { margin: 0; }
-.ergebnis-kopf .pille { font-weight: 700; }
 .ergebnis-ende { border-top: .1rem solid var(--linie); padding-top: .8rem; margin-bottom: 0; }
 
 /* Schwere Wörter: Karten. Das Wort groß, darunter die Erklärung. */
@@ -513,11 +468,6 @@ fieldset .wahl .leise { font-weight: 400; }
 .ablage textarea { cursor: text; }
 .ablage.leer:not(.ueber) .ablage-hinweis { display: flex; }
 
-/* Ergebnis speichern */
-.export { margin-top: 1.2rem; padding: 1rem 1.2rem; border-radius: var(--rund); background: var(--karte); border: .12rem dashed var(--akzent); }
-.export h4 { display: flex; align-items: center; gap: .5rem; margin: 0 0 .3rem; font-size: 1.15rem; }
-.export h4 .icon { color: var(--akzent); }
-.export .reihe { margin-bottom: 0; }
 :root[data-kontrast="kontrast"] .export { border-color: var(--rand); }
 
 /* ---------- Arbeits-Fläche „Mein Text“ ----------
