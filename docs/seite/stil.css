@@ -109,3 +109,14 @@ details{background:var(--karte);border:1px solid var(--linie);border-radius:12px
 .kauf-feld p{margin:0;font-size:1.25rem;line-height:1.4}.kauf-feld span{font-size:1rem;font-weight:600}
 .knopf.hell{background:var(--akzent-text);color:var(--akzent);box-shadow:none}
 .knopf.hell:focus-visible{outline-color:var(--akzent-text)}
+/* Kostenlos herunterladen: Knopf im Kopf der Seite und eigener Abschnitt vor dem Preis */
+.laden-zeile{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;margin:20px 0 4px}
+.laden-zeile p{margin:0;font-size:1rem;line-height:1.5;color:var(--leise);font-weight:600}
+.laden{background:var(--karte);border:2px solid var(--linie);border-radius:20px;padding:8px 24px 16px;margin:48px 0 0}
+.laden h2{margin-top:.6em}
+.laden ol.schritte{padding-left:1.4em}
+.kauf-knoepfe{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px}
+.kauf-test{color:var(--akzent-text);font-weight:700;padding:10px 4px}
+.kauf-test:focus-visible{outline-color:var(--akzent-text)}
+@media(max-width:520px){.laden{padding:4px 16px 12px}}
+.laden code{word-break:normal;overflow-wrap:anywhere}
