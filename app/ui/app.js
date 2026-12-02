@@ -126,10 +126,10 @@ let START = {};        // Antwort von „start“
 let entwurf = null;    // eigener Text, der gerade bearbeitet wird
 
 // ---------- Links nach außen: Kaufen und Kontakt ----------
-// PLATZHALTER: Vor dem Start die echten Adressen eintragen. Nur hier, sonst nirgends im Programm.
+// Die Adressen nach außen stehen nur hier, sonst nirgends im Programm. PLATZHALTER: Vor dem Start die echte E-Mail eintragen.
 // `kaufen`: die Bestell-Seite (zum Beispiel bei Digistore24). `kontakt`: die E-Mail-Adresse für Fragen.
 const LINKS = {
-  kaufen: 'https://PLATZHALTER-LINK-ZUM-KAUFEN.de',
+  kaufen: 'https://www.digistore24.com/product/780943', // Digistore24, Produkt 780943 (wie auf der Verkaufsseite)
   kontakt: 'PLATZHALTER-E-MAIL@beispiel.de',
 };
 // Ein Link, der den Browser oder das E-Mail-Programm öffnet. In der App über den Befehl `link_oeffnen` (nur https und mailto).
