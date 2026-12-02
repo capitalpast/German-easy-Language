@@ -101,9 +101,10 @@ details{background:var(--karte);border:1px solid var(--linie);border-radius:12px
 .abschnitt-nr{flex:none;width:2.6rem;height:2.6rem;border-radius:50%;background:var(--akzent);color:var(--akzent-text);display:grid;place-items:center;font-size:1.4rem;font-weight:800}
 .liste-leicht{padding-left:1.2em;font-size:1.15rem}.liste-leicht li{margin:.5em 0}
 .gelb{background:#f6df8a;color:#2b2929;border-radius:4px;padding:0 4px;font-weight:700}
-.aus-app{background:var(--sanft);border:2px dashed var(--leise);border-radius:20px;padding:16px 18px 6px;margin:24px 0 0}
-.aus-app-marke{margin:0 0 6px;font-size:.95rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--akzent)}
-.aus-app figure{margin:10px 0 14px}
+/* Bild aus der App: so groß wie möglich, fast bis an den Rand vom Kasten. Ohne Beschriftung, darunter steht „So geht es“. */
+.aus-app{margin:22px -14px 20px}
+.aus-app img{display:block;border-radius:12px;box-shadow:0 .1rem .3rem rgba(var(--schatten),.08),0 .5rem 1.4rem rgba(var(--schatten),.12)}
+@media(max-width:520px){.aus-app{margin:18px -10px 16px}.aus-app img{border-radius:8px}}
 .kauf-feld{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 24px;background:var(--akzent);color:var(--akzent-text);border-radius:20px;padding:20px 26px;margin:40px 0 0}
 .kauf-feld p{margin:0;font-size:1.25rem;line-height:1.4}.kauf-feld span{font-size:1rem;font-weight:600}
 .knopf.hell{background:var(--akzent-text);color:var(--akzent);box-shadow:none}
