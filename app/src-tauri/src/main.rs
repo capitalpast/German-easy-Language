@@ -35,6 +35,26 @@ fn datei_speichern(app: tauri::AppHandle, name: String, art: String) -> Option<S
     dialog.blocking_save_file().and_then(|d| d.into_path().ok()).map(|p| p.to_string_lossy().to_string())
 }
 
+/// Öffnet einen Link nach außen: eine Internet-Seite im Browser (Kaufen) oder eine E-Mail im E-Mail-Programm (Kontakt).
+/// Erlaubt sind nur https- und mailto-Links. So kann die Oberfläche keine anderen Programme oder Dateien starten.
+#[tauri::command]
+fn link_oeffnen(url: String) -> Result<(), String> {
+    let erlaubt = (url.starts_with("https://") || url.starts_with("mailto:")) && url.len() < 2048 && !url.chars().any(|c| c.is_whitespace() || c.is_control() || c == '"');
+    if !erlaubt { return Err("Diesen Link kann die App nicht öffnen.".into()) }
+    #[cfg(windows)]
+    let mut befehl = {
+        use std::os::windows::process::CommandExt;
+        let mut b = std::process::Command::new("rundll32.exe");
+        b.args(["url.dll,FileProtocolHandler", &url]).creation_flags(0x0800_0000); // CREATE_NO_WINDOW: kein schwarzes Fenster
+        b
+    };
+    #[cfg(target_os = "macos")]
+    let mut befehl = { let mut b = std::process::Command::new("open"); b.arg(&url); b };
+    #[cfg(all(unix, not(target_os = "macos")))]
+    let mut befehl = { let mut b = std::process::Command::new("xdg-open"); b.arg(&url); b };
+    befehl.spawn().map(|_| ()).map_err(|e| { eprintln!("link_oeffnen: {e}"); "Der Link lässt sich nicht öffnen. Bitte schreiben Sie die Adresse in Ihren Browser.".to_string() })
+}
+
 /// Sucht im Internet nach einer neuen Fassung des Programms (Release „app-neueste“).
 /// Gibt `null` zurück, wenn diese Fassung schon die neueste ist, sonst Version und Hinweise.
 #[tauri::command]
@@ -87,7 +107,7 @@ fn main() {
                 if let Some(Ok(k)) = fenster.try_state::<Zustand>().map(|z| z.kern().cloned()) { let _ = k.aufruf("modell_entladen", &serde_json::Value::Null); }
             }
         })
-        .invoke_handler(tauri::generate_handler![aufruf, datei_waehlen, datei_speichern, programm_update_suchen, programm_update_einspielen])
+        .invoke_handler(tauri::generate_handler![aufruf, datei_waehlen, datei_speichern, link_oeffnen, programm_update_suchen, programm_update_einspielen])
         .run(tauri::generate_context!())
         .expect("Die App kann nicht starten");
 }
