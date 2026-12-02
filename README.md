@@ -41,7 +41,7 @@ Als Desktop-App: siehe [docs/BAUEN.md](docs/BAUEN.md).
 | `kern/` | Rust-Bibliothek mit der ganzen Logik: Datenbank, Pakete, Updates, Regelprüfung, Modellanbindung, Vorlesen. Dazu `ls-werkzeug` (Pakete bauen und prüfen) und `ls-server` (Entwicklungs-Server). |
 | `app/ui/` | Oberfläche: HTML, CSS, JavaScript ohne Build-Schritt. Alle Texte in `sprachen/de-LS.json`. |
 | `app/src-tauri/` | Tauri-2-Hülle. Reicht Aufrufe nur an den Kern durch. `ressourcen/pakete/` enthält die mitgelieferten Pakete. |
-| `inhalte/klassiker-basis/` | Die 8 Werke als Daten (Markdown und JSON). Quelle des Pakets `klassiker-basis`. |
+| `inhalte/klassiker-basis/` | Die 9 Werke als Daten (Markdown und JSON). Quelle des Pakets `klassiker-basis`. |
 | `inhalte/modell-basis/` | Modell-Liste und Prompt-Vorlagen als Daten. Quelle des Pakets `modell-basis`. |
 | `tests/texte/` | Testtexte für den Modellvergleich. |
 | `docs/` | Anleitungen und Testbericht. |

@@ -50,8 +50,9 @@ function bestanden(text) { anzahl++; console.log('  ok      ' + text); }
     assert.match(await seite.locator('.zuletzt a').first().textContent(), /Bürgschaft/);
     bestanden('Start: zuletzt gelesener Text steht oben in „Zuletzt benutzt“');
 
-    // Leseansicht wie Entwurf E: links drei gleich große Knöpfe „Nur Leichte Sprache, groß“, „Nur Original-Sprache“ und „Neben-einander“.
-    // Rechts daneben die Erklärungen. Eine früher gespeicherte Ansicht „unter-einander“ gibt es nicht mehr: Die App zeigt dann neben-einander.
+    // Leseansicht als flache Leiste (siehe stil.css bei .lese-leiste): oben die drei großen Knöpfe „Nur Leichte Sprache, groß“,
+    // „Nur Original-Sprache“ und „Neben-einander“ in 1 Reihe. Darunter die Themen der Erklärungen.
+    // Eine früher gespeicherte Ansicht „unter-einander“ gibt es nicht mehr: Die App zeigt dann neben-einander.
     await seite.setViewportSize({ width: 1280, height: 900 });
     ansichtStart = 'abwechselnd';
     await oeffne('#/werk/goethe-erlkoenig');
@@ -63,11 +64,11 @@ function bestanden(text) { anzahl++; console.log('  ok      ' + text); }
     const beide = seite.getByRole('button', { name: 'Neben-einander', exact: true });
     const knopfL = await leicht.boundingBox();
     const erkl = await seite.locator('.leiste-erklaerungen').boundingBox();
-    assert.ok(erkl.x >= knopfL.x + knopfL.width && erkl.y < knopfL.y + knopfL.height, 'Erklärungen rechts neben den großen Knöpfen');
-    // „Neben-einander“ ist der dritte große Knopf: gleich breit und gleich hoch wie die anderen, mit Bild, ohne Wort „Ansicht:“ davor.
+    assert.ok(erkl.y >= knopfL.y + knopfL.height, 'Erklärungen unter den großen Knöpfen');
+    // „Neben-einander“ ist der dritte große Knopf: gleich hoch wie die anderen, in derselben Reihe, ohne Wort „Ansicht:“ davor.
     const knopfB = await beide.boundingBox();
     assert.equal(await beide.getAttribute('class'), await leicht.getAttribute('class'));
-    assert.ok(Math.abs(knopfB.width - knopfL.width) < 1 && Math.abs(knopfB.height - knopfL.height) < 1 && knopfB.y > knopfL.y, '„Neben-einander“ so groß wie die anderen, darunter');
+    assert.ok(Math.abs(knopfB.height - knopfL.height) < 1 && Math.abs(knopfB.y - knopfL.y) < 1 && knopfB.x > knopfL.x, '„Neben-einander“ so hoch wie die anderen, in derselben Reihe');
     assert.equal(await beide.getAttribute('aria-pressed'), 'true');
     assert.ok(await beide.locator('.haken').isVisible());
     assert.equal(await seite.getByText('Ansicht:', { exact: true }).count(), 0);
@@ -100,7 +101,7 @@ function bestanden(text) { anzahl++; console.log('  ok      ' + text); }
     await seite.waitForSelector('#paare.ansicht-nebeneinander');
     assert.ok(await seite.locator('#ab-a01 .original').first().isVisible());
     assert.ok(await seite.locator('#ab-a01 .leicht').first().isVisible());
-    bestanden('Lese-Ansicht: drei große Knöpfe „Nur Leichte Sprache, groß“, „Nur Original-Sprache“, „Neben-einander“, Erklärungen rechts');
+    bestanden('Lese-Ansicht: drei große Knöpfe „Nur Leichte Sprache, groß“, „Nur Original-Sprache“, „Neben-einander“, Erklärungen darunter');
 
     // Kleiner Laptop (1366 × 768): Das Bild „Der Bücherwurm“ steht links unter dem Menü. Die Seiten-Leiste scrollt nicht.
     // In der Bibliothek steht es dann nicht noch einmal. Bei 125 % Anzeige (1093 × 614) gibt es keine Seiten-Leiste: Das Bild steht unter den Texten.
@@ -239,8 +240,8 @@ function bestanden(text) { anzahl++; console.log('  ok      ' + text); }
     await seite.waitForFunction(() => document.activeElement?.id === 's-ergebnis');
     bestanden('Start: kleines Feld gibt den Text an „Mein Text“ und übersetzt gleich');
 
-    // Seite verlassen, während die Übersetzung läuft: Die App bricht sie ab und verwirft sie (sie zählt nicht).
-    // Vorher lief sie unsichtbar weiter, zählte als kostenlose Übersetzung und sperrte eine neue.
+    // Seite verlassen, während die Übersetzung läuft: Die Übersetzung läuft weiter (seit „Übersetzung im Hintergrund“).
+    // Sie wird nicht abgebrochen. Im Menü steht ein Hinweis mit Link zurück zu „Mein Text“.
     const abbrueche = [];
     await seite.route('**/api/uebersetzen_stand', (route) => route.fulfill({ json: { zustand: 'laeuft', fertig: 0, gesamt: 3, modell: 'test', stuecke: [] } }));
     await seite.route('**/api/uebersetzen_abbrechen', (route) => { abbrueche.push(JSON.parse(route.request().postData())); route.fulfill({ json: { ok: true } }); });
@@ -251,8 +252,10 @@ function bestanden(text) { anzahl++; console.log('  ok      ' + text); }
     await seite.evaluate(() => { location.hash = '#/hilfe'; });
     await seite.waitForFunction(() => document.querySelector('main h1')?.textContent === 'Hilfe');
     await seite.waitForTimeout(1200);
-    assert.deepEqual(abbrueche, [{ auftrag: 1, verwerfen: true }]);
-    bestanden('Mein Text: Seite verlassen bricht die laufende Übersetzung ab und verwirft sie');
+    assert.deepEqual(abbrueche, []);
+    assert.ok(await seite.locator('#lauf-hinweis').isVisible(), 'Hinweis im Menü: Die App übersetzt');
+    assert.equal(await seite.locator('#lauf-hinweis a').getAttribute('href'), '#/eigen');
+    bestanden('Mein Text: Seite verlassen lässt die Übersetzung weiterlaufen, mit Hinweis im Menü');
     await seite.unroute('**/api/uebersetzen_abbrechen');
     await seite.unroute('**/api/uebersetzen_stand');
     await seite.route('**/api/uebersetzen_stand', (route) => route.fulfill({ json: {

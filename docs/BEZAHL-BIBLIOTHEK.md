@@ -8,7 +8,7 @@ Die App prüft den Schlüssel ohne Internet und ohne Konto.
 - Jedes Werk hat in `werk.json` die Angabe `"zugang": "frei"` oder `"zugang": "lizenz"`. Fehlt sie, ist das Werk frei.
 - Ohne Lizenz zeigt ein Werk mit `"lizenz"` nur den ersten Abschnitt als Probe. Inhaltsangabe, Erklärungen und Wörter fehlen dann.
   Die Suche findet von gesperrten Werken nur den Titel.
-- Im Basis-Paket sind „Erlkönig“ und „Der Zauberlehrling“ frei.
+- Im Basis-Paket sind „Erlkönig“, „Der Zauberlehrling“ und „Grundgesetz: Die Grundrechte“ frei. Die anderen 6 Werke sind Probe.
 
 Wichtig: Das Basis-Paket liegt öffentlich im Repository und steht unter CC BY-SA 4.0. Die Sperre in der App ist dort nur eine Probe-Ansicht.
 Neue Bezahl-Texte gehören **nicht** in dieses Repository, sondern in ein privates Repository und in verschlüsselte Pakete.
