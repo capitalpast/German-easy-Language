@@ -47,7 +47,7 @@ Für Windows legt der Ablauf `llama-server` aus den Releases von llama.cpp bei (
 **Getestet ist:** Tests und Build laufen auf GitHub für alle 3 Systeme durch. Gestartet und bedient wurde die App nur unter Linux.
 **Nicht getestet ist:** der Start der fertigen Installation unter Windows und macOS. Die Installationsdateien sind nicht von einem Hersteller signiert. Windows und macOS zeigen deshalb beim ersten Start eine Warnung.
 
-## Sprachmodell einrichten (nur für „Mein Text“)
+## Sprachmodell einrichten (für „Text vereinfachen“)
 
 Die Bibliothek, das Vorlesen und die Updates brauchen kein Sprachmodell.
 
