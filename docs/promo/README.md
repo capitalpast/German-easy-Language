@@ -20,7 +20,7 @@ Im Ordner [alt-inter](alt-inter/) liegt eine ältere zweite Fassung derselben Re
 
 ## Neu machen
 
-Der Generator erstellt alle elf Motive. Die Motive 1, 7 und 9 bestehen aus Text. Die übrigen zeigen Ausschnitte der App. Im selben Lauf entstehen die fünf Bildschirmfotos der Verkaufsseite (`docs/seite/bilder`) und die vier Bilder für die README (`docs/bilder`).
+Der Generator erstellt alle elf Motive. Die Motive 1, 7 und 9 bestehen aus Text. Die übrigen zeigen Ausschnitte der App. Im selben Lauf entstehen die vier Bildschirmfotos der Verkaufsseite (`docs/seite/bilder`) und die vier Bilder für die README (`docs/bilder`).
 
 Einmalig Playwright und Chromium installieren. Die Befehle im Projektverzeichnis ausführen:
 
