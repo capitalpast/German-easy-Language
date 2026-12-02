@@ -59,6 +59,9 @@ Bei **Erklärungen** sind 4 Knöpfe:
   Hier steht: Deshalb ist der Text berühmt.
 - **Schwere Wörter**
   Hier sind schwere Wörter erklärt.
+  Die Wörter sind dann im Original markiert.
+  Klicken Sie auf ein Wort.
+  Dann sehen Sie rechts die Erklärung.
 - **Über den Text**
   Hier steht: Woher kommt der Text?
   Und: Wer hat die Leichte Sprache gemacht?
