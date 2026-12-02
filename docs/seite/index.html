@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Deutsch. Direkt. – Deutsch für Alle, leicht &amp; einfach</title><meta name="description" content="Texte in Leichte Sprache übersetzen, Klassiker lesen und vorlesen lassen. Auf Ihrem Computer, ohne Internet."><link rel="stylesheet" href="stil.css"></head><body>
+<title>Deutsch. Direkt. – Deutsch für Alle, leicht &amp; einfach</title><meta name="description" content="Texte in Leichte Sprache übersetzen, Klassiker lesen und vorlesen lassen. Auf Ihrem Computer, ohne Internet."><link rel="stylesheet" href="stil.css"><link rel="icon" href="bilder/symbol-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="bilder/symbol-180.png"><meta property="og:type" content="website"><meta property="og:locale" content="de_DE"><meta property="og:title" content="Deutsch. Direkt. – Schwere Texte werden leicht"><meta property="og:description" content="Die App macht aus schweren Texten Vorschläge in Leichter Sprache und liest sie vor. Nach der Einrichtung ohne Internet. Für Windows, kostenlos testen."><meta property="og:url" content="https://deutsch.direkt.yhistory.org/seite/"><meta property="og:image" content="https://deutsch.direkt.yhistory.org/seite/bilder/vorschau.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Schwere Texte werden leicht. Links der Werbe-Text, rechts das Gedicht Erlkönig im Original und in Leichter Sprache."><meta name="twitter:card" content="summary_large_image"></head><body>
 <a class="skip" href="#inhalt">Zum Inhalt springen</a>
 <header class="top"><strong><span class="d">Deutsch</span>. Direkt.</strong><nav aria-label="Hauptmenü"><a href="index.html">Start</a><a href="index.html#download">Herunterladen</a><a href="index.html#kaufen">Kaufen</a><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a></nav></header>
 <main id="inhalt">
@@ -97,12 +97,12 @@
 </section>
 
 <section id="kaufen" class="preis"><h2 style="margin-top:0">Jetzt Lizenz kaufen</h2>
-<p>Nach dem Kauf bekommen Sie sofort den Download und Ihren persönlichen Lizenzschlüssel für Windows.<br>Sie haben die App schon? Dann geben Sie nur den Schlüssel ein.</p>
+<p>Nach dem Kauf bekommen Sie sofort Ihren persönlichen Lizenzschlüssel und den Download für Windows.<br>Sie haben die App schon? Dann geben Sie nur den Schlüssel ein.</p>
 <p style="font-size:1.6rem;margin:.2em 0"><strong>9,99 €</strong></p><p style="margin-top:0">einmalig. Gemäß § 19 UStG wird keine Umsatzsteuer berechnet.</p>
 <p><a class="knopf" href="https://www.digistore24.com/product/780943">Zur sicheren Bestellung bei Digistore24</a></p>
 <p style="font-size:1rem">Verkauf und Zahlung über Digistore24.com. Bei Fragen: <a href="mailto:yhistory.org@gmail.com">yhistory.org@gmail.com</a></p></section>
 <div class="hinweis" id="rechtliches"><p><strong>Wichtig vor dem Kauf</strong></p><ul>
-<li><strong>Digitales Produkt:</strong> Sie erhalten einen Download und einen Lizenzschlüssel. Der Download beginnt sofort nach dem Kauf. Wenn Sie dem im Bestellformular ausdrücklich zustimmen und bestätigen, dass Sie damit Ihr Widerrufsrecht verlieren, erlischt das Widerrufsrecht mit dem Beginn des Downloads (§ 356 Abs. 5 BGB).</li>
+<li><strong>Digitales Produkt:</strong> Sie kaufen einen Lizenzschlüssel. Er schaltet die Vollversion der App frei. Die App selbst können Sie vorher kostenlos herunterladen und testen. Den Schlüssel bekommen Sie sofort nach dem Kauf per E-Mail. Wenn Sie im Bestellformular ausdrücklich zustimmen, dass wir sofort liefern, und bestätigen, dass Sie damit Ihr Widerrufsrecht verlieren, erlischt das Widerrufsrecht mit der Lieferung des Schlüssels (§ 356 Abs. 5 BGB).</li>
 <li><strong>KI-Hinweis:</strong> Texte und Übertragungen in Leichte Sprache sind mit KI erstellt. Sie sind Entwürfe. Wir geben keine Gewähr, dass sie inhaltlich richtig oder vollständig sind. Nutzen Sie sie nicht allein für wichtige Entscheidungen, etwa bei Verträgen, Ämtern oder Gesundheit.</li>
 <li><strong>Ihre Rechte bleiben:</strong> Gesetzliche Rechte bei Mängeln und die gesetzliche Haftung bleiben unberührt. Mehr unter <a href="agb.html">Widerruf, Haftung und Bedingungen</a>.</li></ul></div>
 <h2>Gut zu wissen</h2>
@@ -112,6 +112,25 @@
 <details><summary>Sind die Übersetzungen geprüft?</summary><p>Nein. Alle Übertragungen sind KI-Entwürfe. Nach den Regelwerken ist ein Text erst Leichte Sprache, wenn Menschen mit Lernschwierigkeiten ihn geprüft haben. Die App zeigt bei jedem Text den Prüfstand.</p></details>
 </main><footer><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a><a href="agb.html">Widerruf, Haftung und Bedingungen</a>
 <p>Verkauf und Zahlung über Digistore24.com</p></footer>
+<script>
+// Handy, Tablet oder Mac: Die EXE läuft dort nicht. Unter jedem Download-Knopf steht dann ein Hinweis,
+// mit einem Link, der sich die Adresse dieser Seite per E-Mail selbst schickt (kein Server nötig).
+(function () {
+  if (/Windows NT/.test(navigator.userAgent)) return;
+  var ziel = location.href.split('#')[0] + '#download';
+  var mail = 'mailto:?subject=' + encodeURIComponent('Deutsch. Direkt. für Windows') +
+    '&body=' + encodeURIComponent('Hier lade ich die App am Windows-Computer herunter:\n' + ziel);
+  document.querySelectorAll('.laden-zeile').forEach(function (zeile) {
+    var p = document.createElement('p'), b = document.createElement('strong'), a = document.createElement('a');
+    p.className = 'nicht-windows';
+    b.textContent = 'Die App läuft nur auf Windows-Computern.';
+    a.href = mail;
+    a.textContent = 'Link per E-Mail an mich schicken';
+    p.append(b, ' Sie sind gerade an einem anderen Gerät. ', a);
+    zeile.after(p);
+  });
+})();
+</script>
 <!-- Digistore24-Promocode (Produkt 780943): passt die Bestell-Links an und gibt Partner-Kennungen (aff, cam) weiter. -->
 <script src="https://www.digistore24-scripts.com/service/digistore.js"></script>
 <script type="text/javascript">

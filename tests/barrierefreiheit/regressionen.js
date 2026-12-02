@@ -264,6 +264,23 @@ function bestanden(text) { anzahl++; console.log('  ok      ' + text); }
     await seite.waitForFunction(() => document.querySelector('main h1')?.textContent === 'Bibliothek');
     bestanden('Kaputte Adresse: Die App zeigt die Bibliothek statt eines Fehlers');
 
+    // Laptop mit 1366 × 768 (Fenster etwa 700 hoch): Knöpfe und Speicher-Feld verdeckten das Ergebnis fast ganz.
+    // Das Ergebnis braucht immer Platz zum Lesen, auch wenn die Seite dafür scrollt.
+    await seite.setViewportSize({ width: 1366, height: 700 });
+    await oeffne('#/eigen');
+    await seite.locator('#s-text').fill('Original.');
+    await seite.locator('#s-start').click();
+    await seite.locator('.ergebnis-text').waitFor();
+    const platz = await seite.evaluate(() => {
+      const inhalt = document.querySelector('.flaeche-ergebnis .flaeche-inhalt').getBoundingClientRect();
+      const fuss = document.querySelector('.flaeche-ergebnis .flaeche-fuss').getBoundingClientRect();
+      return { hoehe: inhalt.height, ueberlappt: inhalt.bottom > fuss.top + 1, em: parseFloat(getComputedStyle(document.documentElement).fontSize) };
+    });
+    assert.ok(platz.hoehe >= 17 * platz.em, JSON.stringify(platz));
+    assert.equal(platz.ueberlappt, false);
+    await seite.setViewportSize({ width: 1280, height: 900 });
+    bestanden('Text vereinfachen: Auf einem Laptop bleibt Platz für das Ergebnis');
+
     for (const weg of ['Bearbeitung', 'Schnellübersetzung']) {
       await oeffne(weg === 'Bearbeitung' ? '#/eigen/42' : '#/eigen');
       if (weg === 'Schnellübersetzung') {

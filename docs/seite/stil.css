@@ -124,3 +124,6 @@ details{background:var(--karte);border:1px solid var(--linie);border-radius:12px
 .kauf-test:focus-visible{outline-color:var(--akzent-text)}
 @media(max-width:520px){.laden{padding:4px 16px 12px}}
 .laden code{word-break:normal;overflow-wrap:anywhere}
+/* Hinweis auf Handy, Tablet und Mac: Die App läuft nur auf Windows */
+.nicht-windows{background:var(--hinweis);border-left:6px solid var(--zierlinie);padding:10px 16px;border-radius:8px;margin:12px 0 4px;font-size:1rem;max-width:44rem}
+.nicht-windows a{display:inline-block;padding:4px 0;font-weight:700}

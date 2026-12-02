@@ -536,7 +536,15 @@ fieldset .wahl .leise { font-weight: 400; }
 .arbeit { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
 .arbeit.zwei { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 .flaeche { display: flex; flex-direction: column; min-width: 0; background: var(--karte); border: .12rem solid var(--linie); border-radius: var(--rund); }
-.arbeit.zwei:not(.arbeit-lang) .flaeche { height: clamp(18rem, calc(100vh - 15.5rem), 50rem); }
+.arbeit.zwei:not(.arbeit-lang) .flaeche { min-height: clamp(18rem, calc(100vh - 15.5rem), 50rem); }
+/* Der Inhalt zählt nicht zur Höhe (er scrollt in der Fläche). Das Ergebnis behält aber immer Platz zum Lesen:
+   Ist das Fenster niedrig (Laptop), wird die Fläche höher, statt dass Knöpfe und Speicher-Feld den Text verdecken. */
+.arbeit.zwei:not(.arbeit-lang) .flaeche-inhalt { flex: 1 1 0; }
+.flaeche-ergebnis .flaeche-inhalt { min-height: 18rem; }
+.aufbewahren { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .6rem; flex: 1 1 100%; }
+.aufbewahren[hidden] { display: none; }
+.aufbewahren label { flex: 1 1 100%; }
+.aufbewahren input { flex: 1 1 12rem; min-width: 0; }
 .arbeit-lang.zwei { align-items: start; }
 .flaeche-kopf, .flaeche-fuss { flex: none; }
 .flaeche-kopf { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem .8rem; padding: .55rem 1rem; border-bottom: .1rem solid var(--linie); min-height: 3.6rem; }
