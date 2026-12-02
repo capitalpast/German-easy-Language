@@ -104,7 +104,16 @@ main { padding: .3rem 1.5rem 4rem; max-width: 76rem; margin: 0 auto; }
   .desktop #haupt-nav .knopf { justify-content: flex-start; padding-inline: .5rem; font-size: 1rem; }
   .desktop #haupt-nav a[href="#/einstellungen"] { margin-top: 1.2rem; }
   .desktop .schwebe { left: 14rem; }
+  /* Das Bild „Der Bücherwurm“ steht unter dem Menü in der Seiten-Leiste. Es wird kleiner, wenn das Fenster niedrig ist.
+     Ist zu wenig Platz, fällt es weg. In der Bibliothek steht es dann nicht noch einmal. */
+  .desktop header { container: seitenleiste / size; }
+  .desktop .seiten-bild { display: block; margin: 1.1rem .5rem 0; }
+  .desktop .bib-bild { display: none; }
+  @container seitenleiste (max-height: 37rem) { .desktop .seiten-bild { display: none; } }
 }
+.seiten-bild { display: none; }
+.seiten-bild img { display: block; width: auto; height: auto; max-width: 100%; max-height: calc(100vh - 28.5rem); border-radius: var(--rund); }
+.seiten-bild figcaption { font-size: .8rem; line-height: 1.35; color: var(--leise); margin-top: .45rem; }
 main:focus, h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus, h3[tabindex="-1"]:focus { outline: none; }
 
 /* ---------- Knöpfe und Felder ---------- */
@@ -212,7 +221,6 @@ summary { cursor: pointer; min-height: 2.4rem; display: flex; align-items: cente
 :root[data-kontrast="kontrast"] .weg-karte:hover, :root[data-kontrast="kontrast"] .zuletzt a:hover { border-color: var(--akzent); }
 /* ---------- Bibliothek ---------- */
 .bibliothek { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 1.4rem; }
-.bibliothek.zwei { grid-template-columns: minmax(0, 1fr) 11rem; }
 .bib-bild { margin: .2rem 0 0; width: min(100%, 11rem); }
 .bib-bild img { display: block; width: 100%; height: auto; border-radius: var(--rund); }
 .bib-bild figcaption { font-size: .85rem; color: var(--leise); margin-top: .5rem; }
@@ -269,16 +277,34 @@ mark { background: var(--marke); color: var(--marke-text); padding: 0 .15rem; bo
 .werk-kopf h1 { margin: 0; }
 .werk-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .6rem; margin: 0; color: var(--leise); max-width: none; }
 .werk-meta .schild { color: var(--text); }
-/* Die Reihenfolge entspricht dem Tastaturweg: Nur Text, Erklärungen, Ansicht. */
-.lese-leiste { display: grid; justify-items: start; gap: .75rem; min-width: 0; margin: .7rem 0; padding: .8rem 1rem; background: var(--karte); border: .12rem solid var(--linie); border-radius: var(--rund); }
-.lese-leiste > * { min-width: 0; max-width: 100%; }
-.knopf.nur-text-knopf { min-height: 3.6rem; padding: .7rem 2rem; font-size: 1.4rem; }
-.leiste-name { font-weight: 800; margin: 0 0 .25rem; }
+/* Leiste über dem Text, eine Karte mit zwei Teilen (wie Entwurf E). Links: die großen Knöpfe „Nur Leichte Sprache, groß“
+   und „Nur Original-Sprache“, darunter die Ansicht „Neben-einander“. Rechts im freien Feld: die Erklärungen mit ihren Themen.
+   Ob Platz für 2 Teile nebeneinander ist, prüft app.js. Sonst stehen die Erklärungen darunter. */
+.lese-leiste { display: grid; grid-template-columns: minmax(0, 1fr); margin: .7rem 0 .4rem; background: var(--karte); border: .12rem solid var(--linie); border-radius: var(--rund); box-shadow: var(--schatten); }
+.lese-leiste.zwei { grid-template-columns: auto minmax(0, 1fr); }
+.leiste-teil { display: grid; gap: .6rem; align-content: start; justify-items: start; min-width: 0; padding: .75rem 1.1rem .85rem; }
+.leiste-teil + .leiste-teil { border-top: .1rem solid var(--linie); justify-items: stretch; }
+.lese-leiste.zwei .leiste-teil + .leiste-teil { border-top: 0; border-left: .1rem solid var(--linie); }
+.leiste-name { display: flex; align-items: center; gap: .4rem; margin: 0; font-weight: 800; max-width: none; }
+.leiste-name .icon { color: var(--akzent); }
 .ansicht-wahl { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .6rem; }
+.werk-kopf { align-items: center; }
+/* Die großen Knöpfe: Rahmen und Schrift in der Haupt-Farbe. Gedrückt: voll in der Haupt-Farbe, mit Haken statt Bild. */
+/* Untereinander und gleich breit. So bleibt rechts Platz für die Erklärungen. */
+.ansicht-knoepfe { display: grid; gap: .5rem; max-width: 100%; }
+button.ansicht-knopf { justify-content: flex-start; min-height: 3.1rem; padding-block: .5rem; }
+button.ansicht-knopf { border: .16rem solid var(--akzent); color: var(--akzent); background: var(--karte); font-weight: 800; gap: .6rem; text-align: left; }
+button.ansicht-knopf:hover { background: var(--akzent-sanft); }
+button.ansicht-knopf .icon { width: 1.6em; height: 1.6em; }
+button.ansicht-knopf .haken, button.ansicht-knopf[aria-pressed="true"] .bild { display: none; }
+button.ansicht-knopf[aria-pressed="true"] { background: var(--akzent); color: var(--akzent-text); }
+button.ansicht-knopf[aria-pressed="true"] .haken { display: inline; }
+@media (forced-colors: active) { button.ansicht-knopf[aria-pressed="true"] { outline: .2rem solid Highlight; } }
 .nur-text { max-width: 34em; font-size: 1.55rem; line-height: 1.8; padding: 1rem 1.2rem; border-radius: var(--rund); background: var(--karte); color: var(--text); overflow-wrap: anywhere; }
 .nur-text p { margin: 0 0 1em; }
 .nur-text .satz { display: block; }
-.themen { display: flex; flex-wrap: wrap; gap: .45rem; }
+/* Themen der Erklärungen: gleich breite Knöpfe, links-bündig. Das offene Thema hat den Haken. */
+.themen { display: grid; grid-template-columns: repeat(auto-fit, minmax(max(min(100%, 11rem), calc((100% - .45rem) / 2)), 1fr)); gap: .45rem; }
 .themen button { justify-content: flex-start; text-align: left; min-height: 2.9rem; }
 button.schalter[aria-expanded="true"] { background: var(--karte); color: var(--text); border-color: var(--akzent); font-weight: 800; box-shadow: var(--schatten); }
 button.schalter[aria-expanded="true"] .haken { display: inline; }
@@ -317,9 +343,11 @@ button.schalter[aria-expanded="false"] { border-color: var(--rand); background: 
 .kopf-zelle { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .7rem; min-width: 0; }
 .kopf-zelle[hidden] { display: none; }
 .kopf-schild { margin: 0; max-width: none; line-height: 1.3; }
-.kopf-schild span { display: inline-block; padding: .2rem .8rem; border-radius: var(--rund-klein); font-size: 1rem; font-weight: 800; }
-.kopf-original { background: var(--karte); color: var(--text); border: .15rem solid var(--rand); }
-.kopf-leicht { background: var(--akzent); color: var(--akzent-text); border: .15rem solid var(--akzent); }
+/* Die Namen der Spalten sind Überschriften, keine Knöpfe: kein Rahmen, keine Füllung, keine runden Ecken.
+   Ein Strich links in der Farbe der Schrift: dunkel beim Original, grün bei der Leichten Sprache. */
+.kopf-schild span { display: inline-block; padding: .05rem 0 .05rem .6rem; font-size: 1.15rem; font-weight: 800; border-left: .3rem solid currentColor; }
+.kopf-original { color: var(--text); }
+.kopf-leicht { color: var(--akzent); }
 .text-kopf .lang { display: none; }
 .text-kopf .vorlesen-fehlt { flex: 1 1 100%; grid-column: 1 / -1; margin: 0; }
 /* Nebeneinander: Die zwei Zellen stehen genau über den zwei Spalten. */
@@ -331,27 +359,25 @@ button.schalter[aria-expanded="false"] { border-color: var(--rand); background: 
 /* Wenig Platz: ohne Schilder. Dann steht der ganze Name auf dem Knopf. */
 .schmal > .text-kopf .kopf-schild, .schmal > .text-kopf .kurz { display: none; }
 .schmal > .text-kopf .lang { display: inline; }
-/* Vorlesen läuft: eine Reihe mit den beiden Knöpfen (ganzer Name, der laufende heißt „Vorlesen beenden“) und der Zeile für die Stimme.
-   Die Zellen lösen sich dafür auf (display: contents). Neben-einander: Die Schilder stehen darunter, jedes über seiner Spalte. */
-.text-kopf.liest, .ansicht-nebeneinander:not(.schmal) > .text-kopf.liest { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem .8rem; padding-left: 0; padding-right: 0; }
-.text-kopf.liest .kopf-zelle:not([hidden]) { display: contents; }
-.text-kopf.liest .kurz, .text-kopf.liest .kopf-schild { display: none; }
-.text-kopf.liest .lang { display: inline; }
-.text-kopf.liest button { order: 1; }
-.text-kopf.liest button .icon { display: none; }
-.text-kopf.liest .vorlese-zeile { order: 2; flex: 1 1 22rem; margin: 0; }
-.ansicht-nebeneinander:not(.schmal) > .text-kopf.liest::after { content: ""; order: 3; flex: 0 0 100%; height: 0; }
-.ansicht-nebeneinander:not(.schmal) > .text-kopf.liest .kopf-schild { display: block; order: 4; box-sizing: border-box; flex: 0 0 calc(50% - .8rem); margin-top: -.6rem; padding-left: 1.5rem; }
-.ansicht-nebeneinander:not(.schmal) > .text-kopf.liest .kopf-l .kopf-schild { order: 5; flex: 1 1 0; min-width: 0; padding-left: 2.1rem; }
+/* Vorlesen läuft: Alles bleibt an seinem Platz. Der laufende Knopf steht neben seiner Überschrift und heißt „Vorlesen beenden“.
+   Darunter, über die ganze Breite: die Zeile für die Stimme. */
+.text-kopf.liest .vorlese-zeile { flex: 1 1 100%; grid-column: 1 / -1; margin: 0; }
+.text-kopf button[aria-pressed="true"] .kurz { display: none; }
+.text-kopf button[aria-pressed="true"] .lang { display: inline; }
 /* Mit Schildern im Kopf (nebeneinander, oder nur Leichte Sprache): die Spalten-Namen im Abschnitt nur für Bildschirm-Leser */
 .ansicht-nebeneinander:not(.schmal) .paar .spalte-titel, .ansicht-leicht:not(.schmal) .paar .spalte-titel { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.ansicht-abwechselnd .paar, .schmal .paar { grid-template-columns: minmax(0, 1fr); }
-.ansicht-abwechselnd .paar .leicht, .schmal .paar .leicht { margin-top: .6rem; }
+.schmal .paar { grid-template-columns: minmax(0, 1fr); }
+.schmal .paar .leicht { margin-top: .6rem; }
 .ansicht-leicht .paar { grid-template-columns: minmax(0, 1fr); }
 .ansicht-leicht .paar .leicht { border-left: 0; padding-left: 0; }
 :root[data-kontrast="kontrast"] .paar { border-color: var(--rand); }
 :root[data-kontrast="kontrast"] .paar .leicht { border-left-color: var(--rand); }
 .ansicht-leicht .paar .original { display: none; }
+/* Nur Original-Sprache: eine Spalte, ohne die Leichte Sprache und ohne „Text ändern“ (das ändert die Leichte Sprache). */
+.ansicht-original .paar { grid-template-columns: minmax(0, 1fr); max-width: 46rem; }
+.ansicht-original .paar .leicht { display: none; }
+.ansicht-original .paar.gruppiert .original.gruppe { border-radius: var(--rund-klein); padding-right: .6rem; }
+.ansicht-original:not(.schmal) .paar .spalte-titel { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .paar.gewaehlt { background: var(--akzent-sanft); outline: .2rem solid var(--akzent); }
 /* Abschnitt mit Gruppen: jede Gruppe links steht in einer Zeile mit ihrer Übersetzung rechts.
    Kein Abstand zwischen den Spalten, damit eine getönte Zeile über beide Spalten geht. */
@@ -364,9 +390,9 @@ button.schalter[aria-expanded="false"] { border-color: var(--rand); background: 
 .paar.gruppiert .zeigt { background: var(--akzent-sanft); }
 .paar.gruppiert .aktionen { grid-column: 2; border-left-color: transparent; padding-top: .6rem; }
 .paar.gruppiert .leerzeile { display: none; }
-.ansicht-abwechselnd .paar.gruppiert .aktionen, .schmal .paar.gruppiert .aktionen, .ansicht-leicht .paar.gruppiert .aktionen { grid-column: 1; }
-.ansicht-abwechselnd .paar.gruppiert .leicht.gruppe, .schmal .paar.gruppiert .leicht.gruppe { margin: 0 0 .8rem; border-radius: 0 var(--rund-klein) var(--rund-klein) 0; }
-.ansicht-abwechselnd .paar.gruppiert .original.gruppe, .schmal .paar.gruppiert .original.gruppe { border-radius: var(--rund-klein); }
+.schmal .paar.gruppiert .aktionen, .ansicht-leicht .paar.gruppiert .aktionen { grid-column: 1; }
+.schmal .paar.gruppiert .leicht.gruppe { margin: 0 0 .8rem; border-radius: 0 var(--rund-klein) var(--rund-klein) 0; }
+.schmal .paar.gruppiert .original.gruppe { border-radius: var(--rund-klein); }
 .paar h3 { grid-column: 1 / -1; margin: 0; font-size: 1rem; color: var(--leise); }
 .spalte-titel { font-weight: 800; font-size: 1.05rem; color: var(--leise); margin: 0 0 .3rem; }
 .original .text { white-space: pre-line; }
@@ -615,3 +641,43 @@ label.schalter:has(input:focus-visible) { outline: .2rem solid var(--akzent); ou
 .start-schnell .ablage-hinweis .ablage-weg .icon { width: 1.5rem; height: 1.5rem; }
 .start-schnell .flaeche-fuss { padding: .6rem .8rem; }
 .start-schnell .flaeche-fuss .leise { flex: 1 1 12rem; margin: 0; font-size: .95rem; color: var(--text); }
+
+/* ---------- Hilfe ----------
+   Fragen in Gruppen. Jede Frage ist eine Zeile mit Bild und Pfeil, die aufklappt. Offen: Schritte mit Nummern,
+   „Gut zu wissen“ (grün) und „Bitte beachten“ (gelb), dazu „Vorlesen“ und ein Weg zur passenden Seite. */
+.hilfe-einleitung { font-size: 1.15rem; }
+.hilfe-gruppe { max-width: 50rem; }
+.hilfe-gruppe h2 { font-size: 1.25rem; margin: 1.8rem 0 .6rem; }
+details.hilfe-frage { padding: 0; margin: .55rem 0; box-shadow: var(--schatten); }
+details.hilfe-frage > summary { list-style: none; display: flex; align-items: center; gap: .9rem; min-height: 3.6rem; padding: .55rem 1rem; border-radius: var(--rund); font-weight: 800; font-size: 1.1rem; }
+details.hilfe-frage > summary::-webkit-details-marker { display: none; }
+details.hilfe-frage > summary:hover { background: var(--flaeche); }
+details.hilfe-frage[open] > summary { border-bottom: .1rem solid var(--linie); border-radius: var(--rund) var(--rund) 0 0; }
+details.hilfe-frage .blase { width: 2.6rem; height: 2.6rem; border-radius: .8rem; background: var(--gold-sanft); color: var(--gold-text); display: grid; place-items: center; flex: none; }
+.hilfe-frage-text { flex: 1 1 auto; min-width: 0; }
+.hilfe-pfeil { flex: none; color: var(--akzent); transition: transform .15s; }
+details.hilfe-frage[open] .hilfe-pfeil { transform: rotate(180deg); }
+.hilfe-antwort { padding: .9rem 1.2rem 1.1rem; display: grid; gap: .8rem; }
+.hilfe-antwort .reihe { margin: 0; }
+.hilfe-antwort ul, .hilfe-antwort ol, .hilfe-antwort dl { margin: 0; }
+.hilfe-punkte { padding-left: 1.3rem; }
+.hilfe-punkte li { margin: .25rem 0; }
+.hilfe-schritte { list-style: none; padding: 0; display: grid; gap: .45rem; }
+.hilfe-schritte li { display: flex; align-items: flex-start; gap: .8rem; padding: .55rem .8rem; background: var(--akzent-sanft); border-radius: var(--rund-klein); }
+.hilfe-schritte .schritt-nr { margin-top: .05rem; }
+.hilfe-schilder { list-style: none; padding: 0; display: grid; gap: .6rem; }
+.hilfe-schilder li { display: grid; gap: .3rem; justify-items: start; }
+.hilfe-tasten { display: grid; gap: .5rem; }
+.hilfe-tasten > div { display: flex; align-items: center; gap: 1rem; }
+.hilfe-tasten dt { flex: 0 0 6rem; }
+.hilfe-tasten dd { margin: 0; }
+kbd { display: inline-block; min-width: 2.4rem; padding: .2rem .6rem; border: .12rem solid var(--rand); border-bottom-width: .25rem; border-radius: .45rem; background: var(--karte); color: var(--text); font: inherit; font-weight: 800; text-align: center; }
+.hilfe-kasten { padding: .7rem 1rem; border-radius: var(--rund-klein); border-left: .3rem solid var(--gut-rand); background: var(--gut-bg); }
+.hilfe-kasten.achtung { border-left-color: var(--warn-rand); background: var(--warn-bg); }
+.hilfe-kasten-titel { display: flex; align-items: center; gap: .5rem; margin: 0 0 .3rem; font-weight: 800; }
+.hilfe-kasten ul { padding-left: 1.3rem; }
+.hilfe-antwort .satz { display: inline; padding: 0; }
+.hilfe-antwort .satz.spricht { padding: 0 .15rem; }
+:root[data-kontrast="kontrast"] details.hilfe-frage { border-color: var(--rand); }
+@media (prefers-reduced-motion: reduce) { .hilfe-pfeil { transition: none; } }
+.hilfe-antwort .knopf { min-height: 2.4rem; padding: .25rem .85rem; font-weight: 600; }

@@ -87,10 +87,8 @@
   "werk.woerter": "Schwere Wörter",
   "werk.quelle": "Über den Text",
   "werk.ansicht.nebeneinander": "Neben-einander",
-  "werk.ansicht.abwechselnd": "Unter-einander",
-  "werk.ansicht.leicht": "Nur Leichte Sprache",
-  "rolle.nurtext": "Nur Text",
-  "werk.alle.ansichten": "Alle Ansichten und Erklärungen zu diesem Text",
+  "werk.ansicht.original": "Nur Original-Sprache",
+  "werk.ansicht.leicht": "Nur Leichte Sprache, groß",
   "nav.seite": "Auf dieser Seite",
   "werk.vorlesen": "Vorlesen",
   "werk.vorlesen.original": "Original vorlesen",
@@ -303,82 +301,190 @@
   "konf.anzahl": "Es gibt {n} Abschnitte mit 2 verschiedenen Texten. Bitte entscheiden Sie.",
   "konf.zeigen": "Jetzt entscheiden",
   "hilfe.titel": "Hilfe",
-  "hilfe.inhalt": [
-    [
-      "Was kann diese App?",
-      [
-        "In der App gibt es bekannte Texte von Dichtern.",
-        "Zum Beispiel von Goethe und Schiller.",
-        "Zu jedem Text gibt es eine Übertragung in Leichte Sprache.",
-        "Sie können das Original und die Leichte Sprache neben-einander lesen.",
-        "Die App kann die Texte vorlesen.",
-        "Die App kann auch Ihren eigenen Text in Leichte Sprache übersetzen.",
-        "Für alles brauchen Sie kein Internet."
+  "hilfe.einleitung": "Wählen Sie eine Frage. Dann sehen Sie die Antwort.",
+  "hilfe.gut": "Gut zu wissen",
+  "hilfe.achtung": "Bitte beachten",
+  "hilfe.tasten.titel": "Diese Tasten helfen",
+  "hilfe.gruppen": [
+    {
+      "titel": "Lesen und Vorlesen",
+      "fragen": [
+        {
+          "symbol": "hilfe",
+          "frage": "Was kann diese App?",
+          "punkte": [
+            "Sie lesen bekannte Texte in Leichter Sprache. Zum Beispiel von Goethe und Schiller.",
+            "Sie sehen das Original und die Leichte Sprache neben-einander.",
+            "Die App liest die Texte vor.",
+            "Die App übersetzt auch Ihren eigenen Text in Leichte Sprache."
+          ],
+          "gut": [
+            "Zum Lesen und Übersetzen brauchen Sie kein Internet. Nur das Sprach-Modell zum Übersetzen laden Sie 1 Mal aus dem Internet."
+          ]
+        },
+        {
+          "symbol": "buch",
+          "frage": "Wie lese ich einen Text?",
+          "schritte": [
+            "Wählen Sie im Menü: Bibliothek.",
+            "Suchen Sie einen Text aus. Drücken Sie auf: Lesen.",
+            "Links steht das Original. Rechts steht die Leichte Sprache."
+          ],
+          "gut": [
+            "Nur Leichte Sprache, groß: Sie sehen nur die Leichte Sprache. Mit großer Schrift.",
+            "Nur Original-Sprache: Sie sehen nur das Original.",
+            "Neben-einander: Sie sehen wieder beides.",
+            "Erklärungen: Drücken Sie zum Beispiel auf Schwere Wörter. Dann steht rechts die Erklärung."
+          ],
+          "ziel": [
+            "#/",
+            "Zur Bibliothek"
+          ]
+        },
+        {
+          "symbol": "lautsprecher",
+          "frage": "Wie liest die App vor?",
+          "schritte": [
+            "Über dem Text steht der Knopf: Vorlesen. Drücken Sie darauf.",
+            "Die App liest Satz für Satz. Der Satz ist gelb markiert.",
+            "Drücken Sie auf: Vorlesen beenden. Oder drücken Sie die Escape-Taste."
+          ],
+          "gut": [
+            "Sie möchten eine andere Stimme? Wählen Sie im Menü: Einstellungen. Dort steht: Vorlesen."
+          ],
+          "ziel": [
+            "#/einstellungen/vorlesen",
+            "Zu den Einstellungen für das Vorlesen"
+          ]
+        },
+        {
+          "symbol": "schild",
+          "frage": "Wie gut sind die Texte in Leichter Sprache?",
+          "punkte": [
+            "Bei jedem Text steht ein Schild.",
+            "Auf dem Schild steht: Wer hat den Text gemacht?"
+          ],
+          "schilder": ["maschinell", "bearbeitet", "geprueft", "zielgruppe"]
+        },
+        {
+          "symbol": "gross",
+          "frage": "Wie mache ich die Schrift größer?",
+          "schritte": [
+            "Wählen Sie im Menü: Einstellungen.",
+            "Drücken Sie auf: Schrift größer."
+          ],
+          "gut": [
+            "Dort stellen Sie auch andere Farben ein. Zum Beispiel: dunkel."
+          ],
+          "ziel": [
+            "#/einstellungen/lesen",
+            "Zu den Einstellungen für das Lesen"
+          ]
+        }
       ]
-    ],
-    [
-      "Einen Text lesen",
-      [
-        "Wählen Sie im Menü: Bibliothek.",
-        "Suchen Sie einen Text aus.",
-        "Drücken Sie auf: Lesen.",
-        "Bei Neben-einander steht links das Original. Rechts steht die Leichte Sprache.",
-        "Über dem Text steht: Vorlesen. Drücken Sie darauf. Dann liest die App den Text vor.",
-        "Drücken Sie auf: Nur Text. Dann können Sie den Text in Leichter Sprache mit großer Schrift lesen.",
-        "Bei Erklärungen gibt es Knöpfe. Zum Beispiel: Worum geht es? Und: Schwere Wörter. Drücken Sie auf einen Knopf. Dann sehen Sie die Erklärung."
+    },
+    {
+      "titel": "Eigene Texte",
+      "fragen": [
+        {
+          "symbol": "stift",
+          "frage": "Wie übersetze ich meinen eigenen Text?",
+          "schritte": [
+            "Wählen Sie im Menü: Text vereinfachen.",
+            "Schreiben Sie Ihren Text in das Feld. Oder drücken Sie auf: Datei öffnen.",
+            "Drücken Sie auf: In Leichte Sprache übersetzen. Das dauert einige Minuten.",
+            "Sie möchten den Text behalten? Drücken Sie auf: In Meine Texte speichern."
+          ],
+          "achtung": [
+            "Das Computer-Programm macht Fehler. Bitte prüfen Sie den Text."
+          ],
+          "gut": [
+            "Ihr Text bleibt auf Ihrem Computer."
+          ],
+          "ziel": [
+            "#/eigen",
+            "Zu Text vereinfachen"
+          ]
+        },
+        {
+          "symbol": "ordner",
+          "frage": "Wo finde ich meine gespeicherten Texte?",
+          "schritte": [
+            "Wählen Sie im Menü: Meine Texte.",
+            "Drücken Sie auf den Namen von einem Text. Dann können Sie ihn lesen, ändern oder als Datei speichern."
+          ],
+          "ziel": [
+            "#/texte",
+            "Zu Meine Texte"
+          ]
+        }
       ]
-    ],
-    [
-      "Wie gut sind die Texte in Leichter Sprache?",
-      [
-        "Bei jedem Text steht ein Schild.",
-        "Auf dem Schild steht: Wer hat den Text gemacht?",
-        "Vom Computer geschrieben bedeutet: Kein Mensch hat den Text geprüft. Vielleicht sind Fehler im Text.",
-        "Von Menschen geprüft bedeutet: Fach-Leute haben den Text geprüft.",
-        "Von Prüfern bestätigt bedeutet: Menschen mit Lern-Schwierigkeiten haben den Text geprüft."
+    },
+    {
+      "titel": "Vollversion und neue Texte",
+      "fragen": [
+        {
+          "symbol": "schloss",
+          "frage": "Wie schalte ich die Vollversion frei?",
+          "schritte": [
+            "Nach dem Kauf bekommen Sie einen Lizenz-Schlüssel per E-Mail.",
+            "Wählen Sie im Menü: Einstellungen. Ganz oben steht: Vollversion freischalten.",
+            "Kopieren Sie den Schlüssel in das Feld. Drücken Sie auf: Freischalten."
+          ],
+          "gut": [
+            "Dafür brauchen Sie kein Internet."
+          ],
+          "ziel": [
+            "#/einstellungen/lizenz",
+            "Zu Vollversion freischalten"
+          ]
+        },
+        {
+          "symbol": "pfeil_unten",
+          "frage": "Wie bekomme ich neue Texte?",
+          "punkte": [
+            "Neue Texte kommen als Paket.",
+            "Sie bekommen ein Paket zum Beispiel auf einem USB-Stick."
+          ],
+          "schritte": [
+            "Wählen Sie im Menü: Einstellungen.",
+            "Gehen Sie nach unten zu: Technik und Updates.",
+            "Drücken Sie auf: Paket-Datei auswählen.",
+            "Danach fragt die App: Wollen Sie das neue Paket behalten?"
+          ],
+          "gut": [
+            "Sie können auch zurück zu den alten Texten."
+          ],
+          "ziel": [
+            "#/einstellungen/technik",
+            "Zu Technik und Updates"
+          ]
+        }
       ]
-    ],
-    [
-      "Die Schrift größer machen",
-      [
-        "Wählen Sie im Menü: Einstellungen.",
-        "Drücken Sie auf: Schrift größer.",
-        "Dort können Sie auch andere Farben einstellen."
+    },
+    {
+      "titel": "Bedienung",
+      "fragen": [
+        {
+          "symbol": "hand",
+          "frage": "Wie bediene ich die App mit der Tastatur?",
+          "tasten": [
+            [
+              "Tab",
+              "Sie kommen zum nächsten Knopf."
+            ],
+            [
+              "Eingabe",
+              "Sie drücken den Knopf."
+            ],
+            [
+              "Esc",
+              "Das Vorlesen hört auf."
+            ]
+          ]
+        }
       ]
-    ],
-    [
-      "Meinen Text übersetzen",
-      [
-        "Drücken Sie auf: Text vereinfachen.",
-        "Schreiben Sie Ihren Text in das Feld.",
-        "Drücken Sie auf: In Leichte Sprache übersetzen.",
-        "Das dauert einige Minuten.",
-        "Sie möchten den Text behalten? Drücken Sie auf: In Meine Texte speichern.",
-        "Sie finden den Text im Menü unter Meine Texte.",
-        "Achtung: Das Computer-Programm macht Fehler. Bitte prüfen Sie den Text.",
-        "Ihr Text bleibt auf Ihrem Computer."
-      ]
-    ],
-    [
-      "Neue Texte bekommen",
-      [
-        "Neue Texte kommen als Paket.",
-        "Sie bekommen ein Paket zum Beispiel auf einem USB-Stick.",
-        "Wählen Sie im Menü: Einstellungen.",
-        "Gehen Sie nach unten zu: Technik und Updates.",
-        "Drücken Sie auf: Paket-Datei auswählen.",
-        "Danach fragt die App: Wollen Sie das neue Paket behalten?",
-        "Sie können auch zurück zu den alten Texten."
-      ]
-    ],
-    [
-      "Bedienen mit der Tastatur",
-      [
-        "Mit der Tabulator-Taste kommen Sie zum nächsten Knopf.",
-        "Mit der Eingabe-Taste drücken Sie den Knopf.",
-        "Mit der Escape-Taste beenden Sie das Vorlesen."
-      ]
-    ]
+    }
   ],
   "start.ue.gross": "Die Datei ist zu groß. Die App liest Dateien bis 50 MB.",
   "start.ue.stueck": "Teil {n}",

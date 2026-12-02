@@ -12,7 +12,7 @@ Klassische Texte in Leichter Sprache. **Stand: Prototyp (MVP), Version 0.1.0.** 
 ## Was die App kann
 
 - **Bibliothek** mit 9 Texten (Erlkönig, Zauberlehrling, Prometheus, Faust-Monolog, Bürgschaft, Glocke, An die Freude, Rütli-Schwur, Grundrechte aus dem Grundgesetz), Suche im Volltext, Sortierung.
-- **Parallelansicht**: Original und Leichte Sprache nebeneinander, untereinander oder nur Leichte Sprache. Ein Klick hebt zusammengehörige Abschnitte hervor.
+- **Parallelansicht**: Original und Leichte Sprache nebeneinander, nur Leichte Sprache (groß) oder nur das Original. Ein Klick hebt zusammengehörige Abschnitte hervor.
 - Zu jedem Text: Inhaltsangabe, „Was ist besonders?“, Hintergrund, Worterklärungen, Quelle und Lizenz.
 - **Vorlesen** Satz für Satz mit Hervorhebung: mit den natürlichen Piper-Stimmen Michael, Julia und Aylin (einmal laden, dann ohne Internet; Programm liegt dem Windows-Installer bei) oder mit den Stimmen des Betriebssystems. Vorlese-Art sachlich, erzählend oder dichterisch.
 - **Eigenen Text übersetzen** mit einem lokalen Sprachmodell (llama.cpp), mit Wörter-Liste, Regelprüfung und Fragen für die Nachbearbeitung.

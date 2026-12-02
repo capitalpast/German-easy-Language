@@ -84,6 +84,7 @@ const SYMBOLE = {
   ordner: 'M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v9.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z',
   haus: 'M3 11l9-7 9 7M5 9.5V20h5v-6h4v6h5V9.5',
   herz: 'M12 20s-8-4.8-8-10.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8 2.5C20 15.2 12 20 12 20z',
+  aufklappen: 'M6 9l6 6 6-6',
   haken: 'M5 12.5l4.5 4.5L19 7.5',
   hinweis: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 7v6.5M12 16.8v.01',
 };
@@ -278,7 +279,7 @@ const vorlesen = {
 // Der Fokus bleibt, wo er ist. So stört die Zeile Bildschirm-Leser nicht.
 function vorleseLeiste(an, knopf) {
   $('#vorlese-leiste')?.remove();
-  document.querySelectorAll('.text-kopf.liest').forEach((e) => { e.classList.remove('liest'); kopfReihenfolge(e, false); kopfHoehe(e); });
+  document.querySelectorAll('.text-kopf.liest').forEach((e) => { e.classList.remove('liest'); kopfHoehe(e); });
   if (!an) return;
   const d = START.stimmen || {};
   const da = d.programm ? (d.stimmen || []).filter((x) => x.vorhanden) : [];
@@ -294,20 +295,10 @@ function vorleseLeiste(an, knopf) {
       da.map((x) => wahl(x.id, `${x.name} (${t('vorlesen.leiste.' + x.art)})`))),
     fehlen || !da.length ? h('a', { class: 'mehr-stimmen', href: '#/einstellungen/vorlesen', onclick: () => vorlesen.stopp() }, t('vorlesen.leiste.mehr.link')) : null);
   // Gleich nach der Zeile mit dem Knopf. Ohne Knopf (z. B. Probe in den Einstellungen): keine Zeile.
-  // Kopf über dem Text: Die Zeile steht dort in einer Reihe mit den Knöpfen. Der Kopf zeigt dann den Zustand „liest“ (CSS).
+  // Kopf über dem Text: Die Knöpfe bleiben neben ihrer Überschrift. Die Zeile steht darunter über die ganze Breite (CSS: „liest“).
   const ort = knopf?.closest('.vorlese-steuerung, .reihe');
-  if (ort?.classList.contains('text-kopf')) { ort.classList.add('liest'); kopfReihenfolge(ort, true); ort.append(zeile); kopfHoehe(ort); }
+  if (ort?.classList.contains('text-kopf')) { ort.classList.add('liest'); ort.append(zeile); kopfHoehe(ort); }
   else if (ort) ort.after(zeile);
-}
-
-// Kopf über dem Text, Reihenfolge der zwei Zellen. Sonst: Original links, Leichte Sprache rechts, wie die Spalten.
-// Vorlesen läuft: Die Knöpfe stehen in einer Reihe, der Knopf für die Leichte Sprache zuerst.
-// Die Zelle mit dem Fokus bleibt an ihrem Platz, die andere wandert. So geht der Fokus nicht verloren, und die Tab-Reihenfolge passt zum Bild.
-function kopfReihenfolge(kopf, liest) {
-  const o = $('.kopf-o', kopf), l = $('.kopf-l', kopf);
-  const [erst, dann] = liest ? [l, o] : [o, l];
-  if (erst.compareDocumentPosition(dann) & Node.DOCUMENT_POSITION_FOLLOWING) return;
-  if (dann.contains(document.activeElement)) dann.before(erst); else erst.after(dann);
 }
 
 // Der Kopf über dem Text bleibt beim Scrollen oben stehen. Ist er sehr hoch (große Schrift, schmales Fenster, viele Stimmen),
@@ -639,6 +630,13 @@ function spaltenWennPlatz(e, ab = 50) {
   return e;
 }
 
+// Das Bild „Der Bücherwurm“ von Carl Spitzweg. Es ist nur Schmuck, mit Bild-Beschreibung.
+function buecherwurm(klasse) {
+  return h('figure', { class: klasse },
+    h('img', { src: 'bilder/buecherwurm.jpg', alt: t('start.bild'), width: 680, height: 1266 }),
+    h('figcaption', {}, t('start.bild.name')));
+}
+
 // ---------- Seite: Bibliothek ----------
 // Oben nur die Überschrift. Gleich darunter: Suche, Filter nach Art und Sortieren. Dann die Bücher.
 // Gesperrte Texte zeigen das Schloss an der Karte. Eine ruhige Zeile führt zum Freischalten.
@@ -713,10 +711,8 @@ async function seiteBibliothek() {
     });
   }
   const inhalt = h('div', {}, h('div', { class: 'seiten-kopf' }, h('h1', {}, t('bib.titel')), anzahl));
-  m.replaceChildren(spaltenWennPlatz(h('div', { class: 'bibliothek' }, inhalt,
-    h('figure', { class: 'bib-bild' },
-      h('img', { src: 'bilder/buecherwurm.jpg', alt: t('start.bild'), width: 680, height: 1266 }),
-      h('figcaption', {}, t('start.bild.name')))), 50));
+  // Im breiten Fenster hängt das Bild links in der Seiten-Leiste. Sonst steht es hier unter den Texten.
+  m.replaceChildren(h('div', { class: 'bibliothek' }, inhalt, buecherwurm('bib-bild')));
   if (!START.hat_inhalt) { inhalt.append(h('div', { class: 'kasten warnung' }, h('p', {}, t('bib.leer')))); return; }
   inhalt.append(
     h('div', { class: 'bib-werkzeuge' },
@@ -750,16 +746,10 @@ async function seiteWerk(id, abschnitt) {
   let w;
   try { w = await api('werk', { id }); } catch (e) { vergissZuletzt('werk', id); m.replaceChildren(fehlerKasten(e)); return; }
   merkeZuletzt({ art: 'werk', id: w.id, titel: w.titel, autor: w.autor_name });
-  if (abschnitt === 'nurtext') {
-    m.replaceChildren(h('div', { class: 'werk-kopf' }, h('h1', {}, zeige(w.titel)),
-      h('p', { class: 'werk-meta' }, `${w.autor_name}, ${w.jahr}`, ' ', schild(w.status))),
-      h('p', {}, h('a', { href: '#/werk/' + w.id }, t('werk.alle.ansichten'))),
-      w.auszug ? h('p', { class: 'leise' }, w.auszug_hinweis || t('werk.auszug')) : null,
-      ...nurTextKasten(w.abschnitte),
-      w.gesperrt ? sperrKasten(t('sperre.werk.titel'), t('sperre.werk.text')) : null);
-    return;
-  }
-  let ansicht = EIN.ansicht || 'nebeneinander';
+  // Ansicht: neben-einander, nur Leichte Sprache (groß) oder nur Original. „nurtext“ in der Adresse zeigt nur die Leichte Sprache.
+  // Eine früher gespeicherte Ansicht „unter-einander“ (abwechselnd) gibt es nicht mehr. Dann zeigt die App neben-einander.
+  const ANSICHTEN = ['nebeneinander', 'leicht', 'original'];
+  let ansicht = abschnitt === 'nurtext' ? 'leicht' : (ANSICHTEN.includes(EIN.ansicht) ? EIN.ansicht : 'nebeneinander');
   const paare = h('div', { class: 'ansicht-' + ansicht, id: 'paare' });
   // Zum Vorlesen: je Gruppe (oder je Abschnitt) die Sätze vom Original und von der Leichten Sprache.
   const holePaare = () => abGewaehlt().flatMap((p) => {
@@ -818,15 +808,23 @@ async function seiteWerk(id, abschnitt) {
   // „eng“: Platz für zwei Spalten, aber nicht für die langen Schilder im Kopf über dem Text.
   if (window.ResizeObserver) new ResizeObserver(() => { const em = parseFloat(getComputedStyle(paare).fontSize) || 16; paare.classList.toggle('schmal', paare.clientWidth < 38 * em); paare.classList.toggle('eng', paare.clientWidth < 50 * em); kopfHoehe(kopf); }).observe(paare);
 
+  // Leiste über dem Text (wie Entwurf E). Links: zwei große Knöpfe „Nur Leichte Sprache, groß“ und „Nur Original-Sprache“.
+  // Darunter die Ansicht „Neben-einander“: Sie zeigt beides und ist der Weg zurück. Rechts: die Erklärungen mit ihren Themen.
+  // „Vorlesen“ steht nicht hier, sondern direkt über dem Text (textKopf). Ein gedrückter großer Knopf geht beim zweiten Klick zurück zu neben-einander.
+  const waehle = (a) => { vorlesen.stopp(); ansicht = a; zeigeAnsicht(); einstellen({ ansicht: a }).catch(() => {}); };
+  const grosserKnopf = (a, bild) => h('button', { type: 'button', class: 'gross ansicht-knopf', id: 'nur-' + a, 'data-ansicht': a, 'aria-pressed': 'false',
+    onclick: () => waehle(ansicht === a ? 'nebeneinander' : a) }, icon(bild, 'bild'), icon('haken', 'haken'), t('werk.ansicht.' + a));
+  const grosseKnoepfe = h('div', { class: 'ansicht-knoepfe' }, grosserKnopf('leicht', 'gross'), grosserKnopf('original', 'buch'));
   const wahl = h('div', { class: 'schalter-gruppe', role: 'group', 'aria-labelledby': 'ansicht-name' },
-    ['nebeneinander', 'abwechselnd', 'leicht'].map((a) => h('button', { type: 'button', class: 'schalter klein', 'data-ansicht': a, 'aria-pressed': 'false',
-      onclick: () => { vorlesen.stopp(); ansicht = a; zeigeAnsicht(); einstellen({ ansicht: a }).catch(() => {}); } }, icon('haken', 'haken'), t('werk.ansicht.' + a))));
+    h('button', { type: 'button', class: 'schalter klein', 'data-ansicht': 'nebeneinander', 'aria-pressed': 'false', onclick: () => waehle('nebeneinander') },
+      icon('haken', 'haken'), t('werk.ansicht.nebeneinander')));
   function zeigeAnsicht() {
     // Nur die Klasse für die Ansicht wechselt. „schmal“ und „eng“ setzt der Beobachter oben, sie bleiben.
-    paare.classList.remove('ansicht-nebeneinander', 'ansicht-abwechselnd', 'ansicht-leicht');
+    paare.classList.remove(...ANSICHTEN.map((a) => 'ansicht-' + a));
     paare.classList.add('ansicht-' + ansicht);
-    wahl.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.ansicht === ansicht)));
+    [...grosseKnoepfe.children, ...wahl.children].forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.ansicht === ansicht)));
     $('.kopf-o', kopf).hidden = ansicht === 'leicht';
+    $('.kopf-l', kopf).hidden = ansicht === 'original';
   }
 
   // Seiten-Bereich mit den Erklärungen. Er ist zu, bis man ein Thema wählt. Die App merkt sich das offene Thema.
@@ -891,11 +889,12 @@ async function seiteWerk(id, abschnitt) {
   m.replaceChildren(
     h('div', { class: 'werk-kopf' }, h('h1', {}, zeige(w.titel)),
       h('p', { class: 'werk-meta' }, `${w.autor_name}, ${w.jahr} · ${w.gattung}`, ' ', schild(w.status), w.gesperrt ? h('span', { class: 'probe-marke' }, icon('schloss'), t('bib.marke.probe')) : null)),
-    h('div', { class: 'lese-leiste' },
-      h('a', { class: 'knopf haupt gross nur-text-knopf', href: '#/werk/' + w.id + '/nurtext' }, icon('lupe'), t('rolle.nurtext')),
-      h('div', { role: 'group', 'aria-labelledby': 'themen-name' },
-        h('p', { class: 'leiste-name', id: 'themen-name' }, t('werk.erklaerungen')), themen),
-      h('div', { class: 'ansicht-wahl' }, h('span', { class: 'filter-name', id: 'ansicht-name' }, t('werk.ansicht.kurz')), wahl)),
+    spaltenWennPlatz(h('div', { class: 'lese-leiste' },
+      h('div', { class: 'leiste-teil' }, grosseKnoepfe,
+        h('div', { class: 'ansicht-wahl' }, h('span', { class: 'filter-name', id: 'ansicht-name' }, t('werk.ansicht.kurz')), wahl)),
+      // Rechts im freien Feld: die Erklärungen. Dort öffnet sich auch ihr Seiten-Bereich.
+      h('div', { class: 'leiste-teil leiste-erklaerungen', role: 'group', 'aria-labelledby': 'themen-name' },
+        h('p', { class: 'leiste-name', id: 'themen-name' }, icon('wort'), t('werk.erklaerungen')), themen)), 50),
     raum);
   zeigeAnsicht();
   const erstes = reiter[0][0];
@@ -1439,10 +1438,13 @@ async function seiteEinstellungen(sprung) {
   m.replaceChildren(h('h1', {}, t('ein.titel')),
     // Sprung-Links zu den Bereichen. Sie sehen aus wie Links, nicht wie Knöpfe.
     h('nav', { class: 'sprung-leiste', 'aria-label': t('ein.bereiche') }, h('span', { class: 'filter-name' }, t('ein.bereiche')),
-      [['lesen', 'ein.lesen'], ['vorlesen', 'ein.vorlesen'], ['uebersetzen', 'ein.ue'], ['lizenz', 'lizenz.titel'], ['technik', 'ein.technik']]
+      [['lizenz', 'lizenz.titel'], ['lesen', 'ein.lesen'], ['vorlesen', 'ein.vorlesen'], ['uebersetzen', 'ein.ue'], ['technik', 'ein.technik']]
         .map(([id, name]) => h('a', { href: '#/einstellungen/' + id }, t(name)))),
 
-    // 1. Lesen: Schrift, Zeilen, Farben, Trennung. Das braucht man am häufigsten.
+    // 1. Vollversion freischalten: ganz oben, damit man den Lizenz-Schlüssel nach dem Kauf gleich findet.
+    bereich('lizenz', 'lizenz.titel', lizenzOrt),
+
+    // 2. Lesen: Schrift, Zeilen, Farben, Trennung. Das braucht man am häufigsten.
     bereich('lesen', 'ein.lesen', h('div', { class: 'karten-reihe breit' },
       karte('ein.schrift', h('div', { class: 'reihe' },
         h('button', { type: 'button', id: 'schrift-kleiner', onclick: () => schrift(-25) }, 'A−  ', t('ein.schrift.kleiner')),
@@ -1451,7 +1453,7 @@ async function seiteEinstellungen(sprung) {
       gruppe('ein.zeile', [1.5, 1.8, 2.1].map((z) => radio('zeile', z, t('ein.zeile.' + z), EIN.zeilenabstand, (w) => einstellen({ zeilenabstand: w })))),
       gruppe('ein.trennung', ['bindestrich', 'mediopunkt'].map((k) => radio('trennung', k, t('ein.trennung.' + k), EIN.trennung, (w) => einstellen({ trennung: w })))))),
 
-    // 2. Vorlesen: Stimme, Art, Tempo. „Probe hören“ ist die Haupt-Aktion.
+    // 3. Vorlesen: Stimme, Art, Tempo. „Probe hören“ ist die Haupt-Aktion.
     bereich('vorlesen', 'ein.vorlesen', h('div', { class: 'karten-reihe breit' },
       stimmenOrt,
       h('div', { class: 'stapel' },
@@ -1461,11 +1463,8 @@ async function seiteEinstellungen(sprung) {
         gruppe('ein.tempo', [0.7, 1, 1.3].map((k) => radio('tempo', k, t('ein.tempo.' + k), EIN.tempo, (w) => einstellen({ tempo: w })))))),
       h('div', { class: 'reihe' }, vorleseKnopf(t('ein.probe'), () => [...probe.querySelectorAll('.satz')], 'haupt'), probe)),
 
-    // 3. Übersetzen: nur die Antwort. Die Einzelheiten zum Sprach-Modell stehen unten bei Technik.
+    // 4. Übersetzen: nur die Antwort. Die Einzelheiten zum Sprach-Modell stehen unten bei Technik.
     bereich('uebersetzen', 'ein.ue', uebersetzenOrt),
-
-    // 4. Vollversion
-    bereich('lizenz', 'lizenz.titel', lizenzOrt),
 
     // 5. Technik: Updates, Pakete, Sprach-Modelle, Version. Eigener Bereich, ruhiger gestaltet.
     h('section', { class: 'ein-bereich technik', 'aria-labelledby': 'technik' },
@@ -1500,9 +1499,30 @@ async function seiteEinstellungen(sprung) {
 }
 
 // ---------- Seite: Hilfe ----------
+// Hilfe: Fragen in Gruppen. Jede Frage klappt auf. Darin: Schritte mit Nummern, „Gut zu wissen“, „Bitte beachten“,
+// ein Knopf zum Vorlesen und ein Weg zur passenden Seite. Die Texte stehen in sprachen/<sprache>.json unter „hilfe.gruppen“.
 function seiteHilfe() {
-  const kasten = h('div', {}, TEXTE['hilfe.inhalt'].map(([titel, zeilen]) => [h('h2', {}, titel), h('p', {}, zeilen.map((z) => h('span', { class: 'satz' }, z)))]));
-  main().replaceChildren(h('h1', {}, t('hilfe.titel')), h('div', { class: 'reihe' }, vorleseKnopf(t('werk.vorlesen'), () => [...kasten.querySelectorAll('h2, .satz')])), kasten);
+  const satz = (z) => h('span', { class: 'satz' }, z);
+  const kasten = (art, titel, zeilen) => zeilen?.length ? h('div', { class: 'hilfe-kasten ' + art },
+    h('p', { class: 'hilfe-kasten-titel' }, icon(art === 'achtung' ? 'hinweis' : 'haken'), satz(t(titel))), h('ul', {}, zeilen.map((z) => h('li', {}, satz(z))))) : null;
+  const antwort = (f) => {
+    const teil = h('div', { class: 'hilfe-antwort' },
+      f.punkte ? h('ul', { class: 'hilfe-punkte' }, f.punkte.map((z) => h('li', {}, satz(z)))) : null,
+      f.schritte ? h('ol', { class: 'hilfe-schritte' }, f.schritte.map((z, i) => h('li', {}, h('span', { class: 'schritt-nr', 'aria-hidden': 'true' }, String(i + 1)), satz(z)))) : null,
+      f.schilder ? h('ul', { class: 'hilfe-schilder' }, f.schilder.map((k) => h('li', {}, schild(k), satz(t('status.' + k + '.lang'))))) : null,
+      f.tasten ? h('dl', { class: 'hilfe-tasten' }, f.tasten.map(([taste, was]) => h('div', {}, h('dt', {}, h('kbd', {}, taste)), h('dd', {}, satz(was))))) : null,
+      kasten('achtung', 'hilfe.achtung', f.achtung),
+      kasten('gut', 'hilfe.gut', f.gut));
+    teil.prepend(h('div', { class: 'reihe' }, vorleseKnopf(t('werk.vorlesen'), () => [...teil.querySelectorAll('.satz')], 'klein'),
+      f.ziel ? h('a', { class: 'knopf klein', href: f.ziel[0] }, f.ziel[1], icon('pfeil_rechts')) : null));
+    return teil;
+  };
+  main().replaceChildren(h('h1', {}, t('hilfe.titel')), h('p', { class: 'hilfe-einleitung' }, t('hilfe.einleitung')),
+    ...TEXTE['hilfe.gruppen'].map((g, i) => h('section', { class: 'hilfe-gruppe', 'aria-labelledby': 'hilfe-g' + i },
+      h('h2', { id: 'hilfe-g' + i }, g.titel),
+      g.fragen.map((f) => h('details', { class: 'hilfe-frage', ontoggle: (e) => { if (!e.target.open) vorlesen.stopp(); } },
+        h('summary', {}, h('span', { class: 'blase', 'aria-hidden': 'true' }, icon(f.symbol)), h('span', { class: 'hilfe-frage-text' }, f.frage), icon('aufklappen', 'hilfe-pfeil')),
+        antwort(f))))));
 }
 
 // ---------- Navigation ----------
@@ -1574,6 +1594,8 @@ async function start() {
   $('#app-name').replaceChildren(h('a', { href: '#/start', title: t('nav.start') }, h('span', { class: 'logo' }, icon('buch')), appName()));
   $('#haupt-nav').setAttribute('aria-label', t('nav.name'));
   $('#haupt-nav').replaceChildren(...NAV.map(([ziel, name, s]) => h('a', { class: 'knopf', href: ziel }, icon(s), t(name))));
+  // Im breiten Fenster: das Bild in der Seiten-Leiste unter dem Menü, auf jeder Seite.
+  $('header').append(buecherwurm('seiten-bild'));
   window.speechSynthesis?.getVoices(); // Stimmen laden an
   meldungen();
   if (!location.hash) history.replaceState(null, '', '#/start'); // Beim Öffnen der App kommt zuerst die Start-Seite.
