@@ -1,9 +1,10 @@
 // Die drei Motive ohne App-Ausschnitt verwenden dieselbe Kopfzeile, Schrift und Farbpalette wie die übrige Reihe.
-module.exports = ({ akzent, papyrus, leise }) => {
+module.exports = ({ akzent, papyrus, leise, karte = '#ffffff', schatten = '43, 41, 41' }) => {
+  const hell = karte === '#ffffff';
   const stil = `<style>
     .beispiele, .vorteile { position: absolute; left: 70px; right: 70px; margin: 0; padding: 0; }
     .beispiele { top: 470px; }
-    .beispiele section, .vorteile li { background: white; border-radius: 30px; box-shadow: 0 16px 38px rgba(43,41,41,.14); }
+    .beispiele section, .vorteile li { background: ${karte}; border-radius: 30px; box-shadow: 0 16px 38px rgba(${schatten}, ${hell ? '.14' : '.5'}); }
     .vorher { padding: 32px 44px; border: 3px solid ${papyrus}; }
     .beispiele h2 { font-size: 21px; line-height: 1.3; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; margin: 0 0 12px; }
     .vorher h2 { color: ${leise}; }

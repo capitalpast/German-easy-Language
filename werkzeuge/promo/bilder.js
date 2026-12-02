@@ -7,7 +7,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const URL = process.argv[2] || 'http://127.0.0.1:4780';
+const URL = process.argv.slice(2).find((a) => !a.startsWith('--')) || 'http://127.0.0.1:4780';
 const WURZEL = path.join(__dirname, '..', '..');
 const { chromium } = require(require.resolve('playwright', { paths: [path.join(WURZEL, 'tests', 'barrierefreiheit')] }));
 const PROMO = path.join(WURZEL, 'docs', 'promo');
@@ -83,8 +83,14 @@ async function uebersetzt(s, optionen) {
 }
 
 // ---------- Vorlage für ein Promobild ----------
-const FARBEN = { grund: '#f2f0eb', text: '#2b2929', akzent: '#314f40', papyrus: '#f1ecd8', leise: '#474c48' };
-function vorlage({ breite = 1080, hoehe = 1080, zeile1, zeile2, unter, bild, bildBreite = 980, oben = 470, links = (breite - bildBreite) / 2, chips, quer = false, inhalt }) {
+// Jedes Promobild gibt es hell (docs/promo) und dunkel (docs/promo/dunkel). Die Farben sind die der App:
+// hell Beige mit Dunkelgrün, dunkel Anthrazit mit Rosé. Die App-Ausschnitte kommen aus demselben Farbschema.
+const FARBEN = {
+  hell: { grund: '#f2f0eb', text: '#2b2929', akzent: '#314f40', papyrus: '#f1ecd8', leise: '#474c48', karte: '#ffffff', schatten: '43, 41, 41', schwarz: '#000' },
+  dunkel: { grund: '#1e1a1b', text: '#f2f0eb', akzent: '#e9a7b1', papyrus: '#362f31', leise: '#d9ccd6', karte: '#2b2929', schatten: '0, 0, 0', schwarz: '#8f8f8f' },
+};
+const ORDNER = { hell: PROMO, dunkel: path.join(PROMO, 'dunkel') };
+function vorlage({ farben: FARBEN, breite = 1080, hoehe = 1080, zeile1, zeile2, unter, bild, bildBreite = 980, oben = 470, links = (breite - bildBreite) / 2, chips, quer = false, inhalt }) {
   const kreis = quer
     ? `<div class="k k1" style="left:1120px;top:-260px;width:1100px;height:1100px"></div><div class="k k2" style="left:1070px;top:850px;width:500px;height:500px"></div>`
     : `<div class="k k1" style="left:745px;top:-430px;width:710px;height:710px"></div><div class="k k2" style="left:870px;top:920px;width:520px;height:520px"></div>`;
@@ -97,14 +103,14 @@ function vorlage({ breite = 1080, hoehe = 1080, zeile1, zeile2, unter, bild, bil
     body { width: ${breite}px; height: ${hoehe}px; overflow: hidden; position: relative; background: ${FARBEN.grund}; font-family: Atkinson, sans-serif; color: ${FARBEN.text}; }
     .k { position: absolute; border-radius: 50%; } .k1 { background: ${FARBEN.akzent}; } .k2 { background: ${FARBEN.papyrus}; }
     .marke { position: absolute; left: 70px; top: 66px; font-size: 40px; font-weight: 800; letter-spacing: -.01em; }
-    .marke::after { content: ""; position: absolute; left: 0; top: 54px; width: 154px; height: 5px; background: linear-gradient(90deg, #000 0 33.3%, #dd0000 33.3% 66.6%, #ffce00 66.6%); }
+    .marke::after { content: ""; position: absolute; left: 0; top: 54px; width: 154px; height: 5px; background: linear-gradient(90deg, ${FARBEN.schwarz} 0 33.3%, #dd0000 33.3% 66.6%, #ffce00 66.6%); }
     .marke.gross { left: 100px; top: 96px; font-size: 64px; } .marke.gross::after { top: 86px; width: 238px; height: 8px; }
     h1 { position: absolute; left: 70px; top: 170px; margin: 0; font-size: 92px; line-height: 1; font-weight: 800; letter-spacing: -.02em; }
     h1 span { display: block; margin-bottom: 4px; } h1 .akzent { color: ${FARBEN.akzent}; }
     .unter { position: absolute; left: 70px; top: 390px; margin: 0; font-size: 31px; font-weight: 600; color: ${FARBEN.leise}; max-width: 900px; line-height: 1.4; }
     .karte { position: absolute; left: ${links}px; top: ${oben}px; width: ${bildBreite}px; display: flex; justify-content: center; }
     .karte img { display: block; max-width: 100%; max-height: ${hoehe - oben - 30}px; width: auto; height: auto;
-      background: #fff; padding: 12px; border-radius: 30px; box-shadow: 0 20px 50px rgba(43, 41, 41, .16); }
+      background: ${FARBEN.karte}; padding: 12px; border-radius: 30px; box-shadow: 0 20px 50px rgba(${FARBEN.schatten}, ${FARBEN.karte === '#ffffff' ? '.16' : '.5'}); }
     .quer h1 { left: 100px; top: 290px; font-size: 104px; } .quer .unter { left: 100px; top: 850px; }
     .chips { position: absolute; left: 100px; top: 620px; width: 840px; display: flex; flex-wrap: wrap; gap: 16px; }
     .chips span { border: 5px solid ${FARBEN.akzent}; color: ${FARBEN.akzent}; border-radius: 999px; padding: 6px 28px; font-size: 34px; font-weight: 800; }
@@ -116,69 +122,82 @@ function vorlage({ breite = 1080, hoehe = 1080, zeile1, zeile2, unter, bild, bil
     ${inhalt || ''}
   </body></html>`;
 }
-async function promo(browser, datei, daten) {
+async function promo(browser, schema, datei, daten) {
   const s = await browser.newPage({ viewport: { width: daten.breite || 1080, height: daten.hoehe || 1080 } });
-  await s.setContent(vorlage(daten));
+  await s.setContent(vorlage({ ...daten, farben: FARBEN[schema] }));
   await s.evaluate(() => document.fonts.ready);
   await s.waitForTimeout(200);
-  await s.screenshot({ path: path.join(PROMO, datei) });
+  fs.mkdirSync(ORDNER[schema], { recursive: true });
+  await s.screenshot({ path: path.join(ORDNER[schema], datei) });
   await s.close();
-  console.log('  ' + datei);
+  console.log('  ' + path.relative(PROMO, path.join(ORDNER[schema], datei)));
+}
+
+// Ausschnitte aus der App für die Promobilder, im Farbschema „hell“ oder „dunkel“.
+async function aufnahmen(browser, kontrast) {
+  // Lese-Ansicht: Titel, Leiste (drei große Knöpfe, Erklärungen), Kopf über dem Text, Strophe 1.
+  let s = await neueSeite(browser, { hoehe: 1100, stimmen: true, werte: { kontrast } });
+  await oeffne(s, '#/werk/goethe-erlkoenig', { ausschnitt: true });
+  // Ohne „Text ändern“: Der Knopf wäre am Rand vom Bild halb abgeschnitten.
+  await s.addStyleTag({ content: OHNE_AKTIONEN });
+  const zeilen = await ausschnitt(s, '.werk-kopf', '#ab-a01');
+  // Vorlesen läuft: Knöpfe über dem Text, Stimmen-Zeile, gelber Satz.
+  await s.click('.text-kopf .kopf-l button');
+  await s.waitForSelector('.leicht .satz.spricht');
+  await s.mouse.move(0, 0); await s.waitForTimeout(300);
+  const hoeren = await ausschnitt(s, '.text-kopf', '#ab-a01');
+  await s.close();
+
+  // Ansicht „Nur Leichte Sprache, groß“.
+  s = await neueSeite(browser, { werte: { ansicht: 'leicht', kontrast } });
+  await oeffne(s, '#/werk/goethe-erlkoenig/nurtext', { ausschnitt: true });
+  await s.addStyleTag({ content: OHNE_AKTIONEN });
+  const ruhe = await ausschnitt(s, '#ab-a01', '#ab-a01', -3);
+  await s.close();
+
+  // Bibliothek und Start-Seite.
+  s = await neueSeite(browser, { hoehe: 1000, werte: { kontrast } });
+  await oeffne(s, '#/', { ausschnitt: true });
+  const bibliothek = await ausschnitt(s, '.bibliothek', '.werk-liste li:nth-child(4)');
+  await oeffne(s, '#/start', { ausschnitt: true });
+  const start = await ausschnitt(s, '.start-text', '.start-text', 24);
+  await s.close();
+
+  // Text vereinfachen: leer, mit Ergebnis und Dialog für den Datei-Export.
+  s = await neueSeite(browser, { breite: 1600, hoehe: 1020, modell: true, werte: { kontrast } });
+  await oeffne(s, '#/eigen', { ausschnitt: true });
+  const leer = await ausschnitt(s, '.arbeit-leiste', '.arbeit');
+  await uebersetzt(s, { ausschnitt: true });
+  const ergebnis = await ausschnitt(s, '.arbeit', '.arbeit', 6);
+  await s.getByRole('button', { name: 'Als Datei speichern', exact: true }).click();
+  await s.waitForSelector('dialog[open]'); await s.waitForTimeout(300);
+  const speichern = await s.locator('dialog[open]').screenshot();
+  await s.close();
+  return { zeilen, hoeren, ruhe, bibliothek, start, leer, ergebnis, speichern };
+}
+
+async function promobilder(browser, schema) {
+  console.log(`Promobilder (${schema})`);
+  const { zeilen, hoeren, ruhe, bibliothek, start, leer, ergebnis, speichern } = await aufnahmen(browser, schema);
+  await promo(browser, schema, '02-zeile-fuer-zeile.png', { zeile1: 'Original und', zeile2: 'Leichte Sprache.', unter: 'Zeile für Zeile.', bild: zeilen, oben: 500 });
+  await promo(browser, schema, '03-zum-anhoeren.png', { zeile1: 'Lesen und', zeile2: 'Hören.', unter: 'Der Text wird vorgelesen. Zeile für Zeile.', bild: hoeren });
+  await promo(browser, schema, '04-ihr-text.png', { zeile1: 'Ihr Text.', zeile2: 'In Leichter Sprache.', unter: 'Links Ihr Text. Rechts der Entwurf in Leichter Sprache. Zum Prüfen, Vorlesen und Speichern.', oben: 520, bild: ergebnis });
+  await promo(browser, schema, '05-querformat.png', { breite: 1920, hoehe: 1080, quer: true, zeile1: 'Deutsch für Alle.', zeile2: 'Leicht &amp; einfach.', chips: ['Offline nach der Einrichtung', 'Eigene Texte', 'Mit Vorlesen', 'Klassiker-Bibliothek'], unter: 'Windows-Programm · 10 Übersetzungen gratis', bild: start, bildBreite: 880, links: 960, oben: 230 });
+  await promo(browser, schema, '06-eigener-text.png', { zeile1: 'Eigener Text.', zeile2: 'Leichte Sprache.', unter: 'Text schreiben. Text einfügen. Datei öffnen.', bild: leer });
+  await promo(browser, schema, '08-klassiker.png', { zeile1: 'Klassiker.', zeile2: 'Leicht gelesen.', unter: 'Goethe, Schiller und mehr. Mit Vorlesen.', bild: bibliothek });
+  await promo(browser, schema, '10-nur-text.png', { zeile1: 'Leichte Sprache.', zeile2: 'Groß und in Ruhe.', unter: 'Zum Lesen und Vorlesen. Ohne Ablenkung.', bild: ruhe, oben: 500 });
+  await promo(browser, schema, '11-speichern.png', { zeile1: 'Speichern.', zeile2: 'Als PDF oder ODT.', unter: 'Mit dem Original oder ohne.', bild: speichern, bildBreite: 860, oben: 500 });
+  for (const [datei, daten] of require('./textmotive')(FARBEN[schema])) await promo(browser, schema, datei, daten);
 }
 
 (async () => {
   const browser = await chromium.launch();
   try {
-    console.log('Aufnahmen aus der App');
-    // Lese-Ansicht: Titel, Leiste (drei große Knöpfe, Erklärungen), Kopf über dem Text, Strophe 1.
-    let s = await neueSeite(browser, { hoehe: 1100, stimmen: true });
-    await oeffne(s, '#/werk/goethe-erlkoenig', { ausschnitt: true });
-    // Ohne „Text ändern“: Der Knopf wäre am Rand vom Bild halb abgeschnitten.
-    await s.addStyleTag({ content: OHNE_AKTIONEN });
-    const zeilen = await ausschnitt(s, '.werk-kopf', '#ab-a01');
-    // Vorlesen läuft: Knöpfe über dem Text, Stimmen-Zeile, gelber Satz.
-    await s.click('.text-kopf .kopf-l button');
-    await s.waitForSelector('.leicht .satz.spricht');
-    await s.mouse.move(0, 0); await s.waitForTimeout(300);
-    const hoeren = await ausschnitt(s, '.text-kopf', '#ab-a01');
-    await s.close();
+    // Nur die Promobilder: node werkzeuge/promo/bilder.js [Adresse] --nur-promo
+    for (const schema of ['hell', 'dunkel']) await promobilder(browser, schema);
+    if (process.argv.includes('--nur-promo')) { await (await neueSeite(browser, { skala: 1 })).close(); return; }
 
-    // Ansicht „Nur Leichte Sprache, groß“.
-    s = await neueSeite(browser, { werte: { ansicht: 'leicht' } });
-    await oeffne(s, '#/werk/goethe-erlkoenig/nurtext', { ausschnitt: true });
-    await s.addStyleTag({ content: OHNE_AKTIONEN });
-    const ruhe = await ausschnitt(s, '#ab-a01', '#ab-a01', -3);
-    await s.close();
-
-    // Bibliothek und Start-Seite.
-    s = await neueSeite(browser, { hoehe: 1000 });
-    await oeffne(s, '#/', { ausschnitt: true });
-    const bibliothek = await ausschnitt(s, '.bibliothek', '.werk-liste li:nth-child(4)');
-    await oeffne(s, '#/start', { ausschnitt: true });
-    const start = await ausschnitt(s, '.start-text', '.start-text', 24);
-    await s.close();
-
-    // Text vereinfachen: leer, mit Ergebnis und Dialog für den Datei-Export.
-    s = await neueSeite(browser, { breite: 1600, hoehe: 1020, modell: true });
-    await oeffne(s, '#/eigen', { ausschnitt: true });
-    const leer = await ausschnitt(s, '.arbeit-leiste', '.arbeit');
-    await uebersetzt(s, { ausschnitt: true });
-    const ergebnis = await ausschnitt(s, '.arbeit', '.arbeit', 6);
-    await s.getByRole('button', { name: 'Als Datei speichern', exact: true }).click();
-    await s.waitForSelector('dialog[open]'); await s.waitForTimeout(300);
-    const speichern = await s.locator('dialog[open]').screenshot();
-    await s.close();
-
-    console.log('Promobilder');
-    await promo(browser, '02-zeile-fuer-zeile.png', { zeile1: 'Original und', zeile2: 'Leichte Sprache.', unter: 'Zeile für Zeile.', bild: zeilen, oben: 500 });
-    await promo(browser, '03-zum-anhoeren.png', { zeile1: 'Lesen und', zeile2: 'Hören.', unter: 'Der Text wird vorgelesen. Zeile für Zeile.', bild: hoeren });
-    await promo(browser, '04-ihr-text.png', { zeile1: 'Ihr Text.', zeile2: 'In Leichter Sprache.', unter: 'Links Ihr Text. Rechts der Entwurf in Leichter Sprache. Zum Prüfen, Vorlesen und Speichern.', oben: 520, bild: ergebnis });
-    await promo(browser, '05-querformat.png', { breite: 1920, hoehe: 1080, quer: true, zeile1: 'Deutsch für Alle.', zeile2: 'Leicht &amp; einfach.', chips: ['Offline nach der Einrichtung', 'Eigene Texte', 'Mit Vorlesen', 'Klassiker-Bibliothek'], unter: 'Windows-Programm · 10 Übersetzungen gratis', bild: start, bildBreite: 880, links: 960, oben: 230 });
-    await promo(browser, '06-eigener-text.png', { zeile1: 'Eigener Text.', zeile2: 'Leichte Sprache.', unter: 'Text schreiben. Text einfügen. Datei öffnen.', bild: leer });
-    await promo(browser, '08-klassiker.png', { zeile1: 'Klassiker.', zeile2: 'Leicht gelesen.', unter: 'Goethe, Schiller und mehr. Mit Vorlesen.', bild: bibliothek });
-    await promo(browser, '10-nur-text.png', { zeile1: 'Leichte Sprache.', zeile2: 'Groß und in Ruhe.', unter: 'Zum Lesen und Vorlesen. Ohne Ablenkung.', bild: ruhe, oben: 500 });
-    await promo(browser, '11-speichern.png', { zeile1: 'Speichern.', zeile2: 'Als PDF oder ODT.', unter: 'Mit dem Original oder ohne.', bild: speichern, bildBreite: 860, oben: 500 });
-
+    let s;
     console.log('Bilder für die Verkaufsseite');
     const jpg = async (s, datei, opt = {}) => { await s.screenshot({ path: path.join(SEITE, datei), type: 'jpeg', quality: 84, ...opt }); console.log('  ' + datei); };
     // Lese-Ansicht mit offener Liste „Schwere Wörter“: Die Wörter sind im Original markiert. „Hexenmeister“ ist angeklickt.
@@ -220,8 +239,6 @@ async function promo(browser, datei, daten) {
     s = await neueSeite(browser, { skala: 1, breite: 1280, hoehe: 900, modell: true });
     await uebersetzt(s); await png(s, 'eigener-text.png');
     await s.close();
-
-    for (const [datei, daten] of require('./textmotive')(FARBEN)) await promo(browser, datei, daten);
 
     // Einstellungen zurück auf den Grund-Stand.
     s = await neueSeite(browser, { skala: 1 }); await s.close();
