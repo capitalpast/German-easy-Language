@@ -105,7 +105,7 @@ function vorlage({ breite = 1080, hoehe = 1080, zeile1, zeile2, unter, bild, bil
     .karte img { display: block; max-width: 100%; max-height: ${hoehe - oben - 30}px; width: auto; height: auto;
       background: #fff; padding: 12px; border-radius: 30px; box-shadow: 0 20px 50px rgba(43, 41, 41, .16); }
     .quer h1 { left: 100px; top: 290px; font-size: 104px; } .quer .unter { left: 100px; top: 850px; }
-    .chips { position: absolute; left: 100px; top: 620px; width: 760px; display: flex; flex-wrap: wrap; gap: 16px; }
+    .chips { position: absolute; left: 100px; top: 620px; width: 840px; display: flex; flex-wrap: wrap; gap: 16px; }
     .chips span { border: 5px solid ${FARBEN.akzent}; color: ${FARBEN.akzent}; border-radius: 999px; padding: 6px 28px; font-size: 34px; font-weight: 800; }
   </style></head><body class="${quer ? 'quer' : ''}">${kreis}${kopf}
     <h1><span>${zeile1}</span><span class="akzent">${zeile2}</span></h1>
@@ -172,7 +172,7 @@ async function promo(browser, datei, daten) {
     await promo(browser, '02-zeile-fuer-zeile.png', { zeile1: 'Original und', zeile2: 'Leichte Sprache.', unter: 'Zeile für Zeile.', bild: zeilen, oben: 500 });
     await promo(browser, '03-zum-anhoeren.png', { zeile1: 'Lesen und', zeile2: 'Hören.', unter: 'Der Text wird vorgelesen. Zeile für Zeile.', bild: hoeren });
     await promo(browser, '04-ihr-text.png', { zeile1: 'Ihr Text.', zeile2: 'In Leichter Sprache.', unter: 'Links Ihr Text. Rechts der Entwurf in Leichter Sprache. Zum Prüfen, Vorlesen und Speichern.', oben: 520, bild: ergebnis });
-    await promo(browser, '05-querformat.png', { breite: 1920, hoehe: 1080, quer: true, zeile1: 'Deutsch für Alle.', zeile2: 'Leicht &amp; einfach.', chips: ['Ohne Internet', 'Mit Vorlesen', 'Klassiker-Bibliothek', 'Eigene Texte'], unter: 'Windows-Programm · 10 Übersetzungen gratis', bild: start, bildBreite: 880, links: 960, oben: 230 });
+    await promo(browser, '05-querformat.png', { breite: 1920, hoehe: 1080, quer: true, zeile1: 'Deutsch für Alle.', zeile2: 'Leicht &amp; einfach.', chips: ['Offline nach der Einrichtung', 'Eigene Texte', 'Mit Vorlesen', 'Klassiker-Bibliothek'], unter: 'Windows-Programm · 10 Übersetzungen gratis', bild: start, bildBreite: 880, links: 960, oben: 230 });
     await promo(browser, '06-eigener-text.png', { zeile1: 'Eigener Text.', zeile2: 'Leichte Sprache.', unter: 'Text schreiben. Text einfügen. Datei öffnen.', bild: leer });
     await promo(browser, '08-klassiker.png', { zeile1: 'Klassiker.', zeile2: 'Leicht gelesen.', unter: 'Goethe, Schiller und mehr. Mit Vorlesen.', bild: bibliothek });
     await promo(browser, '10-nur-text.png', { zeile1: 'Leichte Sprache.', zeile2: 'Groß und in Ruhe.', unter: 'Zum Lesen und Vorlesen. Ohne Ablenkung.', bild: ruhe, oben: 500 });

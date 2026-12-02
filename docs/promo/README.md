@@ -10,7 +10,7 @@ Elf Werbebilder für die App (Store, Webseite, soziale Medien).
 | 4 | [04-ihr-text.png](04-ihr-text.png) | Ihr Text |
 | 5 | [05-querformat.png](05-querformat.png) | Querformat |
 | 6 | [06-eigener-text.png](06-eigener-text.png) | Eigener Text |
-| 7 | [07-ohne-internet.png](07-ohne-internet.png) | Ohne Internet |
+| 7 | [07-ohne-internet.png](07-ohne-internet.png) | Offline nach der Einrichtung |
 | 8 | [08-klassiker.png](08-klassiker.png) | Klassiker |
 | 9 | [09-grundgesetz.png](09-grundgesetz.png) | Grundgesetz |
 | 10 | [10-nur-text.png](10-nur-text.png) | Nur Leichte Sprache, groß |
