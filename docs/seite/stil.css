@@ -8,7 +8,8 @@
   --hinweis:#f1ecd8;--sanft:#e6eee8;--schmuck:#d2dfd5;--flaeche:#f1ecd8;
   --marke:#f6df8a;--marke-text:#2b2929;--schatten:43,41,41
 }
-@media (prefers-color-scheme:dark){:root{--bg:#1e2029;--karte:#2a3244;--text:#f2f0eb;--leise:#c9cedb;--linie:#3d465b;--akzent:#f1ecd8;--akzent-text:#2a3244;--zierlinie:#e9a7b1;--hinweis:#2f3242;--sanft:#323b50;--schmuck:#4f2e37;--flaeche:#3a4359;--marke:#5a4a08;--marke-text:#fff;--schatten:0,0,0}}
+/* Dunkle Ansicht in Anthrazit wie die dunkle Ansicht der App (Meteorite), Knöpfe in Papyrus, Zierlinien in Rosa. */
+@media (prefers-color-scheme:dark){:root{--bg:#1e1a1b;--karte:#2b2929;--text:#f2f0eb;--leise:#d9ccd6;--linie:#463d40;--akzent:#f1ecd8;--akzent-text:#2b2929;--zierlinie:#e9a7b1;--hinweis:#362f31;--sanft:#3a3334;--schmuck:#4a2a31;--flaeche:#362f31;--marke:#5a4a08;--marke-text:#fff;--schatten:0,0,0}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font:1.125rem/1.65 "Atkinson Hyperlegible Next","Segoe UI",system-ui,sans-serif}
 a{color:var(--akzent);text-underline-offset:3px}
