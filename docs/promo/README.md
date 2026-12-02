@@ -44,3 +44,9 @@ node werkzeuge/promo/bilder.js
 ```
 
 Der Generator nutzt Playwright aus `tests/barrierefreiheit` und verbindet sich mit `http://127.0.0.1:4780`. Bei einem anderen Port die Serveradresse als Argument übergeben. Beispieldaten simulieren Sprachausgabe und Übersetzung; ein Sprachmodell ist für die Aufnahmen nicht nötig.
+
+Das Vorschau-Bild für WhatsApp, Facebook und Co. (`docs/seite/bilder/vorschau.jpg`) braucht keinen Server. Es entsteht aus dem Beispiel-Fenster der Verkaufsseite. Nach jeder Änderung an diesem Beispiel neu erzeugen:
+
+```sh
+node werkzeuge/promo/vorschau.js
+```
