@@ -58,6 +58,8 @@ function bestanden(text) { anzahl++; console.log('  ok      ' + text); }
     await seite.getByRole('link', { name: 'Nur Text', exact: true }).click();
     await seite.waitForSelector('.nur-text');
     assert.equal(await seite.locator('.lese-leiste, .original').count(), 0);
+    // Auch in „Nur Text“ steht der Prüfstand („Vom Computer geschrieben“) beim Titel.
+    assert.ok(await seite.locator('.werk-kopf .schild').isVisible());
     await seite.getByRole('link', { name: 'Alle Ansichten und Erklärungen zu diesem Text' }).click();
     await seite.waitForSelector('#paare.ansicht-abwechselnd');
     await leicht.click();
