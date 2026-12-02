@@ -128,4 +128,5 @@ details{background:var(--karte);border:1px solid var(--linie);border-radius:12px
 .held-beispiel h2 { font-size: 1.15rem; margin: 0 0 .5rem; }
 .held-beispiel p { font-size: 1rem; }
 .held-beispiel .beispiel-hinweis { color: var(--leise); font-size: .9rem; }
+.held-beispiel .beispiel-quelle { color: var(--leise); font-size: .95rem; font-weight: 600; margin: -.4rem 0 .6rem; }
 @media (min-width: 1000px) { .held { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); } }
