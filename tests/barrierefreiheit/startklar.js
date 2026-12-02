@@ -1,0 +1,60 @@
+const assert = require('node:assert/strict');
+const { chromium } = require('playwright');
+const URL = process.argv[2] || 'http://127.0.0.1:4780';
+(async () => {
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage({ viewport: { width: 1093, height: 614 } });
+    const errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+    await page.goto(URL + '/#/start');
+    await page.evaluate(() => fetch('/api/einstellungen_speichern', { method: 'POST', body: JSON.stringify({ werte: { schrift: 100 } }) }));
+    await page.reload();
+    await page.locator('#start-feld').fill('Der Termin ist Montag.');
+    await page.locator('#haupt-nav a[href="#/"]').click();
+    await page.locator('.werk-karte').first().waitFor();
+    assert.equal(await page.locator('.werk-liste').first().locator('.probe-marke').count(), 0);
+    await page.locator('#app-name a').click();
+    assert.equal(await page.locator('#start-feld').inputValue(), 'Der Termin ist Montag.');
+    await page.locator('#haupt-nav a[href="#/eigen"]').click();
+    await page.locator('#s-text').waitFor();
+    await page.locator('#sprung').focus();
+    await page.keyboard.press('Enter');
+    assert.equal(await page.evaluate(() => location.hash), '#/eigen');
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'inhalt');
+    const input = await page.locator('#s-text').boundingBox();
+    assert.ok(input.height >= 100, 'Das Eingabefeld bleibt nutzbar');
+    const button = await page.locator('#s-start').boundingBox();
+    assert.ok(input.y + input.height <= button.y, 'Der Knopf verdeckt die Eingabe nicht');
+    assert.ok(button.y + button.height <= 614, JSON.stringify(button));
+
+    await page.route('**/api/modelle', r => r.fulfill({ json: { programm: true, gewaehlt: 'test', modelle: [{ id: 'test', vorhanden: true }] } }));
+    await page.route('**/api/uebersetzen_start', r => r.fulfill({ json: { auftrag: 1 } }));
+    await page.route('**/api/uebersetzen_stand', r => r.fulfill({ json: { zustand: 'fertig', fertig: 1, gesamt: 1, stuecke: [{ original: 'Der Termin ist Montag.', leicht: 'Kommen Sie am Montag.' }] } }));
+    await page.locator('#s-text').fill('Der Termin ist Montag.');
+    await page.locator('#s-start').click();
+    await page.locator('.ergebnis-text').waitFor();
+    await page.locator('#s-text').fill('Der Termin ist Dienstag.');
+    const warning = page.locator('.flaeche-ergebnis > .warnung');
+    assert.ok(await warning.isVisible());
+    await page.locator('#haupt-nav a[href="#/texte"]').click();
+    await page.locator('#haupt-nav a[href="#/eigen"]').click();
+    await warning.waitFor({ state: 'visible' });
+    await page.locator('#s-text').fill('Der Termin ist Montag.');
+    assert.ok(await warning.isHidden());
+
+    await page.evaluate(async () => fetch('/api/einstellungen_speichern', { method: 'POST', body: JSON.stringify({ werte: { schrift: 300 } }) }));
+    await page.setViewportSize({ width: 800, height: 600 });
+    await page.goto(URL + '/#/werk/goethe-erlkoenig');
+    await page.reload();
+    await page.locator('.paar').first().waitFor();
+    assert.equal(await page.locator('#schwebe').evaluate(e => getComputedStyle(e).position), 'static');
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= 801));
+    await page.locator('.paar button').first().focus();
+    const focus = await page.locator('.paar button').first().boundingBox();
+    const footer = await page.locator('#schwebe').boundingBox();
+    assert.ok(footer.y >= focus.y + focus.height);
+    assert.deepEqual(errors, []);
+    console.log('Startentwurf, Tastatursprung, Laptopknopf, freie Texte, veraltetes Ergebnis und große Schrift bestanden.');
+  } finally { await browser.close(); }
+})().catch(e => { console.error(e); process.exitCode = 1; });

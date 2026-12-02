@@ -672,5 +672,9 @@
   "gattung.Ode": "feierliches Gedicht",
   "gattung.Hymne": "feierliches Gedicht",
   "gattung.Ballade": "Gedicht mit Geschichte",
-  "gattung.Drama": "Theater-Stück"
+  "gattung.Drama": "Theater-Stück",
+  "bib.vollstaendig": "Diese Texte können Sie vollständig lesen",
+  "bib.proben.titel": "Weitere Texte als Leseprobe",
+  "eigen.veraltet": "Sie haben Ihren Text geändert. Diese Übersetzung gehört noch zur alten Fassung.",
+  "eigen.erneut": "Erneut übersetzen"
 }
