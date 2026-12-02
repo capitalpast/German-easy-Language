@@ -181,7 +181,6 @@ async function promo(browser, datei, daten) {
     console.log('Bilder für die Verkaufsseite');
     const jpg = async (s, datei, opt = {}) => { await s.screenshot({ path: path.join(SEITE, datei), type: 'jpeg', quality: 84, ...opt }); console.log('  ' + datei); };
     s = await neueSeite(browser, { skala: 1, breite: 1600, hoehe: 960 });
-    await oeffne(s, '#/start'); await jpg(s, 'start.jpg');
     await oeffne(s, '#/'); await jpg(s, 'bibliothek.jpg');
     await s.close();
     // Lese-Ansicht mit offener Liste „Schwere Wörter“: Die Wörter sind im Original markiert. „Hexenmeister“ ist angeklickt.
@@ -206,8 +205,8 @@ async function promo(browser, datei, daten) {
     await uebersetzt(s); await jpg(s, 'eigener-text.jpg');
     await s.close();
 
-    // Alte Datei: Die Verkaufsseite zeigt die Grundrechte nicht mehr als eigenes Bild.
-    fs.rmSync(path.join(SEITE, 'grundgesetz.jpg'), { force: true });
+    // Alte Dateien: Die Verkaufsseite zeigt die Grundrechte und die Start-Seite nicht mehr als eigenes Bild.
+    for (const alt of ['grundgesetz.jpg', 'start.jpg']) fs.rmSync(path.join(SEITE, alt), { force: true });
 
     console.log('Bilder für die README');
     const png = async (s, datei, opt = {}) => { await s.screenshot({ path: path.join(README, datei), ...opt }); console.log('  ' + datei); };
