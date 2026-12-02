@@ -180,9 +180,6 @@ async function promo(browser, datei, daten) {
 
     console.log('Bilder für die Verkaufsseite');
     const jpg = async (s, datei, opt = {}) => { await s.screenshot({ path: path.join(SEITE, datei), type: 'jpeg', quality: 84, ...opt }); console.log('  ' + datei); };
-    s = await neueSeite(browser, { skala: 1, breite: 1600, hoehe: 960 });
-    await oeffne(s, '#/'); await jpg(s, 'bibliothek.jpg');
-    await s.close();
     // Lese-Ansicht mit offener Liste „Schwere Wörter“: Die Wörter sind im Original markiert. „Hexenmeister“ ist angeklickt.
     // Etwas höher als die anderen Bilder: So ist die Karte „Hexenmeister“ rechts ganz zu sehen.
     s = await neueSeite(browser, { skala: 1, breite: 1600, hoehe: 1160 });
@@ -205,8 +202,8 @@ async function promo(browser, datei, daten) {
     await uebersetzt(s); await jpg(s, 'eigener-text.jpg');
     await s.close();
 
-    // Alte Dateien: Die Verkaufsseite zeigt die Grundrechte und die Start-Seite nicht mehr als eigenes Bild.
-    for (const alt of ['grundgesetz.jpg', 'start.jpg']) fs.rmSync(path.join(SEITE, alt), { force: true });
+    // Alte Dateien: Die Verkaufsseite zeigt die Grundrechte, die Start-Seite und die Bibliothek nicht mehr als eigenes Bild.
+    for (const alt of ['grundgesetz.jpg', 'start.jpg', 'bibliothek.jpg']) fs.rmSync(path.join(SEITE, alt), { force: true });
 
     console.log('Bilder für die README');
     const png = async (s, datei, opt = {}) => { await s.screenshot({ path: path.join(README, datei), ...opt }); console.log('  ' + datei); };
