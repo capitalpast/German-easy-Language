@@ -7,7 +7,7 @@ const { chromium } = require('playwright');
 const fs = require('fs');
 const axe = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 const URL = process.argv[2] || 'http://127.0.0.1:4780';
-const SEITEN = [['Start', '#/start'], ['Bibliothek', '#/'], ['Werk', '#/werk/goethe-erlkoenig'], ['Werk+Erklärung', '#/werk/goethe-erlkoenig/ueber'], ['Mein Text', '#/eigen'], ['Werkzeuge', '#/eigen/werkzeuge'], ['Nur Leichte', '#/werk/goethe-erlkoenig/nurtext'], ['Einstellungen', '#/einstellungen'], ['Hilfe', '#/hilfe']];
+const SEITEN = [['Start', '#/start'], ['Bibliothek', '#/'], ['Werk', '#/werk/goethe-erlkoenig'], ['Werk+Erklärung', '#/werk/goethe-erlkoenig/ueber'], ['Werk+Wörter', '#/werk/goethe-erlkoenig/woerter'], ['Mein Text', '#/eigen'], ['Werkzeuge', '#/eigen/werkzeuge'], ['Nur Leichte', '#/werk/goethe-erlkoenig/nurtext'], ['Einstellungen', '#/einstellungen'], ['Hilfe', '#/hilfe']];
 const FARBEN = ['hell', 'dunkel', 'kontrast'];
 let fehler = 0;
 const melde = (ok, text) => { console.log((ok ? '  ok      ' : '  FEHLER  ') + text); if (!ok) fehler++; };

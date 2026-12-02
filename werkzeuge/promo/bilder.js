@@ -129,7 +129,7 @@ async function promo(browser, datei, daten) {
   const browser = await chromium.launch();
   try {
     console.log('Aufnahmen aus der App');
-    // Lese-Ansicht: Titel, Leiste (großer Knopf, Erklärungen, Ansicht), Kopf über dem Text, Strophe 1.
+    // Lese-Ansicht: Titel, Leiste (drei große Knöpfe, Erklärungen), Kopf über dem Text, Strophe 1.
     let s = await neueSeite(browser, { hoehe: 1100, stimmen: true });
     await oeffne(s, '#/werk/goethe-erlkoenig', { ausschnitt: true });
     // Ohne „Text ändern“: Der Knopf wäre am Rand vom Bild halb abgeschnitten.
@@ -142,7 +142,7 @@ async function promo(browser, datei, daten) {
     const hoeren = await ausschnitt(s, '.text-kopf', '#ab-a01');
     await s.close();
 
-    // Eigene Leseansicht „Nur Text“.
+    // Ansicht „Nur Leichte Sprache, groß“.
     s = await neueSeite(browser, { werte: { ansicht: 'leicht' } });
     await oeffne(s, '#/werk/goethe-erlkoenig/nurtext', { ausschnitt: true });
     await s.addStyleTag({ content: OHNE_AKTIONEN });
@@ -183,11 +183,31 @@ async function promo(browser, datei, daten) {
     s = await neueSeite(browser, { skala: 1, breite: 1600, hoehe: 960 });
     await oeffne(s, '#/start'); await jpg(s, 'start.jpg');
     await oeffne(s, '#/'); await jpg(s, 'bibliothek.jpg');
-    await oeffne(s, '#/werk/grundgesetz-grundrechte'); await jpg(s, 'grundgesetz.jpg');
+    await s.close();
+    // Lese-Ansicht mit offener Liste „Schwere Wörter“: Die Wörter sind im Original markiert. „Hexenmeister“ ist angeklickt.
+    // Etwas höher als die anderen Bilder: So ist die Karte „Hexenmeister“ rechts ganz zu sehen.
+    s = await neueSeite(browser, { skala: 1, breite: 1600, hoehe: 1160 });
+    await oeffne(s, '#/werk/goethe-zauberlehrling/woerter');
+    await s.locator('#paare .schwer-wort', { hasText: 'Hexenmeister' }).first().click();
+    await s.evaluate(() => { document.activeElement?.blur(); window.scrollTo(0, 0); });
+    await s.mouse.move(0, 0); await s.waitForTimeout(300);
+    await jpg(s, 'woerter.jpg');
+    await s.close();
+    // Vorlesen: Die Leichte Sprache wird vorgelesen. „Vorlesen beenden“ steht neben der Überschrift, der Satz ist gelb.
+    s = await neueSeite(browser, { skala: 1, breite: 1600, hoehe: 960, stimmen: true });
+    await oeffne(s, '#/werk/goethe-erlkoenig');
+    await s.click('.text-kopf .kopf-l button');
+    await s.waitForSelector('.leicht .satz.spricht');
+    await s.evaluate(() => window.scrollTo(0, document.querySelector('.werk-kopf').getBoundingClientRect().top + scrollY - 16));
+    await s.mouse.move(0, 0); await s.waitForTimeout(400);
+    await jpg(s, 'vorlesen.jpg');
     await s.close();
     s = await neueSeite(browser, { skala: 1, breite: 1600, hoehe: 960, modell: true });
     await uebersetzt(s); await jpg(s, 'eigener-text.jpg');
     await s.close();
+
+    // Alte Datei: Die Verkaufsseite zeigt die Grundrechte nicht mehr als eigenes Bild.
+    fs.rmSync(path.join(SEITE, 'grundgesetz.jpg'), { force: true });
 
     console.log('Bilder für die README');
     const png = async (s, datei, opt = {}) => { await s.screenshot({ path: path.join(README, datei), ...opt }); console.log('  ' + datei); };

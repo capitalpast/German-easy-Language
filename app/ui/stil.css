@@ -287,10 +287,9 @@ mark { background: var(--marke); color: var(--marke-text); padding: 0 .15rem; bo
 .lese-leiste.zwei .leiste-teil + .leiste-teil { border-top: 0; border-left: .1rem solid var(--linie); }
 .leiste-name { display: flex; align-items: center; gap: .4rem; margin: 0; font-weight: 800; max-width: none; }
 .leiste-name .icon { color: var(--akzent); }
-.ansicht-wahl { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .6rem; }
 .werk-kopf { align-items: center; }
 /* Die großen Knöpfe: Rahmen und Schrift in der Haupt-Farbe. Gedrückt: voll in der Haupt-Farbe, mit Haken statt Bild. */
-/* Untereinander und gleich breit. So bleibt rechts Platz für die Erklärungen. */
+/* Drei Knöpfe untereinander und gleich breit. So bleibt rechts Platz für die Erklärungen. */
 .ansicht-knoepfe { display: grid; gap: .5rem; max-width: 100%; }
 button.ansicht-knopf { justify-content: flex-start; min-height: 3.1rem; padding-block: .5rem; }
 button.ansicht-knopf { border: .16rem solid var(--akzent); color: var(--akzent); background: var(--karte); font-weight: 800; gap: .6rem; text-align: left; }
@@ -323,9 +322,13 @@ button.schalter[aria-expanded="false"] { border-color: var(--rand); background: 
 .seite h3 { margin: 1rem 0 .4rem; }
 .seite .erklaerung { font-size: 1.08rem; }
 .seite .wort-liste { grid-template-columns: minmax(0, 1fr); gap: .6rem; margin: .6rem 0; }
-.seite .wort-karte { padding: .7rem .8rem; gap: .7rem; }
+.seite .wort-karte { padding: .7rem .8rem; --blase: 2.4rem; --luecke: .7rem; }
 .seite .wort-karte dt { font-size: 1.2rem; }
-.seite .wort-karte .blase { width: 2.4rem; height: 2.4rem; }
+/* Schwere Wörter im Original: markiert, solange die Liste „Schwere Wörter“ offen ist. Klick zeigt die Karte mit der Erklärung. */
+.woerter-an .schwer-wort { background: var(--akzent-sanft); color: var(--text); text-decoration: underline .14em var(--akzent); text-underline-offset: .22em; text-decoration-skip-ink: none; border-radius: .25em; padding: 0 .12em; cursor: pointer; }
+.woerter-an .schwer-wort:hover, .woerter-an .schwer-wort.aktiv { background: var(--akzent); color: var(--akzent-text); }
+.wort-karte.gezeigt { border-color: var(--akzent); box-shadow: 0 0 0 .2rem var(--akzent); }
+@media (forced-colors: active) { .woerter-an .schwer-wort { text-decoration-color: LinkText; } .wort-karte.gezeigt { outline: .2rem solid Highlight; } }
 :root[data-kontrast="kontrast"] .seite { border-color: var(--rand); }
 .paar { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .5rem 2rem; background: var(--karte); border: .1rem solid var(--linie); padding: 1rem 1.4rem 1.2rem; border-radius: var(--rund); margin: .9rem 0; cursor: pointer; }
 .paar:hover { border-color: var(--akzent); }
@@ -504,12 +507,13 @@ fieldset .wahl .leise { font-weight: 400; }
 
 /* Schwere Wörter: Karten. Das Wort groß, darunter die Erklärung. */
 .wort-liste { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(22rem, 100%), 1fr)); gap: 1rem; margin: 1.2rem 0; }
-.wort-karte { display: flex; gap: 1rem; align-items: flex-start; background: var(--karte); border: .1rem solid var(--linie); border-radius: var(--rund); box-shadow: var(--schatten); padding: 1.1rem 1.2rem; }
-.wort-karte > div { min-width: 0; }
-.wort-karte .blase { width: 3rem; height: 3rem; border-radius: 1rem; background: var(--gold-sanft); color: var(--gold-text); display: grid; place-items: center; flex: none; }
+/* Links das Bild, daneben das Wort. Die Erklärung steht darunter, bündig mit dem Wort. */
+.wort-karte { --blase: 3rem; --luecke: 1rem; min-width: 0; background: var(--karte); border: .1rem solid var(--linie); border-radius: var(--rund); box-shadow: var(--schatten); padding: 1.1rem 1.2rem; }
+.wort-karte .blase { width: var(--blase); height: var(--blase); border-radius: 1rem; background: var(--gold-sanft); color: var(--gold-text); display: grid; place-items: center; flex: none; }
 .wort-karte .blase .icon { width: 1.6rem; height: 1.6rem; }
-.wort-karte dt { font-size: 1.45rem; font-weight: 900; color: var(--akzent); margin: .1rem 0 .4rem; overflow-wrap: break-word; hyphens: auto; }
-.wort-karte dd { margin: 0; font-size: 1.08rem; }
+.wort-karte dt { display: flex; align-items: center; gap: var(--luecke); font-size: 1.45rem; font-weight: 900; color: var(--akzent); margin: 0 0 .2rem; overflow-wrap: break-word; hyphens: auto; }
+.wort-karte dt > span:last-child { min-width: 0; }
+.wort-karte dd { margin: 0 0 0 calc(var(--blase) + var(--luecke)); font-size: 1.08rem; }
 .wort-karte dd .satz { padding: .1rem 0; }
 :root[data-kontrast="kontrast"] .wort-karte { border: .15rem solid var(--rand); }
 
