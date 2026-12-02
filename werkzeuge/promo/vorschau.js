@@ -1,19 +1,34 @@
 // Vorschau-Bild der Verkaufsseite für WhatsApp, Facebook und Co. (docs/seite/bilder/vorschau.jpg, 1200 × 630).
-// Links der Werbe-Text, rechts das Beispiel-Fenster der Seite. Es braucht keinen App-Server:
-// das Bild entsteht aus docs/seite/index.html mit dem Stil der Seite.
+// Links der Werbe-Text, rechts ein Beispiel-Fenster wie die Lese-Ansicht der App (Erlkönig beim Vorlesen).
+// Es braucht keinen App-Server: Das Bild entsteht aus docs/seite/index.html mit dem Stil der Seite.
+// Das Beispiel-Fenster steht nicht mehr auf der Seite, darum steht es hier. Sein Stil (.bsp-…) ist in docs/seite/stil.css.
 // Aufruf: node werkzeuge/promo/vorschau.js
 const { chromium } = require('playwright');
 const path = require('path');
 
 const SEITE = path.join(__dirname, '..', '..', 'docs', 'seite');
 
+const FENSTER = `
+  <div class="bsp-fenster">
+  <p class="bsp-kopf" id="bsp-titel"><span class="bsp-marke">Beispiel</span> <span><strong>Erlkönig</strong><br><span class="bsp-autor">Johann Wolfgang von Goethe, 1782 · Ballade</span></span></p>
+  <div class="bsp-spalten" aria-hidden="true"><p><span class="name">Original</span><span class="k">Vorlesen</span></p><p class="l"><span class="name">Leichte Sprache</span><span class="k voll">Vorlesen beenden</span></p></div>
+  <div class="bsp-strophe">
+  <p class="bsp-titel">Strophe 1</p>
+  <div class="bsp-zeile"><div class="o" lang="de"><span class="unsichtbar">Original: </span>Wer reitet so spät durch Nacht und Wind?</div><div class="l"><span class="unsichtbar">Leichte Sprache: </span><span class="spricht">Es ist spät in der Nacht.</span><br>Es ist windig.</div></div>
+  <div class="bsp-zeile getoent"><div class="o" lang="de"><span class="unsichtbar">Original: </span>Es ist der Vater mit seinem Kind;</div><div class="l"><span class="unsichtbar">Leichte Sprache: </span>Ein Vater reitet auf einem Pferd.</div></div>
+  <div class="bsp-zeile"><div class="o" lang="de"><span class="unsichtbar">Original: </span>Er hat den Knaben wohl in dem Arm,<br>Er faßt ihn sicher, er hält ihn warm.</div><div class="l"><span class="unsichtbar">Leichte Sprache: </span>Der Vater hat seinen Sohn im Arm.<br>Der Vater hält den Sohn fest.<br>So ist der Sohn sicher und warm.</div></div>
+  </div>
+  </div>`;
+
 (async () => {
   const browser = await chromium.launch();
   const s = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1, colorScheme: 'light' });
   await s.route(/^https?:/, r => r.abort());
   await s.goto('file://' + path.join(SEITE, 'index.html'));
-  await s.evaluate(() => {
-    const fenster = document.querySelector('.bsp-fenster').cloneNode(true);
+  await s.evaluate((fensterHtml) => {
+    const vorlage = document.createElement('template');
+    vorlage.innerHTML = fensterHtml.trim();
+    const fenster = vorlage.content.firstElementChild;
     const marke = document.querySelector('header.top strong').cloneNode(true);
     const punkte = document.querySelector('.held .punkte').cloneNode(true); // dieselben Punkte wie oben auf der Seite
     document.body.replaceChildren();
@@ -45,7 +60,7 @@ const SEITE = path.join(__dirname, '..', '..', 'docs', 'seite');
     og.querySelector('.punkte').replaceWith(punkte);
     og.querySelector('.og-bild').append(fenster);
     document.body.append(og);
-  });
+  }, FENSTER);
   await s.evaluate(() => document.fonts.ready);
   await s.screenshot({ path: path.join(SEITE, 'bilder', 'vorschau.jpg'), type: 'jpeg', quality: 86 });
   console.log('docs/seite/bilder/vorschau.jpg');

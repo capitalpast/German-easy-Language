@@ -20,7 +20,7 @@ Im Ordner [alt-inter](alt-inter/) liegt eine ältere zweite Fassung derselben Re
 
 ## Neu machen
 
-Der Generator erstellt alle elf Motive. Die Motive 1, 7 und 9 bestehen aus Text. Die übrigen zeigen Ausschnitte der App. Im selben Lauf entstehen die vier Bildschirmfotos der Verkaufsseite (`docs/seite/bilder`) und die vier Bilder für die README (`docs/bilder`).
+Der Generator erstellt alle elf Motive. Die Motive 1, 7 und 9 bestehen aus Text. Die übrigen zeigen Ausschnitte der App. Im selben Lauf entstehen die drei Bildschirmfotos der Verkaufsseite (`docs/seite/bilder`) und die vier Bilder für die README (`docs/bilder`).
 
 Einmalig Playwright und Chromium installieren. Die Befehle im Projektverzeichnis ausführen:
 
@@ -45,7 +45,7 @@ node werkzeuge/promo/bilder.js
 
 Der Generator nutzt Playwright aus `tests/barrierefreiheit` und verbindet sich mit `http://127.0.0.1:4780`. Bei einem anderen Port die Serveradresse als Argument übergeben. Beispieldaten simulieren Sprachausgabe und Übersetzung; ein Sprachmodell ist für die Aufnahmen nicht nötig.
 
-Das Vorschau-Bild für WhatsApp, Facebook und Co. (`docs/seite/bilder/vorschau.jpg`) braucht keinen Server. Es entsteht aus dem Beispiel-Fenster der Verkaufsseite. Nach jeder Änderung an diesem Beispiel neu erzeugen:
+Das Vorschau-Bild für WhatsApp, Facebook und Co. (`docs/seite/bilder/vorschau.jpg`) braucht keinen Server. Es zeigt ein Beispiel-Fenster wie die Lese-Ansicht der App. Das Fenster steht in `werkzeuge/promo/vorschau.js`, sein Stil in `docs/seite/stil.css`. Nach jeder Änderung daran neu erzeugen:
 
 ```sh
 node werkzeuge/promo/vorschau.js
