@@ -162,7 +162,7 @@ async function promo(browser, datei, daten) {
     const leer = await ausschnitt(s, '.arbeit-leiste', '.arbeit');
     await uebersetzt(s, { ausschnitt: true });
     const ergebnis = await ausschnitt(s, '.arbeit', '.arbeit', 6);
-    await s.getByRole('button', { name: 'Speichern', exact: true }).click();
+    await s.getByRole('button', { name: 'Als Datei speichern', exact: true }).click();
     await s.waitForSelector('dialog[open]'); await s.waitForTimeout(300);
     const speichern = await s.locator('dialog[open]').screenshot();
     await s.close();
