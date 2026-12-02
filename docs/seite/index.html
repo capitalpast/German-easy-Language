@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Deutsch. Direkt. – Deutsch für Alle, leicht &amp; einfach</title><meta name="description" content="Texte in Leichte Sprache übersetzen, Klassiker lesen und vorlesen lassen. Auf Ihrem Computer, ohne Internet."><link rel="stylesheet" href="stil.css"></head><body>
+<title>Deutsch. Direkt. – Deutsch für Alle, leicht &amp; einfach</title><meta name="description" content="Texte in Leichte Sprache übersetzen, Klassiker lesen und vorlesen lassen. Auf Ihrem Computer, ohne Internet."><link rel="stylesheet" href="stil.css"><link rel="icon" href="bilder/symbol-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="bilder/symbol-180.png"><meta property="og:type" content="website"><meta property="og:locale" content="de_DE"><meta property="og:title" content="Deutsch. Direkt. – Schwere Texte werden leicht"><meta property="og:description" content="Die App übersetzt Texte in Leichte Sprache und liest sie vor. Auf Ihrem Computer, ohne Internet. Für Windows, kostenlos testen."><meta property="og:url" content="https://deutsch.direkt.yhistory.org/seite/"><meta property="og:image" content="https://deutsch.direkt.yhistory.org/seite/bilder/vorschau.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Schwere Texte werden leicht. Links der Werbe-Text, rechts das Gedicht Erlkönig im Original und in Leichter Sprache."><meta name="twitter:card" content="summary_large_image"></head><body>
 <a class="skip" href="#inhalt">Zum Inhalt springen</a>
 <header class="top"><strong><span class="d">Deutsch</span>. Direkt.</strong><nav aria-label="Hauptmenü"><a href="index.html">Start</a><a href="index.html#download">Herunterladen</a><a href="index.html#kaufen">Kaufen</a><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a></nav></header>
 <main id="inhalt">
@@ -112,6 +112,25 @@
 <details><summary>Sind die Übersetzungen geprüft?</summary><p>Nein. Alle Übertragungen sind KI-Entwürfe. Nach den Regelwerken ist ein Text erst Leichte Sprache, wenn Menschen mit Lernschwierigkeiten ihn geprüft haben. Die App zeigt bei jedem Text den Prüfstand.</p></details>
 </main><footer><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a><a href="agb.html">Widerruf, Haftung und Bedingungen</a>
 <p>Verkauf und Zahlung über Digistore24.com</p></footer>
+<script>
+// Handy, Tablet oder Mac: Die EXE läuft dort nicht. Unter jedem Download-Knopf steht dann ein Hinweis,
+// mit einem Link, der sich die Adresse dieser Seite per E-Mail selbst schickt (kein Server nötig).
+(function () {
+  if (/Windows NT/.test(navigator.userAgent)) return;
+  var ziel = location.href.split('#')[0] + '#download';
+  var mail = 'mailto:?subject=' + encodeURIComponent('Deutsch. Direkt. für Windows') +
+    '&body=' + encodeURIComponent('Hier lade ich die App am Windows-Computer herunter:\n' + ziel);
+  document.querySelectorAll('.laden-zeile').forEach(function (zeile) {
+    var p = document.createElement('p'), b = document.createElement('strong'), a = document.createElement('a');
+    p.className = 'nicht-windows';
+    b.textContent = 'Die App läuft nur auf Windows-Computern.';
+    a.href = mail;
+    a.textContent = 'Link per E-Mail an mich schicken';
+    p.append(b, ' Sie sind gerade an einem anderen Gerät. ', a);
+    zeile.after(p);
+  });
+})();
+</script>
 <!-- Digistore24-Promocode (Produkt 780943): passt die Bestell-Links an und gibt Partner-Kennungen (aff, cam) weiter. -->
 <script src="https://www.digistore24-scripts.com/service/digistore.js"></script>
 <script type="text/javascript">
