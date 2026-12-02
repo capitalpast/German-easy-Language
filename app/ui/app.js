@@ -331,8 +331,8 @@ window.addEventListener('resize', () => kopfHoehe());
 // `kurz`: Der Knopf steht neben einem Schild mit dem Namen (z. B. „Übersetzung in Leichte Sprache“). Dann steht auf dem Knopf
 // nur „Vorlesen“, mit Lautsprecher. Bildschirm-Leser hören immer den ganzen Namen. Ohne Platz für das Schild zeigt der Knopf den ganzen Namen (CSS).
 function vorleseKnopf(text, holeElemente, klasse = '', kurz = '') {
-  const k = h('button', { type: 'button', class: klasse, 'aria-pressed': 'false', 'data-text': text, disabled: !vorlesen.verfuegbar(),
-    onclick: () => (vorlesen.laeuft && vorlesen.knopf === k ? vorlesen.stopp() : vorlesen.liste(holeElemente(), k)) });
+  const k = h('button', { type: 'button', class: klasse, 'aria-pressed': 'false', 'data-text': text,
+    onclick: () => (!vorlesen.verfuegbar() ? keineStimme(k) : vorlesen.laeuft && vorlesen.knopf === k ? vorlesen.stopp() : vorlesen.liste(holeElemente(), k)) });
   k.beschrifte = (laeuft) => {
     const name = laeuft ? t('werk.stopp') : text;
     if (!kurz) { k.textContent = name; return; }
@@ -352,11 +352,19 @@ function textKopf(holePaare, holeOriginal) {
     zelle('kopf-o', 'kopf-original', t('werk.original.kurz'), vorleseKnopf(t('werk.vorlesen.original'), holeOriginal, 'klein', t('werk.vorlesen'))),
     // Das Schild hat zwei Längen. Bei wenig Platz („eng“) steht nur „Leichte Sprache“ da.
     zelle('kopf-l', 'kopf-leicht', t('werk.leicht.kurz'),
-      vorleseKnopf(t('werk.vorlesen.leicht'), () => holePaare().flatMap(([, l]) => l), 'haupt klein', t('werk.vorlesen'))),
-    vorlesen.verfuegbar() ? null : h('p', { class: 'leise vorlesen-fehlt' }, t('werk.vorlesen.fehlt')));
+      vorleseKnopf(t('werk.vorlesen.leicht'), () => holePaare().flatMap(([, l]) => l), 'haupt klein', t('werk.vorlesen'))));
 }
-// Nach einem Wechsel der Stimme: Knöpfe zum Vorlesen frei geben oder sperren.
-function vorleseKnoepfePruefen() { document.querySelectorAll('button[aria-pressed][data-text]').forEach((k) => { k.disabled = !vorlesen.verfuegbar(); }); }
+// Ohne Stimme auf dem Computer: Die Knöpfe „Vorlesen“ bleiben frei. Erst der Klick zeigt den Hinweis, unter dem Knopf.
+// Vorher stand der Hinweis immer über dem Text. Ohne ihn beginnt der Text weiter oben.
+function keineStimme(knopf) {
+  $('#vorlesen-fehlt')?.remove();
+  const p = h('p', { id: 'vorlesen-fehlt', class: 'leise vorlesen-fehlt' }, t('werk.vorlesen.fehlt'), ' ', h('a', { href: '#/einstellungen/vorlesen' }, t('werk.vorlesen.fehlt.link')));
+  const ort = knopf.closest('.vorlese-steuerung, .reihe');
+  if (ort?.classList.contains('text-kopf')) { ort.append(p); kopfHoehe(ort); } else (ort || knopf).after(p);
+  ansage(t('werk.vorlesen.fehlt'));
+}
+// Nach einem Wechsel der Stimme: Ist jetzt eine Stimme da, verschwindet der Hinweis.
+function vorleseKnoepfePruefen() { if (vorlesen.verfuegbar()) $('#vorlesen-fehlt')?.remove(); }
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && vorlesen.laeuft) vorlesen.stopp(); });
 
 // ---------- Dialoge ----------
@@ -812,8 +820,7 @@ function nurTextKasten(stuecke) {
   const text = h('div', { class: 'nur-text' }, stuecke.map((x) =>
     h('div', { class: 'nur-text-stueck', id: x.id ? 'ab-' + x.id : null }, absaetze(x.leicht))));
   return [h('div', { class: 'reihe' },
-    vorleseKnopf(t('werk.vorlesen.leicht'), () => [...text.querySelectorAll('.satz')], 'haupt'),
-    vorlesen.verfuegbar() ? null : h('p', { class: 'leise vorlesen-fehlt' }, t('werk.vorlesen.fehlt'))), text];
+    vorleseKnopf(t('werk.vorlesen.leicht'), () => [...text.querySelectorAll('.satz')], 'haupt')), text];
 }
 
 // ---------- Seite: Werk ----------
@@ -1011,11 +1018,11 @@ async function seiteWerk(id, abschnitt) {
   m.replaceChildren(
     h('div', { class: 'werk-kopf' }, h('h1', {}, zeige(w.titel)),
       h('p', { class: 'werk-meta' }, `${w.autor_name}, ${w.jahr} · ${w.gattung}${gattungErklaert(w.gattung) ? ` (${gattungErklaert(w.gattung)})` : ''}`, ' ', schild(w.status), w.gesperrt ? h('span', { class: 'probe-marke' }, icon('schloss'), t('bib.marke.probe')) : null)),
-    spaltenWennPlatz(h('div', { class: 'lese-leiste' },
+    // Oben die Ansicht in 1 Reihe, darunter etwas eingerückt die Erklärungen. Ihr Name ist nur für Bildschirm-Leser.
+    h('div', { class: 'lese-leiste' },
       h('div', { class: 'leiste-teil' }, grosseKnoepfe),
-      // Rechts im freien Feld: die Erklärungen. Dort öffnet sich auch ihr Seiten-Bereich.
       h('div', { class: 'leiste-teil leiste-erklaerungen', role: 'group', 'aria-labelledby': 'themen-name' },
-        h('p', { class: 'leiste-name', id: 'themen-name' }, icon('wort'), t('werk.erklaerungen')), themen)), 50),
+        h('p', { class: 'unsichtbar', id: 'themen-name' }, t('werk.erklaerungen')), themen)),
     raum);
   zeigeAnsicht();
   const erstes = reiter[0][0];

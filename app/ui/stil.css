@@ -303,21 +303,15 @@ mark { background: var(--marke); color: var(--marke-text); padding: 0 .15rem; bo
 .werk-kopf h1 { margin: 0; }
 .werk-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .6rem; margin: 0; color: var(--leise); max-width: none; }
 .werk-meta .schild { color: var(--text); }
-/* Leiste über dem Text, eine Karte mit zwei Teilen (wie Entwurf E). Links: die großen Knöpfe „Nur Leichte Sprache, groß“
-   und „Nur Original-Sprache“, darunter die Ansicht „Neben-einander“. Rechts im freien Feld: die Erklärungen mit ihren Themen.
-   Ob Platz für 2 Teile nebeneinander ist, prüft app.js. Sonst stehen die Erklärungen darunter. */
-.lese-leiste { display: grid; grid-template-columns: minmax(0, 1fr); margin: .7rem 0 .4rem; background: var(--karte); border: .12rem solid var(--linie); border-radius: var(--rund); box-shadow: var(--schatten); }
-.lese-leiste.zwei { grid-template-columns: auto minmax(0, 1fr); }
-.leiste-teil { display: grid; gap: .6rem; align-content: start; justify-items: start; min-width: 0; padding: .75rem 1.1rem .85rem; }
-.leiste-teil + .leiste-teil { border-top: .1rem solid var(--linie); justify-items: stretch; }
-.lese-leiste.zwei .leiste-teil + .leiste-teil { border-top: 0; border-left: .1rem solid var(--linie); }
-.leiste-name { display: flex; align-items: center; gap: .4rem; margin: 0; font-weight: 800; max-width: none; }
-.leiste-name .icon { color: var(--akzent); }
+/* Leiste über dem Text, eine Karte. Oben die drei großen Knöpfe für die Ansicht in 1 Reihe: „Nur Leichte Sprache, groß“,
+   „Nur Original-Sprache“ und „Neben-einander“. Darunter, etwas eingerückt, die Themen der Erklärungen. Ohne das Wort „Erklärungen“,
+   so bleibt die Leiste flach und der Text beginnt weiter oben. Ein Thema öffnet rechts den Seiten-Bereich. */
+.lese-leiste { display: grid; gap: .55rem; margin: .6rem 0 .4rem; padding: .7rem 1rem .75rem; background: var(--karte); border: .12rem solid var(--linie); border-radius: var(--rund); box-shadow: var(--schatten); }
+.leiste-teil { min-width: 0; }
 .werk-kopf { align-items: center; }
 /* Die großen Knöpfe: Rahmen und Schrift in der Haupt-Farbe. Gedrückt: voll in der Haupt-Farbe, mit Haken statt Bild. */
-/* Drei Knöpfe untereinander und gleich breit. So bleibt rechts Platz für die Erklärungen. */
-.ansicht-knoepfe { display: grid; gap: .5rem; max-width: 100%; }
-button.ansicht-knopf { justify-content: flex-start; min-height: 3.1rem; padding-block: .5rem; }
+.ansicht-knoepfe { display: flex; flex-wrap: wrap; gap: .55rem; max-width: 100%; }
+button.ansicht-knopf { justify-content: flex-start; min-height: 3.1rem; padding: .35rem 1.25rem; font-size: 1.15rem; }
 button.ansicht-knopf { border: .16rem solid var(--akzent); color: var(--akzent); background: var(--karte); font-weight: 800; gap: .6rem; text-align: left; }
 button.ansicht-knopf:hover { background: var(--akzent-sanft); }
 button.ansicht-knopf .icon { width: 1.6em; height: 1.6em; }
@@ -325,18 +319,9 @@ button.ansicht-knopf .haken, button.ansicht-knopf[aria-pressed="true"] .bild { d
 button.ansicht-knopf[aria-pressed="true"] { background: var(--akzent); color: var(--akzent-text); }
 button.ansicht-knopf[aria-pressed="true"] .haken { display: inline; }
 @media (forced-colors: active) { button.ansicht-knopf[aria-pressed="true"] { outline: .2rem solid Highlight; } }
-/* Niedriges Fenster (Laptop, Anzeige 125 % oder 150 %): Die Leiste über dem Text wird flach, damit der Text weiter oben beginnt.
-   Oben die drei Knöpfe in 1 Reihe, darunter die Erklärungen in 1 Reihe. Es sind die gleichen Knöpfe wie im hohen Fenster. */
-@media screen and (max-height: 920px) {
-  .lese-leiste, .lese-leiste.zwei { grid-template-columns: minmax(0, 1fr); margin: .5rem 0 .3rem; }
-  .lese-leiste .leiste-teil { padding: .5rem .8rem; }
-  .lese-leiste.zwei .leiste-teil + .leiste-teil { border-left: 0; border-top: .1rem solid var(--linie); }
-  .ansicht-knoepfe { display: flex; flex-wrap: wrap; }
-  button.ansicht-knopf { min-height: 2.7rem; padding: .3rem 1rem; font-size: 1.05rem; }
-  .leiste-erklaerungen { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem .9rem; }
-  .leiste-erklaerungen .themen { display: flex; flex-wrap: wrap; gap: .45rem; }
-  .leiste-erklaerungen .themen button { min-height: 2.6rem; padding-block: .2rem; }
-}
+.leiste-erklaerungen { padding-left: 1.6rem; }
+.leiste-erklaerungen .themen { display: flex; flex-wrap: wrap; gap: .45rem; }
+.leiste-erklaerungen .themen button { min-height: 2.6rem; padding-block: .2rem; }
 .nur-text { max-width: 34em; font-size: 1.55rem; line-height: 1.8; padding: 1rem 1.2rem; border-radius: var(--rund); background: var(--karte); color: var(--text); overflow-wrap: anywhere; }
 .nur-text p { margin: 0 0 1em; }
 .nur-text .satz { display: block; }

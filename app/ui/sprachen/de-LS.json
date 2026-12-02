@@ -99,6 +99,7 @@
   "vorlesen.leiste.computer": "Es liest: die Stimme vom Computer.",
   "werk.stopp": "Vorlesen beenden",
   "werk.vorlesen.fehlt": "Auf diesem Computer gibt es keine Stimme zum Vorlesen.",
+  "werk.vorlesen.fehlt.link": "Eine Stimme laden",
   "werk.original": "Original von {autor}",
   "werk.leicht": "Übersetzung in Leichte Sprache",
   "werk.aendern": "Text ändern",
