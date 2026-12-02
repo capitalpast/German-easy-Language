@@ -78,6 +78,8 @@ header { background: var(--karte); border-bottom: .1rem solid var(--linie); padd
 /* Name der App: „Deutsch“ hervorgehoben, mit einem Strich in Schwarz, Rot und Gold darunter */
 .name-deutsch { color: var(--text); font-weight: 900; background: linear-gradient(90deg, #000 0 33.3%, #dd0000 33.3% 66.6%, #ffce00 66.6%) no-repeat left bottom / 100% .14em; padding-bottom: .12em; }
 :root[data-kontrast="kontrast"] .name-deutsch { background: none; text-decoration: underline; }
+/* Dunkel: Schwarz auf dunklem Grund sieht man nicht. Dort ist der erste Teil vom Strich grau. */
+:root[data-kontrast="dunkel"] .name-deutsch { background-image: linear-gradient(90deg, #8f8f8f 0 33.3%, #dd0000 33.3% 66.6%, #ffce00 66.6%); }
 .app-name a { display: inline-flex; align-items: center; gap: .65rem; font-weight: bold; font-size: 1.3rem; color: var(--text); text-decoration: none; min-height: 3rem; border-radius: var(--rund-klein); }
 .app-name .logo { width: 2.5rem; height: 2.5rem; border-radius: .65rem; background: var(--verlauf); color: #ffffff; display: inline-grid; place-items: center; flex: none; }
 .app-name .logo .icon { width: 1.45rem; height: 1.45rem; }
@@ -85,16 +87,19 @@ header { background: var(--karte); border-bottom: .1rem solid var(--linie); padd
 nav { display: flex; flex-wrap: wrap; gap: .3rem; }
 /* Das Menü sieht aus wie Reiter: ohne Rahmen. Die offene Seite hat einen dicken Strich darunter und fette Schrift.
    So sieht man den Unterschied zu Knöpfen, die etwas tun. Bei sehr großer Schrift in schmalen Fenstern nicht breiter als das Fenster. */
-nav .knopf { position: relative; border: 0; background: transparent; color: var(--text); border-radius: var(--rund-klein); padding: .45em .9em; font-size: min(1.12rem, 7vw); font-weight: 700; min-height: 3rem; }
+nav .knopf { position: relative; border: 0; background: transparent; color: var(--text); border-radius: var(--rund-klein); padding: .45em .5em; gap: .35em; font-size: min(1.12rem, 7vw); font-weight: 700; min-height: 3rem; }
 nav .knopf .icon { width: 1.4em; height: 1.4em; }
 nav .knopf:hover { background: var(--flaeche); }
 nav .knopf[aria-current="page"] { background: transparent; color: var(--akzent); font-weight: 800; }
-nav .knopf[aria-current="page"]::after { content: ""; position: absolute; left: .7em; right: .7em; bottom: -.05rem; height: .26rem; border-radius: .2rem; background: var(--akzent); }
+nav .knopf[aria-current="page"]::after { content: ""; position: absolute; left: .5em; right: .5em; bottom: -.05rem; height: .26rem; border-radius: .2rem; background: var(--akzent); }
 /* Schmales Fenster (z. B. Anzeige 150 %): Der Name neben dem Bild fällt weg, damit das Menü in 1 Zeile passt.
    Bildschirm-Leser lesen den Namen weiter vor. */
-@media (max-width: 52rem) { .app-name .name > [aria-hidden] { display: none; } nav .knopf { padding: .45em .7em; } }
+@media (max-width: 52rem) { .app-name .name > [aria-hidden] { display: none; } }
 @media (max-width: 40rem) { nav .knopf { font-size: 1.02rem; padding: .4rem .7rem; min-height: 2.9rem; } .app-name a { font-size: 1.15rem; } }
 @media (forced-colors: active) { nav .knopf[aria-current="page"]::after { background: Highlight; } }
+/* Niedriges Fenster ohne Seiten-Leiste (z. B. 1366 × 768 mit Anzeige 125 % oder große App-Schrift): Der Name neben dem Bild fällt weg.
+   Dann passen Bild und Menü in 1 Zeile, und die Seite beginnt weiter oben. Bildschirm-Leser lesen den Namen weiter vor. */
+@media screen and (max-height: 800px) { body:not(.desktop) .app-name .name > [aria-hidden] { display: none; } }
 main { padding: .3rem 1.5rem 4rem; max-width: 76rem; margin: 0 auto; }
 @media screen {
   body.desktop { padding-left: 13rem; }
@@ -103,14 +108,32 @@ main { padding: .3rem 1.5rem 4rem; max-width: 76rem; margin: 0 auto; }
   .desktop #haupt-nav { flex-direction: column; margin-top: 1rem; }
   .desktop #haupt-nav .knopf { justify-content: flex-start; padding-inline: .5rem; font-size: 1rem; }
   .desktop #haupt-nav a[href="#/einstellungen"] { margin-top: 1.2rem; }
-  .desktop .schwebe { left: 14rem; }
+  /* Breites Fenster: „Zurück“ und „Nach oben“ stehen unten in der Seiten-Leiste. So verdecken sie nichts auf der Seite.
+     Solange sie zu sehen sind, macht das Bild „Der Bücherwurm“ ihnen Platz. */
+  .desktop .schwebe { left: 0; right: auto; bottom: 0; width: 13rem; flex-direction: column; align-items: stretch; gap: .5rem; padding: .8rem .7rem 1rem;
+    background: var(--karte); border-top: .1rem solid var(--linie); border-right: .1rem solid var(--linie); box-shadow: none; }
+  .desktop .schwebe .schwebe-zurueck, .desktop .schwebe-oben { white-space: normal; justify-content: flex-start; font-size: 1rem; box-shadow: none; padding-inline: .7rem; }
+  body.desktop:has(#schwebe:not([hidden])) .seiten-bild { visibility: hidden; }
+  body.desktop:has(#schwebe:not([hidden])) main { padding-bottom: 4rem; }
+  /* Der Hinweis „Die App übersetzt“ ist nur kurz da. So lange hat das Bild keinen Platz. */
+  body.desktop:has(#lauf-hinweis:not([hidden])) .seiten-bild { display: none; }
   /* Das Bild „Der Bücherwurm“ steht unter dem Menü in der Seiten-Leiste. Es wird kleiner, wenn das Fenster niedrig ist.
      Ist zu wenig Platz, fällt es weg. In der Bibliothek steht es dann nicht noch einmal. */
   .desktop header { container: seitenleiste / size; }
   .desktop .seiten-bild { display: block; margin: 1.1rem .5rem 0; }
   .desktop .bib-bild { display: none; }
-  @container seitenleiste (max-height: 37rem) { .desktop .seiten-bild { display: none; } }
+  @container seitenleiste (max-height: 36rem) { .desktop .seiten-bild { display: none; } }
 }
+/* Hinweis im Menü: Die App übersetzt im Hintergrund, oder die Übersetzung ist fertig. Mit Link zur Seite. */
+.lauf-hinweis { border: .12rem solid var(--akzent); border-radius: var(--rund-klein); background: var(--akzent-sanft); padding: .5rem .7rem; font-size: .95rem; line-height: 1.35; }
+.lauf-hinweis p { display: flex; gap: .45rem; align-items: flex-start; margin: 0 0 .3rem; }
+.lauf-hinweis p .icon { color: var(--akzent); margin-top: .05rem; }
+.lauf-hinweis a { display: inline-flex; align-items: center; gap: .3rem; font-weight: 800; min-height: 2.2rem; }
+.lauf-hinweis a .icon { width: 1.1em; height: 1.1em; }
+.desktop .lauf-hinweis { margin: 1rem 0 0; }
+header > .lauf-hinweis { flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: center; gap: .2rem 1rem; margin-bottom: .4rem; }
+.desktop header > .lauf-hinweis { display: block; flex: none; }
+header > .lauf-hinweis p { margin: 0; }
 .seiten-bild { display: none; }
 .seiten-bild img { display: block; width: auto; height: auto; max-width: 100%; max-height: calc(100vh - 28.5rem); border-radius: var(--rund); }
 .seiten-bild figcaption { font-size: .8rem; line-height: 1.35; color: var(--leise); margin-top: .45rem; }
@@ -146,9 +169,11 @@ button.schalter[aria-pressed="true"] { background: var(--karte); color: var(--te
 .zurueck .icon { width: 1.3em; height: 1.3em; }
 main > .zurueck + h1, main > .zurueck + * h1:first-child { margin-top: .4rem; }
 /* Mitlaufende Knöpfe beim Scrollen: unten links „Zurück“, unten rechts „Nach oben“. Groß und mit Schatten, damit man sie gut sieht. */
-.schwebe { position: fixed; left: 1rem; right: 1rem; bottom: 1rem; display: flex; justify-content: space-between; gap: 1rem; pointer-events: none; z-index: 5; }
+/* Schmales Fenster: eine feste Leiste ganz unten, mit eigenem Hintergrund. Sie liegt nicht mehr frei über Text und Knöpfen. */
+.schwebe { position: fixed; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-between; gap: 1rem; padding: .55rem 1rem; z-index: 5;
+  background: var(--karte); border-top: .1rem solid var(--linie); box-shadow: 0 -.2rem .8rem rgba(43, 41, 41, .1); }
 .schwebe[hidden] { display: none; }
-.schwebe > * { pointer-events: auto; }
+.schwebe .schwebe-zurueck, .schwebe .schwebe-oben { box-shadow: none; }
 .schwebe .schwebe-zurueck { white-space: nowrap; margin: 0; min-height: 3.2rem; padding: .4rem 1.1rem .4rem .8rem; background: var(--karte); border: .15rem solid var(--akzent); text-decoration: none; box-shadow: 0 .3rem 1rem rgba(43, 41, 41, .22); }
 .schwebe .schwebe-zurueck:hover { background: var(--akzent-sanft); }
 .schwebe-oben { white-space: nowrap; display: inline-flex; align-items: center; gap: .5rem; min-height: 3.2rem; font-size: 1.05rem; font-weight: 700; border-radius: var(--rund-knopf); padding: .4rem 1.1rem; background: var(--karte); color: var(--text); border: .15rem solid var(--rand); box-shadow: 0 .3rem 1rem rgba(43, 41, 41, .22); }
@@ -258,7 +283,8 @@ summary { cursor: pointer; min-height: 2.4rem; display: flex; align-items: cente
 .werk-karte h3 { margin: 0; font-size: 1.2rem; overflow-wrap: break-word; hyphens: auto; }
 .werk-karte .autor { margin: 0; font-weight: 600; }
 .werk-karte .karte-fuss { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .3rem .8rem; margin-top: .5rem; padding-top: .5rem; border-top: .1rem solid var(--linie); }
-.werk-karte .gattung { color: var(--leise); }
+.werk-karte .gattung { color: var(--leise); display: grid; }
+.werk-karte .gattung-erklaert { font-size: .85rem; font-weight: 600; }
 .werk-karte .lesen { display: inline-flex; align-items: center; gap: .3rem; color: var(--akzent); font-weight: 800; }
 .werk-karte:hover .lesen { text-decoration: underline; }
 .werk-karte .probe-marke { grid-column: 2; justify-self: start; margin-top: .25rem; }
@@ -299,6 +325,18 @@ button.ansicht-knopf .haken, button.ansicht-knopf[aria-pressed="true"] .bild { d
 button.ansicht-knopf[aria-pressed="true"] { background: var(--akzent); color: var(--akzent-text); }
 button.ansicht-knopf[aria-pressed="true"] .haken { display: inline; }
 @media (forced-colors: active) { button.ansicht-knopf[aria-pressed="true"] { outline: .2rem solid Highlight; } }
+/* Niedriges Fenster (Laptop, Anzeige 125 % oder 150 %): Die Leiste über dem Text wird flach, damit der Text weiter oben beginnt.
+   Oben die drei Knöpfe in 1 Reihe, darunter die Erklärungen in 1 Reihe. Es sind die gleichen Knöpfe wie im hohen Fenster. */
+@media screen and (max-height: 920px) {
+  .lese-leiste, .lese-leiste.zwei { grid-template-columns: minmax(0, 1fr); margin: .5rem 0 .3rem; }
+  .lese-leiste .leiste-teil { padding: .5rem .8rem; }
+  .lese-leiste.zwei .leiste-teil + .leiste-teil { border-left: 0; border-top: .1rem solid var(--linie); }
+  .ansicht-knoepfe { display: flex; flex-wrap: wrap; }
+  button.ansicht-knopf { min-height: 2.7rem; padding: .3rem 1rem; font-size: 1.05rem; }
+  .leiste-erklaerungen { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem .9rem; }
+  .leiste-erklaerungen .themen { display: flex; flex-wrap: wrap; gap: .45rem; }
+  .leiste-erklaerungen .themen button { min-height: 2.6rem; padding-block: .2rem; }
+}
 .nur-text { max-width: 34em; font-size: 1.55rem; line-height: 1.8; padding: 1rem 1.2rem; border-radius: var(--rund); background: var(--karte); color: var(--text); overflow-wrap: anywhere; }
 .nur-text p { margin: 0 0 1em; }
 .nur-text .satz { display: block; }
@@ -311,7 +349,7 @@ button.schalter[aria-expanded="false"] { border-color: var(--rand); background: 
 @media (forced-colors: active) { button.schalter[aria-expanded="true"] { outline: .2rem solid Highlight; } }
 /* Text und Seiten-Bereich mit den Erklärungen. Breit genug: nebeneinander. Sonst stehen die Erklärungen über dem Text. */
 .lese-raum { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.2rem; align-items: start; }
-.lese-raum.zwei.mit-seite { grid-template-columns: minmax(0, 1fr) minmax(17rem, 22rem); }
+.lese-raum.zwei.mit-seite { grid-template-columns: minmax(0, 1fr) minmax(15rem, 19rem); }
 .lese-raum:not(.zwei) .seite { order: -1; }
 .lese-text { min-width: 0; }
 .seite { background: var(--karte); border: .12rem solid var(--linie); border-radius: var(--rund); padding: .6rem 1rem 1rem; min-width: 0; }
@@ -456,6 +494,16 @@ button, .knopf { white-space: normal; }
 
 /* Bezahl-Bibliothek: Probe, Schloss, Freischalten */
 .sperre { display: flex; gap: 1rem; align-items: flex-start; border-color: var(--gold); }
+/* Vollversion: 1. kaufen, 2. Schlüssel eingeben. Nebeneinander, wenn Platz ist. Darunter die Zeile für Fragen. */
+.kauf-schritte { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(21rem, 100%), 1fr)); gap: 1rem 2.2rem; }
+.kauf-schritt { min-width: 0; }
+.kauf-schritt + .kauf-schritt { border-top: .1rem solid var(--linie); padding-top: .8rem; }
+@supports (container-type: inline-size) { .kauf-schritte { container-type: inline-size; } @container (min-width: 44rem) { .kauf-schritt + .kauf-schritt { border-top: 0; padding-top: 0; border-left: .1rem solid var(--linie); padding-left: 2.2rem; margin-left: -1.1rem; } } }
+.kauf-titel { display: flex; align-items: center; gap: .6rem; margin: .2rem 0 .5rem; font-size: 1.15rem; }
+.kauf-preis { font-size: 1.15rem; font-weight: 800; }
+.kontakt-zeile { display: flex; gap: .5rem; align-items: flex-start; margin: 1rem 0 0; padding-top: .8rem; border-top: .1rem solid var(--linie); max-width: none; }
+.kontakt-zeile .icon { color: var(--akzent); margin-top: .1rem; }
+.kontakt-zeile a { font-weight: 700; overflow-wrap: anywhere; }
 .sperre .blase { width: 3rem; height: 3rem; border-radius: 1rem; background: var(--gold-sanft); color: var(--gold-text); display: grid; place-items: center; flex: none; }
 .sperre .blase .icon { width: 1.6rem; height: 1.6rem; }
 .sperre h2 { margin: 0 0 .4rem; font-size: 1.3rem; }
@@ -583,9 +631,12 @@ main > .entwurf-hinweis { margin: .2rem 0 .9rem; }
 .ergebnis-text { font-size: 1.1rem; }
 .ergebnis-text.gross-text { font-size: 1.5rem; line-height: 1.8; }
 .ergebnis-text p { margin: 0 0 .9rem; }
-.ergebnis-text .teil + .teil { margin-top: 1rem; padding-top: .8rem; border-top: .1rem solid var(--linie); }
-.teil-name { margin: 0 0 .2rem; font-size: .9rem; font-weight: 800; color: var(--leise); }
-.teil-original { margin: .2rem 0 0; padding: .3rem .8rem; font-size: 1rem; border-radius: var(--rund-klein); background: var(--flaeche); border: 0; }
+.ergebnis-text .teil + .teil { margin-top: .9rem; }
+/* Original zu einem Abschnitt: leise unter dem Abschnitt, wie ein Link. Offen: das Original auf getöntem Grund. */
+.teil-original { margin: -.3rem 0 0; padding: 0; font-size: .92rem; border: 0; background: none; }
+.teil-original summary { display: inline-flex; min-height: 2.2rem; align-items: center; color: var(--akzent); font-weight: 700; text-decoration: underline; text-decoration-thickness: .06em; text-underline-offset: .2em; cursor: pointer; list-style: none; }
+.teil-original summary::-webkit-details-marker { display: none; }
+.teil-original[open] .text { background: var(--flaeche); border-radius: var(--rund-klein); padding: .4rem .8rem; }
 .teil-original .text { white-space: pre-line; color: var(--text); padding: .3rem 0 .5rem; }
 .ergebnis-inhalt .ergebnis-ende { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1rem; margin-top: .6rem; padding-top: .6rem; border-top: .1rem solid var(--linie); }
 .ergebnis-inhalt .ergebnis-ende p { margin: 0; }

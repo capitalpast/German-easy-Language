@@ -134,8 +134,21 @@ pub fn segmente(text: &str, textsorte: &str) -> Vec<String> {
         }
         if !stueck.is_empty() { aus.push(stueck) }
     }
-    aus
+    // Kurze Absätze (Anrede, Gruß, Überschrift) sind allein kein gutes Stück für das Sprach-Modell.
+    // Sie kommen zum Absatz davor oder danach, solange das Stück höchstens 70 Wörter hat. Die Leerzeile bleibt.
+    let mut zusammen: Vec<String> = vec![];
+    for a in aus {
+        let w = regeln::wortzahl(&a);
+        if let Some(letztes) = zusammen.last_mut() {
+            let l = regeln::wortzahl(letztes);
+            if (w < KURZER_ABSATZ || l < KURZER_ABSATZ) && l + w <= 70 { letztes.push_str("\n\n"); letztes.push_str(&a); continue }
+        }
+        zusammen.push(a);
+    }
+    zusammen
 }
+/// Absätze mit weniger Wörtern kommen beim Übersetzen zu einem Nachbar-Absatz.
+const KURZER_ABSATZ: usize = 15;
 
 /// Räumt die Antwort des Modells auf: keine Auszeichnung, keine Einleitung, ein Satz pro Zeile, Mediopunkt als Trennzeichen.
 pub fn aufraeumen(antwort: &str) -> String {
@@ -344,6 +357,15 @@ mod tests {
         let lang = "Der Mann geht nach Hause und isst dort sein Brot. ".repeat(20);
         let s = segmente(&lang, "prosa");
         assert!(s.len() >= 3 && s.iter().all(|x| regeln::wortzahl(x) <= 70), "{s:?}");
+    }
+    #[test] fn segmente_kurze_absaetze_kommen_zum_nachbarn() {
+        let brief = "Sehr geehrte Frau Muster,\n\nbezugnehmend auf Ihren Antrag vom 12. Oktober teilen wir Ihnen mit, dass noch Unterlagen fehlen. Bitte reichen Sie eine Kopie Ihres Mietvertrags ein.\n\nMit freundlichen Grüßen\nIhr Jobcenter";
+        let s = segmente(brief, "prosa");
+        assert_eq!(s.len(), 1, "{s:?}");
+        assert!(s[0].starts_with("Sehr geehrte Frau Muster,\n\nbezugnehmend") && s[0].ends_with("\n\nMit freundlichen Grüßen Ihr Jobcenter"), "{s:?}");
+        // Lange Absätze bleiben eigene Stücke.
+        let lang = "Der Mann geht nach Hause und isst dort sein Brot. ".repeat(4);
+        assert_eq!(segmente(&format!("{lang}\n\n{lang}"), "prosa").len(), 2);
     }
     #[test] fn aufraeumen_entfernt_beiwerk() {
         let a = aufraeumen("Hier ist die Übersetzung in Leichter Sprache:\n\n**Der Vater** reitet. Der Erl-König kommt.\n- Der Sohn hat „Angst“.");

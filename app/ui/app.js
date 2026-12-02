@@ -88,6 +88,8 @@ const SYMBOLE = {
   spalten: 'M3 4h7.5v16H3zM13.5 4H21v16h-7.5zM5.5 8.5h2.5M5.5 12h2.5M16 8.5h2.5M16 12h2.5',
   haken: 'M5 12.5l4.5 4.5L19 7.5',
   hinweis: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 7v6.5M12 16.8v.01',
+  einkauf: 'M2.5 3.5h2.2l2.5 11.6a2 2 0 0 0 2 1.6h8.1a2 2 0 0 0 2-1.5L21 7.5H6M9.5 20.5h.01M17.5 20.5h.01',
+  brief: 'M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM3.5 6.5l8.5 6.5 8.5-6.5',
 };
 function icon(name, klasse = '') {
   const ns = 'http://www.w3.org/2000/svg';
@@ -122,6 +124,25 @@ async function kopiereText(text, ziel) {
 let EIN = {};          // Einstellungen
 let START = {};        // Antwort von „start“
 let entwurf = null;    // eigener Text, der gerade bearbeitet wird
+
+// ---------- Links nach außen: Kaufen und Kontakt ----------
+// PLATZHALTER: Vor dem Start die echten Adressen eintragen. Nur hier, sonst nirgends im Programm.
+// `kaufen`: die Bestell-Seite (zum Beispiel bei Digistore24). `kontakt`: die E-Mail-Adresse für Fragen.
+const LINKS = {
+  kaufen: 'https://PLATZHALTER-LINK-ZUM-KAUFEN.de',
+  kontakt: 'PLATZHALTER-E-MAIL@beispiel.de',
+};
+// Ein Link, der den Browser oder das E-Mail-Programm öffnet. In der App über den Befehl `link_oeffnen` (nur https und mailto).
+// Im Entwicklungs-Browser in einem neuen Tab.
+function linkNachAussen(url, klasse, ...inhalt) {
+  return h('a', { href: url, class: klasse, target: '_blank', rel: 'noopener', onclick: (e) => {
+    if (!TAURI) return;
+    e.preventDefault();
+    TAURI.invoke('link_oeffnen', { url }).catch((f) => ansage(String(f.message || f)));
+  } }, ...inhalt);
+}
+const kaufLink = (klasse = 'knopf haupt') => linkNachAussen(LINKS.kaufen, klasse, icon('einkauf'), t('kauf.knopf'));
+const kontaktLink = (klasse) => linkNachAussen('mailto:' + LINKS.kontakt, klasse, LINKS.kontakt);
 
 // Wort-Trennung: Die Texte speichern den Medio-Punkt. Die Anzeige richtet sich nach der Einstellung.
 export function trennung(text, art) {
@@ -577,11 +598,13 @@ async function uebersetzenErlaubt(ort) {
   return false;
 }
 
+// Zwei Wege: kaufen (öffnet die Seite zum Kaufen im Internet) oder den Schlüssel eingeben, wenn man schon gekauft hat.
 function sperrKasten(titel, text) {
   return h('section', { class: 'kasten sperre', 'aria-label': titel },
     h('span', { class: 'blase' }, icon('schloss')),
-    h('div', {}, h('h2', {}, titel), h('p', {}, text),
-      h('a', { class: 'knopf haupt', href: '#/einstellungen/lizenz' }, icon('schloss'), t('sperre.knopf'))));
+    h('div', {}, h('h2', {}, titel), h('p', {}, text), h('p', {}, h('strong', {}, t('kauf.preis'))),
+      h('div', { class: 'reihe' }, kaufLink(),
+        h('a', { class: 'knopf', href: '#/einstellungen/lizenz' }, icon('schloss'), t('kauf.schluessel')))));
 }
 
 // ---------- Eigenen Text übersetzen: gemeinsame Teile ----------
@@ -592,30 +615,80 @@ async function dateiAlsText(datei) {
   let bin = ''; for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
   return (await api('datei_text', { name: datei.name, base64: btoa(bin) })).text;
 }
-// Übersetzen mit Fortschritt in `ort`. Gibt den Stand zurück. null: gesperrt oder kein Sprach-Modell.
-// `weiter()`: Solange das stimmt, fragt die App nach dem Stand (false, wenn die Seite gewechselt ist).
-async function uebersetzungLaufen({ ort, knopf, text, textsorte, glossar = [], weiter, frei }) {
+// ---------- Übersetzung im Hintergrund ----------
+// Eine Übersetzung gehört nicht zu einer Seite. Sie läuft weiter, wenn man eine andere Seite öffnet.
+// Es gibt höchstens 1 zur gleichen Zeit (wie im Kern). Im Menü steht dann ein kleiner Hinweis mit dem Stand und einem Link.
+// `ziel`: die Seite mit dem Ergebnis. `vorher()`: läuft vor dem Link dorthin. `nachher(stand)`: legt das Ergebnis ab,
+// auch wenn die Seite gerade nicht offen ist. `erledigt`: Versprechen mit dem letzten Stand, erst nach `nachher`.
+let laufend = null;    // die Übersetzung, die gerade läuft
+let laufFertig = null; // fertig, aber noch nicht angesehen: { ziel, vorher, entwurf, stand, fehler }
+async function uebersetzungStarten({ ort, knopf, text, textsorte, glossar = [], ziel, vorher, nachher }) {
   if (!(await uebersetzenErlaubt(ort))) return null;
   knopf.disabled = true;
   try {
-    if (!(await modellBereit(ort))) return null;
+    if (!(await modellBereit(ort))) { knopf.disabled = false; return null; }
     const { auftrag } = await api('uebersetzen_start', { text, textsorte, glossar });
-    const balken = h('progress', { max: 1, value: 0, 'aria-label': t('eigen.schritt3') });
-    const zeile = h('p', {}, t('eigen.laeuft.start'));
-    ort.replaceChildren(h('div', { class: 'kasten lauf' }, zeile, balken, h('p', { class: 'leise' }, t('eigen.laeuft.dauer')),
-      h('button', { type: 'button', onclick: () => api('uebersetzen_abbrechen', { auftrag }) }, t('eigen.abbrechen'))));
-    let stand, letzter = -1;
-    do {
-      await new Promise((r) => setTimeout(r, 700));
-      stand = await api('uebersetzen_stand', { auftrag });
-      if (stand.fertig !== letzter && stand.gesamt) { letzter = stand.fertig; balken.max = stand.gesamt; balken.value = stand.fertig; if (stand.fertig) zeile.textContent = t('eigen.laeuft', stand); }
-    } while (stand.zustand === 'laeuft' && weiter());
-    // Seite verlassen: Die Übersetzung endet nach dem laufenden Stück. Niemand sieht das Ergebnis, also zählt sie nicht.
-    // Sonst liefe sie unsichtbar weiter, und eine neue Übersetzung müsste so lange warten.
-    if (stand.zustand === 'laeuft') api('uebersetzen_abbrechen', { auftrag, verwerfen: true }).catch(() => {});
-    if (stand.zustand === 'fehler') throw new Error(stand.fehler);
-    return stand;
-  } finally { knopf.disabled = false; frei?.auffrischen(); }
+    const l = laufend = { auftrag, ziel, vorher, stand: { zustand: 'laeuft', fertig: 0, gesamt: 0, stuecke: [] }, anzeigen: new Set(), kaesten: new Set(), abbruch: false };
+    laufFertig = null;
+    l.erledigt = (async () => {
+      do {
+        await new Promise((r) => setTimeout(r, 700));
+        try { l.stand = await api('uebersetzen_stand', { auftrag }); }
+        catch (e) { l.stand = { zustand: 'fehler', fehler: String(e.message || e), fertig: 0, gesamt: 0, stuecke: [] }; }
+        l.anzeigen.forEach((f) => f());
+        laufHinweis();
+      } while (l.stand.zustand === 'laeuft');
+      nachher(l.stand);
+      // Niemand hat das Ende gesehen (die Seite ist zu)? Dann sagt der Hinweis im Menü: fertig.
+      if (![...l.kaesten].some((k) => k.isConnected)) laufFertig = { ziel, vorher, entwurf: l.entwurf, stand: l.stand, fehler: l.stand.zustand === 'fehler' };
+      laufend = null;
+      laufHinweis();
+      return l.stand;
+    })();
+    return l;
+  } catch (e) { knopf.disabled = false; throw e; }
+}
+// Kasten mit dem Fortschritt einer Übersetzung in `ort`. Er bleibt aktuell, solange er auf der Seite steht.
+// „Übersetzen abbrechen“: Der Knopf sagt sofort, dass die App abbricht. Der laufende Teil wird noch fertig.
+function laufZeigen(ort, l) {
+  const balken = h('progress', { max: 1, value: 0, 'aria-label': t('eigen.schritt3') });
+  const zeile = h('p', {});
+  const knopf = h('button', { type: 'button', onclick: () => {
+    if (l.abbruch) return;
+    l.abbruch = true; male(); ansage(t('eigen.bricht.ab'));
+    api('uebersetzen_abbrechen', { auftrag: l.auftrag }).catch(() => {});
+  } }, t('eigen.abbrechen'));
+  const kasten = h('div', { class: 'kasten lauf' }, zeile, balken, h('p', { class: 'leise' }, t('eigen.laeuft.dauer')),
+    h('p', { class: 'leise' }, t('eigen.laeuft.weg')), knopf);
+  function male() {
+    const st = l.stand;
+    if (st.gesamt) { balken.max = st.gesamt; balken.value = st.fertig; }
+    const text = l.abbruch ? t('eigen.bricht.ab') : st.fertig ? t('eigen.laeuft', st) : t('eigen.laeuft.start');
+    if (zeile.textContent !== text) zeile.textContent = text;
+    knopf.disabled = l.abbruch;
+    knopf.textContent = t(l.abbruch ? 'eigen.bricht.ab.knopf' : 'eigen.abbrechen');
+  }
+  const f = () => { if (kasten.isConnected) male(); else { l.anzeigen.delete(f); l.kaesten.delete(kasten); } };
+  l.anzeigen.add(f); l.kaesten.add(kasten);
+  ort.replaceChildren(kasten);
+  male();
+  laufHinweis();
+}
+// Hinweis im Menü: Die App übersetzt (Teil 2 von 5), oder: Die Übersetzung ist fertig. Mit Link zur Seite.
+// Auf der Seite mit dem Fortschritt steht er nicht.
+function laufHinweis() {
+  const ort = $('#lauf-hinweis');
+  if (!ort) return;
+  const l = laufend, f = laufFertig;
+  const zeigen = l ? ![...l.kaesten].some((k) => k.isConnected) : !!f;
+  ort.hidden = !zeigen;
+  if (!zeigen) { ort.dataset.text = ''; return; }
+  const text = l ? (l.stand.gesamt && l.stand.fertig ? t('lauf.hinweis.teil', l.stand) : t('lauf.hinweis')) : t(f.fehler ? 'lauf.hinweis.fehler' : 'lauf.hinweis.fertig');
+  if (ort.dataset.text === text) return;
+  ort.dataset.text = text;
+  const ziel = (l || f).ziel, vorher = (l || f).vorher;
+  ort.replaceChildren(h('p', {}, icon(l ? 'stift' : f.fehler ? 'hinweis' : 'haken'), h('span', {}, text)),
+    h('a', { href: ziel, onclick: () => vorher?.() }, t(l ? 'lauf.hinweis.link' : 'lauf.hinweis.ansehen'), icon('pfeil_rechts')));
 }
 // Textart als Reihe von Schaltern. Echte Radio-Knöpfe: Pfeil-Tasten und Bildschirm-Leser gehen.
 // „Weiß nicht“ ist vorgewählt. Dann entscheidet die App.
@@ -637,6 +710,9 @@ function buecherwurm(klasse) {
     h('img', { src: 'bilder/buecherwurm.jpg', alt: t('start.bild'), width: 680, height: 1266 }),
     h('figcaption', {}, t('start.bild.name')));
 }
+
+// Schwere Gattungen (Ode, Hymne, Ballade, Drama) mit kurzer Erklärung. Leer: Die Gattung braucht keine.
+const gattungErklaert = (g) => TEXTE['gattung.' + g] || '';
 
 // ---------- Seite: Bibliothek ----------
 // Oben nur die Überschrift. Gleich darunter: Suche, Filter nach Art und Sortieren. Dann die Bücher.
@@ -687,7 +763,7 @@ async function seiteBibliothek() {
       h('h3', {}, zeige(w.titel)),
       h('p', { class: 'autor' }, `${w.autor_name}, ${w.jahr}`),
       w.gesperrt ? h('span', { class: 'probe-marke' }, icon('schloss'), t('bib.marke.probe')) : null,
-      h('span', { class: 'karte-fuss' }, h('span', { class: 'gattung' }, w.gattung),
+      h('span', { class: 'karte-fuss' }, h('span', { class: 'gattung' }, w.gattung, gattungErklaert(w.gattung) ? h('span', { class: 'gattung-erklaert' }, gattungErklaert(w.gattung)) : null),
         h('span', { class: 'lesen' }, t(w.gesperrt ? 'bib.probe' : 'bib.lesen'), icon('pfeil_rechts')))));
   }
   function zeigeWerke() {
@@ -747,6 +823,8 @@ async function seiteWerk(id, abschnitt) {
   let w;
   try { w = await api('werk', { id }); } catch (e) { vergissZuletzt('werk', id); m.replaceChildren(fehlerKasten(e)); return; }
   merkeZuletzt({ art: 'werk', id: w.id, titel: w.titel, autor: w.autor_name });
+  // Hinweis über dem Text. In der Probe: Das ist nur der Anfang. Der Hinweis zum Auszug (z. B. „die ersten 3 Strophen“) gilt erst für den ganzen Text.
+  const auszugHinweis = w.gesperrt ? t('werk.probe.hinweis') : w.auszug ? (w.auszug_hinweis || t('werk.auszug')) : null;
   // Ansicht: neben-einander, nur Leichte Sprache (groß) oder nur Original. „nurtext“ in der Adresse zeigt nur die Leichte Sprache.
   // Eine früher gespeicherte Ansicht „unter-einander“ (abwechselnd) gibt es nicht mehr. Dann zeigt die App neben-einander.
   const ANSICHTEN = ['nebeneinander', 'leicht', 'original'];
@@ -796,7 +874,8 @@ async function seiteWerk(id, abschnitt) {
       const titelO = () => h('p', { class: 'spalte-titel' }, t('werk.original', { autor: w.autor_name }));
       const titelL = () => h('p', { class: 'spalte-titel' }, t('werk.leicht'));
       const zeilenO = (text) => h('div', { class: 'text' }, text.split('\n').map((z) => (z.trim() ? h('span', { class: 'satz' }, markiere(z)) : h('span', { class: 'leerzeile' }))));
-      const knoepfe = h('div', { class: 'reihe' },
+      // In der Probe gibt es nichts zu ändern.
+      const knoepfe = w.gesperrt ? null : h('div', { class: 'reihe' },
         h('button', { type: 'button', class: 'klein', 'aria-label': `${t('werk.aendern')}: ${a.label}`, onclick: () => bearbeite(a, p) }, t('werk.aendern')),
         a.eigen ? h('button', { type: 'button', class: 'klein', onclick: async () => { await api('abschnitt_zuruecksetzen', { werk: w.id, abschnitt: a.id }); a.leicht = a.leicht_paket; a.eigen = false; p.replaceWith(paarElement(a)); } }, t('werk.zuruecksetzen')) : null);
       const eigen = a.eigen ? h('p', { class: 'leise' }, t('werk.eigen')) : null;
@@ -831,9 +910,10 @@ async function seiteWerk(id, abschnitt) {
   const kopf = textKopf(holePaare, () => abGewaehlt().flatMap((p) => [...p.querySelectorAll('.original .satz')]));
   paare.append(kopf);
   for (const a of w.abschnitte) paare.append(paarElement(a));
-  // Wenig Platz (schmales Fenster, große Schrift oder offene Erklärungen): Original und Leichte Sprache untereinander.
+  // Wenig Platz (schmales Fenster oder große Schrift): Original und Leichte Sprache untereinander.
+  // Die Grenze passt so, dass bei 1280 und 1366 Pixel Breite mit offenen Erklärungen beides neben-einander bleibt.
   // „eng“: Platz für zwei Spalten, aber nicht für die langen Schilder im Kopf über dem Text.
-  if (window.ResizeObserver) new ResizeObserver(() => { const em = parseFloat(getComputedStyle(paare).fontSize) || 16; paare.classList.toggle('schmal', paare.clientWidth < 38 * em); paare.classList.toggle('eng', paare.clientWidth < 50 * em); kopfHoehe(kopf); }).observe(paare);
+  if (window.ResizeObserver) new ResizeObserver(() => { const em = parseFloat(getComputedStyle(paare).fontSize) || 16; paare.classList.toggle('schmal', paare.clientWidth < 34 * em); paare.classList.toggle('eng', paare.clientWidth < 50 * em); kopfHoehe(kopf); }).observe(paare);
 
   // Leiste über dem Text (wie Entwurf E). Links: drei gleich große Knöpfe „Nur Leichte Sprache, groß“, „Nur Original-Sprache“
   // und „Neben-einander“ (zeigt beides). Rechts: die Erklärungen mit ihren Themen.
@@ -920,17 +1000,17 @@ async function seiteWerk(id, abschnitt) {
       h('p', {}, t('werk.quelle.name', { name: q.name || '' })), h('p', {}, t('werk.quelle.vorlage', { vorlage: q.vorlage || '' })),
       h('p', {}, t('werk.quelle.lizenz', { lizenz: q.lizenz || '' })), h('p', {}, t('werk.quelle.abruf', { abruf: q.abruf || '' })),
       h('p', { style: 'overflow-wrap: anywhere' }, t('werk.quelle.link', { url: q.url || '' })),
-      w.auszug ? h('p', {}, w.auszug_hinweis || t('werk.auszug')) : null,
+      auszugHinweis ? h('p', {}, auszugHinweis) : null,
       h('p', { class: 'leise' }, t('werk.paket', { paket: w.paket, version: w.paket_version })));
   }
 
   raum.append(h('div', { class: 'lese-text' }, h('h2', { class: 'unsichtbar' }, t('werk.text')),
-    w.auszug ? h('p', { class: 'leise' }, w.auszug_hinweis || t('werk.auszug')) : null,
+    auszugHinweis ? h('p', { class: 'leise' }, auszugHinweis) : null,
     paare,
     w.gesperrt ? sperrKasten(t('sperre.werk.titel'), t('sperre.werk.text')) : null), seite);
   m.replaceChildren(
     h('div', { class: 'werk-kopf' }, h('h1', {}, zeige(w.titel)),
-      h('p', { class: 'werk-meta' }, `${w.autor_name}, ${w.jahr} · ${w.gattung}`, ' ', schild(w.status), w.gesperrt ? h('span', { class: 'probe-marke' }, icon('schloss'), t('bib.marke.probe')) : null)),
+      h('p', { class: 'werk-meta' }, `${w.autor_name}, ${w.jahr} · ${w.gattung}${gattungErklaert(w.gattung) ? ` (${gattungErklaert(w.gattung)})` : ''}`, ' ', schild(w.status), w.gesperrt ? h('span', { class: 'probe-marke' }, icon('schloss'), t('bib.marke.probe')) : null)),
     spaltenWennPlatz(h('div', { class: 'lese-leiste' },
       h('div', { class: 'leiste-teil' }, grosseKnoepfe),
       // Rechts im freien Feld: die Erklärungen. Dort öffnet sich auch ihr Seiten-Bereich.
@@ -950,6 +1030,8 @@ async function seiteWerk(id, abschnitt) {
 
 // ---------- Seite: Eigener Text ----------
 const texteAnsicht = { suche: '', status: '', gewaehlt: null };
+// Die Vorschau kommt mit 180 Zeichen aus dem Kern. Ist sie gekürzt, endet sie an einer Wort-Grenze mit „…“.
+const vorschau = (v) => (v.length >= 180 ? v.replace(/\s+\S*$/, '') + ' …' : v);
 async function seiteMeineTexte() {
   const m = main();
   m.replaceChildren(h('h1', {}, t('nav.texte')), h('p', {}, t('texte.hilfe')),
@@ -971,12 +1053,12 @@ async function seiteMeineTexte() {
       const wort = suche.value.trim().toLocaleLowerCase('de');
       const auswahl = liste.filter((x) => (!filter.value || x.status === filter.value)
         && (x.titel + ' ' + x.vorschau).toLocaleLowerCase('de').includes(wort));
-      anzahl.textContent = auswahl.length ? t('texte.anzahl', { n: auswahl.length }) : t('texte.keine');
+      anzahl.textContent = auswahl.length ? t(auswahl.length === 1 ? 'texte.anzahl.1' : 'texte.anzahl', { n: auswahl.length }) : t('texte.keine');
       treffer.replaceChildren(...auswahl.map((x) => h('li', {},
         h('h2', {}, h('a', { id: 'text-' + x.id, href: '#/texte/' + x.id,
           onclick: () => { texteAnsicht.gewaehlt = x.id; } }, x.titel || t('eigen.ohne.titel'))),
         h('p', { class: 'leise' }, t('texte.datum', { datum: new Date(x.geaendert).toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' }) })),
-        schild(x.status), h('p', {}, zeige(x.vorschau || '')))));
+        schild(x.status), h('p', {}, zeige(vorschau(x.vorschau || ''))))));
     }
     suche.addEventListener('input', zeichne);
     filter.addEventListener('change', zeichne);
@@ -1008,8 +1090,20 @@ async function seiteGespeicherterText(id) {
 }
 
 // Vorschlag für den Titel: der erste Satz, höchstens etwa 60 Zeichen, an einer Wort-Grenze gekürzt.
+// Bei Briefen: Steht dort „Betreff:“, dann der Betreff. Die Anrede („Sehr geehrte …“, „Liebe …“, „Hallo“) zählt nicht.
+// Ein Punkt nach einer Tag-Zahl („12. Oktober“) beendet den Satz nicht.
+const ANREDE = /^(sehr geehrte[rs]?|liebe[rs]?|hallo|guten (tag|morgen|abend)|moin|servus)\b/i;
 function ersterSatz(text) {
-  const satz = (text || '').trim().split(/(?<=[.!?:])\s|\n/)[0].trim();
+  const zeilen = (text || '').split('\n').map((z) => z.trim()).filter(Boolean);
+  const betreff = zeilen.find((z) => /^(betreff|betr\.|thema)\s*:/i.test(z));
+  let zeile = betreff ? betreff.replace(/^[^:]*:\s*/, '') : '';
+  if (!zeile) {
+    // Die Anrede überspringen. Steht nach dem Komma noch Text in der Zeile, dann gilt der.
+    const i = zeilen.findIndex((z) => !ANREDE.test(z) || z.replace(/^[^,]*,?/, '').trim());
+    zeile = i < 0 ? zeilen[0] || '' : ANREDE.test(zeilen[i]) ? zeilen[i].replace(/^[^,]*,\s*/, '') : zeilen[i];
+  }
+  let satz = zeile.split(/(?<!(?:^|\D)\d{1,2}[.])(?<=[.!?:])\s/)[0].trim();
+  satz = satz.charAt(0).toLocaleUpperCase('de') + satz.slice(1);
   if (satz.length <= 60) return satz;
   return satz.slice(0, 60).replace(/\s+\S*$/, '') + ' …';
 }
@@ -1039,7 +1133,8 @@ function textAblage(feld, meldung, geaendert = () => {}) {
 }
 // Text von der Start-Seite: „Mein Text“ übernimmt ihn und übersetzt gleich.
 let startText = null;
-const schnelleArbeit = { text: '', textart: 'auto', ergebnis: null };
+// `stand`: der letzte Stand der Übersetzung (auch abgebrochen oder mit Fehler). `ergebnis`: das Ergebnis, wenn es eins gibt.
+const schnelleArbeit = { text: '', textart: 'auto', ergebnis: null, stand: null };
 
 // Seite „Mein Text“: eine Arbeits-Fläche. Links Ihr Text, rechts die Leichte Sprache.
 // Feste Plätze: „Datei öffnen“ oben links, „Übersetzen“ unten links, „Speichern“ unten rechts.
@@ -1048,7 +1143,6 @@ function seiteMeinText() {
   let textart = schnelleArbeit.textart;
   let ergebnis = schnelleArbeit.ergebnis;
   let gross = false;
-  const hier = location.hash;
   const feld = h('textarea', { id: 's-text', value: schnelleArbeit.text, 'aria-describedby': 's-text-info', spellcheck: 'true' });
   const umfang = h('span', { class: 'pille', id: 's-text-info', hidden: true });
   const meldung = h('div', { 'aria-live': 'polite' });
@@ -1122,23 +1216,40 @@ function seiteMeinText() {
     inhalt.replaceChildren(h('div', { class: 'leer-hinweis' }, h('p', {}, h('strong', {}, t('eigen.leer.1'))), h('p', {}, t('eigen.leer.2'))));
   }
 
+  // Die Übersetzung läuft weiter, wenn man die Seite wechselt. Das Ergebnis liegt dann in `schnelleArbeit`.
   async function uebersetzen() {
     vorlesen.stopp();
     meldung.replaceChildren(); speicherMeldung.replaceChildren();
     const text = feld.value.trim();
     if (!text) { meldung.replaceChildren(h('div', { class: 'kasten warnung' }, h('p', {}, t('start.ue.leer')))); feld.focus(); return; }
-    ergebnis = schnelleArbeit.ergebnis = null; knoepfe(false); inhalt.replaceChildren();
+    ergebnis = schnelleArbeit.ergebnis = schnelleArbeit.stand = null; knoepfe(false); inhalt.replaceChildren();
     const textsorte = textsorteFuer(textart, text);
     await versuche(inhalt, async () => {
-      const stand = await uebersetzungLaufen({ ort: inhalt, knopf, text, textsorte, weiter: () => location.hash === hier, frei });
-      if (!stand || stand.zustand === 'laeuft') return;
-      if (!stand.stuecke.length) { inhalt.replaceChildren(h('p', {}, h('strong', {}, t('eigen.abgebrochen')))); return; }
-      if (!inhalt.isConnected) return;
-      ergebnis = schnelleArbeit.ergebnis = { stand, original: text, textsorte, titel: ersterSatz(text),
-        leicht: stand.stuecke.map((x) => x.leicht).join('\n\n') };
-      zeigeErgebnis();
-      $('#s-ergebnis').focus();
+      const l = await uebersetzungStarten({ ort: inhalt, knopf, text, textsorte, ziel: '#/eigen', nachher: (stand) => {
+        schnelleArbeit.stand = stand;
+        schnelleArbeit.ergebnis = stand.stuecke.length ? { stand, original: text, textsorte, titel: ersterSatz(text),
+          leicht: stand.stuecke.map((x) => x.leicht).join('\n\n') } : null;
+      } });
+      if (l) folge(l, true);
     });
+  }
+  // Fortschritt zeigen und danach das Ergebnis. `fokus`: Danach geht der Fokus zum Ergebnis (nur wenn man auf der Seite geblieben ist).
+  function folge(l, fokus) {
+    knopf.disabled = true; knoepfe(false);
+    laufZeigen(inhalt, l);
+    l.erledigt.then((stand) => {
+      if (!inhalt.isConnected) return;
+      knopf.disabled = false; frei.auffrischen();
+      zeigeStand(stand);
+      if (fokus && ergebnis) $('#s-ergebnis').focus();
+    });
+  }
+  function zeigeStand(stand) {
+    ergebnis = schnelleArbeit.ergebnis;
+    if (ergebnis) zeigeErgebnis();
+    else if (stand?.zustand === 'fehler') inhalt.replaceChildren(fehlerKasten(new Error(stand.fehler)));
+    else if (stand) inhalt.replaceChildren(h('p', {}, h('strong', {}, t('eigen.abgebrochen'))));
+    else { leer(); knoepfe(false); }
   }
   function zeigeErgebnis() {
     const { stand, leicht } = ergebnis;
@@ -1146,10 +1257,11 @@ function seiteMeinText() {
     const woerter = leicht.replaceAll('**', '').trim().split(/\s+/).length;
     const pruefung = h('p', { class: 'leise' });
     api('regeln_pruefen', { text: leicht, glossar: [] }).then((b) => { pruefung.textContent = t('start.ue.pruefung', { v: b.verstoesse, h: b.befunde.length - b.verstoesse }); }).catch(() => {});
-    // Mehrere Teile: zu jedem Teil kann man das Original aufklappen. So kann man Teil für Teil prüfen.
+    // Mehrere Abschnitte: Der Text steht ohne Überschriften „Teil 1, Teil 2“ da. Unter jedem Abschnitt kann man leise das Original
+    // aufklappen. So kann man Abschnitt für Abschnitt prüfen.
     const text = h('div', { class: 'ergebnis-text' + (gross ? ' gross-text' : '') }, stuecke.length === 1 ? absaetze(stuecke[0].leicht)
       : stuecke.map((x, i) => h('section', { class: 'teil', 'aria-label': t('start.ue.stueck', { n: i + 1 }) },
-        h('p', { class: 'teil-name' }, t('start.ue.stueck', { n: i + 1 })), absaetze(x.leicht),
+        absaetze(x.leicht),
         h('details', { class: 'teil-original' }, h('summary', {}, t('eigen.teil.original', { n: i + 1 })), h('div', { class: 'text' }, saetze(x.original))))));
     inhalt.replaceChildren(h('p', { class: 'entwurf-hinweis' }, h('strong', {}, t('eigen.entwurf')), ' ', t('status.maschinell.lang')),
       stand.zustand === 'fertig' ? null : h('p', {}, h('strong', {}, t('eigen.abgebrochen'))),
@@ -1169,7 +1281,7 @@ function seiteMeinText() {
         h('div', { class: 'kopf-knoepfe' }, h('div', { class: 'reihe' }, vorlese), grossOrt)),
       inhalt,
       h('div', { class: 'flaeche-fuss' }, h('div', { class: 'reihe' }, kopieren, bearbeiten, speichern), aufbewahren, speicherMeldung))));
-  if (ergebnis) zeigeErgebnis(); else { leer(); knoepfe(false); }
+  if (laufend?.ziel === '#/eigen') folge(laufend, false); else zeigeStand(schnelleArbeit.stand);
   ablage.auffrischen();
   main().replaceChildren(h('div', { class: 'seiten-kopf arbeit-leiste' }, h('h1', { id: 'eigen-titel' }, t('eigen.titel')), textartWahl('s-art', textart, (k) => { textart = schnelleArbeit.textart = k; })),
     arbeit,
@@ -1188,7 +1300,10 @@ function seiteMeinText() {
 async function seiteEigen(id) {
   const m = main();
   // 'bearbeiten': Das Ergebnis von „Mein Text“ wird hier weiter bearbeitet. Es steht schon in `entwurf`.
-  if (id === 'neu' || (id === 'bearbeiten' && !entwurf)) entwurf = { titel: '', textsorte: 'auto', original: '', leicht: '', glossar: [], status: 'maschinell', modell: '', pruefer: '' };
+  // Läuft hier noch eine Übersetzung (oder ist sie fertig, aber noch nicht angesehen)? Dann zeigt „Neuer Text“ diesen Text weiter.
+  const imLauf = laufend?.entwurf || laufFertig?.entwurf;
+  if (id === 'neu' && imLauf) entwurf = imLauf;
+  else if (id === 'neu' || (id === 'bearbeiten' && !entwurf)) entwurf = { titel: '', textsorte: 'auto', original: '', leicht: '', glossar: [], status: 'maschinell', modell: '', pruefer: '' };
   else if (id !== 'bearbeiten') {
     try { entwurf = await api('eigener_text', { id: Number(id) }); entwurf.glossar = JSON.parse(entwurf.glossar || '[]'); } catch (e) { vergissZuletzt('eigen', id); m.replaceChildren(fehlerKasten(e)); return; }
     merkeZuletzt({ art: 'eigen', id: entwurf.id, titel: entwurf.titel });
@@ -1214,21 +1329,31 @@ async function seiteEigen(id) {
   const lies = () => { e.titel = feldTitel.value; e.original = feldText.value; e.textsorte = $('input[name="e-art"]:checked', m).value; e.glossar = glossar(); };
   e.glossar.forEach((x) => wortZeile(x.schwer, x.leicht));
 
+  // Wie bei „Text vereinfachen“: Die Übersetzung läuft weiter, wenn man die Seite wechselt. Das Ergebnis kommt in diesen Entwurf.
   async function uebersetzen() {
     lies(); vorlesen.stopp();
     lauf.replaceChildren(); ergebnis.replaceChildren();
     await versuche(lauf, async () => {
-      const stand = await uebersetzungLaufen({ ort: lauf, knopf, text: e.original, textsorte: textsorteFuer(e.textsorte, e.original), glossar: e.glossar, weiter: () => location.hash.startsWith('#/eigen'), frei });
-      if (!stand || stand.zustand === 'laeuft') return;
-      lauf.replaceChildren(h('p', {}, h('strong', {}, t(stand.zustand === 'fertig' ? 'eigen.fertig' : 'eigen.abgebrochen'))));
-      if (stand.stuecke.length) {
-        e.leicht = stand.stuecke.map((x) => x.leicht).join('\n\n');
-        e.modell = stand.modell; e.status = 'maschinell'; e.pruefer = '';
-        zeigeErgebnis();
-        $('#e-ergebnis-titel').focus();
-      } else zeigeErgebnis();
+      const l = await uebersetzungStarten({ ort: lauf, knopf, text: e.original, textsorte: textsorteFuer(e.textsorte, e.original), glossar: e.glossar,
+        ziel: '#/eigen/bearbeiten', vorher: () => { entwurf = e; }, nachher: (stand) => {
+          if (stand.stuecke.length) { e.leicht = stand.stuecke.map((x) => x.leicht).join('\n\n'); e.modell = stand.modell; e.status = 'maschinell'; e.pruefer = ''; }
+        } });
+      if (l) { l.entwurf = e; folge(l); }
     });
   }
+  function folge(l) {
+    knopf.disabled = true; ergebnis.replaceChildren();
+    laufZeigen(lauf, l);
+    l.erledigt.then((stand) => {
+      if (!lauf.isConnected) return;
+      knopf.disabled = false; frei.auffrischen();
+      zeigeLauf(stand);
+      zeigeErgebnis();
+      if (stand.stuecke.length) $('#e-ergebnis-titel').focus();
+    });
+  }
+  const zeigeLauf = (stand) => lauf.replaceChildren(stand.zustand === 'fehler' ? fehlerKasten(new Error(stand.fehler))
+    : h('p', {}, h('strong', {}, t(stand.zustand === 'fertig' ? 'eigen.fertig' : 'eigen.abgebrochen'))));
 
   function zeigeErgebnis() {
     if (!e.leicht) { ergebnis.replaceChildren(h('div', { class: 'leer-hinweis' }, h('p', {}, h('strong', {}, t('eigen.leer.1'))), h('p', {}, t('eigen.leer.2')))); return; }
@@ -1272,7 +1397,7 @@ async function seiteEigen(id) {
       // Titel erst beim Speichern. Vorschlag: der Anfang vom Text.
       h('label', { for: 'e-titel' }, t('eigen.feld.titel')), h('p', { class: 'leise', id: 'e-titel-hilfe' }, t('eigen.feld.titel.hilfe')), feldTitel,
       h('div', { class: 'reihe speichern-reihe' }, h('button', { type: 'button', class: 'haupt', onclick: speichern }, icon('pfeil_unten'), t('allg.speichern')), meldung,
-        e.id ? h('button', { type: 'button', onclick: async () => { if (await dialog(t('eigen.loeschen.frage'), [], [[t('allg.ja'), true], [t('allg.nein'), false, true]])) { await api('eigener_loeschen', { id: e.id }); vergissZuletzt('eigen', e.id); if (schnelleArbeit.ergebnis?.id === e.id) schnelleArbeit.ergebnis = null; location.hash = '#/texte'; } } }, t('allg.loeschen')) : null));
+        e.id ? h('button', { type: 'button', onclick: async () => { if (await dialog(t('eigen.loeschen.frage'), [], [[t('allg.ja'), true], [t('allg.nein'), false, true]])) { await api('eigener_loeschen', { id: e.id }); vergissZuletzt('eigen', e.id); if (schnelleArbeit.ergebnis?.id === e.id) schnelleArbeit.ergebnis = schnelleArbeit.stand = null; location.hash = '#/texte'; } } }, t('allg.loeschen')) : null));
     if (!feldTitel.value.trim()) feldTitel.value = ersterSatz(feldText.value);
     zeigeVorschau();
     pruefe();
@@ -1296,7 +1421,12 @@ async function seiteEigen(id) {
       h('section', { class: 'flaeche flaeche-ergebnis', 'aria-labelledby': 'e-ergebnis-titel' },
         h('div', { class: 'flaeche-kopf' }, h('h2', { id: 'e-ergebnis-titel', tabindex: '-1' }, h('span', { class: 'schritt-nr', 'aria-hidden': 'true' }, '2'), t('eigen.ergebnis.titel'))),
         h('div', { class: 'flaeche-inhalt' }, lauf, ergebnis)))));
-  zeigeErgebnis();
+  // Läuft die Übersetzung von diesem Text noch? Dann den Fortschritt zeigen. Ist sie fertig, aber noch nicht angesehen? Dann das Ende sagen.
+  if (laufend?.entwurf === e) folge(laufend);
+  else {
+    if (laufFertig?.entwurf === e) { zeigeLauf(laufFertig.stand); laufFertig = null; }
+    zeigeErgebnis();
+  }
 }
 
 // ---------- Seite: Einstellungen ----------
@@ -1415,12 +1545,17 @@ async function seiteEinstellungen(sprung) {
         h('div', { class: 'reihe' }, h('button', { type: 'button', class: 'klein', onclick: async () => {
           if (!(await dialog(t('lizenz.entfernen.frage'), [], [[t('allg.ja'), true], [t('allg.nein'), false, true]]))) return;
           zeigeLizenz(await api('lizenz_entfernen'));
-        } }, t('lizenz.entfernen'))));
+        } }, t('lizenz.entfernen'))), kontaktZeile());
       return;
     }
     const feld = h('textarea', { id: 'lizenz-feld', rows: 3, spellcheck: 'false', autocomplete: 'off', placeholder: 'KD1-…' });
     const fehler = h('div', {});
-    lizenzOrt.replaceChildren(h('p', {}, t('lizenz.hilfe')),
+    // Zwei Schritte nebeneinander: 1. kaufen (im Internet), 2. den Schlüssel aus der E-Mail eingeben. Darunter: Kontakt für Fragen.
+    const schritt = (nr, titel) => h('h3', { class: 'kauf-titel' }, h('span', { class: 'schritt-nr', 'aria-hidden': 'true' }, String(nr)), t(titel));
+    lizenzOrt.replaceChildren(h('div', { class: 'kauf-schritte' },
+      h('div', { class: 'kauf-schritt' }, schritt(1, 'kauf.titel'), h('p', {}, t('kauf.text')), h('p', { class: 'kauf-preis' }, t('kauf.preis')),
+        h('div', { class: 'reihe' }, kaufLink()), h('p', { class: 'leise' }, t('kauf.hinweis'))),
+      h('div', { class: 'kauf-schritt' }, schritt(2, 'kauf.schritt2'), h('p', {}, t('lizenz.hilfe')),
       h('label', { for: 'lizenz-feld' }, t('lizenz.feld')), feld, fehler,
       h('div', { class: 'reihe' }, h('button', { type: 'button', class: 'haupt', id: 'lizenz-los', onclick: async () => {
         fehler.replaceChildren();
@@ -1430,8 +1565,10 @@ async function seiteEinstellungen(sprung) {
           zeigeLizenz(neu, h('div', { class: 'kasten gut' }, h('p', {}, t('lizenz.ok'))));
           ansage(t('lizenz.ok'));
         } catch (e) { fehler.replaceChildren(h('div', { class: 'kasten warnung', role: 'alert' }, h('p', {}, String(e.message || e)))); feld.focus(); }
-      } }, icon('schloss'), t('lizenz.knopf'))));
+      } }, icon('schloss'), t('lizenz.knopf'))))),
+      kontaktZeile());
   }
+  const kontaktZeile = () => h('p', { class: 'kontakt-zeile' }, icon('brief'), h('span', {}, t('kontakt.frage'), ' ', kontaktLink()));
 
   // „Kann ich jetzt übersetzen?“ Eine klare Antwort. Wenn nein: was ist zu tun?
   const uebersetzenOrt = h('div', { id: 'uebersetzen-ort' });
@@ -1462,7 +1599,7 @@ async function seiteEinstellungen(sprung) {
         h('a', { href: '#/einstellungen/modell' }, t('ein.ue.usb'))];
       } else if (!u.unbegrenzt && u.rest === 0) {
         art = 'warnung'; antwort = t('ein.ue.nein'); zeilen = [t('ein.ue.aufgebraucht')];
-        knoepfe = [h('a', { class: 'knopf haupt', href: '#/einstellungen/lizenz' }, icon('schloss'), t('sperre.knopf'))];
+        knoepfe = [kaufLink(), h('a', { class: 'knopf', href: '#/einstellungen/lizenz' }, icon('schloss'), t('kauf.schluessel'))];
       } else zeilen.push(u.unbegrenzt ? t('ein.ue.unbegrenzt') : t(u.rest === 1 ? 'frei.rest.1' : 'frei.rest', { n: u.rest, g: u.grenze }));
       uebersetzenOrt.replaceChildren(h('div', { class: 'kasten antwort ' + art },
         h('h3', {}, t('ein.ue.frage')),
@@ -1544,7 +1681,12 @@ async function seiteEinstellungen(sprung) {
 // Hilfe: Fragen in Gruppen. Jede Frage klappt auf. Darin: Schritte mit Nummern, „Gut zu wissen“, „Bitte beachten“,
 // ein Knopf zum Vorlesen und ein Weg zur passenden Seite. Die Texte stehen in sprachen/<sprache>.json unter „hilfe.gruppen“.
 function seiteHilfe() {
-  const satz = (z) => h('span', { class: 'satz' }, z);
+  // {email} im Text: die E-Mail-Adresse für Fragen (siehe LINKS oben).
+  const satz = (z) => h('span', { class: 'satz' }, z.replaceAll('{email}', LINKS.kontakt));
+  // Weg zur passenden Seite. „kaufen“ und „kontakt“ öffnen den Browser oder das E-Mail-Programm.
+  const weg = ([ziel, text]) => ziel === 'kaufen' ? linkNachAussen(LINKS.kaufen, 'knopf klein', icon('einkauf'), text)
+    : ziel === 'kontakt' ? linkNachAussen('mailto:' + LINKS.kontakt, 'knopf klein', icon('brief'), text)
+      : h('a', { class: 'knopf klein', href: ziel }, text, icon('pfeil_rechts'));
   const kasten = (art, titel, zeilen) => zeilen?.length ? h('div', { class: 'hilfe-kasten ' + art },
     h('p', { class: 'hilfe-kasten-titel' }, icon(art === 'achtung' ? 'hinweis' : 'haken'), satz(t(titel))), h('ul', {}, zeilen.map((z) => h('li', {}, satz(z))))) : null;
   const antwort = (f) => {
@@ -1556,7 +1698,7 @@ function seiteHilfe() {
       kasten('achtung', 'hilfe.achtung', f.achtung),
       kasten('gut', 'hilfe.gut', f.gut));
     teil.prepend(h('div', { class: 'reihe' }, vorleseKnopf(t('werk.vorlesen'), () => [...teil.querySelectorAll('.satz')], 'klein'),
-      f.ziel ? h('a', { class: 'knopf klein', href: f.ziel[0] }, f.ziel[1], icon('pfeil_rechts')) : null));
+      f.ziel ? weg(f.ziel) : null));
     return teil;
   };
   main().replaceChildren(h('h1', {}, t('hilfe.titel')), h('p', { class: 'hilfe-einleitung' }, t('hilfe.einleitung')),
@@ -1614,6 +1756,9 @@ async function zeigeSeite() {
     main().prepend(oben);
     schwebeKnoepfe(oben, ziel, t(name));
   } else schwebeKnoepfe(null);
+  // Die Seite mit dem Ergebnis ist offen: Der Hinweis „Ihre Übersetzung ist fertig“ ist erledigt.
+  if (laufFertig && location.hash === laufFertig.ziel) laufFertig = null;
+  laufHinweis();
   const titel = $('h1', main());
   document.title = (titel && !$('.name', titel) ? titel.textContent + ' – ' : '') + t('app.name');
   // Neue Seite: Fokus auf den Inhalt, nach oben scrollen. Will die Seite zu einer Stelle springen, steht das in route.fokus.
@@ -1637,7 +1782,7 @@ async function start() {
   $('#haupt-nav').setAttribute('aria-label', t('nav.name'));
   $('#haupt-nav').replaceChildren(...NAV.map(([ziel, name, s]) => h('a', { class: 'knopf', href: ziel }, icon(s), t(name))));
   // Im breiten Fenster: das Bild in der Seiten-Leiste unter dem Menü, auf jeder Seite.
-  $('header').append(buecherwurm('seiten-bild'));
+  $('header').append(h('div', { id: 'lauf-hinweis', class: 'lauf-hinweis', role: 'status', hidden: true }), buecherwurm('seiten-bild'));
   window.speechSynthesis?.getVoices(); // Stimmen laden an
   meldungen();
   if (!location.hash) history.replaceState(null, '', '#/start'); // Beim Öffnen der App kommt zuerst die Start-Seite.

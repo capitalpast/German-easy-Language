@@ -22,6 +22,20 @@ pub const DOWNLOAD_STILLE: std::time::Duration = std::time::Duration::from_secs(
 pub fn download(url: &str, stille: std::time::Duration) -> ureq::Request {
     ureq::AgentBuilder::new().timeout_read(stille).build().get(url)
 }
+/// Download ab Byte `ab` (Weiter-Laden nach einem Abbruch). Gibt die Antwort und die Stelle zurück, ab der sie wirklich liefert.
+/// 0 heißt: von vorn, weil der Server kein Weiter-Laden kann oder die Stelle nicht passt.
+pub fn download_ab(url: &str, ab: u64, stille: std::time::Duration) -> Result<(ureq::Response, u64), ureq::Error> {
+    if ab == 0 { return Ok((download(url, stille).call()?, 0)) }
+    match download(url, stille).set("Range", &format!("bytes={ab}-")).call() {
+        Ok(r) if r.status() == 206 && r.header("Content-Range").is_some_and(|c| c.starts_with(&format!("bytes {ab}-"))) => Ok((r, ab)),
+        Ok(r) if r.status() == 200 => Ok((r, 0)),
+        // 416: Die Stelle liegt hinter dem Ende. Oder eine Antwort mit falscher Stelle. Dann von vorn.
+        Ok(_) | Err(ureq::Error::Status(416, _)) => Ok((download(url, stille).call()?, 0)),
+        Err(e) => Err(e),
+    }
+}
+/// Öffnet die Quelle für ein Modell ab Byte `ab`. Gibt den Leser und die Stelle zurück, ab der er wirklich liest (0: von vorn).
+type Oeffnen = Box<dyn FnOnce(u64) -> Result<(Box<dyn std::io::Read + Send>, u64)> + Send>;
 /// Fehler beim Lesen eines Downloads, verständlich gesagt.
 fn abgerissen(e: std::io::Error) -> anyhow::Error { anyhow!("Die Verbindung zum Internet ist abgerissen. Bitte versuchen Sie es noch einmal. ({e})") }
 
@@ -182,9 +196,9 @@ impl Kern {
         let liste = modell::beschreibungen(&self.modell_ordner()?)?;
         let m = liste.iter().find(|m| m.id == a["id"].as_str().unwrap_or("")).ok_or_else(|| anyhow!("Dieses Modell gibt es nicht."))?.clone();
         let url = m.url.clone();
-        self.einbauen(m, "internet", Box::new(move || {
-            let antwort = download(&url, DOWNLOAD_STILLE).call().map_err(|e| anyhow!("Das Laden klappt nicht: {e}"))?;
-            Ok(Box::new(antwort.into_reader()) as Box<dyn std::io::Read + Send>)
+        self.einbauen(m, "internet", Box::new(move |ab| {
+            let (antwort, ab) = download_ab(&url, ab, DOWNLOAD_STILLE).map_err(|e| anyhow!("Das Laden klappt nicht: {e}"))?;
+            Ok((Box::new(antwort.into_reader()) as Box<dyn std::io::Read + Send>, ab))
         }))
     }
 
@@ -209,29 +223,37 @@ impl Kern {
 
     fn teile_einbauen(self: &Arc<Self>, m: modell::Beschreibung, teile: Vec<PathBuf>) -> Result<Value> {
         let id = m.id.clone();
-        self.einbauen(m, "teile", Box::new(move || {
+        self.einbauen(m, "teile", Box::new(move |_| {
             let mut r: Box<dyn std::io::Read + Send> = Box::new(std::io::empty());
             for t in &teile { r = Box::new(std::io::Read::chain(r, std::fs::File::open(t).with_context(|| format!("Die Datei {} lässt sich nicht öffnen.", t.display()))?)) }
-            Ok(r)
+            Ok((r, 0))
         }))?;
         Ok(json!({"ok": true, "id": id}))
     }
 
     /// Schreibt ein Modell im Hintergrund in den Modell-Ordner: aus dem Internet oder aus Teilen. Danach wird die Prüf-Summe geprüft.
-    fn einbauen(self: &Arc<Self>, m: modell::Beschreibung, quelle: &str, oeffnen: Box<dyn FnOnce() -> Result<Box<dyn std::io::Read + Send>> + Send>) -> Result<Value> {
+    /// Aus dem Internet: Reißt die Verbindung ab, bleibt die halbe Datei liegen. Beim nächsten Versuch lädt die App dort weiter.
+    /// Nur wenn die Prüf-Summe falsch ist, ist die halbe Datei weg. Dann beginnt der nächste Versuch von vorn.
+    fn einbauen(self: &Arc<Self>, m: modell::Beschreibung, quelle: &str, oeffnen: Oeffnen) -> Result<Value> {
         if matches!(self.laden.lock().unwrap()["zustand"].as_str(), Some("laeuft") | Some("pruefen")) { bail!("Es wird schon ein Modell geladen.") }
-        *self.laden.lock().unwrap() = json!({"zustand": "laeuft", "id": m.id, "quelle": quelle, "geladen": 0, "gesamt": m.groesse});
         let (kern, ziel, internet) = (self.clone(), self.gguf_pfad(&m), quelle == "internet");
+        let teil = ziel.with_extension("teil");
+        let da = if internet { std::fs::metadata(&teil).map_or(0, |d| d.len()) } else { 0 };
+        *self.laden.lock().unwrap() = json!({"zustand": "laeuft", "id": m.id, "quelle": quelle, "geladen": da, "gesamt": m.groesse});
         std::thread::spawn(move || {
-            let teil = ziel.with_extension("teil");
+            let mut pruefung_falsch = false;
             let ergebnis = (|| -> Result<()> {
                 if let Some(o) = ziel.parent() { std::fs::create_dir_all(o)? }
-                let mut ein = oeffnen()?;
-                let mut aus = std::fs::File::create(&teil)?;
+                // Schon ganz da (zum Beispiel: Abbruch beim Prüfen)? Dann nur noch prüfen.
+                let (mut ein, ab) = if m.groesse > 0 && da >= m.groesse { (Box::new(std::io::empty()) as Box<dyn std::io::Read + Send>, da) } else { oeffnen(da)? };
+                let mut aus = std::fs::OpenOptions::new().create(true).write(true).truncate(ab == 0).open(&teil)?;
+                aus.set_len(ab)?;
+                std::io::Seek::seek(&mut aus, std::io::SeekFrom::Start(ab))?;
                 let mut puffer = vec![0u8; 1 << 20];
-                let mut summe = 0u64;
+                let mut summe = ab;
+                kern.laden.lock().unwrap()["geladen"] = json!(summe);
                 loop {
-                    let n = std::io::Read::read(&mut ein, &mut puffer).map_err(|e| if internet { abgerissen(e) } else { e.into() })?;
+                    let n = std::io::Read::read(&mut ein, &mut puffer).map_err(|e| if internet { anyhow!("Die Verbindung zum Internet ist abgerissen. Bitte versuchen Sie es noch einmal. Die App lädt dann dort weiter, wo sie aufgehört hat. ({e})") } else { e.into() })?;
                     if n == 0 { break }
                     std::io::Write::write_all(&mut aus, &puffer[..n])?;
                     summe += n as u64;
@@ -239,11 +261,11 @@ impl Kern {
                 }
                 drop(aus);
                 kern.laden.lock().unwrap()["zustand"] = json!("pruefen");
-                modell::datei_pruefen(&teil, &m)?;
+                if let Err(e) = modell::datei_pruefen(&teil, &m) { pruefung_falsch = true; return Err(e) }
                 std::fs::rename(&teil, &ziel)?;
                 Ok(())
             })();
-            if ergebnis.is_err() { let _ = std::fs::remove_file(&teil); }
+            if ergebnis.is_err() && (!internet || pruefung_falsch) { let _ = std::fs::remove_file(&teil); }
             *kern.laden.lock().unwrap() = match ergebnis { Ok(()) => json!({"zustand": "fertig", "id": m.id}), Err(e) => json!({"zustand": "fehler", "id": m.id, "fehler": format!("{e:#}")}) };
         });
         Ok(json!({"ok": true}))

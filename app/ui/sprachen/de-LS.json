@@ -52,7 +52,7 @@
   "sperre.werk.titel": "Das war eine Probe",
   "sperre.werk.text": "Den ganzen Text gibt es in der vollen Bibliothek. Dazu gehören auch: Worum geht es? Was ist besonders? Und die schweren Wörter.",
   "lizenz.titel": "Vollversion freischalten",
-  "lizenz.hilfe": "Nach dem Kauf bekommen Sie einen Lizenz-Schlüssel per E-Mail. Er beginnt mit KD1-. Kopieren Sie den ganzen Schlüssel in das Feld. Die App braucht dafür kein Internet.",
+  "lizenz.hilfe": "Der Schlüssel steht in der E-Mail nach dem Kauf. Er beginnt mit KD1-. Kopieren Sie den ganzen Schlüssel in das Feld. Die App braucht dafür kein Internet.",
   "lizenz.feld": "Ihr Lizenz-Schlüssel",
   "lizenz.knopf": "Freischalten",
   "lizenz.leer": "Bitte kopieren Sie zuerst Ihren Lizenz-Schlüssel in das Feld.",
@@ -424,6 +424,26 @@
       "titel": "Vollversion und neue Texte",
       "fragen": [
         {
+          "symbol": "einkauf",
+          "frage": "Was kostet die Vollversion? Wo kaufe ich sie?",
+          "punkte": [
+            "Die Vollversion kostet 9,99 Euro.",
+            "Sie bezahlen nur 1 Mal. Es gibt kein Abo.",
+            "Mit der Vollversion lesen Sie alle Texte in der Bibliothek.",
+            "Und Sie übersetzen so viele eigene Texte, wie Sie wollen."
+          ],
+          "schritte": [
+            "Drücken Sie oben auf den Knopf: Vollversion kaufen.",
+            "Die Seite zum Kaufen öffnet sich im Internet. Bezahlen Sie dort.",
+            "Danach bekommen Sie eine E-Mail mit dem Lizenz-Schlüssel.",
+            "Kopieren Sie den Schlüssel in die App. Wie das geht, steht hier: Wie schalte ich die Vollversion frei?"
+          ],
+          "ziel": [
+            "kaufen",
+            "Vollversion kaufen"
+          ]
+        },
+        {
           "symbol": "schloss",
           "frage": "Wie schalte ich die Vollversion frei?",
           "schritte": [
@@ -463,6 +483,61 @@
       ]
     },
     {
+      "titel": "Probleme und Kontakt",
+      "fragen": [
+        {
+          "symbol": "hinweis",
+          "frage": "Das Übersetzen klappt nicht. Was kann ich tun?",
+          "schritte": [
+            "Wählen Sie im Menü: Einstellungen.",
+            "Dort steht: Kann ich jetzt übersetzen? Lesen Sie die Antwort.",
+            "Steht dort: Noch nicht? Dann steht darunter, was fehlt. Und es gibt einen Knopf dafür."
+          ],
+          "achtung": [
+            "Das Sprach-Modell braucht viel Speicher im Computer: ungefähr 4,5 GB Arbeits-Speicher.",
+            "Schließen Sie andere Programme. Dann hat das Sprach-Modell mehr Platz."
+          ],
+          "gut": [
+            "Das Laden vom Sprach-Modell hat aufgehört? Drücken Sie noch einmal auf: Sprach-Modell jetzt laden. Die App lädt dort weiter, wo sie aufgehört hat.",
+            "Kein Internet? Sie können das Sprach-Modell auch von einem USB-Stick einspielen."
+          ],
+          "ziel": [
+            "#/einstellungen/uebersetzen",
+            "Zu: Kann ich jetzt übersetzen?"
+          ]
+        },
+        {
+          "symbol": "lautsprecher",
+          "frage": "Das Vorlesen klappt nicht. Was kann ich tun?",
+          "schritte": [
+            "Ist der Ton am Computer an? Ist der Ton laut genug? Bitte prüfen Sie das.",
+            "Wählen Sie im Menü: Einstellungen. Gehen Sie zu: Vorlesen.",
+            "Drücken Sie auf: Probe hören."
+          ],
+          "gut": [
+            "Sie hören nichts? Wählen Sie eine andere Stimme. Oder laden Sie eine neue Stimme."
+          ],
+          "ziel": [
+            "#/einstellungen/vorlesen",
+            "Zu den Einstellungen für das Vorlesen"
+          ]
+        },
+        {
+          "symbol": "brief",
+          "frage": "Ich habe eine Frage. Wen kann ich fragen?",
+          "punkte": [
+            "Schreiben Sie uns eine E-Mail: {email}",
+            "Schreiben Sie: Was wollten Sie machen? Was ist passiert?",
+            "Schreiben Sie auch die Versions-Nummer von der App dazu. Sie steht unter: Einstellungen. Ganz unten."
+          ],
+          "ziel": [
+            "kontakt",
+            "E-Mail schreiben"
+          ]
+        }
+      ]
+    },
+    {
       "titel": "Bedienung",
       "fragen": [
         {
@@ -487,12 +562,12 @@
     }
   ],
   "start.ue.gross": "Die Datei ist zu groß. Die App liest Dateien bis 50 MB.",
-  "start.ue.stueck": "Teil {n}",
+  "start.ue.stueck": "Abschnitt {n}",
   "start.ue.pruefung": "Regel-Prüfung: {v} Fehler und {h} Hinweise. Mehr dazu unter: Bearbeiten und prüfen.",
   "vorlesen.leiste.waehlen": "Diese Stimme liest:",
   "vorlesen.leiste.mehr.link": "Mehr Stimmen laden",
   "start.ue.umfang": "{w} Wörter · {z} Zeilen",
-  "start.ue.ergebnis.umfang": "{n} Teile · {w} Wörter",
+  "start.ue.ergebnis.umfang": "{w} Wörter",
   "export.kopf": "Ergebnis speichern",
   "export.hilfe": "Speichern Sie den Text als Datei. Dann können Sie den Text drucken oder weiter-geben.",
   "export.mit.original": "Das Original auch in die Datei schreiben",
@@ -502,7 +577,7 @@
   "export.hinweis": "Gespeichert am {datum} mit Deutsch. Direkt.",
   "export.ok": "Die Datei ist gespeichert: {pfad}",
   "export.ok.download": "Die Datei {name} ist im Ordner Downloads.",
-  "start.ue.ergebnis.umfang.1": "1 Teil · {w} Wörter",
+  "start.ue.ergebnis.umfang.1": "{w} Wörter",
   "bib.arten.kurz": "Art:",
   "bib.marke.probe": "Nur Probe",
   "bib.proben": "Von {n} Texten sehen Sie nur eine Probe.",
@@ -519,7 +594,7 @@
   "eigen.gross": "Große Schrift",
   "eigen.leer.1": "Hier steht gleich Ihr Text in Leichter Sprache.",
   "eigen.leer.2": "Schreiben Sie links Ihren Text. Oder fügen Sie einen Text ein. Oder öffnen Sie eine Datei. Dann drücken Sie auf: In Leichte Sprache übersetzen.",
-  "eigen.teil.original": "Original von Teil {n} zeigen",
+  "eigen.teil.original": "Original zu diesem Abschnitt",
   "eigen.entwurf": "Entwurf vom Computer.",
   "eigen.warnung": "Das Computer-Programm macht Fehler. Vielleicht ist etwas falsch erklärt. Vielleicht fehlt etwas Wichtiges. Bitte prüfen Sie den Text.",
   "eigen.neu.uebersetzen": "Noch einmal übersetzen",
@@ -573,5 +648,28 @@
   "texte.exportieren": "Als Datei speichern",
   "texte.oeffnen": "Gespeicherten Text öffnen",
   "zurueck.texte": "Zurück zu: Meine Texte",
-  "zurueck.text": "Zurück zum Text"
+  "zurueck.text": "Zurück zum Text",
+  "kauf.knopf": "Vollversion kaufen",
+  "kauf.titel": "Vollversion kaufen",
+  "kauf.text": "Mit der Vollversion lesen Sie alle Texte in der Bibliothek. Und Sie übersetzen so viele eigene Texte, wie Sie wollen.",
+  "kauf.preis": "9,99 Euro. Sie bezahlen nur 1 Mal. Kein Abo.",
+  "kauf.hinweis": "Die Seite zum Kaufen öffnet sich im Internet. Nach dem Kauf bekommen Sie den Lizenz-Schlüssel per E-Mail.",
+  "kauf.schritt2": "Lizenz-Schlüssel eingeben",
+  "kauf.schluessel": "Lizenz-Schlüssel eingeben",
+  "kontakt.frage": "Fragen zum Kauf oder zur App? Schreiben Sie uns:",
+  "eigen.laeuft.weg": "Sie können in der Zeit andere Seiten ansehen. Die App übersetzt weiter.",
+  "eigen.bricht.ab": "Die App bricht ab. Den Teil, an dem sie gerade arbeitet, macht sie noch fertig.",
+  "eigen.bricht.ab.knopf": "Wird abgebrochen …",
+  "lauf.hinweis": "Die App übersetzt Ihren Text.",
+  "lauf.hinweis.teil": "Die App übersetzt Ihren Text. Teil {fertig} von {gesamt} ist fertig.",
+  "lauf.hinweis.link": "Zur Übersetzung",
+  "lauf.hinweis.fertig": "Ihre Übersetzung ist fertig.",
+  "lauf.hinweis.fehler": "Das Übersetzen hat nicht geklappt.",
+  "lauf.hinweis.ansehen": "Ergebnis ansehen",
+  "werk.probe.hinweis": "Das ist eine Probe. Sie sehen nur den Anfang vom Text.",
+  "texte.anzahl.1": "1 Text",
+  "gattung.Ode": "feierliches Gedicht",
+  "gattung.Hymne": "feierliches Gedicht",
+  "gattung.Ballade": "Gedicht mit Geschichte",
+  "gattung.Drama": "Theater-Stück"
 }

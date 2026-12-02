@@ -139,15 +139,28 @@ pub fn pruefen(text: &str, glossar: &[(String, String)]) -> Bericht {
     b
 }
 
-/// Wörter, die vermutlich schwer sind: sehr lange Wörter und Wörter mit Fremdwort-Endungen. Vorschlag für die Wörter-Liste vor dem Übersetzen.
+/// Wörter aus Briefen vom Amt, die für viele Menschen schwer sind. Es zählt der Anfang vom Wort: „beantrag“ findet auch „beantragten“.
+const AMTS_WOERTER: &[&str] = &["bezugnehmend", "bezüglich", "diesbezüglich", "gemäß", "ordnungsgemäß", "binnen", "sofern", "hiermit", "gegebenenfalls",
+    "umgehend", "unverzüglich", "zwecks", "seitens", "mittels", "frist", "bescheid", "beantrag", "antragsteller", "bewillig", "leistung", "anspruch",
+    "widerspruch", "rechtsbehelf", "unterlagen", "nachweis", "einreich", "obliegen", "mitwirkung", "zuständig", "vollmacht", "erstattung", "verpflicht",
+    "säumnis", "mahnung", "nachzahlung", "vorliegend", "entsprechend", "anlage"];
+
+/// Wörter, die vermutlich schwer sind. Vorschlag für die Wörter-Liste vor dem Übersetzen. Schwer sind:
+/// sehr lange Wörter, lange Nomen (zusammen-gesetzte Wörter wie „Kontoauszüge“), Nomen auf -ung, -heit, -keit, -schaft und -nis,
+/// Wörter mit Fremdwort-Endungen und Wörter aus Briefen vom Amt (zum Beispiel „bezugnehmend“).
 pub fn schwere_woerter(text: &str) -> Vec<String> {
-    static F: OnceLock<Regex> = OnceLock::new();
-    let fremd = F.get_or_init(|| Regex::new(r"(?i)(ismus|ität|ation|ieren|iert|ierung|ell|ös|ant|enz|anz|logie|ment|iv)$").unwrap());
+    static F: OnceLock<[Regex; 2]> = OnceLock::new();
+    let [fremd, nomen] = F.get_or_init(|| [Regex::new(r"(?i)(ismus|ität|ation|ieren|iert|ierung|ell|ös|ant|enz|anz|logie|ment|iv)$").unwrap(),
+        Regex::new(r"(?i)(ung|ungen|heit|heiten|keit|keiten|schaft|schaften|nis|nisse)$").unwrap()]);
     let mut aus: Vec<String> = vec![];
     for w in muster().wort.find_iter(text) {
         let wort = w.as_str().trim_matches('-');
         let n = wort.chars().filter(|c| c.is_alphabetic()).count();
-        if (n >= LANGES_WORT || (n >= 8 && fremd.is_match(wort))) && !aus.iter().any(|x| x.eq_ignore_ascii_case(wort)) { aus.push(wort.to_string()) }
+        let klein = wort.to_lowercase();
+        let gross = wort.chars().next().is_some_and(char::is_uppercase);
+        let schwer = n >= LANGES_WORT || (gross && n >= 11) || (n >= 9 && nomen.is_match(wort)) || (n >= 8 && fremd.is_match(wort))
+            || AMTS_WOERTER.iter().any(|a| klein.starts_with(a));
+        if schwer && !aus.iter().any(|x| x.to_lowercase() == klein) { aus.push(wort.to_string()) }
     }
     aus.truncate(30);
     aus
@@ -158,6 +171,15 @@ mod tests {
     use super::*;
     fn regeln(t: &str) -> Vec<&'static str> { pruefen(t, &[]).befunde.iter().map(|b| b.regel).collect() }
 
+    #[test] fn schwere_woerter_im_brief_vom_amt() {
+        let brief = "Sehr geehrte Frau Muster,\n\nbezugnehmend auf Ihren Antrag vom 12. Oktober teilen wir Ihnen mit, dass für die Bewilligung der beantragten Leistung noch Unterlagen fehlen. Bitte reichen Sie eine Kopie Ihres Mietvertrags sowie die Kontoauszüge der letzten drei Monate bis zum 15. November ein.\n\nMit freundlichen Grüßen\nIhr Jobcenter";
+        let w = schwere_woerter(brief);
+        for x in ["bezugnehmend", "Bewilligung", "beantragten", "Leistung", "Unterlagen", "Mietvertrags", "Kontoauszüge"] { assert!(w.iter().any(|y| y == x), "{x} fehlt in {w:?}") }
+        for x in ["Frau", "Muster", "Oktober", "November", "freundlichen", "Jobcenter", "Antrag"] { assert!(!w.iter().any(|y| y == x), "{x} ist nicht schwer: {w:?}") }
+    }
+    #[test] fn schwere_woerter_einfacher_text() {
+        assert!(schwere_woerter("Der Vater reitet auf einem Pferd. Das Kind hat Angst.").is_empty());
+    }
     #[test] fn guter_text_hat_keine_verstoesse() {
         let b = pruefen("Der Vater reitet auf einem Pferd.\nDer Vater hält den Sohn fest.\nAm 3. Tag kommt der Vater an.", &[]);
         assert_eq!(b.verstoesse, 0, "{:?}", b.befunde);
