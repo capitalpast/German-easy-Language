@@ -114,12 +114,9 @@ jobs:
         run: |
           exe=$(ls target/release/bundle/nsis/*.exe | head -1)
           cp "$exe" Deutsch-Direkt-Setup-Windows.exe
-          # Die alten Links (Namen vor den Umbenennungen) zeigen weiter auf den neuesten Installer.
-          cp "$exe" Deutsch-Klassik-Direkt-Setup-Windows.exe
-          cp "$exe" Klassik-Direkt-Setup-Windows.exe
           gh release view app-neueste >/dev/null 2>&1 || gh release create app-neueste --prerelease --target "${{ github.sha }}" --title "Deutsch. Direkt. – neueste Fassung" --notes "Installer für Windows. Das Sprach-Modell zum Übersetzen liegt in den Releases „modell-…“. Die App kann es auch beim ersten Übersetzen selbst laden."
           gh release edit app-neueste --title "Deutsch. Direkt. – neueste Fassung"
-          gh release upload app-neueste Deutsch-Direkt-Setup-Windows.exe Deutsch-Klassik-Direkt-Setup-Windows.exe Klassik-Direkt-Setup-Windows.exe --clobber
+          gh release upload app-neueste Deutsch-Direkt-Setup-Windows.exe --clobber
           # Für die automatische Aktualisierung: latest.json sagt der App, welche Version die neueste ist,
           # wo der Installer liegt und wie seine Signatur lautet. Sie wird als Letztes hochgeladen.
           if [ -f "$exe.sig" ]; then
