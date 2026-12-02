@@ -40,10 +40,11 @@ module.exports = ({ akzent, papyrus, leise }) => {
   return [
     ['01-leicht-gelesen.png', {
       zeile1: 'Schwer rein.', zeile2: 'Leicht raus.', unter: 'Zum Vorlesen · offline nach der Einrichtung',
-      inhalt: vergleich('Die Bewilligung der Leistung erfolgt unter dem Vorbehalt, dass Sie alle Unterlagen innerhalb von vier Wochen vorlegen.', [
-        'Sie bekommen das Geld nur unter einer Bedingung.',
-        'Sie müssen alle Papiere bringen.',
-        'Sie haben dafür 4 Wochen Zeit.',
+      // Der Anfang vom Faust-Monolog. Die Leichte Sprache ist die aus der Bibliothek der App.
+      inhalt: vergleich('Habe nun, ach! Philosophie, / Juristerey und Medicin, / Und leider auch Theologie! / Durchaus studirt, mit heißem Bemühn.', [
+        'Ich habe 4 Fächer studiert:',
+        'Philosophie, Recht, Medizin und Religion.',
+        'Ich habe mir große Mühe gegeben.',
       ]),
     }],
     ['07-ohne-internet.png', {

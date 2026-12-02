@@ -41,7 +41,6 @@ const $ = (s, w = document) => w.querySelector(s);
 // ---------- Symbole (einfache Linien-Bilder, 24 × 24) ----------
 const SYMBOLE = {
   buch: 'M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5M8 7h8M8 11h6',
-  amt: 'M6 2h9l5 5v15H6zM15 2v5h5M9 8h3M9 12h8M9 16h8',
   geschichte: 'M12 6C10 4.5 7 4 3 4v15c4 0 7 .5 9 2 2-1.5 5-2 9-2V4c-4 0-7 .5-9 2zM12 6v15',
   schloss: 'M6 11h12v10H6zM8.5 11V7.5a3.5 3.5 0 0 1 7 0V11M12 15v2',
   stift: 'M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16zM13.5 6.5l4 4',
@@ -98,13 +97,13 @@ function icon(name, klasse = '') {
   const p = document.createElementNS(ns, 'path'); p.setAttribute('d', SYMBOLE[name]); svg.append(p);
   return svg;
 }
-// Arten von Texten für die Kacheln in der Bibliothek. Es sind die gleichen Arten wie auf der Start-Seite.
-// Jede Gattung gehört zu einer Art. Unbekannte Gattungen kommen zu „Geschichte“.
+// Arten von Texten für die Kacheln in der Bibliothek. Es sind die gleichen Arten wie bei „Text vereinfachen“.
+// Die App ist für Klassiker gemacht: Geschichte und Gedicht. Jede Gattung gehört zu einer Art.
+// Unbekannte Gattungen und Sach-Texte (zum Beispiel das Grundgesetz) kommen zu „Geschichte“.
 const ARTEN = [['alle', 'alle', null],
-  ['alltag', 'amt', ['Brief', 'Tagebuch', 'Sachtext', 'Bericht', 'Essay', 'Rede', 'Amt', 'Gesetz']],
-  ['geschichte', 'geschichte', ['Erzählung', 'Novelle', 'Märchen', 'Fabel', 'Sage', 'Roman', 'Drama', 'Tragödie', 'Komödie', 'Schauspiel']],
+  ['geschichte', 'geschichte', ['Erzählung', 'Novelle', 'Märchen', 'Fabel', 'Sage', 'Roman', 'Drama', 'Tragödie', 'Komödie', 'Schauspiel', 'Brief', 'Tagebuch', 'Sachtext', 'Bericht', 'Essay', 'Rede', 'Gesetz']],
   ['gedicht', 'feder', ['Gedicht', 'Ode', 'Hymne', 'Lied', 'Ballade']]];
-const artVon = (gattung) => (ARTEN.find(([, , g]) => g?.includes(gattung)) || ARTEN[3])[0];
+const artVon = (gattung) => (ARTEN.find(([, , g]) => g?.includes(gattung)) || ARTEN[1])[0];
 const symbolVon = (gattung) => ARTEN.find(([k]) => k === artVon(gattung))[1];
 const main = () => $('#inhalt');
 function ansage(text) { const a = $('#ansage'); a.textContent = ''; setTimeout(() => (a.textContent = text), 50); }
@@ -533,7 +532,7 @@ function schnellText() {
 }
 
 // Textarten zum Auswählen. Alle sind gleich wichtig. „Weiß nicht“ lässt die App entscheiden.
-const TEXTARTEN = ['auto', 'alltag', 'geschichte', 'gedicht'];
+const TEXTARTEN = ['auto', 'geschichte', 'gedicht'];
 function siehtAusWieGedicht(text) {
   const zeilen = text.split(/\r?\n/).map((z) => z.trim()).filter(Boolean);
   if (zeilen.length < 4) return false;
@@ -542,7 +541,8 @@ function siehtAusWieGedicht(text) {
   return kurz / zeilen.length >= 0.8 && schnitt <= 50;
 }
 function textsorteFuer(art, text) {
-  // Gedicht, Alltag und Geschichte haben eigene Aufträge für das Sprach-Modell. „Weiß nicht“ ist Gedicht oder allgemeiner Text.
+  // Gedicht und Geschichte haben eigene Aufträge für das Sprach-Modell. „Weiß nicht“ ist Gedicht oder allgemeiner Text.
+  // Ältere gespeicherte Texte mit der Art „alltag“ zeigen „Weiß nicht“. Der Kern kennt „alltag“ weiter.
   if (art === 'auto' || !TEXTARTEN.includes(art)) return siehtAusWieGedicht(text) ? 'gedicht' : 'prosa';
   return art;
 }

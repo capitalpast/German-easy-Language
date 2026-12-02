@@ -15,17 +15,18 @@ const SEITE = path.join(WURZEL, 'docs', 'seite', 'bilder');
 const README = path.join(WURZEL, 'docs', 'bilder');
 const SCHRIFT = fs.readFileSync(path.join(WURZEL, 'app', 'ui', 'schrift', 'AtkinsonHyperlegibleNext.woff2')).toString('base64');
 
-// Beispiel für „Mein Text“: ein Brief vom Amt in 3 Teilen, dazu die Leichte Sprache.
-const BRIEF = 'Sehr geehrte Frau Muster,\n\nbezugnehmend auf Ihren Antrag vom 12. Oktober teilen wir Ihnen mit, dass für die Bewilligung der beantragten Leistung noch Unterlagen fehlen. Bitte reichen Sie eine Kopie Ihres Mietvertrags sowie die Kontoauszüge der letzten drei Monate bis zum 15. November ein.\n\nSollten die Unterlagen nicht fristgerecht eingehen, kann über Ihren Antrag nur nach Aktenlage entschieden werden.\n\nMit freundlichen Grüßen\nIhr Jobcenter';
+// Beispiel für „Mein Text“: ein Klassiker, der nicht in der Bibliothek steht. Der Anfang vom ersten Brief
+// aus Goethes Roman „Die Leiden des jungen Werthers“ (1774), in 3 Teilen, dazu die Leichte Sprache.
+const BRIEF = 'Wie froh bin ich, daß ich weg bin! Bester Freund, was ist das Herz des Menschen! Dich zu verlassen, den ich so liebe, von dem ich unzertrennlich war, und froh zu sein! Ich weiß, du verzeihst mir\'s.\n\nWaren nicht meine übrigen Verbindungen recht ausgesucht vom Schicksal, um ein Herz wie das meine zu ängstigen?\n\nDie arme Leonore! Und doch war ich unschuldig.';
 const TEILE = [
-  { original: 'Sehr geehrte Frau Muster,\n\nbezugnehmend auf Ihren Antrag vom 12. Oktober teilen wir Ihnen mit, dass für die Bewilligung der beantragten Leistung noch Unterlagen fehlen.', leicht: 'Liebe Frau Muster,\n\nSie haben am 12. Oktober einen **Antrag** gestellt.\nEin Antrag ist eine Bitte an das Amt.\nWir brauchen noch Papiere von Ihnen.\nSonst können wir das Geld nicht bezahlen.' },
-  { original: 'Bitte reichen Sie eine Kopie Ihres Mietvertrags sowie die Kontoauszüge der letzten drei Monate bis zum 15. November ein.', leicht: 'Bitte schicken Sie uns diese Papiere:\n- eine Kopie von Ihrem Miet·vertrag\n- Ihre Konto·auszüge von den letzten 3 Monaten\n\nDie Papiere müssen bis zum 15. November bei uns sein.' },
-  { original: 'Sollten die Unterlagen nicht fristgerecht eingehen, kann über Ihren Antrag nur nach Aktenlage entschieden werden.\n\nMit freundlichen Grüßen\nIhr Jobcenter', leicht: 'Kommen die Papiere zu spät?\nDann entscheiden wir nur mit den Papieren, die wir schon haben.\n\nViele Grüße\nIhr Jobcenter' },
+  { original: 'Wie froh bin ich, daß ich weg bin! Bester Freund, was ist das Herz des Menschen! Dich zu verlassen, den ich so liebe, von dem ich unzertrennlich war, und froh zu sein! Ich weiß, du verzeihst mir\'s.', leicht: 'Lieber Freund!\n\nIch bin weg·gegangen.\nUnd ich bin froh darüber.\nDabei habe ich dich sehr gern.\nDas **Herz** von einem Menschen ist seltsam.\nDas Herz meint hier: die Gefühle.\nIch weiß: Du bist mir nicht böse.' },
+  { original: 'Waren nicht meine übrigen Verbindungen recht ausgesucht vom Schicksal, um ein Herz wie das meine zu ängstigen?', leicht: 'Ich hatte hier auch andere Freunde.\nMit diesen Freunden hatte ich viel **Kummer**.\nKummer heißt: Man ist traurig und hat Sorgen.' },
+  { original: 'Die arme Leonore! Und doch war ich unschuldig.', leicht: 'Zum Beispiel mit Leonore.\nLeonore tut mir leid.\nAber ich habe nichts Falsches gemacht.' },
 ];
 // Nur 2 Einträge: So passt auf der Start-Seite auch das kleine Feld „Ihren Text gleich hier übersetzen“ ganz ins Bild.
 const ZULETZT = [
   { art: 'werk', id: 'goethe-erlkoenig', titel: 'Erlkönig', autor: 'Johann Wolfgang von Goethe' },
-  { art: 'werk', id: 'grundgesetz-grundrechte', titel: 'Grundgesetz: Die Grundrechte', autor: 'Parlamentarischer Rat' },
+  { art: 'werk', id: 'schiller-buergschaft', titel: 'Die Bürgschaft', autor: 'Friedrich Schiller' },
 ];
 const GRUND = { warnung_gelesen: true, schrift: 100, kontrast: 'hell', zeilenabstand: 1.5, trennung: 'bindestrich', ansicht: 'nebeneinander', ansicht_davor: 'nebeneinander', erklaerungen: false, stimme: '', zuletzt: ZULETZT };
 
