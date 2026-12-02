@@ -59,18 +59,32 @@ jobs:
           echo "7e94585bd146e20022df4fee574f10967840bae9ded3b5099a13b182cdb0d2f8  $datei" | sha256sum --check
           cache="${XDG_CACHE_HOME:-$HOME/.cache}/tauri/gstreamer-1.0/x86_64"
           install -D -m 0644 "$datei" "$cache/libgsttauriasset.so"
+      # Feste Fassung von llama.cpp: dieselbe wie im Installer vom 2. Dezember 2026 (Bau 278).
+      # Für eine neuere Fassung hier den Tag ändern und „Eigener Text“ unter Windows einmal von Hand testen.
       - name: llama-server für Windows beilegen (für „Eigener Text“)
         if: runner.os == 'Windows'
         continue-on-error: true
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
+          LLAMA_TAG: b12774
         run: bash werkzeuge/llama-holen.sh
       - name: Piper für Windows beilegen (natürliche Stimmen zum Vorlesen)
         if: runner.os == 'Windows'
         continue-on-error: true
         shell: bash
         run: bash werkzeuge/piper-holen.sh
+      # Auf dem Haupt-Zweig wird der Installer veröffentlicht. Fehlen llama-server oder Piper, bricht der Bau hier ab.
+      # Sonst bekämen alle Nutzer still eine Fassung, in der „Eigener Text“ oder die natürlichen Stimmen nicht gehen.
+      - name: Beilagen für den Windows-Installer prüfen
+        if: runner.os == 'Windows' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && github.event_name != 'pull_request'
+        shell: bash
+        run: |
+          fehlt=0
+          for d in app/src-tauri/ressourcen/bin/llama-server.exe app/src-tauri/ressourcen/bin/piper/piper.exe; do
+            if [ -f "$d" ]; then echo "da: $d"; else echo "::error::Es fehlt $d. Der Installer wird nicht veröffentlicht."; fehlt=1; fi
+          done
+          exit $fehlt
       # Der Updater braucht eine Signatur. Den geheimen Schlüssel kennt nur das GitHub-Secret TAURI_SIGNING_PRIVATE_KEY.
       # Ohne Secret wird die App trotzdem gebaut, aber ohne Update-Dateien.
       - name: App bauen
