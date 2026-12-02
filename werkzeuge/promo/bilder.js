@@ -129,7 +129,7 @@ async function promo(browser, datei, daten) {
   const browser = await chromium.launch();
   try {
     console.log('Aufnahmen aus der App');
-    // Lese-Ansicht: Titel, Leiste (großer Knopf, Erklärungen, Ansicht), Kopf über dem Text, Strophe 1.
+    // Lese-Ansicht: Titel, Leiste (drei große Knöpfe, Erklärungen), Kopf über dem Text, Strophe 1.
     let s = await neueSeite(browser, { hoehe: 1100, stimmen: true });
     await oeffne(s, '#/werk/goethe-erlkoenig', { ausschnitt: true });
     // Ohne „Text ändern“: Der Knopf wäre am Rand vom Bild halb abgeschnitten.

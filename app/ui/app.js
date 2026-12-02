@@ -85,6 +85,7 @@ const SYMBOLE = {
   haus: 'M3 11l9-7 9 7M5 9.5V20h5v-6h4v6h5V9.5',
   herz: 'M12 20s-8-4.8-8-10.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8 2.5C20 15.2 12 20 12 20z',
   aufklappen: 'M6 9l6 6 6-6',
+  spalten: 'M3 4h7.5v16H3zM13.5 4H21v16h-7.5zM5.5 8.5h2.5M5.5 12h2.5M16 8.5h2.5M16 12h2.5',
   haken: 'M5 12.5l4.5 4.5L19 7.5',
   hinweis: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 7v6.5M12 16.8v.01',
 };
@@ -761,14 +762,40 @@ async function seiteWerk(id, abschnitt) {
     // Leerzeilen teilen einen Abschnitt in Gruppen: Gruppe 1 links gehört zu Gruppe 1 rechts.
     // Dann stehen die Gruppen in Zeilen nebeneinander. Passen die Gruppen nicht (z. B. nach eigener Änderung), steht alles in einem Block.
     const gruppen = (text) => text.split(/\n\s*\n/).map((g) => g.trim()).filter(Boolean);
+    // Schwere Wörter im Original: Jedes Wort aus der Liste steht in einem eigenen <span>. Sichtbar und klickbar sind sie nur,
+    // wenn die Erklärung „Schwere Wörter“ offen ist (Klasse „woerter-an“ an #paare). Gesucht wird das ganze Wort, groß oder klein.
+    // Kommt ein Wort so nicht vor, zählt auch eine Form mit Endung (z. B. „ächzend“ → „ächzende“).
+    const wortMuster = (() => {
+      const alsWort = (x) => `(?<![\\p{L}\\p{N}])(?:${x})(?![\\p{L}\\p{N}])`;
+      const alles = w.abschnitte.map((a) => a.original || '').join('\n');
+      const teile = (w.woerter || []).map((x, i) => {
+        const roh = x.wort.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+');
+        const genau = new RegExp(alsWort(roh), 'iu').test(alles);
+        return { i, laenge: x.wort.length, muster: `(?<w${i}>${roh}${genau ? '' : '(?:e|en|er|es|em|n|s)?'})` };
+      }).filter((x) => x.laenge > 1).sort((a, b) => b.laenge - a.laenge);
+      return teile.length ? new RegExp(alsWort(teile.map((x) => x.muster).join('|')), 'giu') : null;
+    })();
+    // Klickbar: role="button" und Tab-Taste nur, solange die Liste offen ist. Sonst ist es normaler Text.
+    const wortKnopf = (x, an) => { if (an) { x.setAttribute('role', 'button'); x.tabIndex = 0; } else { x.removeAttribute('role'); x.removeAttribute('tabindex'); } return x; };
+    const markiere = (zeile) => {
+      if (!wortMuster) return zeile;
+      const teile = []; let bis = 0;
+      for (const f of zeile.matchAll(wortMuster)) {
+        const nr = Object.entries(f.groups).find(([, v]) => v !== undefined)[0].slice(1);
+        teile.push(zeile.slice(bis, f.index), wortKnopf(h('span', { class: 'schwer-wort', 'data-wort': nr }, f[0]), paare.classList.contains('woerter-an')));
+        bis = f.index + f[0].length;
+      }
+      teile.push(zeile.slice(bis));
+      return teile;
+    };
     function paarElement(a, ganz = false) {
       const go = gruppen(a.original), gl = gruppen(a.leicht);
       const gepaart = !ganz && go.length > 1 && go.length === gl.length;
-      const p = h('section', { class: 'paar' + (gepaart ? ' gruppiert' : ''), id: 'ab-' + a.id, 'aria-label': a.label, onclick: (e) => { if (e.target.closest('button, textarea')) return; paare.querySelectorAll('.gewaehlt').forEach((x) => x.classList.remove('gewaehlt')); p.classList.add('gewaehlt'); } },
+      const p = h('section', { class: 'paar' + (gepaart ? ' gruppiert' : ''), id: 'ab-' + a.id, 'aria-label': a.label, onclick: (e) => { if (e.target.closest('button, textarea, [role="button"]')) return; paare.querySelectorAll('.gewaehlt').forEach((x) => x.classList.remove('gewaehlt')); p.classList.add('gewaehlt'); } },
         h('h3', {}, a.label));
       const titelO = () => h('p', { class: 'spalte-titel' }, t('werk.original', { autor: w.autor_name }));
       const titelL = () => h('p', { class: 'spalte-titel' }, t('werk.leicht'));
-      const zeilenO = (text) => h('div', { class: 'text' }, text.split('\n').map((z) => (z.trim() ? h('span', { class: 'satz' }, z) : h('span', { class: 'leerzeile' }))));
+      const zeilenO = (text) => h('div', { class: 'text' }, text.split('\n').map((z) => (z.trim() ? h('span', { class: 'satz' }, markiere(z)) : h('span', { class: 'leerzeile' }))));
       const knoepfe = h('div', { class: 'reihe' },
         h('button', { type: 'button', class: 'klein', 'aria-label': `${t('werk.aendern')}: ${a.label}`, onclick: () => bearbeite(a, p) }, t('werk.aendern')),
         a.eigen ? h('button', { type: 'button', class: 'klein', onclick: async () => { await api('abschnitt_zuruecksetzen', { werk: w.id, abschnitt: a.id }); a.leicht = a.leicht_paket; a.eigen = false; p.replaceWith(paarElement(a)); } }, t('werk.zuruecksetzen')) : null);
@@ -808,21 +835,19 @@ async function seiteWerk(id, abschnitt) {
   // „eng“: Platz für zwei Spalten, aber nicht für die langen Schilder im Kopf über dem Text.
   if (window.ResizeObserver) new ResizeObserver(() => { const em = parseFloat(getComputedStyle(paare).fontSize) || 16; paare.classList.toggle('schmal', paare.clientWidth < 38 * em); paare.classList.toggle('eng', paare.clientWidth < 50 * em); kopfHoehe(kopf); }).observe(paare);
 
-  // Leiste über dem Text (wie Entwurf E). Links: zwei große Knöpfe „Nur Leichte Sprache, groß“ und „Nur Original-Sprache“.
-  // Darunter die Ansicht „Neben-einander“: Sie zeigt beides und ist der Weg zurück. Rechts: die Erklärungen mit ihren Themen.
-  // „Vorlesen“ steht nicht hier, sondern direkt über dem Text (textKopf). Ein gedrückter großer Knopf geht beim zweiten Klick zurück zu neben-einander.
+  // Leiste über dem Text (wie Entwurf E). Links: drei gleich große Knöpfe „Nur Leichte Sprache, groß“, „Nur Original-Sprache“
+  // und „Neben-einander“ (zeigt beides). Rechts: die Erklärungen mit ihren Themen.
+  // „Vorlesen“ steht nicht hier, sondern direkt über dem Text (textKopf). Ein gedrückter Knopf geht beim zweiten Klick zurück zu neben-einander.
   const waehle = (a) => { vorlesen.stopp(); ansicht = a; zeigeAnsicht(); einstellen({ ansicht: a }).catch(() => {}); };
   const grosserKnopf = (a, bild) => h('button', { type: 'button', class: 'gross ansicht-knopf', id: 'nur-' + a, 'data-ansicht': a, 'aria-pressed': 'false',
     onclick: () => waehle(ansicht === a ? 'nebeneinander' : a) }, icon(bild, 'bild'), icon('haken', 'haken'), t('werk.ansicht.' + a));
-  const grosseKnoepfe = h('div', { class: 'ansicht-knoepfe' }, grosserKnopf('leicht', 'gross'), grosserKnopf('original', 'buch'));
-  const wahl = h('div', { class: 'schalter-gruppe', role: 'group', 'aria-labelledby': 'ansicht-name' },
-    h('button', { type: 'button', class: 'schalter klein', 'data-ansicht': 'nebeneinander', 'aria-pressed': 'false', onclick: () => waehle('nebeneinander') },
-      icon('haken', 'haken'), t('werk.ansicht.nebeneinander')));
+  const grosseKnoepfe = h('div', { class: 'ansicht-knoepfe', role: 'group', 'aria-label': t('werk.ansicht.gruppe') },
+    grosserKnopf('leicht', 'gross'), grosserKnopf('original', 'buch'), grosserKnopf('nebeneinander', 'spalten'));
   function zeigeAnsicht() {
     // Nur die Klasse für die Ansicht wechselt. „schmal“ und „eng“ setzt der Beobachter oben, sie bleiben.
     paare.classList.remove(...ANSICHTEN.map((a) => 'ansicht-' + a));
     paare.classList.add('ansicht-' + ansicht);
-    [...grosseKnoepfe.children, ...wahl.children].forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.ansicht === ansicht)));
+    [...grosseKnoepfe.children].forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.ansicht === ansicht)));
     $('.kopf-o', kopf).hidden = ansicht === 'leicht';
     $('.kopf-l', kopf).hidden = ansicht === 'original';
   }
@@ -850,7 +875,23 @@ async function seiteWerk(id, abschnitt) {
     themen.querySelectorAll('button').forEach((b) => b.setAttribute('aria-expanded', String(b.dataset.reiter === k)));
     if (merken && (EIN.erklaerungen || false) !== (k || false)) { EIN.erklaerungen = k || false; api('einstellungen_speichern', { werte: { erklaerungen: k || false } }).catch(() => {}); }
     if (k) ({ inhalt: reiterInhalt, besonders: reiterBesonders, woerter: reiterWoerter, quelle: reiterQuelle })[k]();
+    paare.classList.toggle('woerter-an', k === 'woerter');
+    paare.querySelectorAll('.schwer-wort').forEach((x) => { x.classList.remove('aktiv'); wortKnopf(x, k === 'woerter'); });
   }
+  // Klick (oder Eingabe-Taste) auf ein markiertes Wort im Text: Die passende Karte rechts wird hervorgehoben und ist zu sehen.
+  // Der Fokus bleibt im Text. Screenreader hören das Wort und die Erklärung.
+  function zeigeWort(nr) {
+    const x = (w.woerter || [])[nr], karte = $('#wort-karte-' + nr, bereich);
+    if (!x || !karte) return;
+    bereich.querySelectorAll('.wort-karte.gezeigt').forEach((k) => k.classList.remove('gezeigt'));
+    paare.querySelectorAll('.schwer-wort').forEach((m) => m.classList.toggle('aktiv', m.dataset.wort === String(nr)));
+    karte.classList.add('gezeigt');
+    karte.scrollIntoView({ block: 'nearest' });
+    ansage(`${x.wort}: ${x.erklaerung.replace(/\s*\n\s*/g, ' ')}`);
+  }
+  const wortZiel = (e) => (paare.classList.contains('woerter-an') ? e.target.closest('.schwer-wort') : null);
+  paare.addEventListener('click', (e) => { const m = wortZiel(e); if (m) zeigeWort(+m.dataset.wort); });
+  paare.addEventListener('keydown', (e) => { const m = wortZiel(e); if (m && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); zeigeWort(+m.dataset.wort); } });
   const beigabe = (art, titel) => {
     const kasten = h('div', { class: 'erklaerung' }, absaetze(w.beigaben[art] || ''));
     return [h('h3', {}, t(titel)), h('div', { class: 'reihe' }, vorleseKnopf(t('werk.vorlesen'), () => [...kasten.querySelectorAll('.satz')], 'klein')), kasten];
@@ -863,9 +904,10 @@ async function seiteWerk(id, abschnitt) {
   function reiterWoerter() {
     bereich.replaceChildren(h('h3', {}, t('werk.woerter')), h('p', {}, t('werk.woerter.einleitung')),
       // Karten: das schwere Wort groß, darunter die Erklärung. Das Bild links ist nur Schmuck.
-      h('dl', { class: 'wort-liste' }, w.woerter.map((x) => h('div', { class: 'wort-karte' },
-        h('span', { class: 'blase' }, icon(SYMBOLE[x.symbol] ? x.symbol : 'wort')),
-        h('div', {}, h('dt', {}, zeige(x.wort)), h('dd', {}, saetze(x.erklaerung)))))));
+      // In <dl> darf ein <div> nur <dt> und <dd> enthalten. Darum steht das Bild im <dt>.
+      h('dl', { class: 'wort-liste' }, w.woerter.map((x, i) => h('div', { class: 'wort-karte', id: 'wort-karte-' + i },
+        h('dt', {}, h('span', { class: 'blase' }, icon(SYMBOLE[x.symbol] ? x.symbol : 'wort')), h('span', {}, zeige(x.wort))),
+        h('dd', {}, saetze(x.erklaerung))))));
   }
   function reiterQuelle() {
     const q = w.quelle || {};
@@ -890,8 +932,7 @@ async function seiteWerk(id, abschnitt) {
     h('div', { class: 'werk-kopf' }, h('h1', {}, zeige(w.titel)),
       h('p', { class: 'werk-meta' }, `${w.autor_name}, ${w.jahr} · ${w.gattung}`, ' ', schild(w.status), w.gesperrt ? h('span', { class: 'probe-marke' }, icon('schloss'), t('bib.marke.probe')) : null)),
     spaltenWennPlatz(h('div', { class: 'lese-leiste' },
-      h('div', { class: 'leiste-teil' }, grosseKnoepfe,
-        h('div', { class: 'ansicht-wahl' }, h('span', { class: 'filter-name', id: 'ansicht-name' }, t('werk.ansicht.kurz')), wahl)),
+      h('div', { class: 'leiste-teil' }, grosseKnoepfe),
       // Rechts im freien Feld: die Erklärungen. Dort öffnet sich auch ihr Seiten-Bereich.
       h('div', { class: 'leiste-teil leiste-erklaerungen', role: 'group', 'aria-labelledby': 'themen-name' },
         h('p', { class: 'leiste-name', id: 'themen-name' }, icon('wort'), t('werk.erklaerungen')), themen)), 50),
@@ -901,9 +942,10 @@ async function seiteWerk(id, abschnitt) {
   const gemerkt = reiter.some(([k]) => k === EIN.erklaerungen) ? EIN.erklaerungen : erstes;
   if (abschnitt === 'ueber') zeigeThema('quelle', false);
   else if (abschnitt === 'inhaltsangabe') zeigeThema(reiter.some(([k]) => k === 'inhalt') ? 'inhalt' : erstes, false);
+  else if (abschnitt === 'woerter') zeigeThema(reiter.some(([k]) => k === 'woerter') ? 'woerter' : erstes, false);
   // Im schmalen Fenster stünde der Bereich über dem Text. Dort öffnet er sich nur auf Klick, nicht von selbst.
   else if (EIN.erklaerungen && m.clientWidth >= 55 * (parseFloat(getComputedStyle(m).fontSize) || 16)) zeigeThema(gemerkt, false);
-  if (abschnitt && !['ueber', 'inhaltsangabe', 'nurtext'].includes(abschnitt)) { const ziel = $('#ab-' + CSS.escape(abschnitt), paare); if (ziel) { ziel.classList.add('gewaehlt'); route.fokus = [m, ziel, { block: 'center' }]; } }
+  if (abschnitt && !['ueber', 'inhaltsangabe', 'woerter', 'nurtext'].includes(abschnitt)) { const ziel = $('#ab-' + CSS.escape(abschnitt), paare); if (ziel) { ziel.classList.add('gewaehlt'); route.fokus = [m, ziel, { block: 'center' }]; } }
 }
 
 // ---------- Seite: Eigener Text ----------

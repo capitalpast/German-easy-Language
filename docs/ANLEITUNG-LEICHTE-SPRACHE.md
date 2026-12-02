@@ -35,16 +35,18 @@ Klicken Sie auf einen Abschnitt.
 Dann bekommt der Abschnitt einen Rahmen.
 So sehen Sie: Diese 2 Texte gehören zusammen.
 
-Über dem Text sind 2 große Knöpfe:
+Über dem Text sind 3 große Knöpfe:
 
 - **Nur Leichte Sprache, groß**
   Sie sehen nur den Text in Leichter Sprache.
   Die Schrift ist dann groß.
 - **Nur Original-Sprache**
   Sie sehen nur das Original.
+- **Neben-einander**
+  Sie sehen beides.
 
+Der gewählte Knopf hat einen Haken.
 Drücken Sie noch einmal auf den Knopf.
-Oder drücken Sie auf: **Neben-einander**.
 Dann sehen Sie wieder beides.
 
 Rechts neben den großen Knöpfen stehen die **Erklärungen**.

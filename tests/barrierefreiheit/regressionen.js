@@ -50,7 +50,7 @@ function bestanden(text) { anzahl++; console.log('  ok      ' + text); }
     assert.match(await seite.locator('.zuletzt a').first().textContent(), /Bürgschaft/);
     bestanden('Start: zuletzt gelesener Text steht oben in „Zuletzt benutzt“');
 
-    // Leseansicht wie Entwurf E: links zwei große Knöpfe „Nur Leichte Sprache, groß“ und „Nur Original-Sprache“, darunter „Neben-einander“.
+    // Leseansicht wie Entwurf E: links drei gleich große Knöpfe „Nur Leichte Sprache, groß“, „Nur Original-Sprache“ und „Neben-einander“.
     // Rechts daneben die Erklärungen. Eine früher gespeicherte Ansicht „unter-einander“ gibt es nicht mehr: Die App zeigt dann neben-einander.
     await seite.setViewportSize({ width: 1280, height: 900 });
     ansichtStart = 'abwechselnd';
@@ -64,6 +64,14 @@ function bestanden(text) { anzahl++; console.log('  ok      ' + text); }
     const knopfL = await leicht.boundingBox();
     const erkl = await seite.locator('.leiste-erklaerungen').boundingBox();
     assert.ok(erkl.x >= knopfL.x + knopfL.width && erkl.y < knopfL.y + knopfL.height, 'Erklärungen rechts neben den großen Knöpfen');
+    // „Neben-einander“ ist der dritte große Knopf: gleich breit und gleich hoch wie die anderen, mit Bild, ohne Wort „Ansicht:“ davor.
+    const knopfB = await beide.boundingBox();
+    assert.equal(await beide.getAttribute('class'), await leicht.getAttribute('class'));
+    assert.ok(Math.abs(knopfB.width - knopfL.width) < 1 && Math.abs(knopfB.height - knopfL.height) < 1 && knopfB.y > knopfL.y, '„Neben-einander“ so groß wie die anderen, darunter');
+    assert.equal(await beide.getAttribute('aria-pressed'), 'true');
+    assert.ok(await beide.locator('.haken').isVisible());
+    assert.equal(await seite.getByText('Ansicht:', { exact: true }).count(), 0);
+    assert.equal(await seite.getByRole('group', { name: 'Ansicht', exact: true }).getByRole('button').count(), 3);
     // Nur Leichte Sprache, groß
     await leicht.click();
     await seite.waitForSelector('#paare.ansicht-leicht');
@@ -92,7 +100,7 @@ function bestanden(text) { anzahl++; console.log('  ok      ' + text); }
     await seite.waitForSelector('#paare.ansicht-nebeneinander');
     assert.ok(await seite.locator('#ab-a01 .original').first().isVisible());
     assert.ok(await seite.locator('#ab-a01 .leicht').first().isVisible());
-    bestanden('Lese-Ansicht: große Knöpfe „Nur Leichte Sprache, groß“ und „Nur Original-Sprache“, Erklärungen rechts');
+    bestanden('Lese-Ansicht: drei große Knöpfe „Nur Leichte Sprache, groß“, „Nur Original-Sprache“, „Neben-einander“, Erklärungen rechts');
 
     // Kleiner Laptop (1366 × 768): Das Bild „Der Bücherwurm“ steht links unter dem Menü. Die Seiten-Leiste scrollt nicht.
     // In der Bibliothek steht es dann nicht noch einmal. Bei 125 % Anzeige (1093 × 614) gibt es keine Seiten-Leiste: Das Bild steht unter den Texten.
@@ -124,6 +132,31 @@ function bestanden(text) { anzahl++; console.log('  ok      ' + text); }
     assert.ok(await seite.locator('#erklaerungen').isHidden());
     assert.equal(await seite.evaluate(() => document.activeElement.id), 'thema-quelle');
     bestanden('Lese-Ansicht: Themen der Erklärungen öffnen, wechseln und schließen');
+
+    // Schwere Wörter: Bei offener Liste sind die Wörter im Original markiert und klickbar. Klick zeigt die passende Karte.
+    // „ächzend“ steht im Text nur als „ächzende“: Diese Form zählt auch. In der Leichten Sprache wird nichts markiert.
+    const marken = seite.locator('#paare .original .schwer-wort');
+    assert.ok(await marken.count() >= 5);
+    assert.equal(await seite.locator('#paare .leicht .schwer-wort').count(), 0);
+    assert.equal(await seite.locator('#paare .schwer-wort[role="button"]').count(), 0);
+    assert.equal(await marken.first().evaluate((x) => getComputedStyle(x).backgroundColor), 'rgba(0, 0, 0, 0)');
+    await seite.getByRole('button', { name: 'Schwere Wörter', exact: true }).click();
+    assert.equal(await seite.locator('#paare .schwer-wort[role="button"]').count(), await marken.count());
+    const aechzend = marken.filter({ hasText: /^ächzende$/ });
+    assert.equal(await aechzend.count(), 1);
+    await aechzend.click();
+    assert.match(await seite.locator('.wort-karte.gezeigt dt').textContent(), /ächzend/);
+    assert.ok(await seite.locator('.wort-karte.gezeigt').isVisible());
+    assert.equal(await aechzend.evaluate((x) => x.classList.contains('aktiv')), true);
+    // Mit der Tastatur: Tab zum Wort, Eingabe-Taste zeigt die Karte. Der Fokus bleibt im Text.
+    const schweif = marken.filter({ hasText: /^Schweif$/ });
+    await schweif.focus();
+    await seite.keyboard.press('Enter');
+    assert.match(await seite.locator('.wort-karte.gezeigt dt').textContent(), /Schweif/);
+    assert.equal(await seite.evaluate(() => document.activeElement.textContent), 'Schweif');
+    await seite.locator('#erklaerungen').getByRole('button', { name: 'Schließen', exact: true }).click();
+    assert.equal(await seite.locator('#paare .schwer-wort[role="button"], #paare .schwer-wort.aktiv').count(), 0);
+    bestanden('Schwere Wörter: im Original markiert, Klick oder Eingabe-Taste zeigt die Erklärung');
 
     // Vorlesen steht über dem Text, bei jeder Spalte neben ihrer Überschrift. Läuft das Vorlesen, bleibt alles an seinem Platz:
     // Der laufende Knopf heißt „Vorlesen beenden“ und steht neben der Überschrift der Spalte, die vorgelesen wird. Darunter die Zeile für die Stimme.
