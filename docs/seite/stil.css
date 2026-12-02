@@ -128,9 +128,8 @@ details{background:var(--karte);border:1px solid var(--linie);border-radius:12px
 .held-beispiel { background: var(--karte); border: 1px solid var(--linie); border-radius: 1rem; padding: 1.2rem; border-left: .35rem solid var(--akzent); }
 .held-beispiel h2 { font-size: 1.15rem; margin: 0 0 .5rem; }
 .held-beispiel p { font-size: 1rem; }
-.held-beispiel .beispiel-hinweis { color: var(--leise); font-size: .9rem; }
 .held-beispiel .beispiel-quelle { color: var(--leise); font-size: .95rem; font-weight: 600; margin: -.4rem 0 .6rem; }
-@media (min-width: 1000px) { .held { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); } }
+@media (min-width: 1000px) { .held { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); } .held-beispiel { align-self: start; } }
 /* Untertitel „Klassik“ unter dem Namen: im Kopf und in der großen Überschrift */
 header.top strong .klassik { display: block; font-size: .8rem; line-height: 1.2; color: var(--akzent); letter-spacing: .02em; margin-top: 4px; }
 h1 .klassik { display: block; font-size: max(.5em, 1.15rem); line-height: 1.2; color: var(--akzent); margin-top: .1em; }
