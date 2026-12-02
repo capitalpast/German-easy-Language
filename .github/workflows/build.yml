@@ -59,7 +59,7 @@ jobs:
           echo "7e94585bd146e20022df4fee574f10967840bae9ded3b5099a13b182cdb0d2f8  $datei" | sha256sum --check
           cache="${XDG_CACHE_HOME:-$HOME/.cache}/tauri/gstreamer-1.0/x86_64"
           install -D -m 0644 "$datei" "$cache/libgsttauriasset.so"
-      # Feste Fassung von llama.cpp: dieselbe wie im Installer vom 2. Dezember 2026 (Bau 278).
+      # Feste Fassung von llama.cpp: dieselbe wie in den Installern vom 2. Dezember 2026 (Bau 278 und 281).
       # Für eine neuere Fassung hier den Tag ändern und „Eigener Text“ unter Windows einmal von Hand testen.
       - name: llama-server für Windows beilegen (für „Eigener Text“)
         if: runner.os == 'Windows'
