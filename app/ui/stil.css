@@ -184,8 +184,13 @@ summary { cursor: pointer; min-height: 2.4rem; display: flex; align-items: cente
 .start-frage { font-size: 1.3rem; margin: 1.1rem 0 .7rem; }
 .start-text h2 { margin-top: 1.3rem; }
 .wege { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(19rem, 100%), 1fr)); gap: 1rem; }
-.weg-karte { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .6rem 1rem; min-height: 6.5rem; padding: .9rem 1.2rem;
+.weg-karte { container-type: inline-size; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .6rem 1rem; min-height: 6.5rem; padding: .9rem 1.2rem;
   background: var(--karte); color: var(--text); text-decoration: none; border: .15rem solid var(--linie); border-radius: var(--rund); box-shadow: var(--schatten); }
+/* Bei sehr großer Schrift bekommt die Beschriftung die ganze Kartenbreite. */
+@container (max-width: 13rem) {
+  .wege .weg-karte > .blase, .wege .weg-karte > .weg-pfeil { display: none; }
+  .weg-karte > .weg-text { grid-column: 1 / -1; overflow-wrap: anywhere; }
+}
 .weg-karte:hover { border-color: var(--akzent); }
 .weg-karte .blase { width: 3.4rem; height: 3.4rem; border-radius: 1rem; background: var(--akzent); color: var(--akzent-text); display: grid; place-items: center; }
 .weg-karte .blase .icon { width: 1.8rem; height: 1.8rem; }
