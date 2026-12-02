@@ -15,10 +15,11 @@ function bestanden(text) { anzahl++; console.log('  ok      ' + text); }
     const fehler = [];
     seite.on('pageerror', (e) => fehler.push(e.message));
     let schrift = 100;
+    let ansichtStart = 'nebeneinander';
     await seite.route('**/api/start', async (route) => {
       const response = await route.fetch();
       const daten = await response.json();
-      daten.einstellungen = { ...daten.einstellungen, schrift, kontrast: 'hell', trennung: 'bindestrich', ansicht: 'nebeneinander' };
+      daten.einstellungen = { ...daten.einstellungen, schrift, kontrast: 'hell', trennung: 'bindestrich', ansicht: ansichtStart };
       await route.fulfill({ response, json: daten });
     });
     async function oeffne(hash) {
@@ -49,28 +50,69 @@ function bestanden(text) { anzahl++; console.log('  ok      ' + text); }
     assert.match(await seite.locator('.zuletzt a').first().textContent(), /Bürgschaft/);
     bestanden('Start: zuletzt gelesener Text steht oben in „Zuletzt benutzt“');
 
-    // Die konzentrierte Ansicht hat eine eigene Adresse. Die gewählte Spaltenansicht bleibt beim Zurückgehen erhalten.
+    // Leseansicht wie Entwurf E: links zwei große Knöpfe „Nur Leichte Sprache, groß“ und „Nur Original-Sprache“, darunter „Neben-einander“.
+    // Rechts daneben die Erklärungen. Eine früher gespeicherte Ansicht „unter-einander“ gibt es nicht mehr: Die App zeigt dann neben-einander.
+    await seite.setViewportSize({ width: 1280, height: 900 });
+    ansichtStart = 'abwechselnd';
     await oeffne('#/werk/goethe-erlkoenig');
-    const unter = seite.getByRole('button', { name: 'Unter-einander', exact: true });
-    const leicht = seite.getByRole('button', { name: 'Nur Leichte Sprache', exact: true });
-    await unter.click();
-    await seite.waitForSelector('#paare.ansicht-abwechselnd');
-    await seite.getByRole('link', { name: 'Nur Text', exact: true }).click();
-    await seite.waitForSelector('.nur-text');
-    assert.equal(await seite.locator('.lese-leiste, .original').count(), 0);
-    // Auch in „Nur Text“ steht der Prüfstand („Vom Computer geschrieben“) beim Titel.
-    assert.ok(await seite.locator('.werk-kopf .schild').isVisible());
-    await seite.getByRole('link', { name: 'Alle Ansichten und Erklärungen zu diesem Text' }).click();
-    await seite.waitForSelector('#paare.ansicht-abwechselnd');
+    await seite.waitForSelector('#paare.ansicht-nebeneinander');
+    ansichtStart = 'nebeneinander';
+    assert.equal(await seite.getByRole('button', { name: 'Unter-einander', exact: true }).count(), 0);
+    const leicht = seite.getByRole('button', { name: 'Nur Leichte Sprache, groß', exact: true });
+    const original = seite.getByRole('button', { name: 'Nur Original-Sprache', exact: true });
+    const beide = seite.getByRole('button', { name: 'Neben-einander', exact: true });
+    const knopfL = await leicht.boundingBox();
+    const erkl = await seite.locator('.leiste-erklaerungen').boundingBox();
+    assert.ok(erkl.x >= knopfL.x + knopfL.width && erkl.y < knopfL.y + knopfL.height, 'Erklärungen rechts neben den großen Knöpfen');
+    // Nur Leichte Sprache, groß
     await leicht.click();
     await seite.waitForSelector('#paare.ansicht-leicht');
     assert.equal(await leicht.getAttribute('aria-pressed'), 'true');
     assert.ok(await seite.locator('#ab-a01 .original').first().isHidden());
     assert.ok(await seite.locator('.text-kopf .kopf-o').isHidden());
-    await seite.getByRole('button', { name: 'Neben-einander', exact: true }).click();
+    // „nurtext“ in der Adresse öffnet dieselbe Ansicht, mit dem Schild zum Prüfstand beim Titel.
+    await oeffne('#/werk/goethe-erlkoenig/nurtext');
+    await seite.waitForSelector('#paare.ansicht-leicht');
+    assert.ok(await seite.locator('.werk-kopf .schild').isVisible());
+    // Nur Original-Sprache: ohne Leichte Sprache und ohne „Text ändern“
+    await original.click();
+    await seite.waitForSelector('#paare.ansicht-original');
+    assert.equal(await original.getAttribute('aria-pressed'), 'true');
+    assert.equal(await leicht.getAttribute('aria-pressed'), 'false');
+    assert.ok(await seite.locator('#ab-a01 .original').first().isVisible());
+    assert.ok(await seite.locator('#ab-a01 .leicht').first().isHidden());
+    assert.ok(await seite.locator('.text-kopf .kopf-l').isHidden());
+    // Ein zweiter Klick auf den gedrückten Knopf geht zurück zu neben-einander. „Neben-einander“ geht auch.
+    await original.click();
+    await seite.waitForSelector('#paare.ansicht-nebeneinander');
+    assert.equal(await beide.getAttribute('aria-pressed'), 'true');
+    await leicht.click();
+    await seite.waitForSelector('#paare.ansicht-leicht');
+    await beide.click();
     await seite.waitForSelector('#paare.ansicht-nebeneinander');
     assert.ok(await seite.locator('#ab-a01 .original').first().isVisible());
-    bestanden('Lese-Ansicht: Nur Text öffnet die Leseansicht, alle drei Ansichten sind direkt wählbar');
+    assert.ok(await seite.locator('#ab-a01 .leicht').first().isVisible());
+    bestanden('Lese-Ansicht: große Knöpfe „Nur Leichte Sprache, groß“ und „Nur Original-Sprache“, Erklärungen rechts');
+
+    // Kleiner Laptop (1366 × 768): Das Bild „Der Bücherwurm“ steht links unter dem Menü. Die Seiten-Leiste scrollt nicht.
+    // In der Bibliothek steht es dann nicht noch einmal. Bei 125 % Anzeige (1093 × 614) gibt es keine Seiten-Leiste: Das Bild steht unter den Texten.
+    await seite.setViewportSize({ width: 1366, height: 768 });
+    await oeffne('#/');
+    const leiste = await seite.evaluate(() => {
+      const kopf = document.querySelector('header');
+      const bild = document.querySelector('.seiten-bild img').getBoundingClientRect();
+      const menue = document.querySelector('#haupt-nav').getBoundingClientRect();
+      return { scrollt: kopf.scrollHeight > kopf.clientHeight, unterMenue: bild.top >= menue.bottom, hoehe: bild.height };
+    });
+    assert.ok(!leiste.scrollt && leiste.unterMenue && leiste.hoehe > 150, JSON.stringify(leiste));
+    assert.ok(await seite.locator('.bib-bild').isHidden());
+    await seite.setViewportSize({ width: 1093, height: 614 });
+    await oeffne('#/');
+    assert.ok(await seite.locator('.seiten-bild').isHidden());
+    assert.ok(await seite.locator('.bib-bild img').isVisible());
+    await seite.setViewportSize({ width: 1280, height: 900 });
+    bestanden('Bücherwurm: links in der Seiten-Leiste, bei wenig Platz unter den Texten');
+    await oeffne('#/werk/goethe-erlkoenig');
 
     // Erklärungen: Jedes Thema hat einen Knopf. „Schließen“ gibt den Fokus an den Knopf vom Thema zurück.
     await seite.getByRole('button', { name: 'Schwere Wörter', exact: true }).click();
@@ -83,8 +125,8 @@ function bestanden(text) { anzahl++; console.log('  ok      ' + text); }
     assert.equal(await seite.evaluate(() => document.activeElement.id), 'thema-quelle');
     bestanden('Lese-Ansicht: Themen der Erklärungen öffnen, wechseln und schließen');
 
-    // Vorlesen steht über dem Text, bei jeder Spalte. Läuft das Vorlesen, stehen die Knöpfe in einer Reihe:
-    // zuerst „Vorlesen beenden“, dann „Original vorlesen“, dann die Zeile für die Stimme.
+    // Vorlesen steht über dem Text, bei jeder Spalte neben ihrer Überschrift. Läuft das Vorlesen, bleibt alles an seinem Platz:
+    // Der laufende Knopf heißt „Vorlesen beenden“ und steht neben der Überschrift der Spalte, die vorgelesen wird. Darunter die Zeile für die Stimme.
     // Die Stimme ist nachgemacht: Sie liest nie zu Ende. So bleibt der Zustand „liest gerade“ prüfbar.
     await seite.addInitScript(() => {
       window.SpeechSynthesisUtterance = function (text) { this.text = text; };
@@ -98,8 +140,10 @@ function bestanden(text) { anzahl++; console.log('  ok      ' + text); }
     await lesen.click();
     const beenden = seite.locator('.text-kopf').getByRole('button', { name: 'Vorlesen beenden', exact: true });
     await beenden.waitFor();
-    assert.deepEqual(await kopfKnoepfe('text'), ['Vorlesen beenden', 'Original vorlesen']);
-    assert.ok(await seite.locator('.text-kopf #vorlese-leiste').isVisible(), 'Die Zeile für die Stimme steht in der Reihe mit den Knöpfen');
+    assert.deepEqual(await kopfKnoepfe('text'), ['Vorlesen', 'Vorlesen beenden']);
+    assert.equal(await seite.locator('.kopf-l').getByRole('button', { name: 'Vorlesen beenden', exact: true }).count(), 1, '„Vorlesen beenden“ neben „Leichte Sprache“');
+    assert.ok(await seite.locator('.kopf-l .kopf-schild').isVisible(), 'Die Überschrift bleibt sichtbar');
+    assert.ok(await seite.locator('.text-kopf #vorlese-leiste').isVisible(), 'Die Zeile für die Stimme steht im Kopf über dem Text');
     assert.ok(await beenden.evaluate((k) => document.activeElement === k), 'Der Fokus bleibt auf dem gedrückten Knopf');
     await beenden.click();
     await lesen.waitFor();
@@ -109,11 +153,12 @@ function bestanden(text) { anzahl++; console.log('  ok      ' + text); }
     // Das Original vorlesen: Der gedrückte Knopf heißt „Vorlesen beenden“ und behält den Fokus.
     await seite.getByRole('button', { name: 'Original vorlesen', exact: true }).click();
     await beenden.waitFor();
-    assert.deepEqual(await kopfKnoepfe('text'), ['Vorlesen in Leichter Sprache', 'Vorlesen beenden']);
+    assert.deepEqual(await kopfKnoepfe('text'), ['Vorlesen beenden', 'Vorlesen']);
+    assert.equal(await seite.locator('.kopf-o').getByRole('button', { name: 'Vorlesen beenden', exact: true }).count(), 1, '„Vorlesen beenden“ neben „Original“');
     assert.ok(await beenden.evaluate((k) => document.activeElement === k));
     await seite.keyboard.press('Escape');
     await lesen.waitFor();
-    bestanden('Lese-Ansicht: „Vorlesen“ über dem Text, beim Lesen eine Reihe mit „Vorlesen beenden“ und der Stimme');
+    bestanden('Lese-Ansicht: „Vorlesen beenden“ steht neben der Überschrift der Spalte, die vorgelesen wird');
 
     // Sprung-Links in den Einstellungen: Der Bereich steht danach oben und hat den Fokus (auch ohne neues Laden der Seite).
     await oeffne('#/einstellungen');

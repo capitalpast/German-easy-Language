@@ -35,26 +35,19 @@ Klicken Sie auf einen Abschnitt.
 Dann bekommt der Abschnitt einen Rahmen.
 So sehen Sie: Diese 2 Texte gehören zusammen.
 
-Über dem Text ist ein großer Knopf:
-**Nur Text**
+Über dem Text sind 2 große Knöpfe:
 
-Drücken Sie auf den Knopf.
-Dann sehen Sie nur den Text in Leichter Sprache.
-Die Schrift ist dann groß.
+- **Nur Leichte Sprache, groß**
+  Sie sehen nur den Text in Leichter Sprache.
+  Die Schrift ist dann groß.
+- **Nur Original-Sprache**
+  Sie sehen nur das Original.
 
-Sie möchten das Original lesen oder eine Erklärung öffnen?
-Drücken Sie auf: **Alle Ansichten und Erklärungen zu diesem Text**.
+Drücken Sie noch einmal auf den Knopf.
+Oder drücken Sie auf: **Neben-einander**.
+Dann sehen Sie wieder beides.
 
-Bei **Ansicht** wählen Sie:
-
-- **Neben-einander**
-  Das Original steht links.
-  Die Leichte Sprache steht rechts.
-- **Unter-einander**
-  Die Leichte Sprache steht unter dem Original.
-- **Nur Leichte Sprache**
-  Das Original ist ausgeblendet.
-  Sie können weiter die Erklärungen öffnen.
+Rechts neben den großen Knöpfen stehen die **Erklärungen**.
 
 Bei **Erklärungen** sind 4 Knöpfe:
 
