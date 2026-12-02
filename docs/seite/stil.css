@@ -1,15 +1,18 @@
 /* Schrift: Atkinson Hyperlegible Next (freie Lizenz SIL OFL 1.1, siehe schrift/OFL.txt). Liegt auf der Seite selbst, kein fremder Server. */
 @font-face{font-family:"Atkinson Hyperlegible Next";src:url("schrift/AtkinsonHyperlegibleNext.woff2") format("woff2");font-weight:200 800;font-style:normal;font-display:swap}
 @font-face{font-family:"Atkinson Hyperlegible Next";src:url("schrift/AtkinsonHyperlegibleNext-Italic.woff2") format("woff2");font-weight:200 800;font-style:italic;font-display:swap}
-/* Farben aus der Corporate-Design-Palette „001 - CS - Colors V.1.0“:
-   Hauptfarbe Dress Blues #2A3244, Akzent Baroque Rose #B35A66, Hintergrund Antique White #F2F0EB, Text Black Robe #2D2E30.
-   Flächen und Linien sind helle oder dunkle Abstufungen davon. Text hat überall mindestens 7:1 Kontrast. */
-:root{--bg:#f2f0eb;--karte:#fff;--text:#2d2e30;--leise:#454c5e;--linie:#d9dbe1;--akzent:#2a3244;--akzent-text:#fff;--rose:#b35a66;--gold:#b35a66;--gold-sanft:#f1ecd8;--sanft:#e9ebf0;--schmuck:#e8c7cc;--flaeche:#e9ebf0;--marke:#f6df8a;--marke-text:#2b2929;--schatten:42,50,68}
-@media (prefers-color-scheme:dark){:root{--bg:#1e2029;--karte:#2a3244;--text:#f2f0eb;--leise:#c9cedb;--linie:#3d465b;--akzent:#f1ecd8;--akzent-text:#2a3244;--rose:#e9a7b1;--gold:#e9a7b1;--gold-sanft:#2f3242;--sanft:#323b50;--schmuck:#4f2e37;--flaeche:#3a4359;--marke:#5a4a08;--marke-text:#fff;--schatten:0,0,0}}
+/* Helle Ansicht wie in der App: Antique White, Meteorite, Dark Green und Papyrus. */
+:root{
+  --bg:#f2f0eb;--karte:#fff;--text:#2b2929;--leise:#464a45;--linie:#dfd1be;
+  --akzent:#314f40;--akzent-text:#fff;--zierlinie:var(--akzent);
+  --hinweis:#f1ecd8;--sanft:#e6eee8;--schmuck:#d2dfd5;--flaeche:#f1ecd8;
+  --marke:#f6df8a;--marke-text:#2b2929;--schatten:43,41,41
+}
+@media (prefers-color-scheme:dark){:root{--bg:#1e2029;--karte:#2a3244;--text:#f2f0eb;--leise:#c9cedb;--linie:#3d465b;--akzent:#f1ecd8;--akzent-text:#2a3244;--zierlinie:#e9a7b1;--hinweis:#2f3242;--sanft:#323b50;--schmuck:#4f2e37;--flaeche:#3a4359;--marke:#5a4a08;--marke-text:#fff;--schatten:0,0,0}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font:1.125rem/1.65 "Atkinson Hyperlegible Next","Segoe UI",system-ui,sans-serif}
 a{color:var(--akzent);text-underline-offset:3px}
-a:focus-visible,button:focus-visible{outline:3px solid var(--akzent);outline-offset:3px}
+a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid var(--akzent);outline-offset:3px}
 .skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;background:var(--karte);padding:8px;z-index:9}
 header.top{background:var(--karte);border-bottom:1px solid var(--linie);padding:14px 20px;display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;justify-content:space-between}
 header.top strong{font-size:1.25rem;font-weight:800}header.top strong .d{border-bottom:4px solid;border-image:linear-gradient(90deg,#000 33.3%,#d00 33.3% 66.6%,#ffce00 66.6%) 1;padding-bottom:1px}header.top nav{display:flex;flex-wrap:wrap;gap:6px 18px}header.top nav a{font-weight:600}
@@ -18,22 +21,23 @@ h1{font-size:clamp(2rem,5vw,3rem);line-height:1.15;margin:.2em 0}
 h2{font-size:1.7rem;margin:2em 0 .4em}h3{margin:1.2em 0 .2em}
 .unter{color:var(--akzent);font-weight:700;font-size:1.3rem;margin:0}
 .knopf{display:inline-block;background:var(--akzent);color:var(--akzent-text);box-shadow:0 .4rem 1rem rgba(var(--schatten),.22);font-weight:700;padding:14px 28px;border-radius:999px;text-decoration:none;font-size:1.15rem}
+.knopf[aria-disabled="true"]{background:var(--sanft);color:var(--leise);box-shadow:none}
 .knopf.leise{background:transparent;box-shadow:none;color:var(--akzent);border:2px solid var(--akzent)}
 .held{display:grid;gap:32px;grid-template-columns:1fr;align-items:center}
 @media(min-width:880px){.held{grid-template-columns:1fr 1fr}}
 .punkte{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:8px}
 .punkte li{background:var(--sanft);color:var(--text);border-radius:999px;padding:4px 14px;font-weight:600;font-size:1rem}
-.raster{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.raster{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
 .karte{background:var(--karte);border:1px solid var(--linie);border-radius:20px;box-shadow:0 .1rem .25rem rgba(var(--schatten),.06),0 .6rem 1.6rem rgba(var(--schatten),.08);padding:18px 22px}
 .karte h3{margin-top:0}
 figure{margin:24px 0}figure img{width:100%;height:auto;border-radius:14px;border:1px solid var(--linie)}
 figcaption{color:var(--leise);font-size:1rem;margin-top:6px}
 .preis{background:var(--sanft);border:2px solid var(--akzent);border-radius:20px;padding:24px;text-align:center;margin:32px 0}
-.hinweis{background:var(--gold-sanft);border-left:6px solid var(--rose);padding:12px 18px;border-radius:8px}
+.hinweis{background:var(--hinweis);border-left:6px solid var(--zierlinie);padding:12px 18px;border-radius:8px}
 .platz{background:#fff3d4;color:#2b2929;padding:0 6px;border-radius:4px;font-weight:600}
 ol.schritte li{margin:.6em 0}
 code{background:var(--sanft);padding:2px 6px;border-radius:4px;word-break:break-all}
-footer{border-top:1px solid var(--linie);padding:24px 20px;text-align:center;color:var(--leise)}footer a{margin:0 10px}
+footer{border-top:1px solid var(--linie);padding:24px 20px;text-align:center;color:var(--leise)}footer a{display:inline-block;max-width:100%;margin:0;padding:0 10px}
 details{background:var(--karte);border:1px solid var(--linie);border-radius:12px;padding:10px 18px;margin:10px 0}summary{cursor:pointer;font-weight:700}
 .lead{font-size:1.3rem;font-weight:600;margin:.4em 0}
 .knoepfe{display:flex;flex-wrap:wrap;gap:12px}
@@ -55,7 +59,7 @@ details{background:var(--karte);border:1px solid var(--linie);border-radius:12px
 .bsp-titel{margin:0 6px 6px;font-size:.88rem;font-weight:700;color:var(--leise)}
 .bsp-zeile{display:grid;grid-template-columns:1fr 1fr;font-size:.95rem;line-height:1.5;font-weight:600}
 .bsp-zeile>div{padding:8px 10px}
-.bsp-zeile .l{border-left:4px solid var(--rose);padding-left:14px}
+.bsp-zeile .l{border-left:4px solid var(--zierlinie);padding-left:14px}
 .bsp-zeile .o{color:var(--text)}
 .bsp-zeile.getoent>div{background:var(--flaeche)}
 .bsp-zeile.getoent .o{border-radius:12px 0 0 12px}.bsp-zeile.getoent .l{border-radius:0 12px 12px 0}
@@ -80,7 +84,7 @@ details{background:var(--karte);border:1px solid var(--linie);border-radius:12px
 /* Merkmals-Karten: Symbol, fette Kernaussage, ein kurzer Satz. Als echte Liste für Bildschirm-Leser. */
 .merkmale{list-style:none;padding:0;margin:20px 0 28px;display:grid;gap:14px}
 @media(min-width:760px){.merkmale{grid-template-columns:repeat(3,1fr)}}
-.merkmale li{background:var(--karte);border:2px solid var(--linie);border-top:6px solid var(--rose);border-radius:18px;padding:18px 20px}
+.merkmale li{background:var(--karte);border:2px solid var(--linie);border-top:6px solid var(--zierlinie);border-radius:18px;padding:18px 20px}
 .merkmale p{margin:0;line-height:1.5}
 .merkmale strong{display:block;font-size:1.2rem;font-weight:800;margin:10px 0 6px;color:var(--text)}
 .merk-symbol{display:block;color:var(--akzent);background:var(--sanft);border-radius:14px;padding:8px;width:52px;height:52px}
@@ -121,5 +125,5 @@ details{background:var(--karte);border:1px solid var(--linie);border-radius:12px
 @media(max-width:520px){.laden{padding:4px 16px 12px}}
 .laden code{word-break:normal;overflow-wrap:anywhere}
 /* Hinweis auf Handy, Tablet und Mac: Die App läuft nur auf Windows */
-.nicht-windows{background:var(--gold-sanft);border-left:6px solid var(--rose);padding:10px 16px;border-radius:8px;margin:12px 0 4px;font-size:1rem;max-width:44rem}
+.nicht-windows{background:var(--hinweis);border-left:6px solid var(--zierlinie);padding:10px 16px;border-radius:8px;margin:12px 0 4px;font-size:1rem;max-width:44rem}
 .nicht-windows a{display:inline-block;padding:4px 0;font-weight:700}

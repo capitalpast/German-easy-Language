@@ -15,6 +15,7 @@ const SEITE = path.join(__dirname, '..', '..', 'docs', 'seite');
   await s.evaluate(() => {
     const fenster = document.querySelector('.bsp-fenster').cloneNode(true);
     const marke = document.querySelector('header.top strong').cloneNode(true);
+    const punkte = document.querySelector('.held .punkte').cloneNode(true); // dieselben Punkte wie oben auf der Seite
     document.body.replaceChildren();
     const css = document.createElement('style');
     css.textContent = `
@@ -36,11 +37,12 @@ const SEITE = path.join(__dirname, '..', '..', 'docs', 'seite');
     og.innerHTML = `<div class="og-text">
         <p class="unter">Deutsch für Alle – leicht &amp; einfach</p>
         <h1>Schwere Texte werden leicht.</h1>
-        <p class="lead">Die App übersetzt in Leichte Sprache und liest vor.</p>
-        <ul class="punkte"><li>Ohne Internet</li><li>Ohne Konto</li><li>Mit Vorlesen</li></ul>
+        <p class="lead">Die App macht Vorschläge in Leichter Sprache und liest vor.</p>
+        <ul class="punkte"></ul>
         <p class="og-fuss"><span class="marke"></span><span>Für Windows · kostenlos testen</span></p>
       </div><div class="og-bild"></div>`;
     og.querySelector('.marke').replaceWith(marke);
+    og.querySelector('.punkte').replaceWith(punkte);
     og.querySelector('.og-bild').append(fenster);
     document.body.append(og);
   });

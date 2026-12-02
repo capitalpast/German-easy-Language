@@ -4,12 +4,12 @@
 // Dann: node werkzeuge/promo/bilder.js [http://127.0.0.1:4780]
 // Das Sprach-Modell und die Stimme werden nachgemacht. So braucht das Skript kein Modell und keinen Lautsprecher.
 // Achtung: Das Skript ändert Einstellungen auf dem Server (Schrift, Farben, zuletzt benutzt). Nur mit Testdaten benutzen.
-const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
 
 const URL = process.argv[2] || 'http://127.0.0.1:4780';
 const WURZEL = path.join(__dirname, '..', '..');
+const { chromium } = require(require.resolve('playwright', { paths: [path.join(WURZEL, 'tests', 'barrierefreiheit')] }));
 const PROMO = path.join(WURZEL, 'docs', 'promo');
 const SEITE = path.join(WURZEL, 'docs', 'seite', 'bilder');
 const README = path.join(WURZEL, 'docs', 'bilder');
@@ -31,7 +31,7 @@ const GRUND = { warnung_gelesen: true, schrift: 100, kontrast: 'hell', zeilenabs
 
 const OHNE_AKTIONEN = '.paar .aktionen { display: none !important; }';
 
-async function neueSeite(browser, { breite = 1200, hoehe = 850, skala = 2, werte = {}, stimmen = false, modell = false } = {}) {
+async function neueSeite(browser, { breite = 1440, hoehe = 900, skala = 2, werte = {}, stimmen = false, modell = false } = {}) {
   const s = await browser.newPage({ viewport: { width: breite, height: hoehe }, deviceScaleFactor: skala });
   // Stimme: spricht nichts. Der erste Satz bleibt hervorgehoben, bis man aufhört.
   await s.addInitScript(() => {
@@ -82,8 +82,8 @@ async function uebersetzt(s, optionen) {
 }
 
 // ---------- Vorlage für ein Promobild ----------
-const FARBEN = { grund: '#f2f0eb', text: '#2b2929', rot: '#782a39', lila: '#5f4867', unter: '#5a4a58' };
-function vorlage({ breite = 1080, hoehe = 1080, zeile1, zeile2, unter, bild, bildBreite = 980, oben = 470, links = (breite - bildBreite) / 2, chips, quer = false }) {
+const FARBEN = { grund: '#f2f0eb', text: '#2b2929', akzent: '#314f40', papyrus: '#f1ecd8', leise: '#474c48' };
+function vorlage({ breite = 1080, hoehe = 1080, zeile1, zeile2, unter, bild, bildBreite = 980, oben = 470, links = (breite - bildBreite) / 2, chips, quer = false, inhalt }) {
   const kreis = quer
     ? `<div class="k k1" style="left:1120px;top:-260px;width:1100px;height:1100px"></div><div class="k k2" style="left:1070px;top:850px;width:500px;height:500px"></div>`
     : `<div class="k k1" style="left:745px;top:-430px;width:710px;height:710px"></div><div class="k k2" style="left:870px;top:920px;width:520px;height:520px"></div>`;
@@ -94,24 +94,25 @@ function vorlage({ breite = 1080, hoehe = 1080, zeile1, zeile2, unter, bild, bil
     @font-face { font-family: Atkinson; src: url(data:font/woff2;base64,${SCHRIFT}) format('woff2'); font-weight: 200 800; }
     * { box-sizing: border-box; } html, body { margin: 0; }
     body { width: ${breite}px; height: ${hoehe}px; overflow: hidden; position: relative; background: ${FARBEN.grund}; font-family: Atkinson, sans-serif; color: ${FARBEN.text}; }
-    .k { position: absolute; border-radius: 50%; } .k1 { background: ${FARBEN.rot}; } .k2 { background: ${FARBEN.lila}; }
+    .k { position: absolute; border-radius: 50%; } .k1 { background: ${FARBEN.akzent}; } .k2 { background: ${FARBEN.papyrus}; }
     .marke { position: absolute; left: 70px; top: 66px; font-size: 40px; font-weight: 800; letter-spacing: -.01em; }
     .marke::after { content: ""; position: absolute; left: 0; top: 54px; width: 154px; height: 5px; background: linear-gradient(90deg, #000 0 33.3%, #dd0000 33.3% 66.6%, #ffce00 66.6%); }
     .marke.gross { left: 100px; top: 96px; font-size: 64px; } .marke.gross::after { top: 86px; width: 238px; height: 8px; }
     h1 { position: absolute; left: 70px; top: 170px; margin: 0; font-size: 92px; line-height: 1; font-weight: 800; letter-spacing: -.02em; }
-    h1 span { display: block; margin-bottom: 4px; } h1 .rot { color: ${FARBEN.rot}; }
-    .unter { position: absolute; left: 70px; top: 390px; margin: 0; font-size: 31px; font-weight: 600; color: ${FARBEN.unter}; max-width: 900px; line-height: 1.4; }
-    .karte { position: absolute; left: ${links}px; top: ${oben}px; width: ${bildBreite}px; max-height: ${hoehe - oben - 30}px; overflow: hidden;
-      background: #fff; border-radius: 30px; padding: 12px; box-shadow: 0 20px 50px rgba(43, 41, 41, .16); }
-    .karte img { display: block; width: 100%; border-radius: 20px; }
+    h1 span { display: block; margin-bottom: 4px; } h1 .akzent { color: ${FARBEN.akzent}; }
+    .unter { position: absolute; left: 70px; top: 390px; margin: 0; font-size: 31px; font-weight: 600; color: ${FARBEN.leise}; max-width: 900px; line-height: 1.4; }
+    .karte { position: absolute; left: ${links}px; top: ${oben}px; width: ${bildBreite}px; display: flex; justify-content: center; }
+    .karte img { display: block; max-width: 100%; max-height: ${hoehe - oben - 30}px; width: auto; height: auto;
+      background: #fff; padding: 12px; border-radius: 30px; box-shadow: 0 20px 50px rgba(43, 41, 41, .16); }
     .quer h1 { left: 100px; top: 290px; font-size: 104px; } .quer .unter { left: 100px; top: 850px; }
     .chips { position: absolute; left: 100px; top: 620px; width: 760px; display: flex; flex-wrap: wrap; gap: 16px; }
-    .chips span { border: 5px solid ${FARBEN.rot}; color: ${FARBEN.rot}; border-radius: 999px; padding: 6px 28px; font-size: 34px; font-weight: 800; }
+    .chips span { border: 5px solid ${FARBEN.akzent}; color: ${FARBEN.akzent}; border-radius: 999px; padding: 6px 28px; font-size: 34px; font-weight: 800; }
   </style></head><body class="${quer ? 'quer' : ''}">${kreis}${kopf}
-    <h1><span>${zeile1}</span><span class="rot">${zeile2}</span></h1>
+    <h1><span>${zeile1}</span><span class="akzent">${zeile2}</span></h1>
     ${unter ? `<p class="unter">${unter}</p>` : ''}
     ${chips ? `<div class="chips">${chips.map((c) => `<span>${c}</span>`).join('')}</div>` : ''}
     ${bild ? `<div class="karte"><img src="data:image/png;base64,${bild.toString('base64')}"></div>` : ''}
+    ${inhalt || ''}
   </body></html>`;
 }
 async function promo(browser, datei, daten) {
@@ -128,7 +129,7 @@ async function promo(browser, datei, daten) {
   const browser = await chromium.launch();
   try {
     console.log('Aufnahmen aus der App');
-    // Lese-Ansicht: Titel, Leiste (großer Knopf, Ansicht, Erklärungen), Kopf über dem Text, Strophe 1.
+    // Lese-Ansicht: Titel, Leiste (großer Knopf, Erklärungen, Ansicht), Kopf über dem Text, Strophe 1.
     let s = await neueSeite(browser, { hoehe: 1100, stimmen: true });
     await oeffne(s, '#/werk/goethe-erlkoenig', { ausschnitt: true });
     // Ohne „Text ändern“: Der Knopf wäre am Rand vom Bild halb abgeschnitten.
@@ -141,7 +142,7 @@ async function promo(browser, datei, daten) {
     const hoeren = await ausschnitt(s, '.text-kopf', '#ab-a01');
     await s.close();
 
-    // Nur Leichte Sprache, groß.
+    // Eigene Leseansicht „Nur Text“.
     s = await neueSeite(browser, { werte: { ansicht: 'leicht' } });
     await oeffne(s, '#/werk/goethe-erlkoenig/nurtext', { ausschnitt: true });
     await s.addStyleTag({ content: OHNE_AKTIONEN });
@@ -151,13 +152,13 @@ async function promo(browser, datei, daten) {
     // Bibliothek und Start-Seite.
     s = await neueSeite(browser, { hoehe: 1000 });
     await oeffne(s, '#/', { ausschnitt: true });
-    const bibliothek = await ausschnitt(s, '.seiten-kopf', '.werk-liste li:nth-child(4)');
+    const bibliothek = await ausschnitt(s, '.bibliothek', '.werk-liste li:nth-child(4)');
     await oeffne(s, '#/start', { ausschnitt: true });
     const start = await ausschnitt(s, '.start-text', '.start-text', 24);
     await s.close();
 
-    // Mein Text: leer, mit Ergebnis, Fenster „Speichern“.
-    s = await neueSeite(browser, { modell: true });
+    // Text vereinfachen: leer, mit Ergebnis und Dialog für den Datei-Export.
+    s = await neueSeite(browser, { breite: 1600, hoehe: 1020, modell: true });
     await oeffne(s, '#/eigen', { ausschnitt: true });
     const leer = await ausschnitt(s, '.arbeit-leiste', '.arbeit');
     await uebersetzt(s, { ausschnitt: true });
@@ -179,12 +180,12 @@ async function promo(browser, datei, daten) {
 
     console.log('Bilder für die Verkaufsseite');
     const jpg = async (s, datei, opt = {}) => { await s.screenshot({ path: path.join(SEITE, datei), type: 'jpeg', quality: 84, ...opt }); console.log('  ' + datei); };
-    s = await neueSeite(browser, { skala: 1, hoehe: 850 });
+    s = await neueSeite(browser, { skala: 1, breite: 1600, hoehe: 960 });
     await oeffne(s, '#/start'); await jpg(s, 'start.jpg');
-    await oeffne(s, '#/'); await jpg(s, 'bibliothek.jpg', { fullPage: true });
+    await oeffne(s, '#/'); await jpg(s, 'bibliothek.jpg');
     await oeffne(s, '#/werk/grundgesetz-grundrechte'); await jpg(s, 'grundgesetz.jpg');
     await s.close();
-    s = await neueSeite(browser, { skala: 1, modell: true });
+    s = await neueSeite(browser, { skala: 1, breite: 1600, hoehe: 960, modell: true });
     await uebersetzt(s); await jpg(s, 'eigener-text.jpg');
     await s.close();
 
@@ -195,11 +196,15 @@ async function promo(browser, datei, daten) {
     await oeffne(s, '#/werk/goethe-erlkoenig'); await s.evaluate(() => window.scrollTo(0, 420)); await s.waitForTimeout(600); await png(s, 'parallelansicht.png');
     await s.close();
     s = await neueSeite(browser, { skala: 1, breite: 1280, hoehe: 900, werte: { kontrast: 'kontrast', schrift: 150 } });
-    await oeffne(s, '#/werk/goethe-erlkoenig'); await png(s, 'kontrast-gross.png');
+    await oeffne(s, '#/werk/goethe-erlkoenig');
+    await s.locator('.text-kopf').evaluate((kopf) => kopf.scrollIntoView());
+    await png(s, 'kontrast-gross.png');
     await s.close();
     s = await neueSeite(browser, { skala: 1, breite: 1280, hoehe: 900, modell: true });
     await uebersetzt(s); await png(s, 'eigener-text.png');
     await s.close();
+
+    for (const [datei, daten] of require('./textmotive')(FARBEN)) await promo(browser, datei, daten);
 
     // Einstellungen zurück auf den Grund-Stand.
     s = await neueSeite(browser, { skala: 1 }); await s.close();
