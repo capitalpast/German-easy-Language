@@ -1057,7 +1057,7 @@ function seiteMeinText() {
       window.dispatchEvent(new Event('textspeicherung'));
     }
   } }, t('texte.speichern'));
-  const aufbewahren = h('div', { hidden: true }, h('label', { for: 's-speicher-titel' }, t('eigen.feld.titel')), titelFeld, sichern);
+  const aufbewahren = h('div', { class: 'aufbewahren', hidden: true }, h('label', { for: 's-speicher-titel' }, t('eigen.feld.titel')), titelFeld, sichern);
   function sichereAnzeige() {
     aufbewahren.hidden = !ergebnis || !!ergebnis.id;
     if (!ergebnis) return;
