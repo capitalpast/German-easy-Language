@@ -33,13 +33,13 @@ module.exports = ({ akzent, papyrus, leise }) => {
     </div>`;
   }
   const vorteile = [
-    ['Kein Internet nötig', 'Übersetzen und Vorlesen laufen auf Ihrem Computer.'],
+    ['Offline nach der Einrichtung', 'Einmal Sprach-Modell und Stimmen laden. Danach läuft alles auf Ihrem Computer.'],
     ['Ihr Text bleibt bei Ihnen', 'Er wird nicht ins Internet geschickt.'],
     ['Schlüssel ohne Internet', 'Die Vollversion schalten Sie mit Lizenz-Schlüssel frei.'],
   ];
   return [
     ['01-leicht-gelesen.png', {
-      zeile1: 'Schwer rein.', zeile2: 'Leicht raus.', unter: 'Zum Vorlesen · ohne Internet',
+      zeile1: 'Schwer rein.', zeile2: 'Leicht raus.', unter: 'Zum Vorlesen · offline nach der Einrichtung',
       inhalt: vergleich('Die Bewilligung der Leistung erfolgt unter dem Vorbehalt, dass Sie alle Unterlagen innerhalb von vier Wochen vorlegen.', [
         'Sie bekommen das Geld nur unter einer Bedingung.',
         'Sie müssen alle Papiere bringen.',
@@ -47,7 +47,7 @@ module.exports = ({ akzent, papyrus, leise }) => {
       ]),
     }],
     ['07-ohne-internet.png', {
-      zeile1: 'Ohne Internet.', zeile2: 'Auf Ihrem PC.', unter: 'Die Übersetzung braucht kein Internet.',
+      zeile1: 'Offline.', zeile2: 'Auf Ihrem PC.', unter: 'Nach der Einrichtung braucht die App kein Internet.',
       inhalt: stil + '<ol class="vorteile">' + vorteile.map(([titel, text], i) =>
         `<li><strong>${i + 1}</strong><div><h2>${titel}</h2><p>${text}</p></div></li>`).join('') + '</ol>',
     }],

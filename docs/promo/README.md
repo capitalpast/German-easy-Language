@@ -10,7 +10,7 @@ Elf Werbebilder für die App (Store, Webseite, soziale Medien).
 | 4 | [04-ihr-text.png](04-ihr-text.png) | Ihr Text |
 | 5 | [05-querformat.png](05-querformat.png) | Querformat |
 | 6 | [06-eigener-text.png](06-eigener-text.png) | Eigener Text |
-| 7 | [07-ohne-internet.png](07-ohne-internet.png) | Ohne Internet |
+| 7 | [07-ohne-internet.png](07-ohne-internet.png) | Offline nach der Einrichtung |
 | 8 | [08-klassiker.png](08-klassiker.png) | Klassiker |
 | 9 | [09-grundgesetz.png](09-grundgesetz.png) | Grundgesetz |
 | 10 | [10-nur-text.png](10-nur-text.png) | Nur Leichte Sprache, groß |
@@ -44,3 +44,9 @@ node werkzeuge/promo/bilder.js
 ```
 
 Der Generator nutzt Playwright aus `tests/barrierefreiheit` und verbindet sich mit `http://127.0.0.1:4780`. Bei einem anderen Port die Serveradresse als Argument übergeben. Beispieldaten simulieren Sprachausgabe und Übersetzung; ein Sprachmodell ist für die Aufnahmen nicht nötig.
+
+Das Vorschau-Bild für WhatsApp, Facebook und Co. (`docs/seite/bilder/vorschau.jpg`) braucht keinen Server. Es entsteht aus dem Beispiel-Fenster der Verkaufsseite. Nach jeder Änderung an diesem Beispiel neu erzeugen:
+
+```sh
+node werkzeuge/promo/vorschau.js
+```
