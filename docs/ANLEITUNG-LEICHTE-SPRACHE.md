@@ -23,11 +23,11 @@ Sie brauchen keine Anmeldung.
 
 ## Einen Text lesen
 
-1. Drücken Sie oben auf: **Bibliothek**.
+1. Wählen Sie im Menü: **Bibliothek**.
 2. Sie sehen alle Texte.
 3. Drücken Sie bei einem Text auf: **Lesen**.
 
-Links steht das Original.
+Bei **Neben-einander** steht links das Original.
 Das Original ist der alte Text von dem Dichter.
 Rechts steht der Text in Leichter Sprache.
 
@@ -36,14 +36,14 @@ Dann bekommt der Abschnitt einen Rahmen.
 So sehen Sie: Diese 2 Texte gehören zusammen.
 
 Über dem Text ist ein großer Knopf:
-**Nur Leichte Sprache, groß**
+**Nur Text**
 
 Drücken Sie auf den Knopf.
 Dann sehen Sie nur den Text in Leichter Sprache.
 Die Schrift ist dann groß.
 
-Drücken Sie noch einmal auf den Knopf.
-Dann sehen Sie wieder beide Texte.
+Sie möchten das Original lesen oder eine Erklärung öffnen?
+Drücken Sie auf: **Alle Ansichten und Erklärungen zu diesem Text**.
 
 Bei **Ansicht** wählen Sie:
 
@@ -52,6 +52,9 @@ Bei **Ansicht** wählen Sie:
   Die Leichte Sprache steht rechts.
 - **Unter-einander**
   Die Leichte Sprache steht unter dem Original.
+- **Nur Leichte Sprache**
+  Das Original ist ausgeblendet.
+  Sie können weiter die Erklärungen öffnen.
 
 Bei **Erklärungen** sind 4 Knöpfe:
 
@@ -66,7 +69,7 @@ Bei **Erklärungen** sind 4 Knöpfe:
   Und: Wer hat die Leichte Sprache gemacht?
 
 Drücken Sie auf einen Knopf.
-Dann steht die Erklärung neben dem Text.
+Dann sehen Sie die Erklärung.
 
 Sie wollen die Erklärung nicht mehr sehen?
 Dann drücken Sie auf: **Schließen**.
@@ -119,7 +122,7 @@ Erst nach einer Prüfung durch Menschen ist ein Text wirklich Leichte Sprache.
 
 ## Die Schrift größer machen
 
-1. Drücken Sie oben auf: **Einstellungen**.
+1. Wählen Sie im Menü: **Einstellungen**.
 2. Drücken Sie auf: **Schrift größer**.
 
 Sie können die Schrift bis zu 3-mal so groß machen.
@@ -150,12 +153,14 @@ Dafür braucht die App ein Sprach-Modell.
 Ein Sprach-Modell ist eine große Datei.
 Bei den Einstellungen steht: So bekommen Sie das Sprach-Modell.
 
-1. Drücken Sie oben auf: **Mein Text**.
-2. Drücken Sie auf: **Neuen Text übersetzen**.
-3. Schreiben Sie Ihren Text in das Feld.
-4. Drücken Sie auf: **In Leichte Sprache übersetzen**.
+1. Wählen Sie im Menü: **Text vereinfachen**.
+2. Schreiben Sie Ihren Text in das Feld.
+3. Drücken Sie auf: **In Leichte Sprache übersetzen**.
 
 Das Übersetzen dauert einige Minuten.
+Sie möchten das Ergebnis später wieder lesen?
+Drücken Sie auf: **In Meine Texte speichern**.
+Sie finden den Text im Menü unter **Meine Texte**.
 
 Achtung:
 Das Computer-Programm macht Fehler.

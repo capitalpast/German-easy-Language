@@ -2,7 +2,7 @@
    Knopf-Arten: Haupt-Aktion (gefüllt, 1 pro Bereich), Neben-Aktion (Rahmen), Schalter für die Ansicht (Gruppe mit Haken),
    Menü (Reiter mit Strich), Weg zu einer anderen Seite (Pfeil und Unterstreichung).
    Die Farben kommen aus der Farb-Tabelle „CS – Colors V.1.0“: Papyrus und Antique White als Papier,
-   Meteorite als Schrift, Tibetan Red als Haupt-Farbe, Vintage Violet als zweite Farbe, Baroque Rose für Schmuck.
+   Meteorite als Schrift, Dark Green für Haupt-Aktionen und ausgewählte Reiter.
    Alle Maße in rem, damit die Einstellung „Schrift-Größe“ die ganze Oberfläche vergrößert.
    Alle Text-Farben erfüllen WCAG AAA (7:1) auf ihrem Hintergrund. */
 /* Schrift: Atkinson Hyperlegible Next (Braille Institute, freie Lizenz SIL OFL 1.1, siehe schrift/OFL.txt).
@@ -13,18 +13,18 @@
   --bg: #f2f0eb;          /* Antique White */
   --karte: #ffffff;       /* Karten */
   --text: #2b2929;        /* Meteorite */
-  --leise: #5a4a58;       /* Vintage Violet, etwas dunkler für 7:1 */
+  --leise: #464a45;       /* Begleittext */
   --flaeche: #f1ecd8;     /* Papyrus: ruhige Flächen, z. B. getönte Zeile */
-  --rand: #634f62;        /* Rahmen von Eingabe-Feldern */
+  --rand: #535952;        /* Rahmen von Eingabe-Feldern */
   --linie: #dfd1be;       /* Parchment: feine Linien zwischen Karten */
-  --akzent: #782a39;      /* Tibetan Red */
+  --akzent: #314f40;      /* Dark Green */
   --akzent-text: #ffffff;
-  --akzent-sanft: #f7e9eb;
-  --akzent-2: #634f62;    /* Vintage Violet */
-  --verlauf: linear-gradient(120deg, #782a39 0%, #64313e 45%, #634f62 100%);
-  --gold: #b35a66;        /* Baroque Rose, nur als Fläche und Schmuck */
+  --akzent-sanft: #e6eee8;
+  --akzent-2: var(--akzent);
+  --verlauf: var(--akzent);
+  --gold: var(--akzent);
   --gold-sanft: #f1ecd8;
-  --gold-text: #782a39;
+  --gold-text: var(--akzent);
   --marke: #f6df8a; --marke-text: #2b2929;
   --warn-bg: #fff3d4; --warn-rand: #7a5200; --gut-bg: #e6f0e9; --gut-rand: #314f40; --fehler: #9b1111;
   --schatten: 0 .05rem .2rem rgba(43, 41, 41, .07);
@@ -96,6 +96,15 @@ nav .knopf[aria-current="page"]::after { content: ""; position: absolute; left: 
 @media (max-width: 40rem) { nav .knopf { font-size: 1.02rem; padding: .4rem .7rem; min-height: 2.9rem; } .app-name a { font-size: 1.15rem; } }
 @media (forced-colors: active) { nav .knopf[aria-current="page"]::after { background: Highlight; } }
 main { padding: .3rem 1.5rem 4rem; max-width: 76rem; margin: 0 auto; }
+@media screen {
+  body.desktop { padding-left: 13rem; }
+  .desktop header { position: fixed; inset: 0 auto 0 0; width: 13rem; padding: 1rem .7rem; flex-flow: column nowrap; align-items: stretch; justify-content: flex-start; overflow-y: auto; border-right: .1rem solid var(--linie); }
+  .desktop .app-name a { font-size: 1.15rem; }
+  .desktop #haupt-nav { flex-direction: column; margin-top: 1rem; }
+  .desktop #haupt-nav .knopf { justify-content: flex-start; padding-inline: .5rem; font-size: 1rem; }
+  .desktop #haupt-nav a[href="#/einstellungen"] { margin-top: 1.2rem; }
+  .desktop .schwebe { left: 14rem; }
+}
 main:focus, h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus, h3[tabindex="-1"]:focus { outline: none; }
 
 /* ---------- Knöpfe und Felder ---------- */
@@ -168,19 +177,20 @@ summary { cursor: pointer; min-height: 2.4rem; display: flex; align-items: cente
 :root[data-kontrast="kontrast"] .pille { border: .1rem solid var(--rand); }
 .leise { color: var(--leise); }
 
-/* ---------- Start-Seite ----------
-   Zwei Wege als große Karten: „Text lesen“ und „Eigenen Text vereinfachen“. Darunter „Zuletzt benutzt“.
-   Das Bild ist klein und steht rechts (schmal: unter dem Inhalt). Ob Platz für 2 Spalten ist, prüft app.js. */
-.start { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem 3rem; align-items: start; padding: .5rem 0 2rem; }
-.start.zwei { grid-template-columns: minmax(0, 1fr) minmax(9rem, 12rem); }
-.start-text { min-width: 0; }
+/* ---------- Start-Seite ---------- */
+.start { padding: .5rem 0 2rem; }
 .start-text h1.start-name { font-size: 2rem; margin: 0; }
 .start-text .motto { font-size: 1.15rem; margin: .3rem 0 0; }
 .start-frage { font-size: 1.3rem; margin: 1.1rem 0 .7rem; }
 .start-text h2 { margin-top: 1.3rem; }
 .wege { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(19rem, 100%), 1fr)); gap: 1rem; }
-.weg-karte { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .6rem 1rem; min-height: 6.5rem; padding: .9rem 1.2rem;
+.weg-karte { container-type: inline-size; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .6rem 1rem; min-height: 6.5rem; padding: .9rem 1.2rem;
   background: var(--karte); color: var(--text); text-decoration: none; border: .15rem solid var(--linie); border-radius: var(--rund); box-shadow: var(--schatten); }
+/* Bei sehr großer Schrift bekommt die Beschriftung die ganze Kartenbreite. */
+@container (max-width: 13rem) {
+  .wege .weg-karte > .blase, .wege .weg-karte > .weg-pfeil { display: none; }
+  .weg-karte > .weg-text { grid-column: 1 / -1; overflow-wrap: anywhere; }
+}
 .weg-karte:hover { border-color: var(--akzent); }
 .weg-karte .blase { width: 3.4rem; height: 3.4rem; border-radius: 1rem; background: var(--akzent); color: var(--akzent-text); display: grid; place-items: center; }
 .weg-karte .blase .icon { width: 1.8rem; height: 1.8rem; }
@@ -200,14 +210,12 @@ summary { cursor: pointer; min-height: 2.4rem; display: flex; align-items: cente
 .zuletzt-titel { font-weight: 800; color: var(--akzent); overflow-wrap: break-word; hyphens: auto; }
 :root[data-kontrast="kontrast"] .weg-karte, :root[data-kontrast="kontrast"] .zuletzt a { border-color: var(--rand); }
 :root[data-kontrast="kontrast"] .weg-karte:hover, :root[data-kontrast="kontrast"] .zuletzt a:hover { border-color: var(--akzent); }
-.start-bild { margin: 0; }
-.start-bild img { display: block; width: 100%; height: auto; max-height: 18rem; object-fit: cover; object-position: 50% 25%; border-radius: 1.2rem; box-shadow: var(--schatten); }
-.start:not(.zwei) .start-bild { max-width: 15rem; }
-.start:not(.zwei) .start-bild img { max-height: 12rem; }
-.start-bild figcaption { font-size: .85rem; color: var(--leise); margin-top: .5rem; }
-
-/* ---------- Bibliothek ----------
-   Oben nur eine kleine Überschrift. Gleich darunter Suche und Filter, dann die Bücher. */
+/* ---------- Bibliothek ---------- */
+.bibliothek { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 1.4rem; }
+.bibliothek.zwei { grid-template-columns: minmax(0, 1fr) 11rem; }
+.bib-bild { margin: .2rem 0 0; width: min(100%, 11rem); }
+.bib-bild img { display: block; width: 100%; height: auto; border-radius: var(--rund); }
+.bib-bild figcaption { font-size: .85rem; color: var(--leise); margin-top: .5rem; }
 .seiten-kopf { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem 1rem; margin: .2rem 0 .6rem; }
 .seiten-kopf h1 { margin: 0; }
 .seiten-kopf p { margin: 0; color: var(--leise); }
@@ -261,27 +269,16 @@ mark { background: var(--marke); color: var(--marke-text); padding: 0 .15rem; bo
 .werk-kopf h1 { margin: 0; }
 .werk-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .6rem; margin: 0; color: var(--leise); max-width: none; }
 .werk-meta .schild { color: var(--text); }
-/* Leiste über dem Text, eine Karte mit zwei Teilen. Links: der große Knopf „Nur Leichte Sprache, groß“, darunter die Ansicht.
-   Rechts: die Erklärungen mit ihren Themen. Ob Platz für 2 Teile nebeneinander ist, prüft app.js. */
-.lese-leiste { display: grid; grid-template-columns: minmax(0, 1fr); margin: .7rem 0 .4rem; background: var(--karte); border: .12rem solid var(--linie); border-radius: var(--rund); box-shadow: var(--schatten); }
-.lese-leiste.zwei { grid-template-columns: auto minmax(0, 1fr); }
-.leiste-teil { display: grid; gap: .6rem; align-content: start; justify-items: start; min-width: 0; padding: .75rem 1.1rem .85rem; }
-.leiste-teil + .leiste-teil { border-top: .1rem solid var(--linie); justify-items: stretch; }
-.lese-leiste.zwei .leiste-teil + .leiste-teil { border-top: 0; border-left: .1rem solid var(--linie); }
-.leiste-name { display: flex; align-items: center; gap: .4rem; margin: 0; font-weight: 800; max-width: none; }
-.leiste-name .icon { color: var(--akzent); }
+/* Die Reihenfolge entspricht dem Tastaturweg: Nur Text, Erklärungen, Ansicht. */
+.lese-leiste { display: grid; justify-items: start; gap: .75rem; min-width: 0; margin: .7rem 0; padding: .8rem 1rem; background: var(--karte); border: .12rem solid var(--linie); border-radius: var(--rund); }
+.lese-leiste > * { min-width: 0; max-width: 100%; }
+.knopf.nur-text-knopf { min-height: 3.6rem; padding: .7rem 2rem; font-size: 1.4rem; }
+.leiste-name { font-weight: 800; margin: 0 0 .25rem; }
 .ansicht-wahl { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .6rem; }
-.werk-kopf { align-items: center; }
-/* Der große Knopf: Rahmen und Schrift in der Haupt-Farbe. Gedrückt: voll in der Haupt-Farbe, mit Haken statt Bild. */
-button.nur-leicht { border: .16rem solid var(--akzent); color: var(--akzent); background: var(--karte); font-weight: 800; gap: .6rem; text-align: left; }
-button.nur-leicht:hover { background: var(--akzent-sanft); }
-button.nur-leicht .icon { width: 1.6em; height: 1.6em; }
-button.nur-leicht .haken, button.nur-leicht[aria-pressed="true"] .bild { display: none; }
-button.nur-leicht[aria-pressed="true"] { background: var(--akzent); color: var(--akzent-text); }
-button.nur-leicht[aria-pressed="true"] .haken { display: inline; }
-@media (forced-colors: active) { button.nur-leicht[aria-pressed="true"] { outline: .2rem solid Highlight; } }
-/* Themen der Erklärungen: gleich breite Knöpfe, links-bündig. Das offene Thema hat den Haken. */
-.themen { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: .45rem; }
+.nur-text { max-width: 34em; font-size: 1.55rem; line-height: 1.8; padding: 1rem 1.2rem; border-radius: var(--rund); background: var(--karte); color: var(--text); overflow-wrap: anywhere; }
+.nur-text p { margin: 0 0 1em; }
+.nur-text .satz { display: block; }
+.themen { display: flex; flex-wrap: wrap; gap: .45rem; }
 .themen button { justify-content: flex-start; text-align: left; min-height: 2.9rem; }
 button.schalter[aria-expanded="true"] { background: var(--karte); color: var(--text); border-color: var(--akzent); font-weight: 800; box-shadow: var(--schatten); }
 button.schalter[aria-expanded="true"] .haken { display: inline; }

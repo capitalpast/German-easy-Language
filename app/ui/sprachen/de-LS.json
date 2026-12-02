@@ -4,7 +4,7 @@
   "app.sprung": "Zum Inhalt springen",
   "nav.name": "Haupt-Menü",
   "nav.bibliothek": "Bibliothek",
-  "nav.eigen": "Mein Text",
+  "nav.eigen": "Text vereinfachen",
   "nav.einstellungen": "Einstellungen",
   "nav.hilfe": "Hilfe",
   "start.ue.schreiben": "Text schreiben.",
@@ -88,7 +88,10 @@
   "werk.quelle": "Über den Text",
   "werk.ansicht.nebeneinander": "Neben-einander",
   "werk.ansicht.abwechselnd": "Unter-einander",
-  "werk.ansicht.leicht": "Nur Leichte Sprache, groß",
+  "werk.ansicht.leicht": "Nur Leichte Sprache",
+  "rolle.nurtext": "Nur Text",
+  "werk.alle.ansichten": "Alle Ansichten und Erklärungen zu diesem Text",
+  "nav.seite": "Auf dieser Seite",
   "werk.vorlesen": "Vorlesen",
   "werk.vorlesen.original": "Original vorlesen",
   "werk.vorlesen.leicht": "Vorlesen in Leichter Sprache",
@@ -122,7 +125,7 @@
   "werk.lizenz": "Rechte an der Übertragung: {lizenz}",
   "werk.paket": "Der Text kommt aus dem Paket: {paket}, Version {version}",
   "werk.auszug": "Das ist nur ein Teil von dem ganzen Text.",
-  "eigen.titel": "Mein Text",
+  "eigen.titel": "Text vereinfachen",
   "modell.frage.titel": "Das Übersetzen braucht ein Sprach-Modell",
   "modell.frage.1": "Zum Übersetzen braucht die App ein Sprach-Modell. Ein Sprach-Modell ist ein Computer-Programm für Sprache.",
   "modell.frage.2": "Die App lädt das Sprach-Modell 1 Mal aus dem Internet. Das Sprach-Modell ist {gb} GB groß.",
@@ -316,12 +319,12 @@
     [
       "Einen Text lesen",
       [
-        "Drücken Sie oben auf: Bibliothek.",
+        "Wählen Sie im Menü: Bibliothek.",
         "Suchen Sie einen Text aus.",
         "Drücken Sie auf: Lesen.",
-        "Links steht das Original. Rechts steht die Leichte Sprache.",
+        "Bei Neben-einander steht links das Original. Rechts steht die Leichte Sprache.",
         "Über dem Text steht: Vorlesen. Drücken Sie darauf. Dann liest die App den Text vor.",
-        "Drücken Sie auf: Nur Leichte Sprache, groß. Dann sehen Sie nur die Leichte Sprache. Die Schrift ist dann groß.",
+        "Drücken Sie auf: Nur Text. Dann können Sie den Text in Leichter Sprache mit großer Schrift lesen.",
         "Bei Erklärungen gibt es Knöpfe. Zum Beispiel: Worum geht es? Und: Schwere Wörter. Drücken Sie auf einen Knopf. Dann sehen Sie die Erklärung."
       ]
     ],
@@ -338,7 +341,7 @@
     [
       "Die Schrift größer machen",
       [
-        "Drücken Sie oben auf: Einstellungen.",
+        "Wählen Sie im Menü: Einstellungen.",
         "Drücken Sie auf: Schrift größer.",
         "Dort können Sie auch andere Farben einstellen."
       ]
@@ -346,10 +349,12 @@
     [
       "Meinen Text übersetzen",
       [
-        "Drücken Sie oben auf: Mein Text.",
+        "Drücken Sie auf: Text vereinfachen.",
         "Schreiben Sie Ihren Text in das Feld.",
         "Drücken Sie auf: In Leichte Sprache übersetzen.",
         "Das dauert einige Minuten.",
+        "Sie möchten den Text behalten? Drücken Sie auf: In Meine Texte speichern.",
+        "Sie finden den Text im Menü unter Meine Texte.",
         "Achtung: Das Computer-Programm macht Fehler. Bitte prüfen Sie den Text.",
         "Ihr Text bleibt auf Ihrem Computer."
       ]
@@ -359,7 +364,7 @@
       [
         "Neue Texte kommen als Paket.",
         "Sie bekommen ein Paket zum Beispiel auf einem USB-Stick.",
-        "Drücken Sie oben auf: Einstellungen.",
+        "Wählen Sie im Menü: Einstellungen.",
         "Gehen Sie nach unten zu: Technik und Updates.",
         "Drücken Sie auf: Paket-Datei auswählen.",
         "Danach fragt die App: Wollen Sie das neue Paket behalten?",
@@ -397,7 +402,7 @@
   "bib.proben": "Von {n} Texten sehen Sie nur eine Probe.",
   "zurueck.start": "Zurück zur Start-Seite",
   "zurueck.bibliothek": "Zurück zur Bibliothek",
-  "zurueck.eigen": "Zurück zu: Mein Text",
+  "zurueck.eigen": "Zurück zu: Text vereinfachen",
   "start.ue.einfuegen": "Text einfügen.",
   "eigen.datei.oeffnen": "Datei öffnen",
   "eigen.datei.ok": "Die Datei {name} steht jetzt im Feld.",
@@ -442,7 +447,25 @@
   "start.zuletzt.leer": "Hier stehen später die Texte, die Sie zuletzt gelesen oder gespeichert haben.",
   "start.zuletzt.eigen": "Ihr eigener Text",
   "start.schnell": "Ihren Text gleich hier übersetzen",
-  "start.schnell.hilfe": "Das Ergebnis sehen Sie dann bei „Mein Text“.",
+  "start.schnell.hilfe": "Das Ergebnis sehen Sie dann bei „Text vereinfachen“.",
   "werk.original.kurz": "Original",
-  "werk.leicht.kurz": "Leichte Sprache"
+  "werk.leicht.kurz": "Leichte Sprache",
+  "nav.texte": "Meine Texte",
+  "eigen.liste.leer": "Sie haben noch keinen eigenen Text gespeichert.",
+  "texte.hilfe": "Hier finden Sie Texte, die Sie in der App gespeichert haben.",
+  "texte.suche": "Titel oder Textanfang suchen",
+  "texte.filter": "Prüfstand",
+  "texte.alle": "Alle Texte",
+  "texte.anzahl": "{n} Texte · zuletzt geändert zuerst",
+  "texte.keine": "Kein passender Text gefunden. Ändern Sie die Suche oder den Prüfstand.",
+  "texte.datum": "Zuletzt geändert am {datum}",
+  "texte.erneut": "Erneut laden",
+  "texte.original": "Original ansehen",
+  "texte.bearbeiten": "Text bearbeiten",
+  "texte.speichern": "In Meine Texte speichern",
+  "texte.gespeichert": "Der Text ist in Meine Texte gespeichert.",
+  "texte.exportieren": "Als Datei speichern",
+  "texte.oeffnen": "Gespeicherten Text öffnen",
+  "zurueck.texte": "Zurück zu: Meine Texte",
+  "zurueck.text": "Zurück zum Text"
 }

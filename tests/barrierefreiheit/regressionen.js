@@ -49,27 +49,26 @@ function bestanden(text) { anzahl++; console.log('  ok      ' + text); }
     assert.match(await seite.locator('.zuletzt a').first().textContent(), /Bürgschaft/);
     bestanden('Start: zuletzt gelesener Text steht oben in „Zuletzt benutzt“');
 
-    // Lese-Ansicht: Der große Knopf zeigt nur die Leichte Sprache. Noch einmal drücken: wieder die Ansicht von vorher.
+    // Die konzentrierte Ansicht hat eine eigene Adresse. Die gewählte Spaltenansicht bleibt beim Zurückgehen erhalten.
     await oeffne('#/werk/goethe-erlkoenig');
     const unter = seite.getByRole('button', { name: 'Unter-einander', exact: true });
-    const gross = seite.getByRole('button', { name: 'Nur Leichte Sprache, groß', exact: true });
+    const leicht = seite.getByRole('button', { name: 'Nur Leichte Sprache', exact: true });
     await unter.click();
     await seite.waitForSelector('#paare.ansicht-abwechselnd');
-    await gross.click();
-    await seite.waitForSelector('#paare.ansicht-leicht');
-    assert.equal(await gross.getAttribute('aria-pressed'), 'true');
-    assert.ok(await seite.locator('#ab-a01 .original').first().isHidden());
-    assert.ok(await seite.locator('.text-kopf .kopf-o').isHidden(), '„Original vorlesen“ ist weg, wenn es kein Original zu sehen gibt');
-    assert.ok(await unter.isDisabled());
-    assert.equal(await unter.getAttribute('aria-pressed'), 'true', 'Die Ansicht zeigt weiter, wohin der große Knopf zurück geht');
-    await gross.click();
+    await seite.getByRole('link', { name: 'Nur Text', exact: true }).click();
+    await seite.waitForSelector('.nur-text');
+    assert.equal(await seite.locator('.lese-leiste, .original').count(), 0);
+    await seite.getByRole('link', { name: 'Alle Ansichten und Erklärungen zu diesem Text' }).click();
     await seite.waitForSelector('#paare.ansicht-abwechselnd');
-    assert.equal(await gross.getAttribute('aria-pressed'), 'false');
-    assert.ok(await seite.locator('#ab-a01 .original').first().isVisible());
-    assert.ok(await unter.isEnabled());
+    await leicht.click();
+    await seite.waitForSelector('#paare.ansicht-leicht');
+    assert.equal(await leicht.getAttribute('aria-pressed'), 'true');
+    assert.ok(await seite.locator('#ab-a01 .original').first().isHidden());
+    assert.ok(await seite.locator('.text-kopf .kopf-o').isHidden());
     await seite.getByRole('button', { name: 'Neben-einander', exact: true }).click();
     await seite.waitForSelector('#paare.ansicht-nebeneinander');
-    bestanden('Lese-Ansicht: großer Knopf zeigt nur Leichte Sprache und geht zurück zur Ansicht von vorher');
+    assert.ok(await seite.locator('#ab-a01 .original').first().isVisible());
+    bestanden('Lese-Ansicht: Nur Text öffnet die Leseansicht, alle drei Ansichten sind direkt wählbar');
 
     // Erklärungen: Jedes Thema hat einen Knopf. „Schließen“ gibt den Fokus an den Knopf vom Thema zurück.
     await seite.getByRole('button', { name: 'Schwere Wörter', exact: true }).click();
