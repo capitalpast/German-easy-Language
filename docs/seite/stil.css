@@ -122,3 +122,10 @@ details{background:var(--karte);border:1px solid var(--linie);border-radius:12px
 /* Hinweis auf Handy, Tablet und Mac: Die App läuft nur auf Windows */
 .nicht-windows{background:var(--hinweis);border-left:6px solid var(--zierlinie);padding:10px 16px;border-radius:8px;margin:12px 0 4px;font-size:1rem;max-width:44rem}
 .nicht-windows a{display:inline-block;padding:4px 0;font-weight:700}
+
+.held { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+.held-beispiel { background: var(--karte); border: 1px solid var(--linie); border-radius: 1rem; padding: 1.2rem; border-left: .35rem solid var(--akzent); }
+.held-beispiel h2 { font-size: 1.15rem; margin: 0 0 .5rem; }
+.held-beispiel p { font-size: 1rem; }
+.held-beispiel .beispiel-hinweis { color: var(--leise); font-size: .9rem; }
+@media (min-width: 1000px) { .held { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); } }

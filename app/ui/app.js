@@ -508,10 +508,11 @@ function seiteStart() {
 
 // Auf der Start-Seite: „Mein Text“ ganz klein. Nur das Feld und der Knopf zum Übersetzen.
 // Der Knopf öffnet „Mein Text“ mit dem Text. Dort läuft die Übersetzung und dort steht das Ergebnis.
+let startEntwurf = '';
 function schnellText() {
-  const feld = h('textarea', { id: 'start-feld', spellcheck: 'true' });
+  const feld = h('textarea', { id: 'start-feld', value: startEntwurf, spellcheck: 'true' });
   const meldung = h('div', { 'aria-live': 'polite' });
-  const ablage = textAblage(feld, meldung, () => { if (feld.value.trim()) meldung.replaceChildren(); });
+  const ablage = textAblage(feld, meldung, () => { startEntwurf = feld.value; if (feld.value.trim()) meldung.replaceChildren(); });
   function los() {
     const text = feld.value.trim();
     if (!text) { meldung.replaceChildren(h('div', { class: 'kasten warnung' }, h('p', {}, t('start.ue.leer')))); feld.focus(); return; }
@@ -779,7 +780,12 @@ async function seiteBibliothek() {
     liste.replaceChildren(
       h('h2', { class: 'unsichtbar' }, t('bib.art.' + art)),
       auswahl.length ? null : h('div', { class: 'kasten' }, h('p', {}, t('bib.art.leer')), h('p', {}, h('a', { href: '#/eigen' }, t('bib.art.leer.eigen')))),
-      auswahl.length ? h('ul', { class: 'werk-liste' }, auswahl.map(karte)) : null);
+      auswahl.some((w) => w.gesperrt) && auswahl.some((w) => !w.gesperrt)
+        ? [h('h2', {}, t('bib.vollstaendig')),
+          h('ul', { class: 'werk-liste' }, auswahl.filter((w) => !w.gesperrt).map(karte)),
+          h('h2', {}, t('bib.proben.titel')),
+          h('ul', { class: 'werk-liste' }, auswahl.filter((w) => w.gesperrt).map(karte))]
+        : auswahl.length ? h('ul', { class: 'werk-liste' }, auswahl.map(karte)) : null);
   }
   async function zeichne() {
     const nr = ++stand;
@@ -1153,8 +1159,16 @@ function seiteMeinText() {
   const feld = h('textarea', { id: 's-text', value: schnelleArbeit.text, 'aria-describedby': 's-text-info', spellcheck: 'true' });
   const umfang = h('span', { class: 'pille', id: 's-text-info', hidden: true });
   const meldung = h('div', { 'aria-live': 'polite' });
+  const veraltet = h('div', { class: 'kasten warnung', role: 'status', hidden: true },
+    h('p', {}, t('eigen.veraltet')),
+    h('button', { type: 'button', onclick: uebersetzen }, t('eigen.erneut')));
+  function pruefeErgebnis() {
+    veraltet.hidden = !ergebnis || feld.value.trim() === ergebnis.original;
+  }
+
   function zaehle() {
     schnelleArbeit.text = feld.value;
+    pruefeErgebnis();
     const woerter = feld.value.trim() ? feld.value.trim().split(/\s+/).length : 0;
     umfang.hidden = !woerter;
     umfang.textContent = t('start.ue.umfang', { w: woerter, z: feld.value.split('\n').length });
@@ -1229,7 +1243,7 @@ function seiteMeinText() {
     meldung.replaceChildren(); speicherMeldung.replaceChildren();
     const text = feld.value.trim();
     if (!text) { meldung.replaceChildren(h('div', { class: 'kasten warnung' }, h('p', {}, t('start.ue.leer')))); feld.focus(); return; }
-    ergebnis = schnelleArbeit.ergebnis = schnelleArbeit.stand = null; knoepfe(false); inhalt.replaceChildren();
+    ergebnis = schnelleArbeit.ergebnis = schnelleArbeit.stand = null; pruefeErgebnis(); knoepfe(false); inhalt.replaceChildren();
     const textsorte = textsorteFuer(textart, text);
     await versuche(inhalt, async () => {
       const l = await uebersetzungStarten({ ort: inhalt, knopf, text, textsorte, ziel: '#/eigen', nachher: (stand) => {
@@ -1259,6 +1273,7 @@ function seiteMeinText() {
     else { leer(); knoepfe(false); }
   }
   function zeigeErgebnis() {
+    pruefeErgebnis();
     const { stand, leicht } = ergebnis;
     const stuecke = stand.stuecke;
     const woerter = leicht.replaceAll('**', '').trim().split(/\s+/).length;
@@ -1279,14 +1294,14 @@ function seiteMeinText() {
   }
 
   const arbeit = spaltenWennPlatz(h('div', { class: 'arbeit' },
-    h('section', { class: 'flaeche', 'aria-labelledby': 's-titel-1' },
+    h('section', { class: 'flaeche flaeche-eingabe', 'aria-labelledby': 's-titel-1' },
       h('div', { class: 'flaeche-kopf' }, h('h2', { id: 's-titel-1' }, h('span', { class: 'schritt-nr', 'aria-hidden': 'true' }, '1'), h('label', { for: 's-text' }, t('eigen.feld.original'))), dateiKnopf, dateiFeld),
       h('div', { class: 'flaeche-inhalt' }, ablage, h('p', { class: 'feld-umfang' }, umfang), meldung),
       h('div', { class: 'flaeche-fuss' }, knopf, frei)),
     h('section', { class: 'flaeche flaeche-ergebnis', 'aria-labelledby': 's-ergebnis' },
       h('div', { class: 'flaeche-kopf' }, h('h2', { id: 's-ergebnis', tabindex: '-1' }, h('span', { class: 'schritt-nr', 'aria-hidden': 'true' }, '2'), t('eigen.ergebnis.titel')),
         h('div', { class: 'kopf-knoepfe' }, h('div', { class: 'reihe' }, vorlese), grossOrt)),
-      inhalt,
+      veraltet, inhalt,
       h('div', { class: 'flaeche-fuss' }, h('div', { class: 'reihe' }, kopieren, bearbeiten, speichern), aufbewahren, speicherMeldung))));
   if (laufend?.ziel === '#/eigen') folge(laufend, false); else zeigeStand(schnelleArbeit.stand);
   ablage.auffrischen();
@@ -1720,22 +1735,18 @@ function seiteHilfe() {
 const NAV = [['#/eigen', 'nav.eigen', 'stift'], ['#/texte', 'nav.texte', 'ordner'], ['#/', 'nav.bibliothek', 'buch'], ['#/einstellungen', 'nav.einstellungen', 'zahnrad'], ['#/hilfe', 'nav.hilfe', 'hilfe']];
 // Seitenwechsel laufen nacheinander. So kann ein langsamer Wechsel keinen späteren überschreiben.
 function route() { return (route.kette = (route.kette || Promise.resolve()).then(zeigeSeite, zeigeSeite)); }
-// Beim Scrollen: Unten links ein mitlaufender Knopf „Zurück“, unten rechts „Nach oben“.
-// Sie erscheinen erst, wenn der „Zurück“-Knopf oben nicht mehr zu sehen ist. So muss man nicht weit hoch-scrollen.
-let schwebeBeobachter = null;
+// Am Seitenende führen „Zurück“ und „Nach oben“ weiter. Sie verdecken den Inhalt auch bei großer Schrift nicht.
 function schwebeKnoepfe(oben, ziel, text) {
-  schwebeBeobachter?.disconnect(); schwebeBeobachter = null;
   $('#schwebe')?.remove();
-  if (!oben || !window.IntersectionObserver) return;
-  const leiste = h('nav', { 'aria-label': t('nav.seite'), id: 'schwebe', class: 'schwebe', hidden: true },
+  if (!oben) return;
+  const leiste = h('nav', { 'aria-label': t('nav.seite'), id: 'schwebe', class: 'schwebe' },
     h('a', { class: 'knopf zurueck schwebe-zurueck', href: ziel }, icon('pfeil_links'), text),
     h('button', { type: 'button', class: 'schwebe-oben', onclick: () => {
       window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
       oben.focus({ preventScroll: true });
     } }, icon('pfeil_oben'), t('allg.nach.oben')));
   document.body.append(leiste);
-  schwebeBeobachter = new IntersectionObserver(([e]) => { leiste.hidden = e.isIntersecting; });
-  schwebeBeobachter.observe(oben);
+
 }
 
 async function zeigeSeite() {
@@ -1785,6 +1796,11 @@ async function start() {
   } catch (e) { main().replaceChildren(h('p', {}, 'Die App kann nicht starten: ' + (e.message || e))); return; }
   einstellungenAnwenden();
   $('#sprung').textContent = t('app.sprung');
+  $('#sprung').addEventListener('click', (e) => {
+    e.preventDefault();
+    main().focus();
+    main().scrollIntoView({ block: 'start' });
+  });
   $('#app-name').replaceChildren(h('a', { href: '#/start', title: t('nav.start') }, h('span', { class: 'logo' }, icon('buch')), appName()));
   $('#haupt-nav').setAttribute('aria-label', t('nav.name'));
   $('#haupt-nav').replaceChildren(...NAV.map(([ziel, name, s]) => h('a', { class: 'knopf', href: ziel }, icon(s), t(name))));
