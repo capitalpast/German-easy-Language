@@ -16,8 +16,6 @@ Elf Werbebilder für die App (Store, Webseite, soziale Medien).
 | 10 | [10-nur-text.png](10-nur-text.png) | Nur Leichte Sprache, groß |
 | 11 | [11-speichern.png](11-speichern.png) | Speichern |
 
-Im Ordner [alt-inter](alt-inter/) liegt eine ältere zweite Fassung derselben Reihe. Sie zeigt noch die alte Oberfläche der App.
-
 ## Neu machen
 
 Der Generator erstellt alle elf Motive. Die Motive 1, 7 und 9 bestehen aus Text. Die übrigen zeigen Ausschnitte der App. Im selben Lauf entstehen die drei Bildschirmfotos der Verkaufsseite (`docs/seite/bilder`) und die vier Bilder für die README (`docs/bilder`).
