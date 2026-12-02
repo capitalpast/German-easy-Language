@@ -203,9 +203,11 @@ async function promobilder(browser, schema) {
     let s;
     console.log('Bilder für die Verkaufsseite');
     const jpg = async (s, datei, opt = {}) => { await s.screenshot({ path: path.join(SEITE, datei), type: 'jpeg', quality: 84, ...opt }); console.log('  ' + datei); };
+    // Die Bilder der Verkaufsseite sind so breit wie ein Laptop (1366 Pixel). Auf der Seite wird die App so größer und besser lesbar.
+    // Skala 1,5: scharf auch auf Bildschirmen mit hoher Auflösung.
     // Lese-Ansicht mit offener Liste „Schwere Wörter“: Die Wörter sind im Original markiert. „Hexenmeister“ ist angeklickt.
     // Etwas höher als die anderen Bilder: So ist die Karte „Hexenmeister“ rechts ganz zu sehen.
-    s = await neueSeite(browser, { skala: 1, breite: 1600, hoehe: 1160 });
+    s = await neueSeite(browser, { skala: 1.5, breite: 1366, hoehe: 1200 });
     await oeffne(s, '#/werk/goethe-zauberlehrling/woerter');
     await s.locator('#paare .schwer-wort', { hasText: 'Hexenmeister' }).first().click();
     await s.evaluate(() => { document.activeElement?.blur(); window.scrollTo(0, 0); });
@@ -213,7 +215,7 @@ async function promobilder(browser, schema) {
     await jpg(s, 'woerter.jpg');
     await s.close();
     // Vorlesen: Die Leichte Sprache wird vorgelesen. „Vorlesen beenden“ steht neben der Überschrift, der Satz ist gelb.
-    s = await neueSeite(browser, { skala: 1, breite: 1600, hoehe: 960, stimmen: true });
+    s = await neueSeite(browser, { skala: 1.5, breite: 1366, hoehe: 860, stimmen: true });
     await oeffne(s, '#/werk/goethe-erlkoenig');
     await s.click('.text-kopf .kopf-l button');
     await s.waitForSelector('.leicht .satz.spricht');
@@ -221,7 +223,7 @@ async function promobilder(browser, schema) {
     await s.mouse.move(0, 0); await s.waitForTimeout(400);
     await jpg(s, 'vorlesen.jpg');
     await s.close();
-    s = await neueSeite(browser, { skala: 1, breite: 1600, hoehe: 960, modell: true });
+    s = await neueSeite(browser, { skala: 1.5, breite: 1366, hoehe: 860, modell: true });
     await uebersetzt(s); await jpg(s, 'eigener-text.jpg');
     await s.close();
 
