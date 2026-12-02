@@ -752,7 +752,7 @@ async function seiteWerk(id, abschnitt) {
   merkeZuletzt({ art: 'werk', id: w.id, titel: w.titel, autor: w.autor_name });
   if (abschnitt === 'nurtext') {
     m.replaceChildren(h('div', { class: 'werk-kopf' }, h('h1', {}, zeige(w.titel)),
-      h('p', { class: 'werk-meta' }, `${w.autor_name}, ${w.jahr}`)),
+      h('p', { class: 'werk-meta' }, `${w.autor_name}, ${w.jahr}`, ' ', schild(w.status))),
       h('p', {}, h('a', { href: '#/werk/' + w.id }, t('werk.alle.ansichten'))),
       w.auszug ? h('p', { class: 'leise' }, w.auszug_hinweis || t('werk.auszug')) : null,
       ...nurTextKasten(w.abschnitte),
