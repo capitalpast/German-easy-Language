@@ -2,6 +2,6 @@
   "name": "barrierefreiheit-pruefung",
   "private": true,
   "description": "Automatische Barrierefreiheits-Prüfung der Oberfläche mit axe-core und Playwright",
-  "scripts": { "test": "node pruefen.js" },
+  "scripts": { "test": "node pruefen.js", "test:texte": "node meine-texte.js" },
   "devDependencies": { "axe-core": "^4.10.0", "playwright": "^1.48.0" }
 }

@@ -107,7 +107,7 @@ pub fn konflikt_loesen(nutzer: &Connection, inhalt_db: &Connection, werk: &str, 
 const TEXT_SPALTEN: &[&str] = &["id", "titel", "textsorte", "original", "leicht", "glossar", "status", "modell", "pruefer", "erstellt", "geaendert"];
 
 pub fn eigene_liste(db: &Connection) -> Result<Vec<Value>> {
-    inhalt::abfrage(db, "SELECT id, titel, textsorte, status, geaendert FROM eigene_texte ORDER BY geaendert DESC", &[], &["id", "titel", "textsorte", "status", "geaendert"])
+    inhalt::abfrage(db, "SELECT id, titel, textsorte, status, geaendert, substr(leicht, 1, 180) AS vorschau FROM eigene_texte ORDER BY geaendert DESC, id DESC", &[], &["id", "titel", "textsorte", "status", "geaendert", "vorschau"])
 }
 
 pub fn eigener_text(db: &Connection, id: i64) -> Result<Value> {

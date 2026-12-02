@@ -73,11 +73,12 @@ async function oeffne(seite, hash) {
   melde(await seite.locator('dl.wort-liste').count() === 1 && await seite.getAttribute('#thema-woerter', 'aria-expanded') === 'true' && await seite.getAttribute('#thema-inhalt', 'aria-expanded') === 'false', 'Thema „Schwere Wörter“ mit Leertaste wählbar, Zustand ist für Screenreader erkennbar');
   await seite.keyboard.press('Enter');
   melde(await seite.locator('#erklaerungen').isHidden() && await seite.getAttribute('#thema-woerter', 'aria-expanded') === 'false', 'Derselbe Knopf schließt die Erklärungen wieder');
-  await seite.focus('#nur-leicht');
+  await seite.focus('[data-ansicht="leicht"]');
   await seite.keyboard.press('Space');
-  melde(await seite.getAttribute('#nur-leicht', 'aria-pressed') === 'true' && await seite.locator('#ab-a01 .original').first().isHidden(), 'Großer Knopf „Nur Leichte Sprache, groß“ mit Leertaste: Zustand ist für Screenreader erkennbar, das Original ist weg');
+  melde(await seite.getAttribute('[data-ansicht="leicht"]', 'aria-pressed') === 'true' && await seite.locator('#ab-a01 .original').first().isHidden(), '„Nur Leichte Sprache“ per Leertaste: der Zustand ist für Screenreader erkennbar, das Original ist weg');
+  await seite.focus('[data-ansicht="nebeneinander"]');
   await seite.keyboard.press('Space');
-  melde(await seite.getAttribute('#nur-leicht', 'aria-pressed') === 'false' && await seite.locator('#ab-a01 .original').first().isVisible() && await seite.evaluate(() => document.activeElement.id === 'nur-leicht'), 'Derselbe Knopf zeigt wieder beide Texte, der Fokus bleibt auf dem Knopf');
+  melde(await seite.getAttribute('[data-ansicht="nebeneinander"]', 'aria-pressed') === 'true' && await seite.locator('#ab-a01 .original').first().isVisible() && await seite.evaluate(() => document.activeElement.dataset.ansicht === 'nebeneinander'), '„Neben-einander“ zeigt wieder beide Texte, der Fokus bleibt auf dem gewählten Knopf');
   await seite.focus('#ab-a01 button'); await seite.keyboard.press('Enter');
   melde(await seite.evaluate(() => document.activeElement.tagName === 'TEXTAREA' && !!document.querySelector(`label[for="${document.activeElement.id}"]`)), '„Text ändern“ öffnet ein beschriftetes Textfeld und setzt den Fokus hinein');
 
