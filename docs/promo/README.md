@@ -20,13 +20,27 @@ Im Ordner [alt-inter](alt-inter/) liegt eine ältere zweite Fassung derselben Re
 
 ## Neu machen
 
-Die Bilder 2, 3, 4, 5, 6, 8, 10 und 11 zeigen die echte App. Nach einer Änderung an der Oberfläche macht dieses Skript sie neu,
-dazu die App-Bilder der Verkaufsseite (`docs/seite/bilder`) und der README (`docs/bilder`):
+Der Generator erstellt alle elf Motive. Die Motive 1, 7 und 9 bestehen aus Text. Die übrigen zeigen Ausschnitte der App. Im selben Lauf entstehen die vier Bildschirmfotos der Verkaufsseite (`docs/seite/bilder`) und die vier Bilder für die README (`docs/bilder`).
 
+Einmalig Playwright und Chromium installieren. Die Befehle im Projektverzeichnis ausführen:
+
+```sh
+cd tests/barrierefreiheit
+npm install --no-package-lock
+npx playwright install chromium
+cd ../..
 ```
-cargo run -p kern --bin ls-server -- --daten /tmp/ls-promo-daten
+
+Den Entwicklungsserver mit einem eigenen Testdatenordner starten. Der Generator ändert dort die Einstellungen, etwa Schriftgröße und zuletzt benutzte Werke.
+
+```sh
+cargo run -p kern --bin ls-server -- --daten target/promo-testdaten
+```
+
+Den Server laufen lassen und in einem zweiten Terminal im Projektverzeichnis die Bilder erzeugen:
+
+```sh
 node werkzeuge/promo/bilder.js
 ```
 
-Das Skript braucht Playwright. Sprach-Modell und Stimme werden nachgemacht. Bitte nur mit Testdaten benutzen, weil das Skript Einstellungen ändert.
-Die Bilder 1, 7 und 9 sind reine Text-Bilder ohne App.
+Der Generator nutzt Playwright aus `tests/barrierefreiheit` und verbindet sich mit `http://127.0.0.1:4780`. Bei einem anderen Port die Serveradresse als Argument übergeben. Beispieldaten simulieren Sprachausgabe und Übersetzung; ein Sprachmodell ist für die Aufnahmen nicht nötig.
