@@ -43,6 +43,7 @@ const FENSTER = `
       .og .punkte li { font-size: 1.15rem; padding: 6px 16px; }
       .og-fuss { margin-top: auto; display: flex; align-items: baseline; gap: 18px; font-size: 1.2rem; font-weight: 700; color: var(--leise); }
       .og-fuss strong { font-size: 1.7rem; color: var(--text); }
+      .og-fuss .klassik { display: block; font-size: 1.05rem; line-height: 1.2; color: var(--akzent); letter-spacing: .02em; margin-top: 8px; }
       .og-fuss .d { border-bottom: 5px solid; border-image: linear-gradient(90deg, #000 33.3%, #d00 33.3% 66.6%, #ffce00 66.6%) 1; padding-bottom: 1px; }
       .og-bild { overflow: hidden; padding-top: 8px; }
       .og-bild .bsp-fenster { width: 600px; }`;

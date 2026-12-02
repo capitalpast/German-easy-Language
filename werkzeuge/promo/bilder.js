@@ -95,8 +95,8 @@ function vorlage({ farben: FARBEN, breite = 1080, hoehe = 1080, zeile1, zeile2, 
     ? `<div class="k k1" style="left:1120px;top:-260px;width:1100px;height:1100px"></div><div class="k k2" style="left:1070px;top:850px;width:500px;height:500px"></div>`
     : `<div class="k k1" style="left:745px;top:-430px;width:710px;height:710px"></div><div class="k k2" style="left:870px;top:920px;width:520px;height:520px"></div>`;
   const kopf = quer
-    ? `<div class="marke gross">Deutsch. Direkt.</div>`
-    : `<div class="marke">Deutsch. Direkt.</div>`;
+    ? `<div class="marke gross">Deutsch. Direkt.<span class="klassik">Klassik</span></div>`
+    : `<div class="marke">Deutsch. Direkt.<span class="klassik">Klassik</span></div>`;
   return `<!doctype html><html lang="de"><head><meta charset="utf-8"><style>
     @font-face { font-family: Atkinson; src: url(data:font/woff2;base64,${SCHRIFT}) format('woff2'); font-weight: 200 800; }
     * { box-sizing: border-box; } html, body { margin: 0; }
@@ -105,6 +105,9 @@ function vorlage({ farben: FARBEN, breite = 1080, hoehe = 1080, zeile1, zeile2, 
     .marke { position: absolute; left: 70px; top: 66px; font-size: 40px; font-weight: 800; letter-spacing: -.01em; }
     .marke::after { content: ""; position: absolute; left: 0; top: 54px; width: 154px; height: 5px; background: linear-gradient(90deg, ${FARBEN.schwarz} 0 33.3%, #dd0000 33.3% 66.6%, #ffce00 66.6%); }
     .marke.gross { left: 100px; top: 96px; font-size: 64px; } .marke.gross::after { top: 86px; width: 238px; height: 8px; }
+    /* Untertitel „Klassik“ unter dem Strich in Schwarz, Rot und Gold */
+    .marke .klassik { position: absolute; left: 0; top: 64px; font-size: 24px; line-height: 1; font-weight: 800; color: ${FARBEN.akzent}; letter-spacing: .02em; white-space: nowrap; }
+    .marke.gross .klassik { top: 104px; font-size: 38px; }
     h1 { position: absolute; left: 70px; top: 170px; margin: 0; font-size: 92px; line-height: 1; font-weight: 800; letter-spacing: -.02em; }
     h1 span { display: block; margin-bottom: 4px; } h1 .akzent { color: ${FARBEN.akzent}; }
     .unter { position: absolute; left: 70px; top: 390px; margin: 0; font-size: 31px; font-weight: 600; color: ${FARBEN.leise}; max-width: 900px; line-height: 1.4; }

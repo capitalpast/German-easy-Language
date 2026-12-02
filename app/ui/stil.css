@@ -80,6 +80,8 @@ header { background: var(--karte); border-bottom: .1rem solid var(--linie); padd
 :root[data-kontrast="kontrast"] .name-deutsch { background: none; text-decoration: underline; }
 /* Dunkel: Schwarz auf dunklem Grund sieht man nicht. Dort ist der erste Teil vom Strich grau. */
 :root[data-kontrast="dunkel"] .name-deutsch { background-image: linear-gradient(90deg, #8f8f8f 0 33.3%, #dd0000 33.3% 66.6%, #ffce00 66.6%); }
+/* Untertitel „Klassik“ klein unter dem Namen: im Kopf und auf der Start-Seite */
+.name .untertitel { display: block; color: var(--akzent); font-size: .8em; font-weight: 800; line-height: 1.2; margin-top: .2em; }
 .app-name a { display: inline-flex; align-items: center; gap: .65rem; font-weight: bold; font-size: 1.3rem; color: var(--text); text-decoration: none; min-height: 3rem; border-radius: var(--rund-klein); }
 .app-name .logo { width: 2.5rem; height: 2.5rem; border-radius: .65rem; background: var(--verlauf); color: #ffffff; display: inline-grid; place-items: center; flex: none; }
 .app-name .logo .icon { width: 1.45rem; height: 1.45rem; }
@@ -135,7 +137,7 @@ header > .lauf-hinweis { flex: 1 1 100%; display: flex; flex-wrap: wrap; align-i
 .desktop header > .lauf-hinweis { display: block; flex: none; }
 header > .lauf-hinweis p { margin: 0; }
 .seiten-bild { display: none; }
-.seiten-bild img { display: block; width: auto; height: auto; max-width: 100%; max-height: calc(100vh - 28.5rem); border-radius: var(--rund); }
+.seiten-bild img { display: block; width: auto; height: auto; max-width: 100%; max-height: calc(100vh - 30rem); border-radius: var(--rund); } /* 30rem: Platz für Name mit Untertitel, Menü und Bild-Text */
 .seiten-bild figcaption { font-size: .8rem; line-height: 1.35; color: var(--leise); margin-top: .45rem; }
 main:focus, h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus, h3[tabindex="-1"]:focus { outline: none; }
 

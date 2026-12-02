@@ -97,12 +97,13 @@ function icon(name, klasse = '') {
   const p = document.createElementNS(ns, 'path'); p.setAttribute('d', SYMBOLE[name]); svg.append(p);
   return svg;
 }
-// Arten von Texten für die Kacheln in der Bibliothek. Es sind die gleichen Arten wie bei „Text vereinfachen“.
-// Die App ist für Klassiker gemacht: Geschichte und Gedicht. Jede Gattung gehört zu einer Art.
+// Arten von Texten für die Kacheln in der Bibliothek. Es sind die gleichen Arten wie bei „Text vereinfachen“:
+// Geschichte, Gedicht und Lied. Jede Gattung gehört zu einer Art. Die Ode ist ein Gesang, darum steht sie bei „Lied“.
 // Unbekannte Gattungen und Sach-Texte (zum Beispiel das Grundgesetz) kommen zu „Geschichte“.
 const ARTEN = [['alle', 'alle', null],
   ['geschichte', 'geschichte', ['Erzählung', 'Novelle', 'Märchen', 'Fabel', 'Sage', 'Roman', 'Drama', 'Tragödie', 'Komödie', 'Schauspiel', 'Brief', 'Tagebuch', 'Sachtext', 'Bericht', 'Essay', 'Rede', 'Gesetz']],
-  ['gedicht', 'feder', ['Gedicht', 'Ode', 'Hymne', 'Lied', 'Ballade']]];
+  ['gedicht', 'feder', ['Gedicht', 'Hymne', 'Ballade']],
+  ['lied', 'feder', ['Lied', 'Ode']]];
 const artVon = (gattung) => (ARTEN.find(([, , g]) => g?.includes(gattung)) || ARTEN[1])[0];
 const symbolVon = (gattung) => ARTEN.find(([k]) => k === artVon(gattung))[1];
 const main = () => $('#inhalt');
@@ -474,11 +475,14 @@ async function modellBereit(ort) {
 
 // ---------- Seite: Start ----------
 // Der Name der App. „Deutsch“ ist hervorgehoben. Bildschirm-Leser lesen die Wörter ohne „Punkt“.
+// Darunter klein der Untertitel „Klassik“.
 function appName() {
   const [erstes, ...rest] = t('app.name').split('.').map((x) => x.trim()).filter(Boolean);
+  const unter = t('app.untertitel');
   // Nach dem Punkt steht ein Leerzeichen. Dort darf die Zeile umbrechen (große Schrift, schmales Fenster).
-  return h('span', { class: 'name' }, h('span', { class: 'unsichtbar' }, [erstes, ...rest].join(' ')),
-    h('span', { 'aria-hidden': 'true' }, h('span', { class: 'name-deutsch' }, erstes), ...rest.flatMap((x) => ['. ', x]), t('app.name').trim().endsWith('.') ? '.' : ''));
+  return h('span', { class: 'name' }, h('span', { class: 'unsichtbar' }, [erstes, ...rest, unter].join(' ')),
+    h('span', { 'aria-hidden': 'true' }, h('span', { class: 'name-deutsch' }, erstes), ...rest.flatMap((x) => ['. ', x]), t('app.name').trim().endsWith('.') ? '.' : ''),
+    h('span', { 'aria-hidden': 'true', class: 'untertitel' }, unter));
 }
 
 // Start-Seite: zwei klare Wege (einen Text lesen, einen eigenen Text vereinfachen) und die zuletzt benutzten Texte.
@@ -532,7 +536,7 @@ function schnellText() {
 }
 
 // Textarten zum Auswählen. Alle sind gleich wichtig. „Weiß nicht“ lässt die App entscheiden.
-const TEXTARTEN = ['auto', 'geschichte', 'gedicht'];
+const TEXTARTEN = ['auto', 'geschichte', 'gedicht', 'lied'];
 function siehtAusWieGedicht(text) {
   const zeilen = text.split(/\r?\n/).map((z) => z.trim()).filter(Boolean);
   if (zeilen.length < 4) return false;
@@ -541,10 +545,11 @@ function siehtAusWieGedicht(text) {
   return kurz / zeilen.length >= 0.8 && schnitt <= 50;
 }
 function textsorteFuer(art, text) {
-  // Gedicht und Geschichte haben eigene Aufträge für das Sprach-Modell. „Weiß nicht“ ist Gedicht oder allgemeiner Text.
+  // Gedicht und Geschichte haben eigene Aufträge für das Sprach-Modell. Ein Lied hat Strophen wie ein Gedicht: gleicher Auftrag.
+  // „Weiß nicht“ ist Gedicht oder allgemeiner Text.
   // Ältere gespeicherte Texte mit der Art „alltag“ zeigen „Weiß nicht“. Der Kern kennt „alltag“ weiter.
   if (art === 'auto' || !TEXTARTEN.includes(art)) return siehtAusWieGedicht(text) ? 'gedicht' : 'prosa';
-  return art;
+  return art === 'lied' ? 'gedicht' : art;
 }
 
 // Unter dem Ergebnis: als PDF oder als OpenDocument-Text (.odt) speichern. Das Original kann mit hinein.
