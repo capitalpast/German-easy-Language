@@ -21,7 +21,7 @@ Klassische Texte in Leichter Sprache. **Stand: Prototyp (MVP), Version 0.1.0.** 
 
 ## Herunterladen (Windows)
 
-1. **App:** [Deutsch-Direkt-Setup-Windows.exe](https://github.com/capitalpast/German-easy-Language/releases/download/app-neueste/Deutsch-Direkt-Setup-Windows.exe) aus dem Release `app-neueste`.
+1. **App:** [Deutsch-Klassik-Setup-Windows.exe](https://github.com/capitalpast/German-easy-Language/releases/download/app-neueste/Deutsch-Klassik-Setup-Windows.exe) aus dem Release `app-neueste`.
 2. **Sprach-Modell** (nur für „Eigenen Text übersetzen“): alle Teile aus dem Release `modell-qwen3.5-4b` in den Ordner *Downloads* laden.
    Die App findet die Teile beim ersten Übersetzen selbst und baut das Modell ein. Ohne die Teile bietet die App an, das Modell selbst aus dem Internet zu laden.
 
