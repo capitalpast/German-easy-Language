@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Deutsch Direkt",
+  "productName": "Deutsch.Direkt.Klassik",
   "version": "0.1.0",
   "identifier": "de.klassiker-leicht.app",
   "build": { "frontendDist": "../ui" },

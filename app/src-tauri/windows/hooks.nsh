@@ -24,9 +24,13 @@
   FindClose $R8
 !macroend
 
-; Die App hieß früher „Klassik Direkt“ und danach „Deutsch.Klassik.Direkt“. Windows kennt jeden Namen
+; Die App hieß früher „Klassik Direkt“, dann „Deutsch.Klassik.Direkt“, dann „Deutsch Direkt“. Windows kennt jeden Namen
 ; als eigenes Programm. Ist eine alte Fassung noch installiert, wird sie still entfernt. /UPDATE: Sprach-Modell,
 ; Stimmen, eigene Texte und Lizenz bleiben (sie liegen im Daten-Ordner der App, der Name dort ändert sich nicht).
+; Mit /UPDATE lässt der alte Uninstaller seine Verknüpfungen stehen. Sie zeigen danach ins Leere, darum werden sie
+; hier gelöscht. Gab es eine, merkt sich der Installer das in KD_START / KD_DESKTOP (siehe NSIS_HOOK_POSTINSTALL).
+Var KD_START
+Var KD_DESKTOP
 !macro KD_ALTE_APP_ENTFERNEN ALTER_NAME
   ReadRegStr $R7 SHCTX "Software\Microsoft\Windows\CurrentVersion\Uninstall\${ALTER_NAME}" "UninstallString"
   ReadRegStr $R6 SHCTX "Software\${MANUFACTURER}\${ALTER_NAME}" ""
@@ -39,17 +43,42 @@
     ExecWait `$R7 /S /UPDATE _?=$R6` $0
     Delete "$R6\uninstall.exe"
     RMDir "$R6"
+    StrCpy $KD_START 1
+    ${If} ${FileExists} "$SMPROGRAMS\${ALTER_NAME}.lnk"
+      Delete "$SMPROGRAMS\${ALTER_NAME}.lnk"
+    ${EndIf}
+    ${If} ${FileExists} "$DESKTOP\${ALTER_NAME}.lnk"
+      Delete "$DESKTOP\${ALTER_NAME}.lnk"
+      StrCpy $KD_DESKTOP 1
+    ${EndIf}
   ${EndIf}
 !macroend
 
 !macro NSIS_HOOK_PREINSTALL
   !insertmacro KD_ALTE_APP_ENTFERNEN "Klassik Direkt"
   !insertmacro KD_ALTE_APP_ENTFERNEN "Deutsch.Klassik.Direkt"
+  !insertmacro KD_ALTE_APP_ENTFERNEN "Deutsch Direkt"
   !insertmacro KD_KINDER_BEENDEN
   !insertmacro KD_FREIMACHEN "$INSTDIR\ressourcen\bin" "*.dll"
   !insertmacro KD_FREIMACHEN "$INSTDIR\ressourcen\bin" "*.exe"
   !insertmacro KD_FREIMACHEN "$INSTDIR\ressourcen\bin\piper" "*.dll"
   !insertmacro KD_FREIMACHEN "$INSTDIR\ressourcen\bin\piper" "*.exe"
+!macroend
+
+; Nach dem Kopieren: Wurde eine alte Fassung entfernt, fehlen deren Verknüpfungen. Bei einem Update legt Tauri
+; keine neuen an (es aktualisiert nur vorhandene). Darum hier: Eintrag im Start-Menü unter dem neuen Namen anlegen,
+; und auf dem Desktop nur, wenn dort vorher einer war.
+!macro NSIS_HOOK_POSTINSTALL
+  ${If} $KD_START = 1
+  ${AndIfNot} ${FileExists} "$SMPROGRAMS\${PRODUCTNAME}.lnk"
+    CreateShortcut "$SMPROGRAMS\${PRODUCTNAME}.lnk" "$INSTDIR\${MAINBINARYNAME}.exe"
+    !insertmacro SetLnkAppUserModelId "$SMPROGRAMS\${PRODUCTNAME}.lnk"
+  ${EndIf}
+  ${If} $KD_DESKTOP = 1
+  ${AndIfNot} ${FileExists} "$DESKTOP\${PRODUCTNAME}.lnk"
+    CreateShortcut "$DESKTOP\${PRODUCTNAME}.lnk" "$INSTDIR\${MAINBINARYNAME}.exe"
+    !insertmacro SetLnkAppUserModelId "$DESKTOP\${PRODUCTNAME}.lnk"
+  ${EndIf}
 !macroend
 
 !macro NSIS_HOOK_PREUNINSTALL

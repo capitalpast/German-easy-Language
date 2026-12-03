@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   # Damit der Download-Link auf der Verkaufsseite sofort geht: Fehlt im Release „app-neueste“ die Datei
-  # „Deutsch-Klassik-Setup-Windows.exe“, wird die vorhandene Datei „Deutsch-Direkt-Setup-Windows.exe“ unter dem
+  # „Deutsch-Direkt-Klassik-Setup-Windows.exe“, wird die vorhandene Datei „Deutsch-Direkt-Setup-Windows.exe“ unter dem
   # neuen Namen kopiert. Das dauert unter einer Minute. Der Bau danach ersetzt sie durch die neue Fassung.
   # Ist die Datei schon da, macht dieser Job nichts.
   installer-link:
@@ -23,13 +23,13 @@ jobs:
     steps:
       - name: Installer unter dem neuen Namen bereitstellen
         run: |
-          if gh release view app-neueste --json assets --jq '.assets[].name' | grep -qx Deutsch-Klassik-Setup-Windows.exe; then
-            echo "Deutsch-Klassik-Setup-Windows.exe ist schon da."
+          if gh release view app-neueste --json assets --jq '.assets[].name' | grep -qx Deutsch-Direkt-Klassik-Setup-Windows.exe; then
+            echo "Deutsch-Direkt-Klassik-Setup-Windows.exe ist schon da."
             exit 0
           fi
           gh release download app-neueste --pattern Deutsch-Direkt-Setup-Windows.exe
-          mv Deutsch-Direkt-Setup-Windows.exe Deutsch-Klassik-Setup-Windows.exe
-          gh release upload app-neueste Deutsch-Klassik-Setup-Windows.exe
+          mv Deutsch-Direkt-Setup-Windows.exe Deutsch-Direkt-Klassik-Setup-Windows.exe
+          gh release upload app-neueste Deutsch-Direkt-Klassik-Setup-Windows.exe
   bauen:
     strategy:
       fail-fast: false
@@ -147,18 +147,20 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           exe=$(ls target/release/bundle/nsis/*.exe | head -1)
-          # Der Installer heißt „Deutsch-Klassik-Setup-Windows.exe“. Unter dem alten Namen „Deutsch-Direkt-Setup-Windows.exe“
-          # liegt dieselbe Datei weiter im Release: Alte Links (z. B. bei Digistore24 oder in E-Mails) laden so auch die neueste Fassung.
-          cp "$exe" Deutsch-Klassik-Setup-Windows.exe
+          # Der Installer heißt „Deutsch-Direkt-Klassik-Setup-Windows.exe“. Unter den alten Namen „Deutsch-Direkt-Setup-Windows.exe“
+          # und „Deutsch-Klassik-Setup-Windows.exe“ liegt dieselbe Datei weiter im Release: Alte Links (z. B. bei Digistore24
+          # oder in E-Mails) laden so auch die neueste Fassung.
+          cp "$exe" Deutsch-Direkt-Klassik-Setup-Windows.exe
           cp "$exe" Deutsch-Direkt-Setup-Windows.exe
+          cp "$exe" Deutsch-Klassik-Setup-Windows.exe
           gh release view app-neueste >/dev/null 2>&1 || gh release create app-neueste --prerelease --target "${{ github.sha }}" --title "Deutsch. Direkt. – neueste Fassung" --notes "Installer für Windows. Das Sprach-Modell zum Übersetzen liegt in den Releases „modell-…“. Die App kann es auch beim ersten Übersetzen selbst laden."
           gh release edit app-neueste --title "Deutsch. Direkt. – neueste Fassung"
-          gh release upload app-neueste Deutsch-Klassik-Setup-Windows.exe Deutsch-Direkt-Setup-Windows.exe --clobber
+          gh release upload app-neueste Deutsch-Direkt-Klassik-Setup-Windows.exe Deutsch-Direkt-Setup-Windows.exe Deutsch-Klassik-Setup-Windows.exe --clobber
           # Für die automatische Aktualisierung: latest.json sagt der App, welche Version die neueste ist,
           # wo der Installer liegt und wie seine Signatur lautet. Sie wird als Letztes hochgeladen.
           if [ -f "$exe.sig" ]; then
             jq -n --arg v "$APP_VERSION" --arg datum "$(date -u +%Y-%m-%dT%H:%M:%SZ)" --arg sig "$(cat "$exe.sig")" \
-              --arg url "https://github.com/${{ github.repository }}/releases/download/app-neueste/Deutsch-Klassik-Setup-Windows.exe" \
+              --arg url "https://github.com/${{ github.repository }}/releases/download/app-neueste/Deutsch-Direkt-Klassik-Setup-Windows.exe" \
               '{version: $v, notes: "Neue Fassung von Deutsch. Direkt.", pub_date: $datum, platforms: {"windows-x86_64": {signature: $sig, url: $url}}}' > latest.json
             cat latest.json
             gh release upload app-neueste latest.json --clobber
