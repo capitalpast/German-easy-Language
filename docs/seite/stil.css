@@ -130,6 +130,8 @@ details{background:var(--karte);border:1px solid var(--linie);border-radius:12px
 .held-beispiel p { font-size: 1rem; }
 .held-beispiel .beispiel-quelle { color: var(--leise); font-size: .95rem; font-weight: 600; margin: -.4rem 0 .6rem; }
 @media (min-width: 1000px) { .held { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); } .held-beispiel { align-self: start; } }
-/* Untertitel „Klassik“ unter dem Namen: im Kopf und in der großen Überschrift */
-header.top strong .klassik { display: block; font-size: .8rem; line-height: 1.2; color: var(--akzent); letter-spacing: .02em; margin-top: 4px; }
-h1 .klassik { display: block; font-size: max(.5em, 1.15rem); line-height: 1.2; color: var(--akzent); margin-top: .1em; }
+/* „Klassik“ im Namen Deutsch.Direkt.Klassik in der Akzent-Farbe: im Kopf und in der großen Überschrift */
+header.top strong .klassik { color: var(--akzent); }
+h1 .klassik { color: var(--akzent); }
+/* Breite Ansicht: Der Name passt in eine Zeile neben dem Beispiel. */
+@media (min-width: 1000px) { .held h1 { font-size: 2.9rem; } }
