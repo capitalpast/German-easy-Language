@@ -92,10 +92,15 @@ details{background:var(--karte);border:1px solid var(--linie);border-radius:12px
    Werbetext und Bilder aus der App sind getrennt: Bilder stehen immer in einem eigenen Feld „Bilder aus der App“. */
 .held{display:block;text-align:left}
 .held .lead{max-width:44rem}
-.inhalt-sprung{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
-.inhalt-sprung a{display:inline-flex;align-items:center;gap:8px;background:var(--karte);border:2px solid var(--linie);border-radius:999px;padding:8px 16px;font-weight:700;text-decoration:none;color:var(--text)}
-.inhalt-sprung a span{background:var(--akzent);color:var(--akzent-text);border-radius:50%;width:1.6rem;height:1.6rem;display:grid;place-items:center;font-size:.9rem}
-.inhalt-sprung a.kaufen{background:var(--akzent);border-color:var(--akzent);color:var(--akzent-text)}
+/* Kopf: zwei gleich breite Knöpfe (Herunterladen, Kaufen), darunter drei gleich breite Sprung-Knöpfe 1 2 3 */
+.laden-zeile.held-laden{display:block}
+.held-knoepfe{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.held-knoepfe .knopf{text-align:center;padding:14px 12px;font-size:1.1rem}
+.inhalt-sprung{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:18px}
+.inhalt-sprung a{display:flex;align-items:center;justify-content:center;gap:8px;background:var(--karte);border:2px solid var(--linie);border-radius:999px;padding:8px 10px;font-weight:700;text-decoration:none;color:var(--text)}
+.inhalt-sprung a span{flex:none;background:var(--akzent);color:var(--akzent-text);border-radius:50%;width:1.6rem;height:1.6rem;display:grid;place-items:center;font-size:.9rem}
+@media(max-width:560px){.held-knoepfe{grid-template-columns:1fr}.inhalt-sprung{gap:8px}.inhalt-sprung a{flex-direction:column;gap:4px;border-radius:16px;padding:10px 4px;font-size:1rem}}
+@media(max-width:360px){.inhalt-sprung a{font-size:.9rem}}
 .abschnitt{margin:48px 0 0}
 .abschnitt>h2{display:flex;align-items:center;gap:14px;margin:0 0 18px;padding-bottom:10px;border-bottom:3px solid var(--linie)}
 .abschnitt-nr{flex:none;width:2.6rem;height:2.6rem;border-radius:50%;background:var(--akzent);color:var(--akzent-text);display:grid;place-items:center;font-size:1.4rem;font-weight:800}
@@ -125,11 +130,25 @@ details{background:var(--karte);border:1px solid var(--linie);border-radius:12px
 .nicht-windows a{display:inline-block;padding:4px 0;font-weight:700}
 
 .held { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; }
-.held-beispiel { background: var(--karte); border: 1px solid var(--linie); border-radius: 1rem; padding: 1.2rem; border-left: .35rem solid var(--akzent); }
-.held-beispiel h2 { font-size: 1.15rem; margin: 0 0 .5rem; }
-.held-beispiel p { font-size: 1rem; }
-.held-beispiel .beispiel-quelle { color: var(--leise); font-size: .95rem; font-weight: 600; margin: -.4rem 0 .6rem; }
-@media (min-width: 1000px) { .held { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); } .held-beispiel { align-self: start; } }
+/* Rechts im Kopf: Werbebild „Schwer rein. Leicht raus.“ wie Promobild 1, mit der ersten Strophe vom Erlkönig. Hell grün, dunkel rosa. */
+.held-promo { position: relative; overflow: hidden; isolation: isolate; background: var(--bg); border: 1px solid var(--linie); border-radius: 1.5rem; padding: 1.4rem 1.3rem 1.5rem; }
+.held-promo::before, .held-promo::after { content: ""; position: absolute; z-index: -1; border-radius: 50%; }
+.held-promo::before { width: 13rem; height: 13rem; top: -6.5rem; right: -5rem; background: var(--zierlinie); }
+.held-promo::after { width: 10rem; height: 10rem; bottom: -5rem; right: -3.5rem; background: var(--flaeche); }
+.promo-titel { font-size: clamp(2rem, 4vw, 2.2rem); font-weight: 800; line-height: 1.08; letter-spacing: -.01em; margin: 0 0 .5rem; max-width: 8em; }
+.promo-titel .leicht { display: block; color: var(--zierlinie); }
+.promo-quelle { color: var(--leise); font-weight: 600; font-size: 1rem; margin: 0 0 .9rem; }
+.promo-karte { background: var(--karte); border-radius: 1rem; padding: .9rem 1.1rem 1rem; box-shadow: 0 .4rem 1.2rem rgba(var(--schatten), .12); }
+.promo-karte p { margin: 0; }
+.promo-marke { font-size: .85rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--leise); margin-bottom: .35rem !important; }
+.promo-vorher { border: 1px solid var(--linie); }
+.promo-vorher p:last-child { font-size: .95rem; font-weight: 600; line-height: 1.5; }
+.promo-nachher { border-left: .45rem solid var(--zierlinie); padding-left: 1.2rem; }
+.promo-nachher .promo-marke { color: var(--zierlinie); }
+.promo-nachher p:last-child { font-size: 1.05rem; font-weight: 700; line-height: 1.45; }
+.promo-pfeil { display: block; margin: .3rem auto; color: var(--zierlinie); }
+/* Breit: Text links und Werbebild rechts gleich hoch, die Sprung-Knöpfe schließen unten mit dem Werbebild ab. */
+@media (min-width: 1000px) { .held { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: stretch; } .held-text { display: flex; flex-direction: column; } .held-text .inhalt-sprung { margin-top: auto; padding-top: 18px; } }
 /* „Klassik“ im Namen Deutsch. Direkt. Klassik. in der Akzent-Farbe: im Kopf und in der großen Überschrift */
 header.top strong .klassik { color: var(--akzent); }
 h1 .klassik { color: var(--akzent); }
