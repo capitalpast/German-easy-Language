@@ -130,23 +130,23 @@ details{background:var(--karte);border:1px solid var(--linie);border-radius:12px
 .nicht-windows a{display:inline-block;padding:4px 0;font-weight:700}
 
 .held { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; }
-/* Rechts im Kopf: Werbebild „Schwer rein. Leicht raus.“ wie Promobild 1, mit der ersten Strophe vom Erlkönig. Hell grün, dunkel rosa. */
+/* Rechts im Kopf: Werbebild „Schwer rein. Leicht raus.“ wie Promobild 1, mit der ersten Strophe vom Erlkönig. Farben wie die übrige Seite: hell Grün, dunkel Papyrus wie die Knöpfe. */
 .held-promo { position: relative; overflow: hidden; isolation: isolate; background: var(--bg); border: 1px solid var(--linie); border-radius: 1.5rem; padding: 1.4rem 1.3rem 1.5rem; }
 .held-promo::before, .held-promo::after { content: ""; position: absolute; z-index: -1; border-radius: 50%; }
-.held-promo::before { width: 13rem; height: 13rem; top: -6.5rem; right: -5rem; background: var(--zierlinie); }
+.held-promo::before { width: 13rem; height: 13rem; top: -6.5rem; right: -5rem; background: var(--akzent); }
 .held-promo::after { width: 10rem; height: 10rem; bottom: -5rem; right: -3.5rem; background: var(--flaeche); }
 .promo-titel { font-size: clamp(2rem, 4vw, 2.2rem); font-weight: 800; line-height: 1.08; letter-spacing: -.01em; margin: 0 0 .5rem; max-width: 8em; }
-.promo-titel .leicht { display: block; color: var(--zierlinie); }
+.promo-titel .leicht { display: block; color: var(--akzent); }
 .promo-quelle { color: var(--leise); font-weight: 600; font-size: 1rem; margin: 0 0 .9rem; }
 .promo-karte { background: var(--karte); border-radius: 1rem; padding: .9rem 1.1rem 1rem; box-shadow: 0 .4rem 1.2rem rgba(var(--schatten), .12); }
 .promo-karte p { margin: 0; }
 .promo-marke { font-size: .85rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--leise); margin-bottom: .35rem !important; }
 .promo-vorher { border: 1px solid var(--linie); }
 .promo-vorher p:last-child { font-size: .95rem; font-weight: 600; line-height: 1.5; }
-.promo-nachher { border-left: .45rem solid var(--zierlinie); padding-left: 1.2rem; }
-.promo-nachher .promo-marke { color: var(--zierlinie); }
+.promo-nachher { border-left: .45rem solid var(--akzent); padding-left: 1.2rem; }
+.promo-nachher .promo-marke { color: var(--akzent); }
 .promo-nachher p:last-child { font-size: 1.05rem; font-weight: 700; line-height: 1.45; }
-.promo-pfeil { display: block; margin: .3rem auto; color: var(--zierlinie); }
+.promo-pfeil { display: block; margin: .3rem auto; color: var(--akzent); }
 /* Breit: Text links und Werbebild rechts gleich hoch, die Sprung-Knöpfe schließen unten mit dem Werbebild ab. */
 @media (min-width: 1000px) { .held { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: stretch; } .held-text { display: flex; flex-direction: column; } .held-text .inhalt-sprung { margin-top: auto; padding-top: 18px; } }
 /* „Klassik“ im Namen Deutsch. Direkt. Klassik. in der Akzent-Farbe: im Kopf und in der großen Überschrift */
