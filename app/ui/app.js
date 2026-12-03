@@ -325,8 +325,72 @@ function vorleseLeiste(an, knopf) {
 
 // Der Kopf über dem Text bleibt beim Scrollen oben stehen. Ist er sehr hoch (große Schrift, schmales Fenster, viele Stimmen),
 // würde er den Text verdecken. Dann scrollt er mit (CSS: .hoch).
-function kopfHoehe(kopf = $('.text-kopf')) { if (kopf) kopf.classList.toggle('hoch', kopf.offsetHeight > window.innerHeight * 0.3); }
+// In der Leseansicht laufen noch mehr Leisten mit. Dann prüft leistenPruefen() alle zusammen (siehe leistenMitlaufen).
+function kopfHoehe(kopf = $('.text-kopf')) {
+  if (leistenPruefen?.()) return;
+  if (kopf) kopf.classList.toggle('hoch', kopf.offsetHeight > window.innerHeight * 0.3);
+}
 window.addEventListener('resize', () => kopfHoehe());
+
+// ---------- Mitlaufende Leisten in der Leseansicht ----------
+// Beim Lesen bleiben oben stehen: die Leiste mit der Ansicht und den Erklärungen, darunter der Kopf mit „Vorlesen“.
+// So kann man an jeder Stelle im Text die Ansicht wechseln. Oben ist die Leiste dann etwas flacher (CSS: .klebt).
+// „Zurück zur Bibliothek“ und „Nach oben“ laufen auch mit: im breiten Fenster unten in der Seiten-Leiste, sonst unten im Fenster.
+// Zusammen bedecken die Leisten höchstens die Hälfte vom Fenster. Was nicht passt (sehr große Schrift, niedriges Fenster),
+// steht wie früher an seinem Platz und scrollt mit: zuerst der Kopf mit „Vorlesen“, dann die Leiste unten, zuletzt die Leiste oben.
+// Nur beim Vorlesen bleibt der Kopf zuerst stehen. Dann kann man das Vorlesen immer beenden.
+let leistenPruefen = null;
+// Sofort scrollen, ohne weiches Scrollen (html hat sonst „scroll-behavior: smooth“). Für das Halten der Lese-Stelle.
+function springe(um) {
+  const stil = document.documentElement.style, vorher = stil.scrollBehavior;
+  stil.scrollBehavior = 'auto';
+  window.scrollBy(0, um);
+  stil.scrollBehavior = vorher;
+}
+function leistenMitlaufen(leiste, marke, kopf) {
+  let oben = false;     // Die Seite ist so weit gescrollt, dass die Leiste oben am Fenster steht.
+  let ganz = 0, flach = 0, laeuft = false;
+  // Flacher heißt: kleiner. Damit der Text darunter dabei nicht springt, wächst der Abstand unter der Leiste um genau so viel.
+  const setze = () => {
+    const an = laeuft && oben;
+    leiste.classList.toggle('klebt', an);
+    leiste.style.marginBottom = an ? `calc(.4rem + ${ganz - flach}px)` : '';
+  };
+  leistenPruefen = () => {
+    if (!leiste.isConnected) { leistenPruefen = null; return false; }
+    const fenster = window.innerHeight, wurzel = document.documentElement, unten = $('#schwebe'), hoehe = (e) => e.getBoundingClientRect().height;
+    let platz = fenster * 0.5;
+    // Beim Vorlesen hat der Kopf mit „Vorlesen beenden“ Vorrang. Sonst kommt er zuletzt.
+    const kopfH = hoehe(kopf), kopfPasst = kopfH <= fenster * 0.3, kopfZuerst = kopfPasst && kopf.classList.contains('liest');
+    if (kopfZuerst) platz -= kopfH;
+    leiste.style.marginBottom = '';
+    leiste.classList.remove('klebt', 'steht'); ganz = hoehe(leiste);
+    leiste.classList.add('klebt'); flach = hoehe(leiste);
+    laeuft = flach <= Math.min(fenster * 0.35, platz);
+    if (laeuft) platz -= flach;
+    leiste.classList.toggle('steht', !laeuft);
+    setze();
+    let untenH = 0;
+    if (unten) {
+      unten.classList.add('mitlaufend');
+      const breit = document.body.classList.contains('desktop');
+      const h = hoehe(unten);
+      // Breit: in der Seiten-Leiste, nicht über dem Text. Sonst: über dem Text, darum nur, wenn sie flach genug ist.
+      const passt = breit ? h <= fenster * 0.4 : h <= Math.min(fenster * 0.15, platz);
+      unten.classList.toggle('mitlaufend', passt);
+      if (passt && !breit) { untenH = h; platz -= h; }
+      wurzel.style.setProperty('--schwebe-h', (passt ? h : 0) + 'px');
+    }
+    kopf.classList.toggle('hoch', !(kopfZuerst || (kopfPasst && kopfH <= platz)));
+    wurzel.style.setProperty('--leiste-h', (laeuft ? flach : 0) + 'px');
+    wurzel.style.setProperty('--kopf-h', (kopf.classList.contains('hoch') ? 0 : kopfH) + 'px');
+    wurzel.style.setProperty('--unten-h', untenH + 'px');
+    return true;
+  };
+  // Die Marke steht direkt über der Leiste. Ist sie aus dem Fenster gescrollt, steht die Leiste oben.
+  if (window.IntersectionObserver) new IntersectionObserver(([e]) => { oben = !e.isIntersecting && e.boundingClientRect.top < 0; setze(); }).observe(marke);
+  leistenPruefen();
+}
 
 // `kurz`: Der Knopf steht neben einem Schild mit dem Namen (z. B. „Übersetzung in Leichte Sprache“). Dann steht auf dem Knopf
 // nur „Vorlesen“, mit Lautsprecher. Bildschirm-Leser hören immer den ganzen Namen. Ohne Platz für das Schild zeigt der Knopf den ganzen Namen (CSS).
@@ -936,7 +1000,8 @@ async function seiteWerk(id, abschnitt) {
   // Leiste über dem Text (wie Entwurf E). Links: drei gleich große Knöpfe „Nur Leichte Sprache, groß“, „Nur Original-Sprache“
   // und „Neben-einander“ (zeigt beides). Rechts: die Erklärungen mit ihren Themen.
   // „Vorlesen“ steht nicht hier, sondern direkt über dem Text (textKopf). Ein gedrückter Knopf geht beim zweiten Klick zurück zu neben-einander.
-  const waehle = (a) => { vorlesen.stopp(); ansicht = a; zeigeAnsicht(); einstellen({ ansicht: a }).catch(() => {}); };
+  // Wechsel mitten im Text: Dieselbe Stelle bleibt oben stehen (leseStelle).
+  const waehle = (a) => { vorlesen.stopp(); const s = leseStelle(); ansicht = a; zeigeAnsicht(); zurStelle(s); einstellen({ ansicht: a }).catch(() => {}); };
   const grosserKnopf = (a, bild) => h('button', { type: 'button', class: 'gross ansicht-knopf', id: 'nur-' + a, 'data-ansicht': a, 'aria-pressed': 'false',
     onclick: () => waehle(ansicht === a ? 'nebeneinander' : a) }, icon(bild, 'bild'), icon('haken', 'haken'), t('werk.ansicht.' + a));
   const grosseKnoepfe = h('div', { class: 'ansicht-knoepfe', role: 'group', 'aria-label': t('werk.ansicht.gruppe') },
@@ -948,6 +1013,36 @@ async function seiteWerk(id, abschnitt) {
     [...grosseKnoepfe.children].forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.ansicht === ansicht)));
     $('.kopf-o', kopf).hidden = ansicht === 'leicht';
     $('.kopf-l', kopf).hidden = ansicht === 'original';
+    kopfHoehe(kopf);
+  }
+  // Lese-Stelle: das Stück Text, das gerade oben steht, direkt unter den mitlaufenden Leisten. Ein Stück ist eine Gruppe
+  // (z. B. 2 Zeilen vom Gedicht mit ihrer Übersetzung) oder ein ganzer Abschnitt. Gemerkt wird auch, wie weit es schon oben verschwunden ist.
+  // Nach einem Wechsel steht dasselbe Stück wieder so dort. Steht der Anfang vom Text noch unter den Leisten: nichts merken.
+  const stuecke = () => [...paare.querySelectorAll('.paar')].flatMap((p) => {
+    const n = p.classList.contains('gruppiert') ? p.querySelectorAll(':scope > .original.gruppe').length : 0;
+    return n ? [...Array(n).keys()].map((i) => [p, i]) : [[p, -1]];
+  });
+  const flaeche = (p, i) => {
+    const teile = i < 0 ? [p] : [p.querySelectorAll(':scope > .original.gruppe')[i], p.querySelectorAll(':scope > .leicht.gruppe')[i]];
+    const r = teile.filter(Boolean).map((e) => e.getBoundingClientRect()).filter((x) => x.height > 0);
+    return r.length ? { oben: Math.min(...r.map((x) => x.top)), unten: Math.max(...r.map((x) => x.bottom)) } : null;
+  };
+  // Unterkante der Leisten, die oben am Fenster stehen, wenn man im Text ist. Ohne Kopf: nur die Leiste mit der Ansicht.
+  const hoeheVon = (name) => parseFloat(getComputedStyle(document.documentElement).getPropertyValue(name)) || 0;
+  const leistenKante = (mitKopf = true) => hoeheVon('--leiste-h') + (mitKopf ? hoeheVon('--kopf-h') : 0);
+  function leseStelle() {
+    const kante = leistenKante(), alle = stuecke(), erstes = alle.length ? flaeche(...alle[0]) : null;
+    if (!erstes || erstes.oben >= kante) return null;
+    for (const [p, i] of alle) {
+      const r = flaeche(p, i);
+      if (r && r.unten > kante) return { p, i, anteil: Math.max(0, (kante - r.oben) / (r.unten - r.oben)), abstand: Math.max(0, r.oben - kante) };
+    }
+    return null;
+  }
+  function zurStelle(s) {
+    if (!s?.p.isConnected) return;
+    const r = flaeche(s.p, s.i);
+    if (r) springe(r.oben + s.anteil * (r.unten - r.oben) - s.abstand - leistenKante());
   }
 
   // Seiten-Bereich mit den Erklärungen. Er ist zu, bis man ein Thema wählt. Die App merkt sich das offene Thema.
@@ -956,14 +1051,23 @@ async function seiteWerk(id, abschnitt) {
   let thema = null;
   const themen = h('div', { class: 'themen' },
     reiter.map(([k, name]) => h('button', { type: 'button', class: 'schalter', id: 'thema-' + k, 'data-reiter': k, 'aria-expanded': 'false', 'aria-controls': 'erklaerungen',
-      onclick: () => zeigeThema(thema === k ? null : k) }, icon('haken', 'haken'), t(name))));
+      onclick: () => themaWechseln(thema === k ? null : k) }, icon('haken', 'haken'), t(name))));
   const bereich = h('div', { class: 'seite-inhalt' });
   const seite = h('aside', { class: 'seite', id: 'erklaerungen', 'aria-labelledby': 'erklaerungen-titel', hidden: true },
     h('div', { class: 'seite-kopf' }, h('h2', { id: 'erklaerungen-titel' }, t('werk.erklaerungen')),
       // Schließen: Der Fokus geht zurück zum Knopf vom Thema. Sonst wäre er weg.
-      h('button', { type: 'button', class: 'klein', onclick: () => { const k = thema; zeigeThema(null); $('#thema-' + k)?.focus(); } }, t('werk.erklaerungen.zu'))),
+      h('button', { type: 'button', class: 'klein', onclick: () => { const k = thema; themaWechseln(null); $('#thema-' + k)?.focus(); } }, t('werk.erklaerungen.zu'))),
     bereich);
   const raum = spaltenWennPlatz(h('div', { class: 'lese-raum' }), 52);
+  // Mit der Tab-Taste durch den Text: Der Knopf mit dem Fokus verschwindet nicht unter den mitlaufenden Leisten oben oder unten.
+  // Die Erklärungen neben dem Text stehen selbst fest. Über dem Text (schmales Fenster) liegt nur die Leiste oben auf ihnen.
+  raum.addEventListener('focusin', (e) => {
+    const imText = paare.contains(e.target) && !kopf.contains(e.target), ueberText = seite.contains(e.target) && !raum.classList.contains('zwei');
+    if (!imText && !ueberText) return;
+    const r = e.target.getBoundingClientRect(), oben = leistenKante(imText) + 8, unten = window.innerHeight - hoeheVon('--unten-h') - 8;
+    if (r.top < oben) springe(r.top - oben);
+    else if (r.bottom > unten) springe(Math.min(r.bottom - unten, r.top - oben));
+  });
   // `k`: das Thema, das offen sein soll. null: Der Bereich ist zu. Ein Link direkt zu einer Erklärung öffnet nur dieses Mal (merken = false).
   function zeigeThema(k, merken = true) {
     if (vorlesen.knopf && bereich.contains(vorlesen.knopf)) vorlesen.stopp();
@@ -975,6 +1079,18 @@ async function seiteWerk(id, abschnitt) {
     if (k) ({ inhalt: reiterInhalt, besonders: reiterBesonders, woerter: reiterWoerter, quelle: reiterQuelle })[k]();
     paare.classList.toggle('woerter-an', k === 'woerter');
     paare.querySelectorAll('.schwer-wort').forEach((x) => { x.classList.remove('aktiv'); wortKnopf(x, k === 'woerter'); });
+  }
+  // Thema öffnen oder schließen mitten im Text. Breites Fenster: Die Erklärungen stehen rechts, der Text wird schmaler.
+  // Dieselbe Stelle bleibt oben stehen. Schmales Fenster: Die Erklärungen stehen über dem Text. Dann zeigt die App sie
+  // und springt beim Schließen zurück an die Stelle im Text.
+  let stelleVorThema = null;
+  function themaWechseln(k) {
+    const s = leseStelle();
+    zeigeThema(k);
+    if (raum.classList.contains('zwei')) { stelleVorThema = null; zurStelle(s); return; }
+    if (!k) { zurStelle(s || stelleVorThema); stelleVorThema = null; return; }
+    if (s) stelleVorThema = s;
+    if (stelleVorThema) springe(seite.getBoundingClientRect().top - leistenKante(false) - 8);
   }
   // Klick (oder Eingabe-Taste) auf ein markiertes Wort im Text: Die passende Karte rechts wird hervorgehoben und ist zu sehen.
   // Der Fokus bleibt im Text. Screenreader hören das Wort und die Erklärung.
@@ -1022,6 +1138,11 @@ async function seiteWerk(id, abschnitt) {
       h('p', { class: 'leise' }, t('werk.paket', { paket: w.paket, version: w.paket_version })));
   }
 
+  const marke = h('div', { class: 'leiste-marke', 'aria-hidden': 'true' });
+  const leiste = h('div', { class: 'lese-leiste' },
+    h('div', { class: 'leiste-teil' }, grosseKnoepfe),
+    h('div', { class: 'leiste-teil leiste-erklaerungen', role: 'group', 'aria-labelledby': 'themen-name' },
+      h('p', { class: 'unsichtbar', id: 'themen-name' }, t('werk.erklaerungen')), themen));
   raum.append(h('div', { class: 'lese-text' }, h('h2', { class: 'unsichtbar' }, t('werk.text')),
     auszugHinweis ? h('p', { class: 'leise' }, auszugHinweis) : null,
     paare,
@@ -1030,11 +1151,10 @@ async function seiteWerk(id, abschnitt) {
     h('div', { class: 'werk-kopf' }, h('h1', {}, zeige(w.titel)),
       h('p', { class: 'werk-meta' }, `${w.autor_name}, ${w.jahr} · ${w.gattung}${gattungErklaert(w.gattung) ? ` (${gattungErklaert(w.gattung)})` : ''}`, ' ', schild(w.status), w.gesperrt ? h('span', { class: 'probe-marke' }, icon('schloss'), t('bib.marke.probe')) : null)),
     // Oben die Ansicht in 1 Reihe, darunter etwas eingerückt die Erklärungen. Ihr Name ist nur für Bildschirm-Leser.
-    h('div', { class: 'lese-leiste' },
-      h('div', { class: 'leiste-teil' }, grosseKnoepfe),
-      h('div', { class: 'leiste-teil leiste-erklaerungen', role: 'group', 'aria-labelledby': 'themen-name' },
-        h('p', { class: 'unsichtbar', id: 'themen-name' }, t('werk.erklaerungen')), themen)),
+    // Die Leiste läuft beim Lesen mit (leistenMitlaufen).
+    marke, leiste,
     raum);
+  leistenMitlaufen(leiste, marke, kopf);
   zeigeAnsicht();
   const erstes = reiter[0][0];
   const gemerkt = reiter.some(([k]) => k === EIN.erklaerungen) ? EIN.erklaerungen : erstes;
@@ -1778,6 +1898,8 @@ async function zeigeSeite() {
     const oben = h('a', { class: 'knopf zurueck', href: ziel }, icon('pfeil_links'), t(name));
     main().prepend(oben);
     schwebeKnoepfe(oben, ziel, t(name));
+    // Leseansicht: „Zurück zur Bibliothek“ und „Nach oben“ laufen mit (leistenMitlaufen). Auf den anderen Seiten stehen sie am Ende.
+    leistenPruefen?.();
   } else schwebeKnoepfe(null);
   // Die Seite mit dem Ergebnis ist offen: Der Hinweis „Ihre Übersetzung ist fertig“ ist erledigt.
   if (laufFertig && location.hash === laufFertig.ziel) laufFertig = null;

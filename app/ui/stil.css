@@ -308,8 +308,23 @@ mark { background: var(--marke); color: var(--marke-text); padding: 0 .15rem; bo
 /* Leiste über dem Text, eine Karte. Oben die drei großen Knöpfe für die Ansicht in 1 Reihe: „Nur Leichte Sprache, groß“,
    „Nur Original-Sprache“ und „Neben-einander“. Darunter, etwas eingerückt, die Themen der Erklärungen. Ohne das Wort „Erklärungen“,
    so bleibt die Leiste flach und der Text beginnt weiter oben. Ein Thema öffnet rechts den Seiten-Bereich. */
-.lese-leiste { display: grid; gap: .55rem; margin: .6rem 0 .4rem; padding: .7rem 1rem .75rem; background: var(--karte); border: .12rem solid var(--linie); border-radius: var(--rund); box-shadow: var(--schatten); }
+.lese-leiste { display: grid; gap: .55rem; margin: 0 0 .4rem; padding: .7rem 1rem .75rem; background: var(--karte); border: .12rem solid var(--linie); border-radius: var(--rund); box-shadow: var(--schatten); }
 .leiste-teil { min-width: 0; }
+/* Die Leiste läuft beim Lesen mit: Sie bleibt oben im Fenster stehen (app.js: leistenMitlaufen). Dort ist sie flacher:
+   kleinere Knöpfe, Ansicht und Erklärungen in einer Reihe, wenn Platz ist. Der Schatten trennt sie vom Text darunter.
+   Die Marke davor (app.js) gehört zum Abstand unter dem Titel. Ist zu wenig Platz (.steht), scrollt die Leiste wie früher mit. */
+.leiste-marke { height: .2rem; }
+.lese-leiste { position: sticky; top: -1px; z-index: 3; } /* 1 Pixel höher: Kein Text blitzt oben über der Leiste durch. */
+.lese-leiste.steht { position: static; }
+.lese-leiste.klebt { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1.2rem; padding: .4rem .8rem; border-top-color: var(--karte); border-radius: 0 0 var(--rund) var(--rund); box-shadow: 0 .3rem .7rem -.2rem rgba(43, 41, 41, .28); }
+.lese-leiste.klebt .ansicht-knoepfe, .lese-leiste.klebt .leiste-erklaerungen .themen { gap: .4rem; }
+.lese-leiste.klebt button.ansicht-knopf { min-height: 2.6rem; padding: .2rem 1rem; font-size: 1.05rem; }
+.lese-leiste.klebt button.ansicht-knopf .icon { width: 1.4em; height: 1.4em; }
+.lese-leiste.klebt .leiste-erklaerungen { padding-left: 0; }
+.lese-leiste.klebt .leiste-erklaerungen .themen button { min-height: 2.4rem; padding-block: .1rem; }
+:root[data-kontrast="dunkel"] .lese-leiste.klebt { box-shadow: 0 .3rem .7rem -.2rem rgba(0, 0, 0, .7); }
+:root[data-kontrast="kontrast"] .lese-leiste.klebt { border-top-color: var(--rand); box-shadow: none; }
+@media print { .lese-leiste { position: static; } }
 .werk-kopf { align-items: center; }
 /* Die großen Knöpfe: Rahmen und Schrift in der Haupt-Farbe. Gedrückt: voll in der Haupt-Farbe, mit Haken statt Bild. */
 .ansicht-knoepfe { display: flex; flex-wrap: wrap; gap: .55rem; max-width: 100%; }
@@ -340,7 +355,7 @@ button.schalter[aria-expanded="false"] { border-color: var(--rand); background: 
 .lese-raum:not(.zwei) .seite { order: -1; }
 .lese-text { min-width: 0; }
 .seite { background: var(--karte); border: .12rem solid var(--linie); border-radius: var(--rund); padding: .6rem 1rem 1rem; min-width: 0; }
-.lese-raum.zwei .seite { position: sticky; top: 1rem; max-height: calc(100vh - 2rem); overflow: auto; margin-top: .9rem; }
+.lese-raum.zwei .seite { position: sticky; top: calc(var(--leiste-h, 0px) + 1rem); max-height: calc(100vh - var(--leiste-h, 0px) - var(--unten-h, 0px) - 2rem); overflow: auto; margin-top: .9rem; }
 .seite-kopf { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; }
 .seite-kopf h2 { overflow-wrap: anywhere; min-width: 0; }
 .seite-kopf h2 { margin: 0; font-size: 1.2rem; }
@@ -363,10 +378,11 @@ button.schalter[aria-expanded="false"] { border-color: var(--rand); background: 
 .paar .leicht { border-left: .3rem solid var(--akzent); padding-left: 1.2rem; }
 .paar .leicht .spalte-titel { color: var(--akzent); }
 .paar .leicht .reihe { margin-bottom: 0; }
-/* Kopf über dem Text: zu jeder Spalte ihr Name als Schild und ihr Knopf „Vorlesen“. Er bleibt beim Scrollen oben:
+/* Kopf über dem Text: zu jeder Spalte ihr Name als Schild und ihr Knopf „Vorlesen“. Er bleibt beim Scrollen oben,
+   direkt unter der mitlaufenden Leiste (1 Pixel unter sie geschoben, damit kein Spalt bleibt).
    So kann man das Vorlesen immer beenden. Nur wenn er sehr hoch ist (.hoch, setzt app.js), scrollt er mit.
    Original ruhig mit Rahmen, Leichte Sprache voll in der Haupt-Farbe. */
-.text-kopf { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.6rem; margin: .5rem 0 -.4rem; padding: .45rem 0; background: var(--bg); }
+.text-kopf { position: sticky; top: max(0px, var(--leiste-h, 0px) - 2px); z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.6rem; margin: .5rem 0 -.4rem; padding: .45rem 0; background: var(--bg); }
 .text-kopf.hoch { position: static; }
 .kopf-zelle { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .7rem; min-width: 0; }
 .kopf-zelle[hidden] { display: none; }
@@ -735,6 +751,19 @@ kbd { display: inline-block; min-width: 2.4rem; padding: .2rem .6rem; border: .1
 /* Seitenwege bleiben im Dokumentfluss, auch bei großer Schrift und niedrigen Fenstern. */
 #schwebe { position: static; width: auto; max-width: 76rem; margin: 0 auto; flex-direction: row; flex-wrap: wrap; padding: 1rem 1.5rem; box-shadow: none; }
 #schwebe .knopf, #schwebe button { white-space: normal; overflow-wrap: anywhere; max-width: 100%; }
+/* Leseansicht: „Zurück zur Bibliothek“ und „Nach oben“ laufen mit (app.js: leistenMitlaufen setzt „mitlaufend“, wenn Platz ist).
+   Schmales Fenster: eine flache Leiste unten im Fenster. Breites Fenster: unten in der Seiten-Leiste, so verdecken sie keinen Text.
+   Das Menü darüber bekommt unten so viel Platz, dass es nicht unter den Knöpfen verschwindet. */
+#schwebe.mitlaufend { position: fixed; left: 0; right: 0; bottom: 0; max-width: none; margin: 0; flex-wrap: nowrap; padding: .35rem 1rem; box-shadow: 0 -.2rem .8rem rgba(43, 41, 41, .1); }
+#schwebe.mitlaufend .schwebe-zurueck, #schwebe.mitlaufend .schwebe-oben { min-height: 2.8rem; }
+.desktop #schwebe.mitlaufend { right: auto; width: 13rem; flex-direction: column; padding: .8rem .7rem 1rem; box-shadow: none; }
+body.desktop:has(#schwebe.mitlaufend) header { padding-bottom: calc(var(--schwebe-h, 0px) + 1rem); }
+/* Beim Vorlesen und beim Sprung zu einer Strophe bleibt die Stelle frei: nicht unter den Leisten oben und unten.
+   (Für die Tab-Taste sorgt app.js: siehe „focusin“ in seiteWerk.) Nur für den Text und die Erklärungen über dem Text.
+   Die Leisten selbst stehen ja immer im Fenster. Bekämen sie den Abstand, würde die Seite bei jedem Klick auf einen Knopf
+   der Leiste springen. app.js setzt die Höhen (0 bei Leisten, die nicht mitlaufen). */
+#paare > .paar, #paare > .paar :is(button, textarea, [tabindex], .satz) { scroll-margin-top: calc(var(--leiste-h, 0px) + var(--kopf-h, 0px) + .5rem); scroll-margin-bottom: calc(var(--unten-h, 0px) + .5rem); }
+.lese-raum:not(.zwei) .seite :is(button, a, [tabindex]) { scroll-margin-top: calc(var(--leiste-h, 0px) + .5rem); scroll-margin-bottom: calc(var(--unten-h, 0px) + .5rem); }
 .arbeit > .flaeche-eingabe { align-self: start; }
 .arbeit.zwei:not(.arbeit-lang) > .flaeche-eingabe { min-height: 0; }
 .arbeit > .flaeche-eingabe .ablage { min-height: 6rem; height: clamp(6rem, 14vh, 10rem); }

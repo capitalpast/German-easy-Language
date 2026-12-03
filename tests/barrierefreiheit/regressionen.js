@@ -194,6 +194,56 @@ function bestanden(text) { anzahl++; console.log('  ok      ' + text); }
     await lesen.waitFor();
     bestanden('Lese-Ansicht: „Vorlesen beenden“ steht neben der Überschrift der Spalte, die vorgelesen wird');
 
+    // Mitlaufende Leisten: Mitten im Text bleiben oben die Leiste mit der Ansicht und darunter der Kopf mit „Vorlesen“ stehen.
+    // „Zurück zur Bibliothek“ und „Nach oben“ bleiben zu sehen: breit unten in der Seiten-Leiste, sonst unten im Fenster.
+    // Ein Wechsel der Ansicht behält die Stelle im Text. Großer Bildschirm und Laptop mit 125 % Anzeige (ohne Seiten-Leiste).
+    for (const [breite, hoehe] of [[1280, 900], [1093, 550]]) {
+      await seite.setViewportSize({ width: breite, height: hoehe });
+      await oeffne('#/werk/goethe-erlkoenig');
+      await seite.evaluate(() => window.scrollTo({ top: document.querySelector('#ab-a04').getBoundingClientRect().top + scrollY - 150, behavior: 'instant' }));
+      await seite.waitForSelector('.lese-leiste.klebt');
+      const lage = () => seite.evaluate(() => {
+        const r = (s) => document.querySelector(s).getBoundingClientRect();
+        const kante = r('.text-kopf').bottom;
+        const gruppe = [...document.querySelectorAll('.paar .leicht.gruppe, .ansicht-original .paar .original.gruppe')].find((g) => g.offsetParent && g.getBoundingClientRect().bottom > kante + 1);
+        return { leiste: r('.lese-leiste'), kopf: r('.text-kopf'), schwebe: r('#schwebe'), main: r('main'), y: scrollY,
+          stelle: gruppe && `${gruppe.closest('.paar').id}/${[...gruppe.parentNode.querySelectorAll(':scope > .gruppe.' + (gruppe.classList.contains('leicht') ? 'leicht' : 'original'))].indexOf(gruppe)}` };
+      });
+      const a = await lage();
+      assert.ok(Math.abs(a.leiste.top) <= 1 && a.leiste.height < hoehe * 0.35, 'Leiste oben: ' + JSON.stringify(a.leiste));
+      assert.ok(Math.abs(a.kopf.top - a.leiste.bottom) <= 2, 'Kopf direkt unter der Leiste');
+      assert.ok(a.leiste.bottom + a.kopf.height + (breite < 1152 ? a.schwebe.height : 0) <= hoehe * 0.5, 'Die Leisten bedecken höchstens die Hälfte');
+      assert.ok(a.schwebe.top >= 0 && a.schwebe.bottom <= hoehe + 1, '„Zurück“ und „Nach oben“ im Fenster: ' + JSON.stringify(a.schwebe));
+      if (breite >= 1152) assert.ok(a.schwebe.right <= a.main.left + 1, 'Breit: in der Seiten-Leiste, nicht über dem Text');
+      assert.ok(await seite.locator('#schwebe').getByRole('link', { name: 'Zurück zur Bibliothek' }).isVisible());
+      for (const [name, klasse] of [['Nur Leichte Sprache, groß', 'leicht'], ['Neben-einander', 'nebeneinander'], ['Nur Original-Sprache', 'original'], ['Neben-einander', 'nebeneinander']]) {
+        await seite.getByRole('button', { name, exact: true }).click();
+        await seite.waitForSelector('#paare.ansicht-' + klasse);
+        const b = await lage();
+        assert.equal(b.stelle, a.stelle, `${name}: dieselbe Stelle oben (${breite} × ${hoehe})`);
+        assert.ok(Math.abs(b.leiste.top) <= 1, `${name}: Die Leiste bleibt oben`);
+      }
+      // Mit der Tab-Taste zu einem Knopf im Text: Er steht danach nicht unter den Leisten.
+      const knopf = seite.locator('#ab-a05 .aktionen button').first();
+      await seite.evaluate(() => { const k = document.querySelector('#ab-a05 .aktionen button'); window.scrollBy({ top: k.getBoundingClientRect().top - 60, behavior: 'instant' }); });
+      await knopf.focus();
+      const fokus = await knopf.boundingBox(), kopf = await lage();
+      assert.ok(fokus.y >= kopf.kopf.bottom - 1 && fokus.y + fokus.height <= (breite < 1152 ? kopf.schwebe.top : hoehe) + 1, 'Fokus nicht verdeckt: ' + JSON.stringify(fokus));
+      await seite.getByRole('button', { name: 'Nach oben', exact: true }).click();
+      await seite.waitForFunction(() => scrollY === 0);
+      assert.ok(await seite.locator('.lese-leiste:not(.klebt)').isVisible(), 'Oben: Die Leiste steht wieder an ihrem Platz');
+    }
+    // Sehr große Schrift im kleinen Fenster: Die Leiste läuft nicht mit, sie würde zu viel Text verdecken.
+    schrift = 300;
+    await seite.setViewportSize({ width: 800, height: 600 });
+    await oeffne('#/werk/goethe-erlkoenig');
+    await seite.evaluate(() => window.scrollTo({ top: 3000, behavior: 'instant' }));
+    assert.ok(await seite.locator('.lese-leiste.steht').count() === 1 && (await seite.locator('.lese-leiste').boundingBox()).y < 0);
+    assert.equal(await seite.locator('#schwebe').evaluate((e) => getComputedStyle(e).position), 'static');
+    schrift = 100;
+    await seite.setViewportSize({ width: 1280, height: 900 });
+    bestanden('Lese-Ansicht: Leisten laufen mit, Wechsel der Ansicht behält die Stelle, „Zurück“ und „Nach oben“ immer da');
+
     // Sprung-Links in den Einstellungen: Der Bereich steht danach oben und hat den Fokus (auch ohne neues Laden der Seite).
     await oeffne('#/einstellungen');
     await seite.getByRole('navigation', { name: 'Auf dieser Seite:' }).getByRole('link', { name: 'Übersetzen', exact: true }).click();
