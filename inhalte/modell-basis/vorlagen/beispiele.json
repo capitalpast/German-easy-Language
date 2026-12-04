@@ -18,5 +18,10 @@
     "art": "gedicht",
     "original": "Vor seinem Löwengarten,\nDas Kampfspiel zu erwarten,\nSaß König Franz,\nUnd um ihn die Großen der Krone,\nUnd rings auf hohem Balkone\nDie Damen in schönem Kranz.",
     "leicht": "Der König heißt Franz.\nDer König Franz hat einen Garten mit Löwen.\nDer König Franz sitzt vor dem Löwen-Garten.\nGleich kämpfen dort wilde Tiere.\nDer König Franz wartet auf den Kampf.\nNeben dem König Franz sitzen wichtige Männer.\nOben auf dem Balkon sitzen viele schöne Frauen."
+  },
+  {
+    "art": "drama",
+    "original": "Marthe: Was ist dir, Kind? Du weinst ja!\nAnna: Ich weine nicht. Wer sagt denn, daß ich weine?\nMarthe: Deine Augen sagen’s. Du kannst es mir nicht verbergen.",
+    "leicht": "Marthe fragt: Was ist los, mein Kind?\nMarthe sagt: Du weinst ja!\nAnna sagt: Ich weine nicht.\nAnna fragt: Wer sagt denn so etwas?\nMarthe sagt: Deine Augen sind nass.\nMarthe sagt: Du kannst es nicht vor mir verstecken."
   }
 ]

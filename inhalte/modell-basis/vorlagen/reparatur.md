@@ -1,4 +1,4 @@
-Deine Übersetzung hält noch nicht alle Regeln ein.
+Deine Übersetzung hat noch Fehler.
 
 Original:
 {{original}}
@@ -10,5 +10,5 @@ Diese Stellen sind noch falsch:
 {{probleme}}
 
 Schreibe die ganze Übersetzung noch einmal.
-Verbessere die falschen Stellen. Ändere den Inhalt nicht.
+Verbessere die falschen Stellen. Vergleiche dazu genau mit dem Original. Ändere den richtigen Inhalt nicht.
 Gib nur die Übersetzung aus.

@@ -1,13 +1,12 @@
 //! Übersetzen mit einem lokalen Sprachmodell.
 //! Das Modell läuft als eigener Prozess (`llama-server` aus llama.cpp) und ist nur über 127.0.0.1 erreichbar.
 //! Modelle und Prompt-Vorlagen sind Daten (Paket vom Typ „modell“), kein Code. So lässt sich ein Modell austauschen.
-use crate::regeln::{self, Bericht};
+use crate::regeln;
 use anyhow::{anyhow, bail, Context, Result};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
-use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
 #[derive(Serialize, Deserialize, Clone, Debug)]
@@ -41,7 +40,13 @@ fn std_wiederholung() -> f32 { 1.05 }
 pub struct Beispiel { pub art: String, pub original: String, pub leicht: String }
 
 #[derive(Clone, Debug)]
-pub struct Vorlagen { pub system: String, pub prosa: String, pub alltag: String, pub geschichte: String, pub gedicht: String, pub reparatur: String, pub glossar: String, pub beispiele: Vec<Beispiel> }
+pub struct Vorlagen { pub system: String, pub prosa: String, pub alltag: String, pub geschichte: String, pub gedicht: String, pub reparatur: String, pub glossar: String, pub beispiele: Vec<Beispiel>,
+    /// Theater-Stück: Vor jeder Rede steht der Name. Neu in modell-basis 1.2.0.
+    pub drama: String,
+    /// Schritt „Verstehen“: Teil für das System und Auftrag, getrennt durch eine Zeile „---“. Neu in modell-basis 1.2.0.
+    pub verstehen: String,
+    /// Hintergrund für jedes Stück: Inhalt, Personen, Sprecher, Ende vom Stück davor. Neu in modell-basis 1.2.0.
+    pub hintergrund: String }
 
 pub fn beschreibungen(ordner: &Path) -> Result<Vec<Beschreibung>> {
     let pfad = ordner.join("modelle.json");
@@ -56,8 +61,12 @@ pub fn vorlagen_laden(ordner: &Path) -> Result<Vorlagen> {
     let t = Vorlagen { system: lies("system.md")?, prosa: lies("prosa.md")?,
         alltag: oder("alltag.md", include_str!("../../inhalte/modell-basis/vorlagen/alltag.md")),
         geschichte: oder("geschichte.md", include_str!("../../inhalte/modell-basis/vorlagen/geschichte.md")), gedicht: lies("gedicht.md")?, reparatur: lies("reparatur.md")?,
-        glossar: lies("glossar.md")?, beispiele: serde_json::from_str(&lies("beispiele.json")?).context("beispiele.json ist fehlerhaft")? };
-    for (name, text, marke) in [("prosa.md", &t.prosa, "{{text}}"), ("alltag.md", &t.alltag, "{{text}}"), ("geschichte.md", &t.geschichte, "{{text}}"), ("gedicht.md", &t.gedicht, "{{text}}"), ("reparatur.md", &t.reparatur, "{{probleme}}")] {
+        glossar: lies("glossar.md")?, beispiele: serde_json::from_str(&lies("beispiele.json")?).context("beispiele.json ist fehlerhaft")?,
+        drama: oder("drama.md", include_str!("../../inhalte/modell-basis/vorlagen/drama.md")),
+        verstehen: oder("verstehen.md", include_str!("../../inhalte/modell-basis/vorlagen/verstehen.md")),
+        hintergrund: oder("hintergrund.md", include_str!("../../inhalte/modell-basis/vorlagen/hintergrund.md")) };
+    for (name, text, marke) in [("prosa.md", &t.prosa, "{{text}}"), ("alltag.md", &t.alltag, "{{text}}"), ("geschichte.md", &t.geschichte, "{{text}}"), ("gedicht.md", &t.gedicht, "{{text}}"),
+        ("drama.md", &t.drama, "{{text}}"), ("verstehen.md", &t.verstehen, "{{text}}"), ("reparatur.md", &t.reparatur, "{{probleme}}")] {
         if !text.contains(marke) { bail!("In der Vorlage {name} fehlt der Platzhalter {marke}") }
     }
     Ok(t)
@@ -95,17 +104,31 @@ impl Server {
     }
 
     /// Schickt ein Gespräch an das Modell und gibt die Antwort zurück.
-    pub fn frage(&self, nachrichten: &[Value], max_tokens: u32) -> Result<String> {
+    pub fn frage(&self, nachrichten: &[Value], max_tokens: u32) -> Result<String> { self.frage_mit(nachrichten, max_tokens, None, None) }
+
+    /// Wie `frage`. `temperatur`: anders als in der Modell-Beschreibung. `schema`: Die Antwort muss JSON nach diesem Schema sein.
+    /// Das Schema kommt als fertiger JSON-Text. So bleibt die Reihen-Folge der Felder, und das Modell schreibt sie in dieser Reihen-Folge.
+    /// Das ist wichtig: Erst die Personen, dann der Inhalt, dann die Sprecher gibt deutlich bessere Antworten.
+    /// Der Zufalls-Wert ist fest. So gibt der gleiche Text auf dem gleichen Computer das gleiche Ergebnis (Prüfbericht, Fund S-4).
+    pub fn frage_mit(&self, nachrichten: &[Value], max_tokens: u32, temperatur: Option<f32>, schema: Option<&str>) -> Result<String> {
         let m = &self.modell;
+        let anfrage = json!({"messages": nachrichten, "max_tokens": max_tokens, "temperature": temperatur.unwrap_or(m.temperatur), "top_p": m.top_p,
+            "repeat_penalty": m.wiederholung, "stream": false, "cache_prompt": true, "seed": ZUFALLS_WERT});
+        let mut text = anfrage.to_string();
+        if let Some(sch) = schema {
+            text.pop(); // die schließende Klammer
+            text.push_str(&format!(r#","response_format":{{"type":"json_schema","json_schema":{{"name":"antwort","schema":{sch}}}}}}}"#));
+        }
         let antwort: Value = ureq::post(&format!("http://127.0.0.1:{}/v1/chat/completions", self.port)).timeout(Duration::from_secs(900))
-            .send_json(json!({"messages": nachrichten, "max_tokens": max_tokens, "temperature": m.temperatur, "top_p": m.top_p,
-                "repeat_penalty": m.wiederholung, "stream": false, "cache_prompt": true}))
+            .set("Content-Type", "application/json").send_string(&text)
             .map_err(|e| anyhow!("Das Sprach-Modell antwortet nicht: {e}"))?.into_json()?;
         let text = antwort["choices"][0]["message"]["content"].as_str().map(str::to_string).ok_or_else(|| anyhow!("Unerwartete Antwort vom Sprach-Modell"))?;
         // Ist die Grenze für die Länge erreicht, endet die Antwort oft mitten im Satz. Dann bleibt nur, was bis zum letzten Satz-Ende steht.
         Ok(if antwort["choices"][0]["finish_reason"] == "length" { bis_satzende(&text) } else { text })
     }
 }
+/// Fester Zufalls-Wert für das Sprach-Modell.
+pub const ZUFALLS_WERT: u32 = 42;
 impl Drop for Server { fn drop(&mut self) { let _ = self.kind.kill(); let _ = self.kind.wait(); } }
 
 /// Schneidet einen abgebrochenen Text nach dem letzten Satz-Zeichen ab.
@@ -162,6 +185,9 @@ pub fn aufraeumen(antwort: &str) -> String {
     let mut zeilen: Vec<String> = zeilen.into_iter().filter(|z| {
         let k = z.to_lowercase();
         !(k.ends_with(':') && (k.contains("leichte sprache") || k.contains("leichter sprache") || k.contains("übersetzung") || k.contains("hier ist")))
+            // Manchmal schreibt das Modell den Hintergrund ab. Der gehört nicht in die Übersetzung.
+            && !k.starts_with("hintergrund") && !k.starts_with("ende vom hintergrund") && !k.starts_with("der ganze text ist")
+            && !((k.starts_with("das ist teil ") || k.starts_with("dies ist teil ")) && k.contains(" von "))
     }).collect();
     while zeilen.first().map_or(false, |z| z.is_empty()) { zeilen.remove(0); }
     while zeilen.last().map_or(false, |z| z.is_empty()) { zeilen.pop(); }
@@ -192,70 +218,24 @@ fn glossar_text(v: &Vorlagen, glossar: &[(String, String)]) -> String {
 }
 
 fn auftrag(v: &Vorlagen, textsorte: &str, text: &str, glossar: &str) -> String {
-    let vorlage = match textsorte { "gedicht" => &v.gedicht, "alltag" => &v.alltag, "geschichte" => &v.geschichte, _ => &v.prosa };
+    let vorlage = match textsorte { "gedicht" => &v.gedicht, "alltag" => &v.alltag, "geschichte" => &v.geschichte, "drama" => &v.drama, _ => &v.prosa };
     vorlage.replace("{{glossar}}", glossar).replace("{{text}}", text).trim().to_string()
 }
 
 /// Baut das Gespräch für ein Stück Text: Regeln, Beispiele, dann der Auftrag.
-pub fn nachrichten(v: &Vorlagen, textsorte: &str, text: &str, glossar: &[(String, String)]) -> Vec<Value> {
-    // Art des Auftrags: gedicht, alltag, geschichte. Alles andere ist prosa.
-    let art = match textsorte { "gedicht" | "alltag" | "geschichte" => textsorte, _ => "prosa" };
-    // Beispiele: Gedichte bekommen Gedicht-Beispiele, alle anderen Texte die übrigen Beispiele.
+/// `hintergrund`: steht vor dem Auftrag (Inhalt, Personen, Sprecher, Stück davor). Leer: kein Hintergrund.
+pub fn nachrichten(v: &Vorlagen, textsorte: &str, text: &str, glossar: &[(String, String)], hintergrund: &str) -> Vec<Value> {
+    // Art des Auftrags: gedicht, alltag, geschichte, drama (Theater-Stück). Alles andere ist prosa.
+    let art = match textsorte { "gedicht" | "alltag" | "geschichte" | "drama" => textsorte, _ => "prosa" };
+    // Beispiele: Gedichte bekommen Gedicht-Beispiele, Theater-Stücke Theater-Beispiele, alle anderen Texte die übrigen Beispiele.
+    let gruppe = |a: &str| match a { "gedicht" | "drama" => a.to_string(), _ => "sonst".to_string() };
     let mut n = vec![json!({"role": "system", "content": v.system.trim()})];
-    for b in v.beispiele.iter().filter(|b| (b.art == "gedicht") == (art == "gedicht")) {
+    for b in v.beispiele.iter().filter(|b| gruppe(&b.art) == gruppe(art)) {
         n.push(json!({"role": "user", "content": auftrag(v, art, &b.original, "")}));
         n.push(json!({"role": "assistant", "content": b.leicht}));
     }
-    n.push(json!({"role": "user", "content": auftrag(v, art, text, &glossar_text(v, glossar))}));
+    n.push(json!({"role": "user", "content": format!("{}{}", hintergrund, auftrag(v, art, text, &glossar_text(v, glossar)))}));
     n
-}
-
-#[derive(Serialize, Clone, Debug)]
-pub struct Stueck { pub original: String, pub leicht: String, pub bericht: Bericht, pub nachgebessert: bool, pub sekunden: f64 }
-
-/// Übersetzt ein Stück Text. Hält das Ergebnis Regeln nicht ein, bekommt das Modell einen zweiten Versuch mit den Fundstellen.
-pub fn stueck_uebersetzen(s: &Server, v: &Vorlagen, textsorte: &str, original: &str, glossar: &[(String, String)]) -> Result<Stueck> {
-    let start = Instant::now();
-    let max_tokens = (regeln::wortzahl(original) as u32 * 12).clamp(300, 1600); // Erklärungen machen den Text oft doppelt so lang wie das Original
-    let mut gespraech = nachrichten(v, textsorte, original, glossar);
-    let mut leicht = aufraeumen(&s.frage(&gespraech, max_tokens)?);
-    let mut bericht = regeln::pruefen(&leicht, glossar);
-    let mut nachgebessert = false;
-    if bericht.verstoesse > 0 && !leicht.is_empty() {
-        let probleme = bericht.befunde.iter().filter(|b| b.stufe == "verstoss").take(8)
-            .map(|b| format!("- „{}“: {}", b.stelle, b.hinweis)).collect::<Vec<_>>().join("\n");
-        gespraech.push(json!({"role": "assistant", "content": leicht}));
-        gespraech.push(json!({"role": "user", "content": v.reparatur.replace("{{original}}", original).replace("{{leicht}}", &leicht).replace("{{probleme}}", &probleme)}));
-        if let Ok(a) = s.frage(&gespraech, max_tokens) {
-            let neu = aufraeumen(&a);
-            let neu_bericht = regeln::pruefen(&neu, glossar);
-            // Nur übernehmen, wenn es wirklich besser ist und nichts Wesentliches verloren ging.
-            if !neu.is_empty() && neu_bericht.verstoesse < bericht.verstoesse && neu_bericht.woerter * 10 >= bericht.woerter * 6 {
-                leicht = neu; bericht = neu_bericht; nachgebessert = true;
-            }
-        }
-    }
-    Ok(Stueck { original: original.to_string(), leicht, bericht, nachgebessert, sekunden: (start.elapsed().as_secs_f64() * 10.0).round() / 10.0 })
-}
-
-/// Stand eines Übersetzungs-Auftrags. Die Oberfläche fragt ihn regelmäßig ab.
-#[derive(Serialize, Clone, Debug, Default)]
-pub struct Auftrag { pub zustand: String, pub gesamt: usize, pub fertig: usize, pub stuecke: Vec<Stueck>, pub fehler: String, pub modell: String }
-
-/// Übersetzt alle Stücke nacheinander. `melden` bekommt nach jedem Stück den Zwischenstand. `abbruch` beendet die Arbeit nach dem laufenden Stück.
-pub fn text_uebersetzen(s: &Server, v: &Vorlagen, textsorte: &str, text: &str, glossar: &[(String, String)], abbruch: &AtomicBool, mut melden: impl FnMut(&Auftrag)) -> Auftrag {
-    let teile = segmente(text, textsorte);
-    let mut a = Auftrag { zustand: "laeuft".into(), gesamt: teile.len(), modell: s.modell.id.clone(), ..Default::default() };
-    melden(&a);
-    for t in teile {
-        if abbruch.load(Ordering::Relaxed) { a.zustand = "abgebrochen".into(); melden(&a); return a }
-        match stueck_uebersetzen(s, v, textsorte, &t, glossar) {
-            Ok(st) => { a.stuecke.push(st); a.fertig += 1; melden(&a) }
-            Err(e) => { a.zustand = "fehler".into(); a.fehler = format!("{e:#}"); melden(&a); return a }
-        }
-    }
-    a.zustand = "fertig".into(); melden(&a);
-    a
 }
 
 /// Prüft die SHA-256-Summe einer Modell-Datei gegen die Beschreibung.
@@ -338,19 +318,24 @@ mod tests {
     #[test] fn textarten_bekommen_eigene_vorlagen() {
         let ordner = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../inhalte/modell-basis");
         let v = vorlagen_laden(&ordner).unwrap();
-        let letzter = |art: &str| nachrichten(&v, art, "Hallo.", &[]).last().unwrap()["content"].as_str().unwrap().to_string();
+        let letzter = |art: &str| nachrichten(&v, art, "Hallo.", &[], "").last().unwrap()["content"].as_str().unwrap().to_string();
         assert!(letzter("alltag").contains("Was muss der Leser tun"));
         assert!(letzter("geschichte").contains("Reihen-Folge"));
         assert!(letzter("gedicht").contains("Gedicht-Teil"));
         assert!(letzter("prosa").starts_with("Übersetze"));
-        // Gedichte bekommen nur Gedicht-Beispiele, die anderen Arten nur die übrigen.
-        assert_eq!(nachrichten(&v, "alltag", "x", &[]).len(), 1 + 2 * 2 + 1);
-        assert_eq!(nachrichten(&v, "gedicht", "x", &[]).len(), 1 + 2 * 2 + 1);
+        assert!(letzter("drama").contains("Theater-Stück"));
+        // Gedichte bekommen nur Gedicht-Beispiele, Theater-Stücke nur Theater-Beispiele, die anderen Arten nur die übrigen.
+        assert_eq!(nachrichten(&v, "alltag", "x", &[], "").len(), 1 + 2 * 2 + 1);
+        assert_eq!(nachrichten(&v, "gedicht", "x", &[], "").len(), 1 + 2 * 2 + 1);
+        assert_eq!(nachrichten(&v, "drama", "x", &[], "").len(), 1 + 1 * 2 + 1);
+        // Der Hintergrund steht vor dem Auftrag.
+        assert!(nachrichten(&v, "gedicht", "x", &[], "Hintergrund\n\n").last().unwrap()["content"].as_str().unwrap().starts_with("Hintergrund\n\nDas ist ein Teil"));
         // Ein altes Modell-Paket ohne die neuen Dateien nimmt die eingebauten Vorlagen.
         let alt = std::env::temp_dir().join(format!("ls-alt-vorlagen-{}", std::process::id()));
         std::fs::create_dir_all(alt.join("vorlagen")).unwrap();
         for n in ["system.md", "prosa.md", "gedicht.md", "reparatur.md", "glossar.md", "beispiele.json"] { std::fs::copy(ordner.join("vorlagen").join(n), alt.join("vorlagen").join(n)).unwrap(); }
-        assert!(vorlagen_laden(&alt).unwrap().alltag.contains("{{text}}"));
+        let alt_v = vorlagen_laden(&alt).unwrap();
+        assert!(alt_v.alltag.contains("{{text}}") && alt_v.drama.contains("{{text}}") && alt_v.verstehen.contains("---"));
     }
     #[test] fn segmente_gedicht_und_prosa() {
         assert_eq!(segmente("a\nb\n\nc\nd", "gedicht"), vec!["a\nb", "c\nd"]);
@@ -370,6 +355,8 @@ mod tests {
     #[test] fn aufraeumen_entfernt_beiwerk() {
         let a = aufraeumen("Hier ist die Übersetzung in Leichter Sprache:\n\n**Der Vater** reitet. Der Erl-König kommt.\n- Der Sohn hat „Angst“.");
         assert_eq!(a, "Der Vater reitet.\nDer Erl·könig kommt.\nDer Sohn hat Angst.");
+        // Abgeschriebener Hintergrund fällt weg.
+        assert_eq!(aufraeumen("Das ist Teil 2 von 3.\nDer ganze Text ist ein Theater-Stück.\nFaust sagt: Ich ehre sie."), "Faust sagt: Ich ehre sie.");
     }
     #[test] fn mediopunkt_laesst_abkuerzungen() {
         assert_eq!(mediopunkt("Die E-Mail vom EU-Land und der Nacht-Wind-Hauch"), "Die E-Mail vom EU-Land und der Nacht·wind·hauch");

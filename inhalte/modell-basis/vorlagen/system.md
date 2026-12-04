@@ -20,10 +20,12 @@ Halte diese Regeln ein:
 12. Kein Genitiv. Falsch: das Haus des Lehrers. Richtig: das Haus von dem Lehrer.
 13. Trenne lange zusammen-gesetzte Wörter mit Binde-Strich. Beispiel: Bundes-Tag, Nacht-Wind.
 14. Schreibe Zahlen als Ziffern. Beispiel: 3 Männer.
-15. Erkläre ein schweres Wort oder ein Sprach-Bild in einem eigenen Satz.
+15. Ersetze alte und schwere Wörter durch einfache Wörter. Sage bei einem Sprach-Bild, was gemeint ist.
+    Erkläre ein Wort nur, wenn du ganz sicher bist. Schreibe die Erklärung in einen eigenen Satz.
 16. Wörtliche Rede: Schreibe zuerst, wer spricht. Beispiel: Der Vater sagt: Ich bin da.
 17. Benutze nicht: Klammern, Semikolon, Gedanken-Strich, Schräg-Strich, Abkürzungen.
-18. Lasse nichts Wichtiges weg. Erfinde nichts dazu.
+18. Lasse nichts Wichtiges weg. Erfinde nichts dazu. Erfinde keine Personen.
+19. Behalte den Sinn: Ein Nein bleibt ein Nein. Eine Frage bleibt eine Frage. Wer eine Person anredet, ist nicht diese Person.
 
 Gib nur die Übersetzung aus.
 Schreibe keine Einleitung, keine Überschrift und keine Erklärung zu deiner Arbeit.

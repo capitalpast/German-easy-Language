@@ -1,6 +1,6 @@
 //! Werkzeug für Redaktion und Entwicklung: Schlüssel erzeugen, Pakete bauen und prüfen, Texte gegen die Regeln prüfen, Modelle testen.
 use anyhow::{anyhow, bail, Context, Result};
-use kern::{inhalt, lizenz, modell, paket, regeln};
+use kern::{ablauf, inhalt, lizenz, modell, paket, regeln};
 use std::path::{Path, PathBuf};
 
 const HILFE: &str = "ls-werkzeug – Werkzeug für Pakete und Texte
@@ -23,7 +23,8 @@ const HILFE: &str = "ls-werkzeug – Werkzeug für Pakete und Texte
   regeln <ordner-oder-datei> [--alle]
       Prüft Übertragungen (leicht.md) gegen die Regeln für Leichte Sprache. --alle zeigt auch Hinweise.
   uebersetzen --modell-ordner <ordner> --modell <id> --gguf <datei.gguf> --server <llama-server> --art prosa|alltag|geschichte|gedicht <text-datei>
-      Übersetzt eine Textdatei mit einem lokalen Modell und zeigt Ergebnis, Regelprüfung und Zeit als JSON.
+      Übersetzt eine Textdatei mit einem lokalen Modell, in 4 Schritten wie die App: vorbereiten, verstehen, übertragen,
+      prüfen und nachbessern. Zeigt Ergebnis, Verständnis, Regelprüfung, Inhalts-Hinweise und Zeit als JSON.
 ";
 
 fn opt(args: &[String], name: &str) -> Option<String> { args.iter().position(|a| a == name).and_then(|i| args.get(i + 1).cloned()) }
@@ -123,7 +124,7 @@ fn main() -> Result<()> {
             let start = std::time::Instant::now();
             let s = modell::Server::starten(Path::new(&muss(&args, "--server")?), Path::new(&muss(&args, "--gguf")?), &m, faeden)?;
             let ladezeit = start.elapsed().as_secs_f64();
-            let a = modell::text_uebersetzen(&s, &v, &opt(&args, "--art").unwrap_or("prosa".into()), &text, &[], &Default::default(), |z| eprintln!("{}/{}", z.fertig, z.gesamt));
+            let a = ablauf::text_uebersetzen(&s, &v, &opt(&args, "--art").unwrap_or("prosa".into()), &text, &[], &Default::default(), |z| eprintln!("{} {}/{}", z.schritt, z.fertig, z.gesamt));
             println!("{}", serde_json::to_string_pretty(&serde_json::json!({"ladezeit": ladezeit, "auftrag": a}))?);
         }
         _ => print!("{HILFE}"),
