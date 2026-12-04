@@ -236,19 +236,23 @@ fn sprecher_im_teil(plan: &Plan, i: usize, vs: Option<&Verstaendnis>) -> Vec<Str
         .filter(|x| !x.is_empty() && !x.to_lowercase().starts_with("erzähler") && treue::kommt_vor(x, &bis)).collect()).unwrap_or_default()
 }
 
-/// Personen für den Hintergrund von Stück i: nur die, die bis hier im Original schon vorkommen.
-fn personen_bis(plan: &Plan, i: usize, vs: Option<&Verstaendnis>) -> Vec<(String, String)> {
-    let bis = bis_hier(plan, i);
-    personen(plan, vs).into_iter().filter(|(n, _)| treue::kommt_vor(n, &bis)).collect()
+/// Personen für den Hintergrund von Stück i: die hier oder im Stück davor vorkommen, und die, die hier sprechen.
+/// Mehr nicht. Sonst setzt das Modell eine Person aus der Liste dort ein, wo das Original nur „er“ oder „seinen Herrn“ sagt
+/// (Werther, Ende: „Der Bediente sieht Lotte auf dem Boden liegen.“).
+fn personen_hier(plan: &Plan, i: usize, vs: Option<&Verstaendnis>) -> Vec<(String, String)> {
+    let nah = plan.teile[i.saturating_sub(1)..=i].iter().map(|t| t.original.as_str()).collect::<Vec<_>>().join("\n");
+    let sprecher = sprecher_im_teil(plan, i, vs);
+    personen(plan, vs).into_iter().filter(|(n, _)| treue::kommt_vor(n, &nah) || sprecher.contains(n)).collect()
 }
 
 /// Der Hintergrund für ein Stück, aus der Vorlage `hintergrund.md`.
 /// Ein Absatz der Vorlage fällt weg, wenn ein Platzhalter darin leer ist.
 pub fn hintergrund(v: &Vorlagen, plan: &Plan, i: usize, vs: Option<&Verstaendnis>, vorher: &str) -> String {
-    let p = personen_bis(plan, i, vs);
+    let p = personen_hier(plan, i, vs);
     if plan.teile.len() < 2 && p.is_empty() { return String::new() }
-    let klein_anfang = |s: &str| { let mut c = s.chars(); c.next().map(|f| f.to_lowercase().to_string() + c.as_str()).unwrap_or_default() };
-    let personen_text = p.iter().map(|(n, w)| if w.is_empty() { format!("- {n}") } else { format!("- {n}. Das ist {}.", klein_anfang(w)) }).collect::<Vec<_>>().join("\n");
+    // Nur die Namen, ohne die Beschreibung aus Schritt 2. Eine falsche Beschreibung („Der Alte: der ermordete Herr“,
+    // „Philostratus: der Freund von Möros“) zieht sich sonst durch alle Stücke. Die App zeigt die Beschreibung im Ergebnis.
+    let personen_text = p.iter().map(|(n, _)| format!("- {n}")).collect::<Vec<_>>().join("\n");
     let vorher_text = vorher.lines().filter(|z| !z.trim().is_empty()).collect::<Vec<_>>();
     let werte = [
         ("{{nr}}", (i + 1).to_string()), ("{{gesamt}}", plan.teile.len().to_string()),
@@ -266,13 +270,28 @@ pub fn hintergrund(v: &Vorlagen, plan: &Plan, i: usize, vs: Option<&Verstaendnis
     format!("{}\n\n", absaetze.join("\n\n"))
 }
 
+/// Manchmal schreibt das Modell Zeilen vom Stück davor noch einmal ab (sie stehen im Hintergrund).
+/// Stehen 2 oder mehr der letzten Zeilen vom Stück davor wörtlich in der Antwort, fallen sie weg
+/// (Glocke, Teil 2: „Das Feuer lässt die Fessel fallen.“ und „Die freie Tochter der Natur kommt.“ zweimal).
+/// Eine einzelne gleiche Zeile bleibt: Das kann ein Kehrreim sein.
+fn ohne_wiederholung(text: &str, vorher: &str) -> String {
+    let alt: Vec<&str> = vorher.lines().map(str::trim).filter(|z| !z.is_empty()).collect();
+    let alt = &alt[alt.len().saturating_sub(4)..];
+    let doppelt = |z: &str| alt.contains(&z.trim());
+    let zeilen: Vec<&str> = text.lines().collect();
+    let anzahl = zeilen.iter().filter(|z| doppelt(z)).count();
+    if anzahl < 2 || anzahl == zeilen.iter().filter(|z| !z.trim().is_empty()).count() { return text.to_string() }
+    let rest: Vec<&str> = zeilen.into_iter().filter(|z| !doppelt(z)).collect();
+    rest.join("\n").trim_matches('\n').replace("\n\n\n", "\n\n")
+}
+
 /// Schritt 3 und 4 für ein Stück: übertragen, prüfen, vielleicht nachbessern.
 fn stueck(s: &Server, v: &Vorlagen, plan: &Plan, i: usize, vs: Option<&Verstaendnis>, vorher: &str, ganz: &str, glossar: &[(String, String)]) -> Result<Stueck> {
     let start = Instant::now();
     let teil = &plan.teile[i];
     let max_tokens = (regeln::wortzahl(&teil.eingabe) as u32 * 12).clamp(300, 1400); // Leichte Sprache ist oft doppelt so lang wie das Original
     let mut gespraech = modell::nachrichten(v, &plan.art, &teil.eingabe, glossar, &hintergrund(v, plan, i, vs, vorher));
-    let roh = modell::aufraeumen(&s.frage(&gespraech, max_tokens)?);
+    let roh = ohne_wiederholung(&modell::aufraeumen(&s.frage(&gespraech, max_tokens)?), vorher);
     let (mut leicht, mut erklaerungen) = treue::erklaerungen_trennen(&roh);
     let bezug = Bezug { original: &teil.eingabe, ganz, personen: personen(plan, vs), sprecher: sprecher_im_teil(plan, i, vs).into_iter().filter(|_| teil.koepfe.is_empty()).collect(),
         koepfe: teil.koepfe.clone() };
@@ -288,7 +307,7 @@ fn stueck(s: &Server, v: &Vorlagen, plan: &Plan, i: usize, vs: Option<&Verstaend
         gespraech.push(json!({"role": "assistant", "content": roh}));
         gespraech.push(json!({"role": "user", "content": v.reparatur.replace("{{original}}", &teil.eingabe).replace("{{leicht}}", &leicht).replace("{{probleme}}", &probleme.join("\n"))}));
         if let Ok(a) = s.frage(&gespraech, max_tokens) {
-            let (neu, neu_erkl) = treue::erklaerungen_trennen(&modell::aufraeumen(&a));
+            let (neu, neu_erkl) = treue::erklaerungen_trennen(&ohne_wiederholung(&modell::aufraeumen(&a), vorher));
             let neu_bericht = regeln::pruefen(&neu, glossar);
             let neu_hinweise = treue::pruefen(&neu, &bezug);
             let neu_fehler = treue::zum_nachbessern(&neu_hinweise);
@@ -364,6 +383,15 @@ mod tests {
         assert_eq!(planen("Johann Wolfgang von Goethe\nDie Nachtigall am Brunnen\n(Ballade, 1784)", "gedicht").warnungen, vec!["nur_titel"]);
         assert!(planen("Ueber allen Gipfeln\nIst Ruh’,\nIn allen Wipfeln\nSpürest du\nKaum einen Hauch;\nDie Vögelein schweigen im Walde.\nWarte nur, balde\nRuhest du auch.", "gedicht").warnungen.is_empty());
     }
+    #[test] fn wiederholte_zeilen_vom_stueck_davor_fallen_weg() {
+        let vorher = "Das Feuer wird gefährlich.\nDas Feuer lässt die Fessel fallen.\nDie freie Tochter der Natur kommt.";
+        // So kam es im Prüfkorpus: 1 neue Zeile, dann 2 Zeilen vom Stück davor, dann der eigentliche Text.
+        assert_eq!(ohne_wiederholung("Das Feuer ist jetzt sehr gefährlich.\nDas Feuer lässt die Fessel fallen.\nDie freie Tochter der Natur kommt.\n\nEin Warnruf kommt.\nDas Feuer wächst.", vorher),
+            "Das Feuer ist jetzt sehr gefährlich.\n\nEin Warnruf kommt.\nDas Feuer wächst.");
+        // 1 gleiche Zeile bleibt (Kehrreim). Besteht die Antwort nur aus Wiederholung, bleibt sie, damit die Prüfung sie meldet.
+        assert_eq!(ohne_wiederholung("Ein Warnruf kommt.\nDie freie Tochter der Natur kommt.", vorher), "Ein Warnruf kommt.\nDie freie Tochter der Natur kommt.");
+        assert_eq!(ohne_wiederholung("Das Feuer lässt die Fessel fallen.\nDie freie Tochter der Natur kommt.", vorher), "Das Feuer lässt die Fessel fallen.\nDie freie Tochter der Natur kommt.");
+    }
     #[test] fn hintergrund_laesst_leere_teile_weg() {
         let ordner = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../inhalte/modell-basis");
         let v = modell::vorlagen_laden(&ordner).unwrap();
@@ -372,12 +400,17 @@ mod tests {
         let vs = Verstaendnis { art: "Ballade".into(), personen: vec![Person { name: "Vater".into(), wer: "Der Vater vom Kind".into() }, Person { name: "Erlkönig".into(), wer: "Ein Geist".into() }],
             inhalt: "Ein Vater reitet.".into(), sprecher: vec![vec!["Erzähler".into()], vec!["Erlkönig".into(), "Kind".into()]] };
         let h1 = hintergrund(&v, &plan, 0, Some(&vs), "");
-        assert!(h1.contains("Das ist Teil 1 von 2.") && h1.contains("- Vater. Das ist der Vater vom Kind.") && h1.contains("Ein Vater reitet."), "{h1}");
+        assert!(h1.contains("Das ist Teil 1 von 2.") && h1.contains("- Vater\n") && h1.contains("Ein Vater reitet."), "{h1}");
         assert!(!h1.contains("In diesem Teil spricht") && !h1.contains("So endet der Teil davor") && !h1.contains("{{"), "{h1}");
         // Der Erlkönig kommt erst in Teil 2 vor. In Teil 1 steht er noch nicht im Hintergrund.
         assert!(!h1.contains("Erlkönig"), "{h1}");
         let h2 = hintergrund(&v, &plan, 1, Some(&vs), "Der Vater sagt: Das ist Nebel.\nDer Sohn hat Angst.");
-        assert!(h2.contains("In diesem Teil spricht: Erlkönig, dann Kind.") && h2.contains("Der Sohn hat Angst.\n") && h2.contains("- Erlkönig. Das ist ein Geist."), "{h2}");
+        assert!(h2.contains("In diesem Teil spricht: Erlkönig, dann Kind.") && h2.contains("Der Sohn hat Angst.\n") && h2.contains("- Erlkönig\n") && !h2.contains("Geist"), "{h2}");
+        // Eine Person, die nur in einem früheren Stück vorkommt und hier nicht spricht, steht nicht im Hintergrund.
+        let plan3 = planen("Der Vater reitet durch die Nacht.\nNoch eine Zeile.\n\nDer Erlkönig ruft das Kind.\nUnd noch eine.\n\nDer Wind weht.\nNoch eine Zeile.", "gedicht");
+        let vs3 = Verstaendnis { sprecher: vec![vec![], vec![], vec!["Kind".into()]], ..vs.clone() };
+        let h3 = hintergrund(&v, &plan3, 2, Some(&vs3), "");
+        assert!(h3.contains("- Erlkönig\n") && !h3.contains("- Vater"), "{h3}");
         // Ein Sprecher, der bis hier nicht vorkommt, fällt weg (Bürgschaft: „Philostratus“ in Strophe 4).
         let vs2 = Verstaendnis { sprecher: vec![vec![], vec!["Philostratus".into(), "Kind".into()]], ..vs.clone() };
         assert!(hintergrund(&v, &plan, 1, Some(&vs2), "").contains("In diesem Teil spricht: Kind."));

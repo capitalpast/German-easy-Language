@@ -91,7 +91,7 @@ const FUELLWOERTER: &[&str] = &["aber", "auch", "doch", "noch", "schon", "nur", 
     "sagt", "sagte", "sagen", "fragt", "fragte", "fragen", "ruft", "antwortet", "spricht", "zum", "zur", "vom", "beim", "ins", "ans", "durch", "gegen", "ohne", "einmal",
     "etwas", "ganz", "viel", "viele", "so", "da", "wo", "als", "wenn", "weil", "dass", "ob"];
 
-struct Muster { sprecher: Regex, wort: Regex, erklaerung: Regex, erklaerung_kopf: Regex, elision: Regex }
+struct Muster { sprecher: Regex, wort: Regex, erklaerung: Regex, erklaerung_kopf: Regex, elision: Regex, anrede: Regex }
 fn muster() -> &'static Muster {
     static M: OnceLock<Muster> = OnceLock::new();
     M.get_or_init(|| Muster {
@@ -102,6 +102,8 @@ fn muster() -> &'static Muster {
         erklaerung: Regex::new(r"^(?:(?:Das|Ein) (?:Wort|Sprach-?·?[Bb]ild)|Der Begriff|Die Redewendung)?\s*„?(\p{L}[\p{L}·-]*)“?\s+(?:bedeutet|bedeuten|heißt|meint hier)\b").unwrap(),
         erklaerung_kopf: Regex::new(r"(?i)^(?:erklärung|erklärungen|wort-erklärung|worterklärung)[^:]{0,30}:").unwrap(),
         elision: Regex::new(r"\p{L}+[’'´]\p{L}*").unwrap(),
+        // Anrede: „Mein Vater, …“, „…, Vater, …“, „O Zeus!“
+        anrede: Regex::new(r"(?:^|[,–—!?:;]\s*|\b(?:[Mm]eine?|[Oo]|[Ll]iebe[rs]?)\s+)(\p{Lu}[\p{L}’']*)\s*[,!]").unwrap(),
     })
 }
 
@@ -157,7 +159,6 @@ fn gruppe(wort: &str) -> Option<&'static [&'static str]> {
     let s = stamm(wort);
     PERSONEN.iter().copied().find(|g| g.iter().any(|x| stamm(x) == s))
 }
-/// Kommt die Person (oder ein Wort aus ihrer Gruppe) in den bekannten Stämmen vor?
 /// Kommt die Person (Name oder ein Wort aus derselben Gruppe, zum Beispiel Kind und Knabe) im Text vor?
 /// Artikel und Zahl-Wörter am Namen zählen nicht („Der Alte“, „Zwei Wanderer“).
 pub fn kommt_vor(name: &str, text: &str) -> bool {
@@ -165,6 +166,7 @@ pub fn kommt_vor(name: &str, text: &str) -> bool {
     kern.is_empty() || bekannt(&kern.join(" "), &alle_staemme(text))
 }
 
+/// Kommt die Person (oder ein Wort aus ihrer Gruppe) in den bekannten Stämmen vor?
 fn bekannt(name: &str, staemme: &HashSet<String>) -> bool {
     let teile: Vec<String> = name.split_whitespace().map(stamm).collect();
     if teile.iter().any(|t| staemme.iter().any(|s| passt(t, s))) { return true }
@@ -268,6 +270,33 @@ pub fn pruefen(leicht: &str, b: &Bezug) -> Vec<Befund> {
             if b.koepfe.iter().chain(b.personen.iter().map(|(n, _)| n)).any(|n| stamm(n) == stamm(&w)) { continue }
             melde("neue_person", z, format!("Hier steht „{w}“. Im Original kommt keine solche Person vor. Vielleicht hat das Programm eine Person erfunden."),
                 format!("In der Zeile „{z}“ steht „{w}“. Im Original gibt es keine solche Person. Erfinde keine Person. Wen oder was meint das Original hier? Ein „sie“ kann auch die Natur oder ein Ding sein. Nenne Personen mit ihrem Namen.{ich_form}"), true);
+        }
+    }
+
+    // 2b. Im Original angeredet, in der Übersetzung der Täter (Prüfbericht L-2):
+    //     „Mein Vater, mein Vater, jetzt faßt er mich an!“ wird „Mein Vater fasst mich an.“
+    //     Nur wenn die Person im Stück immer nur angeredet wird und im Satz „er“ oder „sie“ handelt.
+    let orig_woerter = woerter(b.original);
+    for satz in regeln::saetze(&b.original.split_whitespace().collect::<Vec<_>>().join(" ")) {
+        let satz_woerter = woerter(&satz);
+        if !satz_woerter.iter().any(|w| w == "er" || w == "sie") { continue }
+        for c in muster().anrede.captures_iter(&satz) {
+            let name = c[1].to_string();
+            let sn = stamm(&name);
+            let alle = orig_woerter.iter().filter(|w| stamm(w) == sn).count();
+            let angeredet = muster().anrede.captures_iter(b.original).filter(|x| stamm(&x[1]) == sn).count();
+            if alle == 0 || angeredet < alle { continue }
+            let tun: Vec<String> = satz_woerter.iter().filter(|w| w.chars().next().is_some_and(char::is_lowercase) && w.chars().count() > 2
+                && !FUELLWOERTER.contains(&w.to_lowercase().as_str()) && !["mein", "meine", "mich", "mir", "dich", "dir", "sie", "jetzt"].contains(&w.as_str())).map(|w| stamm(w)).collect();
+            for z in &zeilen {
+                let zw = woerter(z);
+                for paar in zw.windows(2) {
+                    if stamm(&paar[0]) == sn && z.contains(&format!("{} {}", paar[0], paar[1])) && tun.iter().any(|t| passt(t, &stamm(&paar[1]))) {
+                        melde("anrede_handelt", z, format!("Hier macht „{name}“ etwas. Im Original wird {name} nur angeredet: „{satz}“ Bitte prüfen: Wer macht es wirklich?"),
+                            format!("In der Zeile „{z}“ macht {name} etwas. Im Original wird {name} nur angeredet: „{satz}“ Die Handlung macht eine andere Person („er“ oder „sie“). Prüfe im Original, wer das ist, und schreibe den Namen."), true);
+                    }
+                }
+            }
         }
     }
 
@@ -435,6 +464,15 @@ mod tests {
         let (t, e) = erklaerungen_trennen("Franz sagt: Schwimme, wer schwimmen kann.\nSchwimmen heißt im Wasser laufen.\nDer König heißt Franz.\nDas heißt: Er ist allein.");
         assert_eq!(t, "Franz sagt: Schwimme, wer schwimmen kann.\nDer König heißt Franz.\nDas heißt: Er ist allein.");
         assert_eq!(e, vec!["Schwimmen heißt im Wasser laufen."]);
+    }
+    #[test] fn angeredet_aber_taeter() {
+        let b = Bezug { original: ERL7, ganz: ERL7, personen: erl(), ..Default::default() };
+        assert!(regeln_von("Das Kind sagt: Mein Vater fasst mich an.", &b).contains(&"anrede_handelt"));
+        assert!(!regeln_von("Das Kind ruft: Mein Vater, der Erl·könig fasst mich an!", &b).contains(&"anrede_handelt"));
+        // Strophe 6: Der Vater sieht wirklich etwas („ich seh es genau“). Im Satz mit der Anrede handelt nicht „er“.
+        let s6 = "Mein Vater, mein Vater, und siehst du nicht dort\nErlkönigs Töchter am düstern Ort? –\nMein Sohn, mein Sohn, ich seh es genau:\nEs scheinen die alten Weiden so grau. –";
+        let b6 = Bezug { original: s6, ganz: s6, personen: erl(), ..Default::default() };
+        assert!(!regeln_von("Der Vater sieht das genau.", &b6).contains(&"anrede_handelt"));
     }
     #[test] fn person_kommt_vor_ohne_artikel() {
         assert!(kommt_vor("Kind", "Er hat den Knaben wohl in dem Arm"));

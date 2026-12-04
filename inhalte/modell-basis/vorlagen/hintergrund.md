@@ -5,7 +5,7 @@ Darum geht es im ganzen Text:
 
 Diese Personen kommen vor:
 {{personen}}
-Schreibe immer genau diese Namen. Schreibe nicht die Beschreibung.
+Schreibe immer genau diese Namen.
 
 In diesem Teil spricht: {{sprecher}}.
 

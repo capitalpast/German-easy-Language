@@ -167,7 +167,7 @@ Die Ursachen waren vor allem: Jedes Stück wurde ohne Zusammenhang übersetzt, j
 |---|---|---|---|
 | 1. Vorbereiten | nein | Stücke bilden. Theater-Stücke erkennen (`Faust. …`, `MARGARETE: …`): Die Namen vor den Reden stehen fest, jedes Stück bekommt sie als `Name: Rede`. Nur ein Titel eingegeben? Dann Warnung. | Sprecher vertauscht (L-7), Personen mit wechselnden Namen, erfundener Titel (L-14) |
 | 2. Verstehen | ja, 1 Anfrage | Das Modell liest den ganzen Text (bis 1200 Wörter) und antwortet als JSON nach festem Schema: Art, Personen, Inhalt, und wer in welchem Stück spricht. Temperatur 0. | Stücke ohne Zusammenhang (S-1), Sprecher (L-1), Personifikation wird Person (L-8, L-10) |
-| 3. Übertragen | ja, 1 Anfrage je Stück | Vor jedem Auftrag steht ein Hintergrund (`hintergrund.md`): Inhalt, Personen mit festen Namen, wer hier spricht, die letzten Zeilen vom Stück davor. Theater-Stücke haben eine eigene Vorlage (`drama.md`) mit eigenem Beispiel. | wie oben, Zusammenhang bei langen Texten (L-13) |
+| 3. Übertragen | ja, 1 Anfrage je Stück | Vor jedem Auftrag steht ein Hintergrund (`hintergrund.md`): Inhalt, die Namen der Personen aus diesem und dem Stück davor, wer hier spricht, die letzten Zeilen vom Stück davor. Die Beschreibungen der Personen aus Schritt 2 stehen nicht darin: Ist eine falsch, zieht sich der Fehler sonst durch alle Stücke (Werther, Schluss: „Der Alte“ als „der ermordete Herr“). Ein Sprecher, der bis hier im Original nicht vorkommt, fällt weg. Schreibt das Modell 2 oder mehr der letzten Zeilen vom Stück davor wörtlich noch einmal, fallen sie weg. Theater-Stücke haben eine eigene Vorlage (`drama.md`) mit eigenem Beispiel. | wie oben, Zusammenhang bei langen Texten (L-13) |
 | 4. Prüfen und nachbessern | 1 Anfrage, nur bei Funden | Regelprüfung (`regeln.rs`) und Inhalts-Prüfung (`treue.rs`). Gibt es sichere Funde, bekommt das Modell 1 zweiten Versuch mit genauen Aufträgen. Übernommen wird er nur, wenn es weniger Funde gibt. Was übrig bleibt, zeigt die App als „Bitte prüfen“. Wort-Erklärungen des Modells („Unrecht bedeutet …“, „Schwimmen heißt …“) kommen aus dem Text heraus und stehen getrennt. | Regelprüfung blind für Inhalt (S-2), falsche Erklärungen (S-3) |
 
 Der Zufalls-Wert ist fest (`modell::ZUFALLS_WERT`). Der gleiche Text gibt auf dem gleichen Computer das gleiche Ergebnis (S-4).
@@ -177,6 +177,7 @@ Die Inhalts-Prüfung (`treue.rs`) arbeitet ohne Modell, mit Mustern und Wort-Ver
 | Regel | Findet | Zweiter Versuch? |
 |---|---|---|
 | `sprecher_anrede` | Jemand redet sich selbst an: „Der Sohn sagt: Mein Sohn, …“, „Lotte ruft: Lotte.“ | ja |
+| `anrede_handelt` | Wer im Original nur angeredet wird, macht in der Übersetzung etwas: „Mein Vater, mein Vater, jetzt faßt er mich an!“ wird „Mein Vater fasst mich an.“ | ja |
 | `sprecher_name` | Theater-Stück: Hier spricht jemand anderes als die Namen vor den Reden | ja |
 | `sprecher_fremd` | Es spricht eine Person, die im Original nicht vorkommt. Steht das Original in der Ich-Form (Brief), bekommt der zweite Versuch den Auftrag, bei „ich“ zu bleiben. | ja |
 | `sprecher_pruefen` | Laut Schritt „Verstehen“ spricht hier jemand anderes | nein, nur Hinweis (auch Schritt 2 irrt sich) |
