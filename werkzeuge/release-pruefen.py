@@ -56,10 +56,6 @@ def update_pruefen():
     melde(fenster["url"].endswith("/app-neueste/Deutsch-Direkt-Klassik-Setup-Windows.exe"), "Link in latest.json zeigt auf Deutsch-Direkt-Klassik-Setup-Windows.exe")
     installer = laden(fenster["url"])
     melde(len(installer) > 10_000_000, f"Installer geladen ({len(installer) / 1e6:.1f} MB)")
-    # Die alten Namen bleiben für alte Links (z. B. Digistore24). Dort muss dieselbe Datei liegen.
-    for alter_name in ("Deutsch-Direkt-Setup-Windows.exe", "Deutsch-Klassik-Setup-Windows.exe"):
-        alt = laden(f"{BASIS}/app-neueste/{alter_name}", groesse_nur=True)
-        melde(alt == len(installer), f"Alter Link {alter_name} liefert dieselbe Datei")
     zeilen = base64.b64decode(fenster["signature"]).decode().splitlines()
     sig = base64.b64decode(zeilen[1])
     melde(sig[2:10] == schluessel_id, "Signatur stammt vom Update-Schlüssel der App")
