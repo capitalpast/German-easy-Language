@@ -350,10 +350,18 @@ pub fn paket_vergleichen(paket_datei: &Path, quelle: &Path) -> Result<Vec<String
         Ok(())
     }
     sammeln(quelle, quelle, &mut quell_dateien)?;
+    let mut zip = zip::ZipArchive::new(std::fs::File::open(paket_datei)?).context("Das Paket lässt sich nicht öffnen")?;
+    // Git macht unter Windows oft \r\n aus \n. Das ist kein anderer Inhalt.
+    let ohne_cr = |b: &[u8]| -> Vec<u8> { let mut v = Vec::with_capacity(b.len()); for (i, &c) in b.iter().enumerate() { if !(c == b'\r' && b.get(i + 1) == Some(&b'\n')) { v.push(c) } } v };
     for d in &m.dateien {
         match std::fs::read(quelle.join(&d.pfad)) {
             Err(_) => aus.push(format!("{} steht im Paket, aber nicht mehr in den Quellen", d.pfad)),
-            Ok(b) if paket::sha256_hex(&b) != d.sha256 => aus.push(format!("{} ist in den Quellen anders als im Paket {} {}", d.pfad, m.name, m.version)),
+            Ok(b) if paket::sha256_hex(&b) != d.sha256 => {
+                let mut im_paket = vec![];
+                let gleich = zip.by_name(&d.pfad).ok().and_then(|mut f| std::io::Read::read_to_end(&mut f, &mut im_paket).ok()).is_some()
+                    && ohne_cr(&im_paket) == ohne_cr(&b);
+                if !gleich { aus.push(format!("{} ist in den Quellen anders als im Paket {} {}", d.pfad, m.name, m.version)) }
+            }
             _ => {}
         }
     }
@@ -491,5 +499,24 @@ mod tests {
         let h = heute();
         assert_eq!(h.len(), 10);
         assert!(h.starts_with("20"));
+    }
+
+    #[test]
+    fn paket_vergleich_ohne_zeilenenden() {
+        let t = tempfile::tempdir().unwrap();
+        let (quelle, ziel) = (t.path().join("quelle"), t.path().join("probe.lspaket"));
+        werk(&quelle.join("werke/probe"), ORIGINAL, LEICHT_NEU, "[]\n");
+        let (privat, _) = paket::schluessel_erzeugen();
+        paket::bauen(&quelle, &ziel, "inhalt", "probe", "1.0.0", "0.1.0", "", "2026-12-04", &privat).unwrap();
+        assert!(paket_vergleichen(&ziel, &quelle).unwrap().is_empty());
+        // Wie nach einem Checkout unter Windows: \r\n statt \n. Das ist derselbe Inhalt.
+        std::fs::write(quelle.join("werke/probe/leicht.md"), LEICHT_NEU.replace('\n', "\r\n")).unwrap();
+        assert!(paket_vergleichen(&ziel, &quelle).unwrap().is_empty());
+        // Ein anderer Text ist ein Unterschied, eine neue Datei auch.
+        std::fs::write(quelle.join("werke/probe/leicht.md"), LEICHT_ALT).unwrap();
+        std::fs::write(quelle.join("werke/probe/neu.md"), "neu").unwrap();
+        let u = paket_vergleichen(&ziel, &quelle).unwrap();
+        assert_eq!(u.len(), 2, "{u:?}");
+        assert!(u[0].contains("leicht.md") && u[1].contains("neu.md"), "{u:?}");
     }
 }
