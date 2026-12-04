@@ -15,7 +15,7 @@ Klassische Texte in Leichter Sprache. **Stand: Prototyp (MVP), Version 0.1.0.** 
 - **Parallelansicht**: Original und Leichte Sprache nebeneinander, nur Leichte Sprache (groß) oder nur das Original. Ein Klick hebt zusammengehörige Abschnitte hervor.
 - Zu jedem Text: Inhaltsangabe, „Was ist besonders?“, Hintergrund, Worterklärungen, Quelle und Lizenz. Bei offenen Worterklärungen sind die schweren Wörter im Original markiert; ein Klick zeigt die Erklärung.
 - **Vorlesen** Satz für Satz mit Hervorhebung: mit den natürlichen Piper-Stimmen Michael, Julia und Aylin (einmal laden, dann ohne Internet; Programm liegt dem Windows-Installer bei) oder mit den Stimmen des Betriebssystems. Vorlese-Art sachlich, erzählend oder dichterisch.
-- **Eigenen Text übersetzen** mit einem lokalen Sprachmodell (llama.cpp), mit Wörter-Liste, Regelprüfung und Fragen für die Nachbearbeitung.
+- **Eigenen Text übersetzen** mit einem lokalen Sprachmodell (llama.cpp), in 4 Schritten: erst den ganzen Text verstehen, dann Stück für Stück mit Zusammenhang übertragen, gegen das Original prüfen und nachbessern. Mit Wörter-Liste, Regelprüfung, Inhalts-Prüfung („Bitte prüfen“) und Fragen für die Nachbearbeitung.
 - **Barrierefreiheit**: Schrift 100 bis 300 %, 3 Farbschemata, Zeilenabstand, Tastaturbedienung, Bedienung mit Screenreader vorbereitet.
 - **Updates** über signierte Pakete: von Datei/USB-Stick oder aus dem Internet. Die alte Fassung bleibt, bis das Update bestätigt ist. Eigene Änderungen bleiben erhalten, bei Konflikten fragt die App.
 

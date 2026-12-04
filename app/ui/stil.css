@@ -657,6 +657,15 @@ label.schalter:has(input:focus-visible) { outline: .2rem solid var(--akzent); ou
 .flaeche-inhalt .art-wahl { margin: 1rem 0 .4rem; }
 .flaeche-inhalt textarea#e-text { min-height: 12rem; }
 .speichern-reihe { padding-top: .8rem; border-top: .1rem solid var(--linie); }
+/* Übersetzen: Funde der Inhalts-Prüfung („Bitte prüfen“) und Warnungen vor dem Ergebnis. */
+.pruef-kasten { margin: .5rem 0 .4rem; padding: .55rem .9rem; border-left: .3rem solid var(--warn-rand); background: var(--warn-bg); border-radius: 0 var(--rund-klein) var(--rund-klein) 0; font-size: .95rem; max-width: none; }
+.pruef-kasten > p { margin: 0; }
+.pruef-kasten-titel { display: flex; align-items: center; gap: .5rem; margin: 0 0 .2rem; font-weight: 800; }
+.pruef-kasten ul { margin: 0; padding-left: 1.3rem; }
+.pruef-kasten li + li { margin-top: .25rem; }
+:root[data-kontrast="kontrast"] .pruef-kasten { border: .15rem solid var(--rand); border-left-width: .3rem; }
+.teil-original.verstanden { margin: 0 0 .8rem; }
+.teil-original ul.text { padding-left: 1.6rem; }
 .teil-original summary::before { content: "▸"; display: inline-block; width: 1.1em; color: var(--akzent); }
 .teil-original[open] summary::before { content: "▾"; }
 :root[data-kontrast="kontrast"] .teil-original { border: .1rem solid var(--rand); }

@@ -1,6 +1,6 @@
 //! Die eine Schnittstelle zwischen Oberfläche und Kern: `Kern::aufruf(name, argumente)`.
 //! Die Tauri-App und der Entwicklungs-Server reichen Aufrufe nur durch. So verhält sich beides gleich.
-use crate::{inhalt, lizenz, modell, nutzer, paket, piper, regeln, speicher::{Speicher, APP_VERSION}, sprache};
+use crate::{ablauf, inhalt, lizenz, modell, nutzer, paket, piper, regeln, speicher::{Speicher, APP_VERSION}, sprache};
 use anyhow::{anyhow, bail, Context, Result};
 use base64::Engine;
 use rusqlite::Connection;
@@ -14,7 +14,7 @@ pub const UPDATE_QUELLE: &str = "https://github.com/capitalpast/German-easy-Lang
 
 /// Ein Übersetzungs-Auftrag. `abbruch`: endet nach dem laufenden Stück. `verworfen`: Niemand sieht das Ergebnis
 /// (die Seite wurde verlassen). Dann zählt der Auftrag nicht als kostenlose Übersetzung.
-struct Lauf { stand: Arc<Mutex<modell::Auftrag>>, abbruch: Arc<AtomicBool>, verworfen: Arc<AtomicBool> }
+struct Lauf { stand: Arc<Mutex<ablauf::Auftrag>>, abbruch: Arc<AtomicBool>, verworfen: Arc<AtomicBool> }
 
 /// Große Downloads (Sprach-Modell, Stimme, Paket): Kommen so lange keine Daten, bricht das Laden mit einer Meldung ab.
 /// Ohne diese Grenze wartet die App bei einer abgerissenen Verbindung endlos. Ein neuer Versuch ginge dann erst nach einem Neustart.
@@ -166,7 +166,9 @@ impl Kern {
         let programm = self.programm().ok_or_else(|| anyhow!("Das Programm llama-server fehlt."))?;
         let vorlagen = modell::vorlagen_laden(&ordner)?;
         let id = self.naechster.fetch_add(1, Ordering::Relaxed);
-        let stand = Arc::new(Mutex::new(modell::Auftrag { zustand: "laeuft".into(), gesamt: modell::segmente(&text, &textsorte).len(), modell: m.id.clone(), ..Default::default() }));
+        let plan = ablauf::planen(&text, &textsorte);
+        let stand = Arc::new(Mutex::new(ablauf::Auftrag { zustand: "laeuft".into(), schritt: "vorbereiten".into(), gesamt: plan.teile.len(), modell: m.id.clone(),
+            art: plan.art, warnungen: plan.warnungen, ..Default::default() }));
         let (abbruch, verworfen) = (Arc::new(AtomicBool::new(false)), Arc::new(AtomicBool::new(false)));
         self.laeufe.lock().unwrap().insert(id, Lauf { stand: stand.clone(), abbruch: abbruch.clone(), verworfen: verworfen.clone() });
         let kern = self.clone();
@@ -183,7 +185,7 @@ impl Kern {
                     Err(e) => { let mut st = stand.lock().unwrap(); st.zustand = "fehler".into(); st.fehler = format!("{e:#}"); return }
                 }
             }
-            let ende = modell::text_uebersetzen(platz.as_ref().unwrap(), &vorlagen, &textsorte, &text, &glossar, &abbruch, |z| *stand.lock().unwrap() = z.clone());
+            let ende = ablauf::text_uebersetzen(platz.as_ref().unwrap(), &vorlagen, &textsorte, &text, &glossar, &abbruch, |z| *stand.lock().unwrap() = z.clone());
             if ende.zustand == "fehler" { *platz = None }
             // Gezählt wird jede Übersetzung mit Ergebnis. Auch abgebrochene, wenn schon ein Teil fertig ist.
             // Verworfene Aufträge zählen nicht: Die Seite wurde verlassen, niemand sieht das Ergebnis.

@@ -160,11 +160,33 @@ Sie möchten das Ergebnis später wieder lesen?
 Drücken Sie auf: **In Meine Texte speichern**.
 Sie finden den Text im Menü unter **Meine Texte**.
 
+Das Programm arbeitet in 4 Schritten:
+
+1. Das Programm liest den ganzen Text.
+   So versteht das Programm: Wer kommt vor? Wer spricht?
+2. Das Programm übersetzt den Text Stück für Stück.
+3. Das Programm vergleicht jedes Stück mit dem Original.
+4. Findet das Programm einen Fehler?
+   Dann versucht das Programm es noch einmal.
+
 Achtung:
-Das Computer-Programm macht Fehler.
+Das Computer-Programm macht trotzdem Fehler.
 Bitte prüfen Sie den Text.
-Die App hilft Ihnen dabei.
-Die App zeigt: Diese Sätze sind gegen eine Regel.
+Die App hilft Ihnen dabei:
+
+- Unter einem Abschnitt steht: **Bitte prüfen**.
+  Dort hat das Programm vielleicht einen Fehler gemacht.
+  Zum Beispiel: Eine Person spricht, die nicht im Original vorkommt.
+- Unter dem Abschnitt steht auch das Original.
+- Oben steht: **So hat das Programm den Text verstanden**.
+  Stimmt das nicht?
+  Dann ist die Übersetzung vielleicht auch falsch.
+- Die App zeigt: Diese Sätze sind gegen eine Regel.
+
+Das Programm erklärt manchmal Wörter.
+Diese Erklärungen sind oft falsch.
+Darum stehen sie nicht im Text.
+Sie stehen extra unter dem Abschnitt: **Wort-Erklärungen vom Computer**.
 
 Ihr Text bleibt auf Ihrem Computer.
 Die App schickt Ihren Text nicht ins Internet.

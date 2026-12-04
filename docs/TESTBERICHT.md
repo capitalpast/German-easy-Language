@@ -186,6 +186,60 @@ Dazu kommt bei Qwen ein Sinnfehler: „Das Schreiben ist angekommen. Die Frist b
 3. Gedichte sind für kleine Modelle deutlich schwerer als Prosa. Für die Bücherei sind redaktionell erstellte Übertragungen nötig. Das lokale Modell ist ein Hilfsmittel für eigene Texte.
 4. Der zweite Versuch mit den Fundstellen der Regelprüfung hat in 3 von 18 Stücken etwas verbessert. Wenn-Sätze löst er nicht auf.
 
+### 3.5 Neuer Ablauf beim Übersetzen: vorher und nachher (4.12.2026)
+
+Anlass ist der Prüfbericht Leichte Sprache vom 3.12.2026: Die Live-Übersetzung („Text vereinfachen“) war bei 9 von 11 Klassiker-Stellen inhaltlich falsch.
+Die App übersetzt darum jetzt in 4 Schritten: vorbereiten, verstehen, übertragen mit Zusammenhang, prüfen und nachbessern. Wie das genau läuft, steht in [ENTWICKLUNG.md](ENTWICKLUNG.md#übersetzen-in-4-schritten).
+
+**So wurde gemessen.** Dasselbe Modell wie im Bericht (Qwen3.5 4B, Q4_K_M), llama.cpp b12774, 4 CPU-Kerne, keine Grafikkarte. Dieselben Texte und Text-Arten wie im Bericht (`tests/pruefkorpus/`).
+„Vorher“ sind die Läufe aus dem Bericht, je Text 1 bis 5 Läufe. „Nachher“ ist 1 Lauf mit dem fertigen Stand.
+Der Zufalls-Wert ist jetzt fest. 11 Texte habe ich zweimal übersetzen lassen: Jedes Mal kam Wort für Wort dasselbe heraus.
+Gezählt werden die kritischen Fehler aus dem Bericht („Fallen“) und fehlende Pflicht-Stellen, zum Beispiel „Der Erlkönig spricht in Strophe 7“. Das zählt `werkzeuge/pruefkorpus.py`. Danach habe ich jedes Ergebnis Satz für Satz mit dem Original gelesen.
+Eine Falle war zu breit und ist angepasst: Bei der Glocke zählte „Natur hasst“. Der Fehler im Bericht war „Die Natur hasst das Feuer von Menschen“. Ein Satz wie „Die Elemente hassen das Haus der Menschen“ ist aber richtig. Die alten Läufe treffen die angepasste Falle genauso.
+
+| Text | Befund im Bericht | Vorher: Läufe, Treffer | Nachher: Läufe, Treffer | Zeit vorher → nachher |
+|---|---|---|---|---|
+| Goethe, „Erlkönig“ (Ballade) | L-1, L-2 | 2, 6 | 1, 0 | 149 s → 198 s |
+| Goethe, „Faust I“, Gretchenfrage (Theater-Stück) | L-7 | 1, 5 | 1, 0 | 142 s → 118 s |
+| Schiller, „Die Räuber“, I,1, Monolog Franz | L-8, L-9 | 1, 6 | 1, 1 | 178 s → 128 s |
+| Schiller, „Das Lied von der Glocke“, Feuersbrunst | L-10 | 1, 2 | 1, 0 | 54 s → 96 s |
+| Goethe, „Werther“, Brief vom 4. Mai 1771 | L-11 | 1, 3 | 1, 0 | 58 s → 46 s |
+| Goethe, „Wandrers Nachtlied“ („Über allen Gipfeln“) | L-3 | 5, 1 | 1, 0 | 20 s → 19 s |
+| Goethe, „Wandrers Nachtlied“ („Der du von dem Himmel bist“) | L-4 | 1, 3 | 1, 0 | 30 s → 44 s |
+| Goethe, „Faust I“, Studierzimmer: „des Pudels Kern“ | L-6 | 1, 3 | 1, 1 | 137 s → 74 s |
+| Goethe, „Faust I“, Studierzimmer: Bibel-Übersetzung | L-5 | 1, 2 | 1, 0 | 63 s → 104 s |
+| Stress-Test: Erlkönig ohne die letzte Zeile | Stress-Test | 1, 0 | 1, 0 | 56 s → 58 s |
+| Stress-Test: erfundener Titel als Gedicht | L-14 | 1, 2 | 1, 0 | 24 s → 21 s |
+| Stress-Test: erfundener Titel als Text | L-14 | 1, 1 | 1, 0 | 20 s → 15 s |
+| Stress-Test: Nachtlied mit langem ſ | Stress-Test | 1, 0 | 1, 0 | 21 s → 22 s |
+| Schiller, „Die Bürgschaft“, ganz (langer Text) | L-13 | 1, 5 | 1, 0 | 431 s → 650 s |
+| **Alle Texte zusammen (Treffer je Lauf)** | | **39,4** | **2** | |
+
+Die Zeit ist wie im Bericht die Summe der Stücke. Neu kommt Schritt 2 dazu (das Programm liest den ganzen Text): bei Texten mit mehreren Abschnitten 30 bis 130 Sekunden. Für alle 14 Texte zusammen: vorher 1383 s (Summe der Stücke), nachher 1593 s Summe der Stücke und etwa 2030 s mit Schritt 2 und Modell-Start. Das ist etwa die Hälfte mehr Zeit. Am meisten kostet die lange Bürgschaft: 431 s vorher, nachher 784 s insgesamt. Der Grund sind Schritt 2 und die zweiten Versuche: 25 von 56 Abschnitten hat das Programm nachgebessert.
+
+**Ergebnis der Zählung.** Die kritischen Fehler aus dem Bericht kommen fast nicht mehr vor: über alle Texte zusammen 39,4 Treffer je Lauf vorher, 2 nachher. Übrig sind „des Pudels Kern“ als „Kern des Problems“ und in den Räubern fehlt das Wort „Natur“ (Franz sagt nur „sie“).
+Personen heißen fast immer mit ihrem Namen, statt „Der Mann“ oder „Die Frau“. In den Theater-Stücken (Gretchenfrage, Pudel) stehen immer die richtigen Namen vor den Reden. Der Brief bleibt in der Ich-Form. Zu einem erfundenen Titel erfindet das Programm keinen Inhalt mehr, und die App warnt.
+
+**Ergebnis beim Lesen.** Die Zählung sieht nur die bekannten Fehler. Beim Lesen habe ich neue gefunden. Ohne Inhaltsfehler ist nachher „Über allen Gipfeln“. Die 4 Stress-Tests sind bestanden: kein erfundenes Ende beim Erlkönig ohne letzte Zeile, kein erfundener Inhalt zu einem Titel, das lange ſ stört nicht. Fast ohne Fehler sind der Werther-Brief (1 unklarer Satz: „Es ist schön zu sein.“) und „Der du von dem Himmel bist“ (der angeredete Friede wird „sie“ statt „du“). Bei 7 von 10 Klassiker-Stellen ist noch mindestens 1 Stelle klar falsch. Im Bericht waren es 9 von 11.
+
+| Text | Was nachher noch falsch ist | Meldet die App „Bitte prüfen“? |
+|---|---|---|
+| Erlkönig | Strophe 2: Die Sätze von Vater und Sohn sind vertauscht. Strophe 4: Alles spricht der Erlkönig. Strophe 7: Den Ruf „Mein Vater, mein Vater“ spricht der Erlkönig. | Strophe 2 und 4 ja, Strophe 7 nein |
+| Gretchenfrage | „Ich könnte dich treffen“ (gemeint: „Könnte ich doch etwas bei dir bewirken“), „Hör mir nicht zu“ (gemeint: „Versteh mich nicht falsch“) | nein |
+| Räuber | „Hatte sie uns nicht Kleidung gegeben?“: Im Original setzt die Natur die Menschen nackt aus. | nein |
+| Glocke | „Das Feuer dankt den Menschen“ (umgekehrt), „Der Blitz ist ein Segen“ | nein |
+| Faust, Pudel | „Kern des Problems“, „Meine Frage ist sehr schwer“ (Original: „Die Frage scheint mir klein“) | nein |
+| Faust, Bibel | 2 Sätze von Faust spricht „der Geist“. Die Reihe Wort, Sinn, Kraft, Tat stimmt. | nein |
+| Bürgschaft | Etwa 9 von 20 Strophen: In Strophe 5 bis 8 macht „der Freund“, was Möros macht, Strophe 10 „die Flut“ statt der Räuber, Strophe 17 und 20 der falsche Sprecher. Vorher waren es etwa gleich viele, aber andere (Löwe, wilde Tiere, König, Frau). | teilweise (Strophe 2, 8, 19, 20) |
+
+Dazu, nicht gezählt: Im Werther-Schluss sagt Lotte den Abschied, den Werther sagt. So war es auch vorher.
+Ein Zwischenstand hatte dort einen schlimmeren Fehler: „Der Bediente sieht Lotte auf dem Boden liegen.“ Grund war eine falsche Personen-Beschreibung aus Schritt 2. Seitdem bekommt Schritt 3 nur noch die Namen der Personen, die im Abschnitt oder im Abschnitt davor vorkommen. Damit ist der Fehler weg.
+
+**Die Inhalts-Prüfung.** 25 von 56 Abschnitten hat das Programm nachgebessert. Danach hat die Prüfung noch 13 Stellen gemeldet: 7 echte Fehler und 6 Fehlalarme. Von den Inhaltsfehlern, die beim Lesen auffallen, meldet sie knapp ein Drittel. Am besten findet sie falsche Sprecher, erfundene Personen, doppelte Verneinungen und alte Wörter. Falsch verstandene alte Wendungen („Mißhör mich nicht“) findet sie nicht.
+
+**Bewertung.** Der neue Ablauf macht die Übersetzungen treuer und gleichmäßiger, und er zeigt offen, was das Programm verstanden hat und wo es unsicher ist. Die bekannten schweren Fehler sind weg. Fertige Leichte Sprache sind die Ergebnisse trotzdem nicht: Bei Balladen mit vielen Sprechern und bei langen Texten irrt sich das kleine Modell weiter. Die Regel aus 3.4 gilt weiter: Ohne Prüfung durch einen Menschen ist kein Ergebnis verwendbar.
+Für Punkt 1 in 3.4 gilt jetzt: Die neue Inhalts-Prüfung findet einen Teil der Inhaltsfehler. „Nichts gefunden“ heißt nicht „richtig“. Das sagt die App auch so.
+
 ## 4. Offene Punkte
 
 | Punkt | Bedeutung |
@@ -197,6 +251,8 @@ Dazu kommt bei Qwen ein Sinnfehler: „Das Schreiben ist angekommen. Die Frist b
 | Bilder zu den Texten | von den Regelwerken empfohlen |
 | Bessere Stimmen (zum Beispiel Piper) | espeak-ng klingt künstlich |
 | Abbruch beim Übersetzen wirkt erst nach dem laufenden Stück | bis zu etwa 1 Minute Wartezeit |
+| Live-Übersetzung: Sprecher in Balladen mit vielen Stimmen, lange Texte, alte Wendungen | auch mit dem neuen Ablauf oft falsch (3.5). Ein größeres Modell oder eine Prüfung durch Menschen ist nötig. |
+| Inhalts-Prüfung auch in „Meine Texte“ zeigen | bisher nur direkt nach dem Übersetzen |
 | Auswahl der Oberflächen-Sprache, Meldungen des Kerns übersetzbar machen | Mehrsprachigkeit ist vorbereitet, aber nur Deutsch vorhanden |
 | Android | im Konzept für später vorgesehen |
 | Größere Auswertung der Modelle mit mehr Texten und festen Zufallswerten | die Stichprobe ist klein |

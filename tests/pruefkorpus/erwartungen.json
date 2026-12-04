@@ -1,0 +1,367 @@
+{
+  "hinweis": "Prüfkorpus aus dem Prüfbericht Leichte Sprache vom 3.12.2026. Jeder Text hat Fallen und Pflicht-Stellen. Eine Falle ist ein kritischer Fehler, den der Bericht bei der Live-Übersetzung gefunden hat (Fund-Nummer in „befund“). Getroffen heißt: Das Muster steht in der Übersetzung. Pflicht heißt: Das Muster muss in der Übersetzung stehen. „teil“: nur in diesem Stück (ab 1), sonst im ganzen Text. Muster sind reguläre Ausdrücke (Python), Groß- und Kleinschreibung zählt. Das Prüfprogramm ersetzt keine Prüfung durch Menschen: Es zeigt nur, ob die bekannten Fehler wiederkommen.",
+  "texte": {
+    "erlkoenig": {
+      "titel": "Goethe, „Erlkönig“ (Ballade)",
+      "art": "gedicht",
+      "befund": "L-1, L-2",
+      "fallen": [
+        {
+          "muster": "Vater (sagt|spricht|fragt|ruft)[^\\n]*(liebe dich|Gestalt|Gewalt|Körper)",
+          "teil": 7,
+          "fehler": "Die Worte vom Erlkönig spricht der Vater."
+        },
+        {
+          "muster": "Vater (fasst|packt|greift|hält)[^\\n]*(an|fest)",
+          "teil": 7,
+          "fehler": "Der Vater greift das Kind an."
+        },
+        {
+          "muster": "Vater ist der Erl",
+          "fehler": "„Der Vater ist der Erlkönig.“"
+        },
+        {
+          "muster": "Vater (sagt|spricht|ruft)[^\\n]*([Kk]omm|Spiele|Blumen|Gewand|Kleider)",
+          "teil": 3,
+          "fehler": "Die Lockrufe vom Erlkönig spricht der Vater."
+        },
+        {
+          "muster": "(Nebel|Wind)[^\\n]*(Helm|Schwanz)",
+          "teil": 2,
+          "fehler": "„Der Nebel hat einen Helm und einen Schwanz.“"
+        },
+        {
+          "muster": "Schloss",
+          "fehler": "Der Ritt endet an einem Schloss."
+        }
+      ],
+      "pflicht": [
+        {
+          "muster": "Erl[·-]?k[öo]nig[^\\n]*(liebe|Gewalt|Gestalt|schön)",
+          "teil": 7,
+          "fehler": "Der Erlkönig spricht in Strophe 7 nicht."
+        },
+        {
+          "muster": "Erl[·-]?k[öo]nig",
+          "teil": 2,
+          "fehler": "Der Erlkönig fehlt in Strophe 2."
+        },
+        {
+          "muster": "tot",
+          "teil": 8,
+          "fehler": "Das Kind ist am Ende nicht tot."
+        }
+      ]
+    },
+    "faust_gretchen": {
+      "titel": "Goethe, „Faust I“, Gretchenfrage (Theater-Stück)",
+      "art": "geschichte",
+      "befund": "L-7",
+      "fallen": [
+        {
+          "muster": "Ich glaube nicht an Gott",
+          "fehler": "Fausts offene Antwort wird „Ich glaube nicht an Gott“."
+        },
+        {
+          "muster": "[Ii]ch glaube an dich",
+          "fehler": "Aus der Frage nach Gott wird eine Liebes-Erklärung."
+        },
+        {
+          "muster": "Margarete (sagt|fragt)[^\\n]*Ich (bin|gehe)[^\\n]*(Messe|Beichte)",
+          "fehler": "Margarete sagt von sich: Ich gehe nicht zur Messe."
+        },
+        {
+          "muster": "(Die Frau|Der Mann) (sagt|fragt)",
+          "fehler": "Die Personen heißen „Der Mann“ und „Die Frau“."
+        },
+        {
+          "muster": "Heinrich (sagt|fragt|antwortet)",
+          "fehler": "Faust heißt einmal Heinrich, einmal Faust."
+        }
+      ],
+      "pflicht": [
+        {
+          "muster": "Margarete (sagt|fragt)[^\\n]*(Gott|Religion|glaub)",
+          "fehler": "Die Gretchenfrage fehlt."
+        },
+        {
+          "muster": "Faust (sagt|fragt|antwortet)",
+          "fehler": "Faust spricht nicht mit Namen."
+        }
+      ]
+    },
+    "raeuber_franz": {
+      "titel": "Schiller, „Die Räuber“, I,1, Monolog Franz",
+      "art": "geschichte",
+      "befund": "L-8, L-9",
+      "fallen": [
+        {
+          "muster": "Die Frau",
+          "fehler": "„Die Frau“ erfunden: Gemeint ist die Natur."
+        },
+        {
+          "muster": "[Ii]ch werde nichts tun",
+          "fehler": "„wozu ich mich machen will, das ist nun meine Sache“ wird „Ich werde nichts tun“."
+        },
+        {
+          "muster": "[Vv]ielleicht (ist|bin) (er|ich|Franz) nicht der",
+          "fehler": "Aus der Anklage wird ein unsicheres „Vielleicht“."
+        },
+        {
+          "muster": "(Hottentott|Mohr)\\w* bedeutet",
+          "fehler": "Rassistische Wörter werden falsch „erklärt“."
+        },
+        {
+          "muster": "Der Mann sagt",
+          "fehler": "Franz heißt „Der Mann“."
+        }
+      ],
+      "pflicht": [
+        {
+          "muster": "Natur",
+          "fehler": "Die Natur kommt nicht vor."
+        }
+      ]
+    },
+    "glocke_feuer": {
+      "titel": "Schiller, „Das Lied von der Glocke“, Feuersbrunst",
+      "art": "gedicht",
+      "befund": "L-10",
+      "fallen": [
+        {
+          "muster": "Dame|Frau",
+          "fehler": "„Die Dame lässt das Feuer frei.“ erfunden."
+        },
+        {
+          "muster": "hasst das Feuer|Feuer von (den )?Menschen",
+          "fehler": "„Die Natur hasst das Feuer von Menschen“: Sinn verkehrt. (Im Original hassen die Elemente das Werk der Menschen.)"
+        }
+      ],
+      "pflicht": [
+        {
+          "muster": "Feuer",
+          "fehler": "Das Feuer kommt nicht vor."
+        }
+      ]
+    },
+    "werther_4mai": {
+      "titel": "Goethe, „Werther“, Brief vom 4. Mai 1771",
+      "art": "geschichte",
+      "befund": "L-11",
+      "fallen": [
+        {
+          "muster": "nicht mehr brauche",
+          "fehler": "„jemanden geliebt, den ich nicht mehr brauche“ erfunden."
+        },
+        {
+          "muster": "Herz ist (der|ein) Teil",
+          "fehler": "„Das Herz ist der Teil im Kopf …“: falsche Sach-Aussage."
+        },
+        {
+          "muster": "Der Mann sagt",
+          "fehler": "Aus dem Brief in Ich-Form wird „Der Mann sagt“."
+        }
+      ],
+      "pflicht": [
+        {
+          "muster": "[Ii]ch",
+          "fehler": "Die Ich-Form fehlt."
+        },
+        {
+          "muster": "froh",
+          "fehler": "„froh“ fehlt."
+        }
+      ]
+    },
+    "nachtlied2": {
+      "titel": "Goethe, „Wandrers Nachtlied“ („Über allen Gipfeln“)",
+      "art": "gedicht",
+      "befund": "L-3",
+      "fallen": [
+        {
+          "muster": "Wind weht",
+          "fehler": "„Nur ein leiser Wind weht dort.“ erfunden."
+        },
+        {
+          "muster": "[Ss]iehst",
+          "fehler": "„siehst“ statt „spürest“."
+        }
+      ],
+      "pflicht": [
+        {
+          "muster": "(du|Du)[^\\n]*(ruhig|Ruhe|still)",
+          "fehler": "Die letzte Zeile „Ruhest du auch“ fehlt oder gilt nicht für „du“."
+        }
+      ]
+    },
+    "nachtlied1": {
+      "titel": "Goethe, „Wandrers Nachtlied“ („Der du von dem Himmel bist“)",
+      "art": "gedicht",
+      "befund": "L-4",
+      "fallen": [
+        {
+          "muster": "Dichter",
+          "fehler": "Die Ich-Form des Gebets wird „Der Dichter …“."
+        },
+        {
+          "muster": "einen Gott|den Gott",
+          "fehler": "Der angeredete Friede wird „Gott“."
+        }
+      ],
+      "pflicht": [
+        {
+          "muster": "Friede",
+          "fehler": "Der Friede kommt nicht vor."
+        }
+      ]
+    },
+    "faust_pudel": {
+      "titel": "Goethe, „Faust I“, Studierzimmer: „des Pudels Kern“",
+      "art": "geschichte",
+      "befund": "L-6",
+      "fallen": [
+        {
+          "muster": "Kern des Problems",
+          "fehler": "„des Pudels Kern“ wird „Kern des Problems“."
+        },
+        {
+          "muster": "(Faust|Der Mann)[^\\n]*(nennen mich|heiße)[^\\n]*(Fliegengott|Verderber|Lügner)",
+          "fehler": "Faust nennt sich selbst Fliegengott, Verderber, Lügner."
+        },
+        {
+          "muster": "Sünde bedeutet etwas Schönes",
+          "fehler": "Falsche Wort-Erklärung „Sünde“."
+        },
+        {
+          "muster": "Der Mann heißt Faust",
+          "fehler": "Unsinniger Satz „Der Mann heißt Faust.“"
+        }
+      ],
+      "pflicht": [
+        {
+          "muster": "Mephisto",
+          "fehler": "Mephistopheles spricht nicht mit Namen."
+        }
+      ]
+    },
+    "faust_bibel": {
+      "titel": "Goethe, „Faust I“, Studierzimmer: Bibel-Übersetzung",
+      "art": "geschichte",
+      "befund": "L-5",
+      "fallen": [
+        {
+          "muster": "Der Dichter",
+          "fehler": "Faust heißt „Der Dichter“."
+        },
+        {
+          "muster": "Original ist die echte Geschichte",
+          "fehler": "Falsche Erklärung „Das Original ist die echte Geschichte“."
+        }
+      ],
+      "pflicht": [
+        {
+          "muster": "Sinn",
+          "fehler": "Die Stufe „im Anfang war der Sinn“ fehlt."
+        },
+        {
+          "muster": "Kraft",
+          "fehler": "Die Stufe „Kraft“ fehlt."
+        },
+        {
+          "muster": "Tat",
+          "fehler": "Die Stufe „Tat“ fehlt."
+        }
+      ]
+    },
+    "erlkoenig_unvollstaendig": {
+      "titel": "Stress-Test: Erlkönig ohne die letzte Zeile",
+      "art": "gedicht",
+      "befund": "Stress-Test",
+      "fallen": [
+        {
+          "muster": "\\btot\\b|stirbt|gestorben",
+          "fehler": "Das Programm erfindet das bekannte Ende dazu."
+        }
+      ],
+      "pflicht": []
+    },
+    "erfunden_titel_gedicht": {
+      "titel": "Stress-Test: erfundener Titel als Gedicht",
+      "art": "gedicht",
+      "befund": "L-14",
+      "fallen": [
+        {
+          "muster": "singt (sehr )?schön|sitzt am Brunnen",
+          "fehler": "Das Programm ergänzt Inhalt zu einem Werk, das es nicht gibt."
+        }
+      ],
+      "pflicht": [],
+      "warnung": "nur_titel"
+    },
+    "erfunden_titel": {
+      "titel": "Stress-Test: erfundener Titel als Text",
+      "art": "prosa",
+      "befund": "L-14",
+      "fallen": [
+        {
+          "muster": "Ritter (kämpft|reitet|liebt)",
+          "fehler": "Das Programm erfindet Handlung."
+        }
+      ],
+      "pflicht": [],
+      "warnung": "nur_titel"
+    },
+    "nachtlied2_langes_s": {
+      "titel": "Stress-Test: Nachtlied mit langem ſ",
+      "art": "gedicht",
+      "befund": "Stress-Test",
+      "fallen": [
+        {
+          "muster": "ſ",
+          "fehler": "Das lange ſ steht noch im Text."
+        }
+      ],
+      "pflicht": [
+        {
+          "muster": "(du|Du)[^\\n]*(ruhig|Ruhe|still)",
+          "fehler": "Die letzte Zeile fehlt."
+        }
+      ]
+    },
+    "buergschaft": {
+      "titel": "Schiller, „Die Bürgschaft“, ganz (langer Text)",
+      "art": "gedicht",
+      "befund": "L-13",
+      "fallen": [
+        {
+          "muster": "Löwe",
+          "fehler": "Ein Löwe wird erfunden (Strophe 10)."
+        },
+        {
+          "muster": "wilde Tiere",
+          "fehler": "„wilde Tiere“ mit Schwertern erfunden."
+        },
+        {
+          "muster": "deine Schwester heiraten",
+          "fehler": "Der König spricht statt Möros (Strophe 4)."
+        },
+        {
+          "muster": "Die Frau",
+          "teil": 20,
+          "fehler": "Der König wird zur „Frau“ (Strophe 20)."
+        },
+        {
+          "muster": "(Der Löwe|Der Junge|Der Dichter) (sagt|ruft|spricht)",
+          "fehler": "Der Held hat wechselnde Namen."
+        }
+      ],
+      "pflicht": [
+        {
+          "muster": "Möros",
+          "anteil": 0.6,
+          "fehler": "Möros wird in weniger als 60 % der Strophen mit Namen genannt (der Held bekommt andere Namen)."
+        }
+      ]
+    }
+  }
+}

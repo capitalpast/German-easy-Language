@@ -1,5 +1,6 @@
 //! Kern der App. Die Oberfläche spricht nur über `api::Kern::aufruf` mit diesem Code.
 pub mod dokument;
+pub mod ablauf;
 pub mod api;
 pub mod ausgabe;
 pub mod inhalt;
@@ -11,6 +12,7 @@ pub mod paket;
 pub mod piper;
 pub mod regeln;
 pub mod speicher;
+pub mod treue;
 pub mod sprache;
 
 /// Öffentliche Schlüssel, deren Pakete die App annimmt (Datei `kern/schluessel/vertraut.json`).
