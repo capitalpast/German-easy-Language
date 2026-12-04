@@ -1,0 +1,75 @@
+{
+  "werk": "goethe-zauberlehrling",
+  "gegenproben": [
+    {
+      "datum": "2026-12-04",
+      "wer": "Claude (KI)",
+      "umfang": "Alle Abschnitte Satz für Satz mit dem Original verglichen: leicht.md, beigaben.md, woerter.json. Noch keine Prüfung durch Menschen.",
+      "stand": "5908d316484c"
+    }
+  ],
+  "funde": [
+    {
+      "id": "G-1",
+      "abschnitt": "a08",
+      "stelle": "Nein nicht länger Kann ichs lassen",
+      "problem": "Gegenprobe 4.12.2026: „Ich kann das nicht länger erlauben.“ trifft den Sinn schlecht. Der Lehrling kann nicht länger zusehen.",
+      "schwere": "gering",
+      "status": "behoben",
+      "loesung": "„Ich kann nicht länger zusehen.“",
+      "falle": [
+        "länger erlauben"
+      ],
+      "pflicht": [
+        "Ich kann **nicht** länger zusehen."
+      ],
+      "datei": "leicht.md"
+    },
+    {
+      "id": "G-2",
+      "abschnitt": "a08",
+      "stelle": "Das ist Tücke!",
+      "problem": "Gegenprobe 4.12.2026: „Tücke“ heißt: heimlich böse. „Der Besen ist böse.“ war zu allgemein.",
+      "schwere": "gering",
+      "status": "behoben",
+      "loesung": "„Der Besen ist heimlich böse.“ (wie in der Wörterliste)",
+      "falle": [],
+      "pflicht": [
+        "Der Besen ist heimlich böse."
+      ],
+      "datei": "leicht.md"
+    },
+    {
+      "id": "B-12",
+      "abschnitt": "",
+      "stelle": "",
+      "problem": "Prüfbericht 3.12.2026 (gilt für alle Werke): Es gibt keine Personenliste und keine Bilder zum Inhalt. Leichte Sprache braucht Bilder.",
+      "schwere": "wichtig",
+      "status": "offen",
+      "loesung": "Braucht neue Teile in der App (Personenliste, Bilder). Nicht Teil dieser Text-Überarbeitung.",
+      "falle": [],
+      "pflicht": [],
+      "datei": "leicht.md"
+    }
+  ],
+  "angesehen": [
+    {
+      "regel": "neue_person",
+      "abschnitt": "",
+      "stelle": "Junge",
+      "grund": "Der Sprecher ist der Zauber·lehrling aus dem Titel. Die Übertragung stellt ihn in a01 als Jungen vor, der bei einem Zauberer lernt."
+    },
+    {
+      "regel": "sprecher_fremd",
+      "abschnitt": "",
+      "stelle": "Junge",
+      "grund": "Siehe oben: Der Junge ist der Zauber·lehrling. Er spricht fast das ganze Gedicht."
+    },
+    {
+      "regel": "wort_fehlt",
+      "abschnitt": "woerter.json",
+      "stelle": "Zauberlehrling",
+      "grund": "Das Wort steht im Titel, nicht in den Strophen."
+    }
+  ]
+}

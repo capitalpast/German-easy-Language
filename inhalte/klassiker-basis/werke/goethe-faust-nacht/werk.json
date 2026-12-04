@@ -5,6 +5,6 @@
   "quelle": {"name": "Wikisource", "url": "https://de.wikisource.org/wiki/Faust_-_Der_Trag%C3%B6die_erster_Teil",
     "vorlage": "Faust. Eine Tragödie von Goethe. J. G. Cotta, Tübingen 1808 (Erstdruck), S. 33–34.",
     "revision": 3790310, "abruf": "2026-11-27", "lizenz": "Text gemeinfrei. Transkription: Wikisource, CC BY-SA 4.0."},
-  "uebertragung": {"status": "maschinell", "version": 1, "lizenz": "CC BY-SA 4.0",
-    "urheber": "KI-Entwurf (Claude), nicht von Menschen nachbearbeitet", "pruefungen": []}
+  "uebertragung": {"status": "maschinell", "version": 2, "lizenz": "CC BY-SA 4.0",
+    "urheber": "KI-Entwurf (Claude), am 4.12.2026 Satz für Satz mit dem Original verglichen und überarbeitet (KI), noch nicht von Menschen geprüft", "pruefungen": []}
 }

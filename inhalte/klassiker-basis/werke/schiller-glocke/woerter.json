@@ -6,6 +6,7 @@
   {"wort": "Glockenspeise", "erklaerung": "Das ist ein altes Wort.\nEs bedeutet: das flüssige Metall für die Glocke.", "symbol": "glocke"},
   {"wort": "Zinn", "erklaerung": "Zinn ist ein weiches Metall.", "symbol": "werkzeug"},
   {"wort": "Geziemt", "erklaerung": "Das ist ein alter Ausdruck.\nEs geziemt sich bedeutet: Es gehört sich so.", "symbol": "wort"},
-  {"wort": "Verhängniß", "erklaerung": "Verhängnis ist ein altes Wort für: Schicksal.\nSchicksal bedeutet: Das passiert im Leben, und der Mensch kann es nicht ändern.", "symbol": "wort"},
+  {"wort": "Verhängniß", "erklaerung": "Verhängnis ist ein altes Wort für: Schicksal.\nSchicksal bedeutet:\nDas passiert im Leben.\nDer Mensch kann es **nicht** ändern.", "symbol": "wort"},
+  {"wort": "erbaulich", "erklaerung": "Erbaulich ist ein altes Wort.\nEs bedeutet: Etwas macht Mut und tröstet.", "symbol": "wort"},
   {"wort": "Andacht", "erklaerung": "Andacht bedeutet: ein stilles Gebet.", "symbol": "gott"}
 ]

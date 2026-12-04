@@ -1,0 +1,243 @@
+{
+  "werk": "goethe-prometheus",
+  "gegenproben": [
+    {
+      "datum": "2026-12-04",
+      "wer": "Claude (KI)",
+      "umfang": "Alle Abschnitte Satz für Satz mit dem Original verglichen: leicht.md, beigaben.md, woerter.json. Noch keine Prüfung durch Menschen.",
+      "stand": "7137ecbb2adf"
+    }
+  ],
+  "funde": [
+    {
+      "id": "G-1",
+      "abschnitt": "a02",
+      "stelle": "Und darbtet, wären Nicht Kinder und Bettler Hoffnungsvolle Thoren.",
+      "problem": "Gegenprobe 4.12.2026: „Nur Kinder und Bettler glauben noch an euch.“ ist hinzugefügt. Das Original sagt: Ohne diese hoffenden Toren müssten die Götter hungern.",
+      "schwere": "wichtig",
+      "status": "behoben",
+      "loesung": "„Kinder und Bettler hoffen auf eure Hilfe. Aber diese Hoffnung ist dumm. Ohne diese Menschen müsst ihr hungern.“",
+      "falle": [
+        "Nur Kinder und Bettler glauben noch"
+      ],
+      "pflicht": [
+        "Ohne diese Menschen müsst ihr hungern."
+      ],
+      "datei": "leicht.md"
+    },
+    {
+      "id": "G-2",
+      "abschnitt": "a02",
+      "stelle": "Ihr nähret kümmerlich Von Opfersteuern Und Gebetshauch",
+      "problem": "Gegenprobe 4.12.2026: Genitiv „der Menschen“; „kümmerlich“ fehlte.",
+      "schwere": "gering",
+      "status": "behoben",
+      "loesung": "„Ihr lebt nur von den Opfern und Gebeten von den Menschen. Das ist ein armes Leben.“",
+      "falle": [
+        "Gebeten der Menschen"
+      ],
+      "pflicht": [
+        "Das ist ein armes Leben."
+      ],
+      "datei": "leicht.md"
+    },
+    {
+      "id": "G-3",
+      "abschnitt": "a01",
+      "stelle": "dem Knaben gleich, Der Disteln köpft, An Eichen dich und Bergeshöhn",
+      "problem": "Gegenprobe 4.12.2026: Aus Disteln wurden Blumen, aus Eichen Bäume.",
+      "schwere": "gering",
+      "status": "behoben",
+      "loesung": "„Der Junge schlägt zum Spaß die Köpfe von Disteln ab. Disteln sind Pflanzen mit Stacheln.“ und „auf Eichen und Berge“.",
+      "falle": [
+        "Blumen ab"
+      ],
+      "pflicht": [
+        "Köpfe von Disteln",
+        "Eichen und Berge"
+      ],
+      "datei": "leicht.md"
+    },
+    {
+      "id": "G-4",
+      "abschnitt": "a01",
+      "stelle": "Müßt mir meine Erde Doch lassen stehn",
+      "problem": "Gegenprobe 4.12.2026: Prometheus fordert („musst … stehen lassen“). „kannst du nicht kaputt machen“ ist eine andere Aussage. Der Herd fehlte.",
+      "schwere": "gering",
+      "status": "behoben",
+      "loesung": "„Aber meine Erde musst du stehen lassen. … Und mein Feuer im Herd musst du auch lassen.“",
+      "falle": [
+        "kannst du **nicht** kaputt machen"
+      ],
+      "pflicht": [
+        "musst du stehen lassen",
+        "Feuer im Herd"
+      ],
+      "datei": "leicht.md"
+    },
+    {
+      "id": "G-5",
+      "abschnitt": "a03",
+      "stelle": "Nicht wußte wo aus noch ein, Kehrt’ ich mein verirrtes Auge Zur Sonne",
+      "problem": "Gegenprobe 4.12.2026: Aus der Sonne wurde der Himmel; „sich nicht auskennen“ ist ungenau.",
+      "schwere": "gering",
+      "status": "behoben",
+      "loesung": "„Ich wusste nicht weiter. Ich habe zur Sonne geschaut.“",
+      "falle": [
+        "zum Himmel geschaut"
+      ],
+      "pflicht": [
+        "Ich habe zur Sonne geschaut."
+      ],
+      "datei": "leicht.md"
+    },
+    {
+      "id": "G-6",
+      "abschnitt": "a05",
+      "stelle": "Hast du die Schmerzen gelindert Je des Beladenen?",
+      "problem": "Gegenprobe 4.12.2026: Die Fragen wurden Aussagen. „die Schmerzen genommen“ ist mehr als „gelindert“.",
+      "schwere": "gering",
+      "status": "behoben",
+      "loesung": "Wieder als Fragen: „Hast du jemals einem leidenden Menschen geholfen? … Nein, das hast du nie getan.“",
+      "falle": [
+        "die Schmerzen genommen"
+      ],
+      "pflicht": [
+        "Hast du jemals einem leidenden Menschen geholfen?"
+      ],
+      "datei": "leicht.md"
+    },
+    {
+      "id": "G-7",
+      "abschnitt": "a05",
+      "stelle": "Die allmächtige Zeit Und das ewige Schicksal, Meine Herrn und deine?",
+      "problem": "Gegenprobe 4.12.2026: Satz-Stück „Und das Schicksal.“; „meine Herren und deine“ wurde „stärker als“.",
+      "schwere": "gering",
+      "status": "behoben",
+      "loesung": "„Wer hat mich zu einem Mann gemacht? Das waren die Zeit und das Schicksal. Die Zeit und das Schicksal bestimmen über mich. Und sie bestimmen auch über dich, Zeus.“",
+      "falle": [
+        "Die Zeit hat mich zu einem Mann gemacht."
+      ],
+      "pflicht": [
+        "bestimmen auch über dich"
+      ],
+      "datei": "leicht.md"
+    },
+    {
+      "id": "G-8",
+      "abschnitt": "a07",
+      "stelle": "Und dein nicht zu achten",
+      "problem": "Gegenprobe 4.12.2026: „beachten“ heißt bemerken. „achten“ heißt hier: ernst nehmen, ehren.",
+      "schwere": "gering",
+      "status": "behoben",
+      "loesung": "„Und die Menschen sollen nicht auf dich achten.“",
+      "falle": [
+        "dich nicht beachten"
+      ],
+      "pflicht": [
+        "nicht auf dich achten"
+      ],
+      "datei": "leicht.md"
+    },
+    {
+      "id": "G-9",
+      "abschnitt": "inhaltsangabe",
+      "stelle": "Diese Menschen sollen frei sein.",
+      "problem": "Gegenprobe 4.12.2026: Deutung in der Inhaltsangabe. Das Gedicht sagt: Die Menschen sollen wie Prometheus sein und Zeus nicht achten.",
+      "schwere": "wichtig",
+      "status": "behoben",
+      "loesung": "„Diese Menschen sollen so sein wie Prometheus. Sie sollen nicht auf die Götter achten.“",
+      "falle": [
+        "sollen frei sein"
+      ],
+      "pflicht": [
+        "so sein wie Prometheus"
+      ],
+      "datei": "beigaben.md"
+    },
+    {
+      "id": "G-10",
+      "abschnitt": "besonderheiten",
+      "stelle": "Das war damals neu.",
+      "problem": "Gegenprobe 4.12.2026: Nicht belegt. Gedichte ohne Reim gab es schon vorher (zum Beispiel von Klopstock).",
+      "schwere": "gering",
+      "status": "behoben",
+      "loesung": "„Das war damals ungewöhnlich.“",
+      "falle": [
+        "Das war damals neu."
+      ],
+      "pflicht": [
+        "ungewöhnlich"
+      ],
+      "datei": "beigaben.md"
+    },
+    {
+      "id": "G-11",
+      "abschnitt": "besonderheiten",
+      "stelle": "Nach meinem Bilde",
+      "problem": "Gegenprobe 4.12.2026: Die Anspielung auf die Bibel („nach seinem Bilde“) war nicht erklärt.",
+      "schwere": "gering",
+      "status": "behoben",
+      "loesung": "Erklärung in „Was ist besonders?“: Prometheus macht es wie Gott in der Bibel.",
+      "falle": [],
+      "pflicht": [
+        "In der Bibel steht das über Gott:"
+      ],
+      "datei": "beigaben.md"
+    },
+    {
+      "id": "G-12",
+      "abschnitt": "a04",
+      "stelle": "Wer half mir Wider der Titanen Übermuth?",
+      "problem": "Gegenprobe 4.12.2026: Aus den Titanen wurden „starke Feinde“.",
+      "schwere": "gering",
+      "status": "behoben",
+      "loesung": "„gegen die frechen Titanen“ und kurze Erklärung im Text.",
+      "falle": [
+        "gegen die starken Feinde"
+      ],
+      "pflicht": [
+        "Die Titanen sind starke Riesen"
+      ],
+      "datei": "leicht.md"
+    },
+    {
+      "id": "B-12",
+      "abschnitt": "",
+      "stelle": "",
+      "problem": "Prüfbericht 3.12.2026 (gilt für alle Werke): Es gibt keine Personenliste und keine Bilder zum Inhalt. Leichte Sprache braucht Bilder.",
+      "schwere": "wichtig",
+      "status": "offen",
+      "loesung": "Braucht neue Teile in der App (Personenliste, Bilder). Nicht Teil dieser Text-Überarbeitung.",
+      "falle": [],
+      "pflicht": [],
+      "datei": "leicht.md"
+    }
+  ],
+  "angesehen": [
+    {
+      "regel": "sprecher_fremd",
+      "abschnitt": "",
+      "stelle": "Prometheus",
+      "grund": "Das ganze Gedicht ist eine Rede von Prometheus. Sein Name steht im Titel."
+    },
+    {
+      "regel": "verneinung_fehlt",
+      "abschnitt": "a01",
+      "stelle": "die du nicht gebaut",
+      "grund": "Das Nein steht in der Übertragung: „Du hast meine Hütte **nicht** gebaut.“"
+    },
+    {
+      "regel": "verneinung_fehlt",
+      "abschnitt": "a06",
+      "stelle": "Weil nicht alle Blüthenträume reiften",
+      "grund": "Das Nein steht in der Übertragung: „Denn manche Träume von mir sind **nicht** wahr geworden.“"
+    },
+    {
+      "regel": "wort_fehlt",
+      "abschnitt": "woerter.json",
+      "stelle": "Prometheus",
+      "grund": "Das Wort steht im Titel, nicht im Gedicht."
+    }
+  ]
+}

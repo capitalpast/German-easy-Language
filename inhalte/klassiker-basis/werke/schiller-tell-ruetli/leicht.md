@@ -7,14 +7,16 @@ Die Sonne geht auf.
 Der Pfarrer Rösselmann sagt:
 
 Wir sehen das Licht früher als die Menschen unten in den Städten.
+Die Menschen dort unten leben im Qualm.
+Sie atmen schwer.
 Wir wollen jetzt bei diesem Licht einen Eid schwören.
 Ein Eid ist ein sehr festes Versprechen.
+Mit dem Eid gründen wir einen neuen Bund.
 
 <!-- abschnitt: a02 -->
 Der Pfarrer spricht vor:
 Wir wollen ein einziges Volk von Brüdern sein.
-Wir halten zusammen.
-Auch in Not und Gefahr.
+Wir halten auch in Not und Gefahr zusammen.
 
 Alle Männer sprechen die Worte nach.
 Dabei heben die Männer 3 Finger hoch.

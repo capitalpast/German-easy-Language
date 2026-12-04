@@ -240,11 +240,54 @@ Ein Zwischenstand hatte dort einen schlimmeren Fehler: „Der Bediente sieht Lot
 **Bewertung.** Der neue Ablauf macht die Übersetzungen treuer und gleichmäßiger, und er zeigt offen, was das Programm verstanden hat und wo es unsicher ist. Die bekannten schweren Fehler sind weg. Fertige Leichte Sprache sind die Ergebnisse trotzdem nicht: Bei Balladen mit vielen Sprechern und bei langen Texten irrt sich das kleine Modell weiter. Die Regel aus 3.4 gilt weiter: Ohne Prüfung durch einen Menschen ist kein Ergebnis verwendbar.
 Für Punkt 1 in 3.4 gilt jetzt: Die neue Inhalts-Prüfung findet einen Teil der Inhaltsfehler. „Nichts gefunden“ heißt nicht „richtig“. Das sagt die App auch so.
 
+### 3.6 Bibliothek überarbeitet: vorher und nachher (4.12.2026)
+
+Die Texte in der Bibliothek kommen fertig zu den Nutzern. Der Prüfbericht vom 3.12.2026 hatte auch dort Fehler gefunden, zum Beispiel beim Erlkönig („Meine Töchter warten schon auf dich“, im Original: Sie sollen dich pflegen).
+Darum gibt es jetzt einen festen Ablauf mit Prüfakte und Gegenprobe. Wie er geht, steht in [ENTWICKLUNG.md](ENTWICKLUNG.md#bibliothek-verbessern-prüfakten-und-gegenprobe).
+
+**So wurde gearbeitet.** Alle 9 Werke wurden Satz für Satz mit dem Original verglichen: `leicht.md`, `beigaben.md` und die Wörterliste. Diese Gegenprobe hat die KI (Claude) gemacht, kein Mensch. Jeder Befund steht in der Prüfakte des Werks (`inhalte/pruefakten/klassiker-basis/`). Für jeden behobenen Befund gibt es Fallen (der alte Fehler darf nicht zurückkommen) und Pflicht-Stellen.
+
+| Werk | behoben: kritisch / wichtig / gering | bleibt offen |
+|---|---|---|
+| Erlkönig | 1 / 4 / 6 | Bilder und Personenliste (B-12) |
+| Faust, Nacht | 0 / 3 / 6 | B-12 |
+| Prometheus | 0 / 2 / 10 | B-12 |
+| Der Zauberlehrling | 0 / 0 / 2 | B-12 |
+| Grundgesetz: Die Grundrechte | 1 / 19 / 22 | B-12; Übertragung von „Rasse“ mit Fachleuten abstimmen; 2 Absätze bewusst weggelassen |
+| An die Freude | 0 / 3 / 3 | B-12 |
+| Die Bürgschaft | 0 / 2 / 7 | B-12; „Möros …“ am Satz-Anfang klingt eintönig (Prüfgruppe fragen) |
+| Das Lied von der Glocke | 0 / 0 / 10 | B-12 |
+| Wilhelm Tell, Rütli | 0 / 0 / 2 | B-12 |
+| **Zusammen** | **2 / 33 / 68 = 103** | |
+
+Beispiele:
+- Erlkönig: „warten“ heißt bei Goethe pflegen, „Strand“ heißt Ufer. Sätze, die nicht im Gedicht stehen, sind weg („Nur das Kind hört …“). Der Erlkönig ist keine sichere Gestalt: Das Gedicht sagt nicht, ob es ihn gibt.
+- Grundrechte, Asyl: Die Übertragung hatte 2 Regeln vermischt („Ein Mensch kommt aus einem sicheren Land. Dann bekommt er meistens kein Asyl.“). Jetzt getrennt: Wer **über** ein sicheres Land kommt, hat kein Asyl·recht nach dem Grund·gesetz. Wer **aus** einem sicheren Land kommt, muss zeigen, dass er verfolgt wird.
+- Grundrechte: „gelten sofort“ heißt jetzt „gelten direkt“ (unmittelbar). „besitzen“ heißt jetzt Eigentum. In Artikel 3 fehlte ein Merkmal ganz („Rasse“, jetzt „Haut·farbe“ mit Erklärung in der Wörterliste). Bei vielen Artikeln fehlten Ausnahmen und Bedingungen.
+- Faust: Die Ironie stimmt jetzt („Ich weiß **nicht** mehr als vorher.“). Theologie ist wieder Theologie, mit Erklärung.
+- Bürgschaft: „List“ ist erklärt, „Philostratus“ und „Thor“ stehen in der Wörterliste. Die Stelle am Kreuz ist klar: Die Wanderer meinen seinen Freund.
+
+**Die neue Prüfung.** `ls-werkzeug bibliothek-pruefen` prüft jetzt auch die Wörterliste nach den Regeln, alte Wörter mit anderer Bedeutung und die Prüfakte.
+
+| | vorher (Paket 1.5.0) | nachher (Paket 1.6.0) |
+|---|---|---|
+| Regel-Verstöße (auch in der Wörterliste) | 3 | 0 |
+| alte Wörter mit anderer Bedeutung ohne Erklärung | 13 | 2, beide angesehen („gemeine Gefahr“ ist übertragen) |
+| automatische Inhalts-Hinweise, gesamt | 122 | 108 (davon 99 angesehen und mit Grund in der Prüfakte, 9 = „keine Prüfakte“ ohne Akten) |
+| alte Texte gegen die neuen Prüfakten: Fallen getroffen / Pflicht-Stellen fehlen | 78 / 126 | 0 / 0 |
+| strenge Prüfung (`--streng`) | – | bestanden |
+
+Die automatischen Hinweise gehen nur wenig zurück. Viele sind Fehlalarme (zum Beispiel „Pfarrer“ im Tell: Rösselmann ist der Pfarrer). Sie sind jetzt angesehen und kommen nicht mehr als „neu“. Ein neuer Hinweis nach einer Änderung fällt dadurch sofort auf.
+Die letzte Zeile zeigt den Nutzen der Prüfakte: Würde jemand den alten Text zurückholen, meldet die Prüfung 204 Fehler.
+Der Test `kern/tests/bibliothek.rs` prüft bei jedem `cargo test` streng und vergleicht das mitgelieferte Paket mit den Quellen.
+
+**Bewertung.** Die Texte sind treuer und vollständiger. Sie sind trotzdem weiter „Vom Computer geschrieben“: Die Gegenprobe hat eine KI gemacht. Für das Schild „Von Menschen geprüft“ braucht es eine Fachkraft für Leichte Sprache und eine Prüfgruppe (siehe [ENTWICKLUNG.md](ENTWICKLUNG.md#prüf-workflow-und-qualitäts-kennzeichnung)). Die Prüfakten zeigen ihnen, was schon geprüft ist und was offen ist.
+
 ## 4. Offene Punkte
 
 | Punkt | Bedeutung |
 |---|---|
-| Übertragungen durch Fachleute nachbearbeiten und durch eine Prüfgruppe prüfen lassen | Voraussetzung, um die Texte „Leichte Sprache“ nennen zu dürfen |
+| Übertragungen durch Fachleute nachbearbeiten und durch eine Prüfgruppe prüfen lassen | Voraussetzung, um die Texte „Leichte Sprache“ nennen zu dürfen. Die Prüfakten (3.6) zeigen, was offen ist. |
 | Build und Test unter Windows und macOS | Zielplattformen des Projekts, bisher nur vorbereitet |
 | Test mit Screenreadern und mit Menschen aus der Zielgruppe | automatische Prüfung reicht nicht |
 | `llama-server` mit ausliefern und je System paketieren | derzeit von Hand einzurichten |

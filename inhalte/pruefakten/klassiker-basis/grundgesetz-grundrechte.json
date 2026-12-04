@@ -1,0 +1,794 @@
+{
+  "werk": "grundgesetz-grundrechte",
+  "gegenproben": [
+    {
+      "datum": "2026-12-04",
+      "wer": "Claude (KI)",
+      "umfang": "Alle Abschnitte Satz für Satz mit dem Original verglichen: leicht.md, beigaben.md, woerter.json. Noch keine Prüfung durch Menschen.",
+      "stand": "3002fadd9d80"
+    }
+  ],
+  "funde": [
+    {
+      "id": "G-1",
+      "abschnitt": "a02",
+      "stelle": "Das Deutsche Volk bekennt sich darum zu unverletzlichen und unveräußerlichen Menschenrechten als Grundlage jeder menschlichen Gemeinschaft",
+      "problem": "Gegenprobe 4.12.2026: „Deutschland sagt“ statt „das Volk“. „unveräußerlich“ (man kann sie nicht weggeben) und „Grundlage jeder Gemeinschaft“ fehlten.",
+      "schwere": "gering",
+      "status": "behoben",
+      "loesung": "„Die Menschen in Deutschland sagen:“, „Niemand darf diese Rechte weg·geben oder weg·nehmen.“, „Grundlage für jedes Zusammen·leben“.",
+      "falle": [
+        "Deutschland sagt:"
+      ],
+      "pflicht": [
+        "Die Menschen in Deutschland sagen:",
+        "weg·geben oder weg·nehmen",
+        "Grundlage für jedes Zusammen·leben"
+      ],
+      "datei": "leicht.md"
+    },
+    {
+      "id": "G-2",
+      "abschnitt": "a03",
+      "stelle": "binden Gesetzgebung, vollziehende Gewalt und Rechtsprechung als unmittelbar geltendes Recht",
+      "problem": "Gegenprobe 4.12.2026: „gelten sofort“ ist falsch: „unmittelbar“ heißt hier direkt, nicht sofort. „die Politiker“ war zu ungenau.",
+      "schwere": "wichtig",
+      "status": "behoben",
+      "loesung": "„Sie gelten direkt.“ und „die Parlamente, die Regierungen, die Ämter, die Polizei und die Gerichte“.",
+      "falle": [
+        "gelten sofort",
+        "die Politiker, die Ämter"
+      ],
+      "pflicht": [
+        "Sie gelten direkt.",
+        "die Parlamente, die Regierungen"
+      ],
+      "datei": "leicht.md"
+    },
+    {
+      "id": "G-3",
+      "abschnitt": "a05",
+      "stelle": "In diese Rechte darf nur auf Grund eines Gesetzes eingegriffen werden.",
+      "problem": "Gegenprobe 4.12.2026: Der Gesetzes-Vorbehalt gilt für alle 3 Rechte (Leben, Unversehrtheit, Freiheit). Die Übertragung nannte nur das Einsperren.",
+      "schwere": "wichtig",
+      "status": "behoben",
+      "loesung": "„Der Staat darf diese Rechte nur mit einem Gesetz einschränken.“ Einsperren als Beispiel.",
+      "falle": [
+        "Der Staat darf einen Menschen nur mit einem Gesetz einsperren."
+      ],
+      "pflicht": [
+        "Der Staat darf diese Rechte nur mit einem Gesetz einschränken."
+      ],
+      "datei": "leicht.md"
+    },
+    {
+      "id": "G-4",
+      "abschnitt": "a07",
+      "stelle": "wirkt auf die Beseitigung bestehender Nachteile hin",
+      "problem": "Gegenprobe 4.12.2026: Der Auftrag, bestehende Nachteile zu beseitigen, fehlte.",
+      "schwere": "gering",
+      "status": "behoben",
+      "loesung": "„Der Staat arbeitet daran: Nachteile für Frauen oder Männer sollen weg·kommen.“",
+      "falle": [],
+      "pflicht": [
+        "Nachteile für Frauen oder Männer sollen weg·kommen."
+      ],
+      "datei": "leicht.md"
+    },
+    {
+      "id": "G-5",
+      "abschnitt": "a08",
+      "stelle": "seiner Rasse",
+      "problem": "Gegenprobe 4.12.2026: Ein Merkmal aus der Liste fehlte ganz: Niemand darf wegen seiner „Rasse“ benachteiligt werden. Gerade dieses Verbot ist wichtig.",
+      "schwere": "wichtig",
+      "status": "behoben",
+      "loesung": "„- seiner Haut·farbe,“ (so übertragen es auch Texte in einfacher Sprache von der Bundes·zentrale für politische Bildung). Das Wort „Rasse“ steht mit Erklärung in der Wörterliste.",
+      "falle": [],
+      "pflicht": [
+        "- seiner Haut·farbe,"
+      ],
+      "datei": "leicht.md"
+    },
+    {
+      "id": "G-5w",
+      "abschnitt": "",
+      "stelle": "Rasse",
+      "problem": "Gegenprobe 4.12.2026: Das Wort aus dem Original braucht eine Erklärung.",
+      "schwere": "gering",
+      "status": "behoben",
+      "loesung": "Neuer Eintrag „Rasse“: Es gibt keine Menschen·rassen. Gemeint ist das Verbot von Rassismus.",
+      "falle": [],
+      "pflicht": [
+        "Es gibt aber **keine** Menschen·rassen."
+      ],
+      "datei": "woerter.json"
+    },
+    {
+      "id": "G-5b",
+      "abschnitt": "a08",
+      "stelle": "seiner Rasse",
+      "problem": "Die Übertragung von „Rasse“ mit „Haut·farbe“ und die Erklärung in der Wörterliste sind eine Entscheidung mit Gewicht.",
+      "schwere": "gering",
+      "status": "offen",
+      "loesung": "Mit einer Fachkraft für Leichte Sprache und der Prüfgruppe abstimmen.",
+      "falle": [],
+      "pflicht": [],
+      "datei": "leicht.md"
+    },
+    {
+      "id": "G-6",
+      "abschnitt": "a09",
+      "stelle": "Die Freiheit des Glaubens, des Gewissens",
+      "problem": "Gegenprobe 4.12.2026: Die Freiheit des Gewissens fehlte.",
+      "schwere": "gering",
+      "status": "behoben",
+      "loesung": "„Jeder Mensch darf seinem Gewissen folgen.“",
+      "falle": [],
+      "pflicht": [
+        "Jeder Mensch darf seinem Gewissen folgen."
+      ],
+      "datei": "leicht.md"
+    },
+    {
+      "id": "G-7",
+      "abschnitt": "a10",
+      "stelle": "Niemand darf gegen sein Gewissen zum Kriegsdienst mit der Waffe gezwungen werden. Das Nähere regelt ein Bundesgesetz.",
+      "problem": "Gegenprobe 4.12.2026: „Dann muss er das im Krieg auch nicht.“ war ungenau: Das Verbot gilt für den Kriegs·dienst mit der Waffe, auch in Friedens·zeiten. Das Gesetz für die Einzelheiten fehlte.",
+      "schwere": "wichtig",
+      "status": "behoben",
+      "loesung": "„Dann darf niemand diesen Menschen zum Kriegs·dienst mit der Waffe zwingen. Ein Gesetz regelt die Einzelheiten.“",
+      "falle": [
+        "Dann muss er das im Krieg auch"
+      ],
+      "pflicht": [
+        "Dann darf niemand diesen Menschen zum Kriegs·dienst mit der Waffe zwingen."
+      ],
+      "datei": "leicht.md"
+    },
+    {
+      "id": "G-8",
+      "abschnitt": "a12",
+      "stelle": "Diese Rechte finden ihre Schranken in den Vorschriften der allgemeinen Gesetze",
+      "problem": "Gegenprobe 4.12.2026: Dass die Grenzen in den Gesetzen stehen, fehlte. Es standen nur Beispiele da.",
+      "schwere": "gering",
+      "status": "behoben",
+      "loesung": "„Die Grenzen stehen in den Gesetzen.“",
+      "falle": [],
+      "pflicht": [
+        "Die Grenzen stehen in den Gesetzen."
+      ],
+      "datei": "leicht.md"
+    },
+    {
+      "id": "G-9",
+      "abschnitt": "a13",
+      "stelle": "Die Freiheit der Lehre entbindet nicht von der Treue zur Verfassung.",
+      "problem": "Gegenprobe 4.12.2026: Der 2. Satz von Artikel 5 Absatz 3 fehlte ganz. Forschung fehlte.",
+      "schwere": "wichtig",
+      "status": "behoben",
+      "loesung": "„Aber die Lehrer an Hoch·schulen müssen treu zum Grund·gesetz sein.“",
+      "falle": [],
+      "pflicht": [
+        "müssen treu zum Grund·gesetz sein",
+        "die Forschung"
+      ],
+      "datei": "leicht.md"
+    },
+    {
+      "id": "G-10",
+      "abschnitt": "a16",
+      "stelle": "Gegen den Willen der Erziehungsberechtigten dürfen Kinder nur auf Grund eines Gesetzes von der Familie getrennt werden",
+      "problem": "Gegenprobe 4.12.2026: „gegen den Willen der Eltern“ fehlte. Ohne das klingt es so: Kinder dürfen sonst nie von der Familie getrennt werden. Der 2. Fall (Verwahrlosung aus anderen Gründen) fehlte.",
+      "schwere": "wichtig",
+      "status": "behoben",
+      "loesung": "Neu geschrieben mit „Aber die Eltern sind dagegen.“ und beiden Fällen.",
+      "falle": [
+        "Nur dann dürfen Kinder von ihrer Familie getrennt werden."
+      ],
+      "pflicht": [
+        "Aber die Eltern sind dagegen.",
+        "Oder die Kinder verwahrlosen aus anderen Gründen."
+      ],
+      "datei": "leicht.md"
+    },
+    {
+      "id": "G-11",
+      "abschnitt": "a17",
+      "stelle": "Jede Mutter hat Anspruch auf den Schutz und die Fürsorge der Gemeinschaft.",
+      "problem": "Gegenprobe 4.12.2026: „bekommt“ beschreibt eine Tatsache. Im Original steht ein Recht (Anspruch).",
+      "schwere": "gering",
+      "status": "behoben",
+      "loesung": "„Jede Mutter hat ein Recht auf Schutz und Hilfe von der Gemeinschaft.“",
+      "falle": [
+        "Jede Mutter bekommt Schutz und Hilfe."
+      ],
+      "pflicht": [
+        "Jede Mutter hat ein Recht auf Schutz und Hilfe von der Gemeinschaft."
+      ],
+      "datei": "leicht.md"
+    },
+    {
+      "id": "G-12",
+      "abschnitt": "a18",
+      "stelle": "sind durch die Gesetzgebung die gleichen Bedingungen für ihre leibliche und seelische Entwicklung und ihre Stellung in der Gesellschaft zu schaffen",
+      "problem": "Gegenprobe 4.12.2026: Im Original steht ein Auftrag an die Gesetze (gleiche Bedingungen schaffen). Ein Satz ging über 2 Zeilen.",
+      "schwere": "gering",
+      "status": "behoben",
+      "loesung": "„Diese Kinder sollen die gleichen Chancen haben wie andere Kinder. Die Gesetze müssen dafür sorgen.“",
+      "falle": [
+        "haben die gleichen Rechte\nwie Kinder"
+      ],
+      "pflicht": [
+        "Die Gesetze müssen dafür sorgen."
+      ],
+      "datei": "leicht.md"
+    },
+    {
+      "id": "G-13",
+      "abschnitt": "a21",
+      "stelle": "Der Religionsunterricht ist in den öffentlichen Schulen mit Ausnahme der bekenntnisfreien Schulen ordentliches Lehrfach.",
+      "problem": "Gegenprobe 4.12.2026: „ordentliches Lehrfach“, die Ausnahme und die Mitsprache der Religions·gemeinschaften fehlten.",
+      "schwere": "wichtig",
+      "status": "behoben",
+      "loesung": "„In öffentlichen Schulen ist Religion ein normales Schul·fach. Das gilt **nicht** für Schulen ohne Religion. Die Religions·gemeinschaften bestimmen mit.“",
+      "falle": [
+        "In öffentlichen Schulen gibt es Religions·unterricht."
+      ],
+      "pflicht": [
+        "Das gilt **nicht** für Schulen ohne Religion.",
+        "Die Religions·gemeinschaften bestimmen mit:"
+      ],
+      "datei": "leicht.md"
+    },
+    {
+      "id": "G-14",
+      "abschnitt": "a22",
+      "stelle": "bedürfen der Genehmigung des Staates",
+      "problem": "Gegenprobe 4.12.2026: Die Erlaubnis vom Staat und die Pflichten für die Lehrer fehlten.",
+      "schwere": "gering",
+      "status": "behoben",
+      "loesung": "Erlaubnis, Bezahlung und sichere Verträge der Lehrer, strengere Regeln für Grund·schulen ergänzt.",
+      "falle": [],
+      "pflicht": [
+        "braucht eine Erlaubnis vom Staat",
+        "Und ihre Arbeits·verträge müssen sicher sein."
+      ],
+      "datei": "leicht.md"
+    },
+    {
+      "id": "G-14b",
+      "abschnitt": "a22",
+      "stelle": "(6) Vorschulen bleiben aufgehoben.",
+      "problem": "Absatz 6 ist nicht übertragen.",
+      "schwere": "gering",
+      "status": "bleibt",
+      "loesung": "Bewusst weggelassen: „Vorschule“ meint hier eine alte Schul·form. Heute bedeutet das Wort etwas anderes. Eine Erklärung würde mehr verwirren als helfen.",
+      "falle": [],
+      "pflicht": [],
+      "datei": "leicht.md"
+    },
+    {
+      "id": "G-15",
+      "abschnitt": "a23",
+      "stelle": "ohne Anmeldung oder Erlaubnis",
+      "problem": "Gegenprobe 4.12.2026: „ohne Anmeldung“ fehlte. Und „treffen“ ist mehr als das Grund·recht sagt.",
+      "schwere": "wichtig",
+      "status": "behoben",
+      "loesung": "„Sie müssen die Versammlung **nicht** anmelden. Sie brauchen **keine** Erlaubnis.“",
+      "falle": [
+        "dürfen sich treffen und versammeln"
+      ],
+      "pflicht": [
+        "Sie müssen die Versammlung **nicht** anmelden."
+      ],
+      "datei": "leicht.md"
+    },
+    {
+      "id": "G-16",
+      "abschnitt": "a24",
+      "stelle": "durch Gesetz oder auf Grund eines Gesetzes beschränkt werden",
+      "problem": "Gegenprobe 4.12.2026: „kann es Regeln geben“ war zu ungenau: Nur ein Gesetz darf das.",
+      "schwere": "gering",
+      "status": "behoben",
+      "loesung": "„kann ein Gesetz Regeln machen“ mit Beispiel Anmeldung.",
+      "falle": [
+        "kann es Regeln geben"
+      ],
+      "pflicht": [
+        "kann ein Gesetz Regeln machen"
+      ],
+      "datei": "leicht.md"
+    },
+    {
+      "id": "G-17",
+      "abschnitt": "a26",
+      "stelle": "deren Zwecke oder deren Tätigkeit den Strafgesetzen zuwiderlaufen",
+      "problem": "Gegenprobe 4.12.2026: „gegen Gesetze“ war viel zu weit: Gemeint sind nur Straf·gesetze. Die Völker·verständigung fehlte.",
+      "schwere": "wichtig",
+      "status": "behoben",
+      "loesung": "„gegen die Straf·gesetze“ und „gegen das friedliche Zusammen·leben von den Völkern“.",
+      "falle": [
+        "Manche Vereine arbeiten gegen Gesetze."
+      ],
+      "pflicht": [
+        "gegen die Straf·gesetze",
+        "friedliche Zusammen·leben von den Völkern"
+      ],
+      "datei": "leicht.md"
+    },
+    {
+      "id": "G-18",
+      "abschnitt": "a27",
+      "stelle": "zur Wahrung und Förderung der Arbeits- und Wirtschaftsbedingungen",
+      "problem": "Gegenprobe 4.12.2026: „für gute Arbeit“ war ungenau. Satz 3 (auch im Not·fall keine Maßnahmen gegen Streiks) fehlte.",
+      "schwere": "gering",
+      "status": "behoben",
+      "loesung": "„für gute Arbeits·bedingungen“ und „Auch im Not·fall darf der Staat **nicht** gegen solche Streiks vorgehen.“",
+      "falle": [
+        "für gute Arbeit zusammen"
+      ],
+      "pflicht": [
+        "Arbeits·bedingungen",
+        "Auch im Not·fall darf der Staat **nicht** gegen solche Streiks vorgehen."
+      ],
+      "datei": "leicht.md"
+    },
+    {
+      "id": "G-19",
+      "abschnitt": "a29",
+      "stelle": "so kann das Gesetz bestimmen, daß sie dem Betroffenen nicht mitgeteilt wird",
+      "problem": "Gegenprobe 4.12.2026: Satz 2 fehlte ganz: Der Mensch erfährt es vielleicht nicht, und statt einem Gericht prüft eine Gruppe vom Parlament. Das ist eine große Ausnahme.",
+      "schwere": "wichtig",
+      "status": "behoben",
+      "loesung": "Satz 2 in 5 kurzen Sätzen ergänzt.",
+      "falle": [
+        "Nur mit einem Gesetz darf der Staat das in bestimmten Fällen."
+      ],
+      "pflicht": [
+        "Der Mensch erfährt **nichts** davon.",
+        "Das Parlament bestimmt die Mitglieder von dieser Gruppe."
+      ],
+      "datei": "leicht.md"
+    },
+    {
+      "id": "G-20",
+      "abschnitt": "a31",
+      "stelle": "nur für die Fälle eingeschränkt werden",
+      "problem": "Gegenprobe 4.12.2026: Nur 2 von vielen Fällen standen da. Es klang so: Nur dann darf ein Gesetz das.",
+      "schwere": "gering",
+      "status": "behoben",
+      "loesung": "Liste mit allen Fällen.",
+      "falle": [],
+      "pflicht": [
+        "- bei Gefahr für Deutschland oder für die Demokratie,",
+        "Ein Mensch hat **nicht** genug zum Leben."
+      ],
+      "datei": "leicht.md"
+    },
+    {
+      "id": "G-21",
+      "abschnitt": "a33",
+      "stelle": "außer im Rahmen einer herkömmlichen allgemeinen, für alle gleichen öffentlichen Dienstleistungspflicht",
+      "problem": "Gegenprobe 4.12.2026: Die Ausnahme fehlte. „zu einer Arbeit“ war zu allgemein: Gemeint ist eine bestimmte Arbeit.",
+      "schwere": "wichtig",
+      "status": "behoben",
+      "loesung": "„Es gibt nur eine Ausnahme:“ mit Beispiel Feuer·wehr.",
+      "falle": [
+        "Niemand darf zu einer Arbeit gezwungen werden."
+      ],
+      "pflicht": [
+        "Niemand darf zu einer bestimmten Arbeit gezwungen werden.",
+        "Es gibt nur eine Ausnahme:"
+      ],
+      "datei": "leicht.md"
+    },
+    {
+      "id": "G-22",
+      "abschnitt": "a35",
+      "stelle": "im Bundesgrenzschutz oder in einem Zivilschutzverband",
+      "problem": "Gegenprobe 4.12.2026: Grenz·schutz und Zivil·schutz fehlten.",
+      "schwere": "gering",
+      "status": "behoben",
+      "loesung": "„bei der Bundes·wehr, beim Grenz·schutz oder beim Zivil·schutz“.",
+      "falle": [],
+      "pflicht": [
+        "beim Grenz·schutz oder beim Zivil·schutz"
+      ],
+      "datei": "leicht.md"
+    },
+    {
+      "id": "G-23",
+      "abschnitt": "a36",
+      "stelle": "Wer aus Gewissensgründen den Kriegsdienst mit der Waffe verweigert, kann zu einem Ersatzdienst verpflichtet werden.",
+      "problem": "Gegenprobe 4.12.2026: „kann einen anderen Dienst machen“ klingt freiwillig. Im Original: Der Staat kann dazu verpflichten. „aus Gewissens·gründen“ fehlte. Es war ein Neben·satz über 2 Zeilen.",
+      "schwere": "wichtig",
+      "status": "behoben",
+      "loesung": "„Dann kann der Staat sie zu einem anderen Dienst verpflichten.“",
+      "falle": [
+        "kann einen anderen Dienst machen."
+      ],
+      "pflicht": [
+        "Dann kann der Staat sie zu einem anderen Dienst verpflichten.",
+        "aus Gewissens·gründen"
+      ],
+      "datei": "leicht.md"
+    },
+    {
+      "id": "G-24",
+      "abschnitt": "a37",
+      "stelle": "so können Frauen vom vollendeten achtzehnten bis zum vollendeten fünfundfünfzigsten Lebensjahr",
+      "problem": "Gegenprobe 4.12.2026: „manche Menschen“ war zu ungenau. Frauen von 18 bis 55 nur für Kranken·häuser fehlten. Der Satz mit „zu kämpfen“ war schwer.",
+      "schwere": "wichtig",
+      "status": "behoben",
+      "loesung": "Männer, Frauen von 18 bis 55, „**nie**“ mit der Waffe, Arbeits·platz.",
+      "falle": [
+        "gezwungen werden, mit einer Waffe zu kämpfen",
+        "Dann müssen manche Menschen in wichtigen Bereichen helfen."
+      ],
+      "pflicht": [
+        "Dann kann der Staat auch Frauen von 18 bis 55 Jahren verpflichten.",
+        "Frauen dürfen aber **nie** zum Dienst mit der Waffe gezwungen werden."
+      ],
+      "datei": "leicht.md"
+    },
+    {
+      "id": "G-24b",
+      "abschnitt": "a37",
+      "stelle": "(5) Für die Zeit vor dem Verteidigungsfalle",
+      "problem": "Absatz 5 (Pflicht zur Ausbildung vorher, mit Verweis auf Artikel 80a) ist nicht übertragen.",
+      "schwere": "gering",
+      "status": "bleibt",
+      "loesung": "Bewusst weggelassen: zu viele Verweise auf andere Artikel. Der Kern (Dienst-Pflicht im Verteidigungs·fall) steht da.",
+      "falle": [],
+      "pflicht": [],
+      "datei": "leicht.md"
+    },
+    {
+      "id": "G-25",
+      "abschnitt": "a40",
+      "stelle": "wenn die Erforschung des Sachverhalts auf andere Weise unverhältnismäßig erschwert oder aussichtslos wäre",
+      "problem": "Gegenprobe 4.12.2026: Die Bedingungen fehlten: kein anderer Weg, 3 Richter, nur für eine bestimmte Zeit.",
+      "schwere": "wichtig",
+      "status": "behoben",
+      "loesung": "Alle Bedingungen ergänzt.",
+      "falle": [],
+      "pflicht": [
+        "Es darf aber **keinen** anderen guten Weg geben.",
+        "Ein Gericht mit 3 Richtern muss das erlauben."
+      ],
+      "datei": "leicht.md"
+    },
+    {
+      "id": "G-26",
+      "abschnitt": "a41",
+      "stelle": "Die Bundesregierung unterrichtet den Bundestag jährlich",
+      "problem": "Gegenprobe 4.12.2026: „Der Bundes·tag kontrolliert das jedes Jahr.“ war ungenau: Die Regierung berichtet, eine Gruppe kontrolliert. Absatz 7 fehlte ganz.",
+      "schwere": "gering",
+      "status": "behoben",
+      "loesung": "Bericht, Gruppe, Länder und Absatz 7 ergänzt. „gemeine Gefahr“ als „Gefahr für viele Menschen“.",
+      "falle": [
+        "Der Bundes·tag kontrolliert das jedes Jahr."
+      ],
+      "pflicht": [
+        "Die Regierung berichtet dem Bundes·tag jedes Jahr über das Abhören.",
+        "Auch sonst darf der Staat nur selten in eine Wohnung eingreifen."
+      ],
+      "datei": "leicht.md"
+    },
+    {
+      "id": "G-27",
+      "abschnitt": "a42",
+      "stelle": "Das Eigentum und das Erbrecht werden gewährleistet. Inhalt und Schranken werden durch die Gesetze bestimmt.",
+      "problem": "Gegenprobe 4.12.2026: „besitzen“ ist im Recht etwas anderes als Eigentum. Schutz durch den Staat und die Grenzen durch Gesetze fehlten.",
+      "schwere": "wichtig",
+      "status": "behoben",
+      "loesung": "„Dinge können einem Menschen gehören. Das nennt man: Eigentum. Der Staat schützt das Eigentum.“",
+      "falle": [
+        "Jeder Mensch darf Dinge besitzen."
+      ],
+      "pflicht": [
+        "Der Staat schützt das Eigentum.",
+        "Die Gesetze bestimmen die Grenzen vom Eigentum."
+      ],
+      "datei": "leicht.md"
+    },
+    {
+      "id": "G-28",
+      "abschnitt": "a44",
+      "stelle": "unter gerechter Abwägung der Interessen der Allgemeinheit und der Beteiligten",
+      "problem": "Gegenprobe 4.12.2026: Gerechte Höhe und der Weg vor Gericht fehlten.",
+      "schwere": "gering",
+      "status": "behoben",
+      "loesung": "„Die Höhe vom Geld muss gerecht sein.“ und „Dann darf er vor Gericht gehen.“",
+      "falle": [],
+      "pflicht": [
+        "Die Höhe vom Geld muss gerecht sein.",
+        "Dann darf er vor Gericht gehen."
+      ],
+      "datei": "leicht.md"
+    },
+    {
+      "id": "G-29",
+      "abschnitt": "a45",
+      "stelle": "können zum Zwecke der Vergesellschaftung durch ein Gesetz",
+      "problem": "Gegenprobe 4.12.2026: Es klang so: Diese Dinge gehören schon allen. Im Original: Der Staat kann sie mit einem Gesetz zu gemeinsamem Eigentum machen.",
+      "schwere": "gering",
+      "status": "behoben",
+      "loesung": "„Der Staat kann … zu gemeinsamem Eigentum machen.“",
+      "falle": [
+        "Land, Boden·schätze und Fabriken können allen gemeinsam gehören."
+      ],
+      "pflicht": [
+        "zu gemeinsamem Eigentum machen"
+      ],
+      "datei": "leicht.md"
+    },
+    {
+      "id": "G-30",
+      "abschnitt": "a46",
+      "stelle": "Der Verlust der Staatsangehörigkeit darf nur auf Grund eines Gesetzes",
+      "problem": "Gegenprobe 4.12.2026: Satz 2 fehlte: Verlust nur mit Gesetz, gegen den Willen nur bei einer 2. Staats·angehörigkeit.",
+      "schwere": "wichtig",
+      "status": "behoben",
+      "loesung": "Satz 2 in 4 kurzen Sätzen ergänzt.",
+      "falle": [],
+      "pflicht": [
+        "Er darf **nicht** ganz ohne Staats·angehörigkeit sein."
+      ],
+      "datei": "leicht.md"
+    },
+    {
+      "id": "G-31",
+      "abschnitt": "a47",
+      "stelle": "soweit rechtsstaatliche Grundsätze gewahrt sind",
+      "problem": "Gegenprobe 4.12.2026: Die Bedingung (faire Gerichte) fehlte. „Ausliefern“ war nicht erklärt. Ein Satz ging über 2 Zeilen.",
+      "schwere": "gering",
+      "status": "behoben",
+      "loesung": "Ausliefern erklärt, Bedingung ergänzt.",
+      "falle": [
+        "Ausnahmen gibt es nur für Länder in der Europäischen Union\n"
+      ],
+      "pflicht": [
+        "Dort muss es dann faire Gerichte und Gesetze geben."
+      ],
+      "datei": "leicht.md"
+    },
+    {
+      "id": "G-32",
+      "abschnitt": "a48",
+      "stelle": "Politisch Verfolgte genießen Asylrecht.",
+      "problem": "Gegenprobe 4.12.2026: „wegen ihrer Politik“ war zu eng (auch Glaube und anderes zählt). „bekommen Schutz“ sagt nicht: Es ist ein Recht.",
+      "schwere": "wichtig",
+      "status": "behoben",
+      "loesung": "„Politisch Verfolgte haben in Deutschland ein Recht auf Asyl.“",
+      "falle": [
+        "wegen ihrer Politik verfolgt"
+      ],
+      "pflicht": [
+        "Politisch Verfolgte haben in Deutschland ein Recht auf Asyl."
+      ],
+      "datei": "leicht.md"
+    },
+    {
+      "id": "G-33",
+      "abschnitt": "a49",
+      "stelle": "Auf Absatz 1 kann sich nicht berufen, wer aus einem Mitgliedstaat der Europäischen Gemeinschaften oder aus einem anderen Drittstaat einreist",
+      "problem": "Gegenprobe 4.12.2026: Inhalt falsch. Die Übertragung hat 2 Regeln vermischt: Wer über ein sicheres Land einreist, hat kein Asyl·recht nach dem Grund·gesetz (Absatz 2). Wer aus einem sicheren Herkunfts·land kommt, für den gilt nur eine Vermutung (Absatz 3). „meistens kein Asyl“ stimmt für keine der beiden Regeln.",
+      "schwere": "kritisch",
+      "status": "behoben",
+      "loesung": "Beide Regeln getrennt und richtig übertragen, Absatz 4 und 5 kurz ergänzt.",
+      "falle": [
+        "Ein Mensch kommt aus einem sicheren Land nach Deutschland.",
+        "Dann bekommt er meistens kein Asyl.",
+        "Ein Gesetz bestimmt, welche Länder sicher sind."
+      ],
+      "pflicht": [
+        "Ein Mensch kommt über ein sicheres Land nach Deutschland.",
+        "Dann glaubt der Staat erst einmal:"
+      ],
+      "datei": "leicht.md"
+    },
+    {
+      "id": "G-34",
+      "abschnitt": "a51",
+      "stelle": "für die Angehörigen der Streitkräfte und des Ersatzdienstes",
+      "problem": "Gegenprobe 4.12.2026: Ersatz·dienst und das Recht, sich gemeinsam zu beschweren, fehlten.",
+      "schwere": "gering",
+      "status": "behoben",
+      "loesung": "Beides ergänzt.",
+      "falle": [],
+      "pflicht": [
+        "Das gilt auch für Menschen im Ersatz·dienst."
+      ],
+      "datei": "leicht.md"
+    },
+    {
+      "id": "G-35",
+      "abschnitt": "a52",
+      "stelle": "die Grundrechte der Freizügigkeit (Artikel 11) und der Unverletzlichkeit der Wohnung (Artikel 13)",
+      "problem": "Gegenprobe 4.12.2026: Der Schutz der Wohnung fehlte.",
+      "schwere": "gering",
+      "status": "behoben",
+      "loesung": "„Oder der Schutz von der Wohnung.“",
+      "falle": [],
+      "pflicht": [
+        "Oder der Schutz von der Wohnung."
+      ],
+      "datei": "leicht.md"
+    },
+    {
+      "id": "G-36",
+      "abschnitt": "a54",
+      "stelle": "Soweit nach diesem Grundgesetz ein Grundrecht durch Gesetz oder auf Grund eines Gesetzes eingeschränkt werden kann",
+      "problem": "Gegenprobe 4.12.2026: Es klang so: Ein Gesetz darf jedes Grund·recht einschränken. „nicht nur für den Einzelfall“ fehlte. Der Satz mit „welches“ war ein Neben·satz.",
+      "schwere": "wichtig",
+      "status": "behoben",
+      "loesung": "„Manche Grund·rechte darf ein Gesetz einschränken.“ und Einzelfall ergänzt.",
+      "falle": [
+        "Ein Gesetz darf ein Grund·recht einschränken.",
+        "sagen, welches Grund·recht"
+      ],
+      "pflicht": [
+        "Manche Grund·rechte darf ein Gesetz einschränken.",
+        "Es darf **nicht** nur für einen einzelnen Fall gelten."
+      ],
+      "datei": "leicht.md"
+    },
+    {
+      "id": "G-37",
+      "abschnitt": "a55",
+      "stelle": "In keinem Falle darf ein Grundrecht in seinem Wesensgehalt angetastet werden.",
+      "problem": "Gegenprobe 4.12.2026: „nie ganz weg·genommen“ ist schwächer als das Original: Schon der Kern darf nicht verletzt werden.",
+      "schwere": "wichtig",
+      "status": "behoben",
+      "loesung": "„Ein Gesetz darf ein Grund·recht **nie** im Kern verletzen.“ mit Erklärung.",
+      "falle": [
+        "**nie** ganz weg·genommen"
+      ],
+      "pflicht": [
+        "Das Wichtigste von dem Grund·recht muss immer bleiben."
+      ],
+      "datei": "leicht.md"
+    },
+    {
+      "id": "G-38",
+      "abschnitt": "a56",
+      "stelle": "soweit sie ihrem Wesen nach auf diese anwendbar sind",
+      "problem": "Gegenprobe 4.12.2026: Die Einschränkung fehlte: nur passende Grund·rechte.",
+      "schwere": "gering",
+      "status": "behoben",
+      "loesung": "„Das gilt aber nur für passende Grund·rechte.“ mit Beispiel.",
+      "falle": [],
+      "pflicht": [
+        "Das gilt aber nur für passende Grund·rechte."
+      ],
+      "datei": "leicht.md"
+    },
+    {
+      "id": "G-39",
+      "abschnitt": "a57",
+      "stelle": "Artikel 10 Abs. 2 Satz 2 bleibt unberührt.",
+      "problem": "Gegenprobe 4.12.2026: Die Ausnahme fehlte.",
+      "schwere": "gering",
+      "status": "behoben",
+      "loesung": "Ausnahme mit Verweis auf die geheime Kontrolle ergänzt.",
+      "falle": [],
+      "pflicht": [
+        "Dann prüft eine Gruppe vom Parlament."
+      ],
+      "datei": "leicht.md"
+    },
+    {
+      "id": "G-40",
+      "abschnitt": "",
+      "stelle": "Zensur",
+      "problem": "Gegenprobe 4.12.2026: Erklärung mit Neben·satz („was ihm nicht gefällt“). Gemeint ist Kontrolle vorher.",
+      "schwere": "gering",
+      "status": "behoben",
+      "loesung": "„Der Staat kontrolliert Zeitungen, Bücher oder Filme vorher.“",
+      "falle": [
+        "Der Staat verbietet, was ihm nicht gefällt."
+      ],
+      "pflicht": [
+        "Filme vorher."
+      ],
+      "datei": "woerter.json"
+    },
+    {
+      "id": "G-41",
+      "abschnitt": "",
+      "stelle": "Freizügigkeit",
+      "problem": "Gegenprobe 4.12.2026: Erklärung mit Neben·satz („wo man will“). Das Recht gilt in ganz Deutschland.",
+      "schwere": "gering",
+      "status": "behoben",
+      "loesung": "„Man darf überall in Deutschland wohnen.“",
+      "falle": [
+        "Man darf wohnen, wo man will."
+      ],
+      "pflicht": [
+        "Man darf überall in Deutschland wohnen."
+      ],
+      "datei": "woerter.json"
+    },
+    {
+      "id": "B-12",
+      "abschnitt": "",
+      "stelle": "",
+      "problem": "Prüfbericht 3.12.2026 (gilt für alle Werke): Es gibt keine Personenliste und keine Bilder zum Inhalt. Leichte Sprache braucht Bilder.",
+      "schwere": "wichtig",
+      "status": "offen",
+      "loesung": "Braucht neue Teile in der App (Personenliste, Bilder). Nicht Teil dieser Text-Überarbeitung.",
+      "falle": [],
+      "pflicht": [],
+      "datei": "leicht.md"
+    }
+  ],
+  "angesehen": [
+    {
+      "regel": "verneinung_neu",
+      "abschnitt": "a16",
+      "stelle": "Niemand kümmert sich richtig",
+      "grund": "Das ist die Erklärung vom Wort „verwahrlosen“. Das Nein gibt den Sinn richtig wieder."
+    },
+    {
+      "regel": "verneinung_neu",
+      "abschnitt": "a20",
+      "stelle": "Religions·unterricht oder",
+      "grund": "Entscheidungs·frage: Die Eltern bestimmen über die Teilnahme, also ja oder nein."
+    },
+    {
+      "regel": "verneinung_neu",
+      "abschnitt": "a21",
+      "stelle": "Das gilt **nicht** für Schulen ohne Religion.",
+      "grund": "Steht im Original als „mit Ausnahme der bekenntnisfreien Schulen“."
+    },
+    {
+      "regel": "verneinung_neu",
+      "abschnitt": "a36",
+      "stelle": "aus Gewissens·gründen",
+      "grund": "„verweigert“ heißt: will nicht. Das Nein ist richtig."
+    },
+    {
+      "regel": "verneinung_neu",
+      "abschnitt": "a40",
+      "stelle": "anderen guten Weg",
+      "grund": "Steht im Original als Bedingung: „wenn … auf andere Weise … aussichtslos wäre“."
+    },
+    {
+      "regel": "verneinung_fehlt",
+      "abschnitt": "a27",
+      "stelle": "dürfen sich nicht gegen Arbeitskämpfe richten",
+      "grund": "Das Nein steht im letzten Satz: „Auch im Not·fall darf der Staat **nicht** gegen solche Streiks vorgehen.“ Das Programm vergleicht mit einem anderen Satz."
+    },
+    {
+      "regel": "verneinung_fehlt",
+      "abschnitt": "a31",
+      "stelle": "eine ausreichende Lebensgrundlage nicht vorhanden ist",
+      "grund": "Steht als „Ein Mensch hat **nicht** genug zum Leben.“"
+    },
+    {
+      "regel": "verneinung_fehlt",
+      "abschnitt": "a37",
+      "stelle": "die nicht zu einem Dienst nach Absatz 1 oder 2",
+      "grund": "Das Nein grenzt nur die Gruppe ab (Männer ohne anderen Dienst). Der Sinn dreht sich nicht um."
+    },
+    {
+      "regel": "zu_kurz",
+      "abschnitt": "",
+      "stelle": "",
+      "grund": "Gesetzes·text mit vielen Verweisen auf andere Artikel. Die Übertragung nennt alle Regeln in kurzen Sätzen. Was bewusst fehlt, steht in der Prüfakte als „bleibt“."
+    },
+    {
+      "regel": "neue_person",
+      "abschnitt": "a51",
+      "stelle": "Soldaten",
+      "grund": "„Angehörige der Streitkräfte“ sind Soldaten."
+    },
+    {
+      "regel": "bedeutung_alt",
+      "abschnitt": "",
+      "stelle": "gemein",
+      "grund": "„gemeine Gefahr“ heißt: Gefahr für viele Menschen. So steht es in der Übertragung."
+    }
+  ]
+}

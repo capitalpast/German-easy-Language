@@ -28,4 +28,9 @@ So ein Text heißt: Monolog.
 2 Stellen sind sehr bekannt:
 „Da steh ich nun, ich armer Tor!
 Und bin so klug als wie zuvor.“
-Und: „Dass ich erkenne, was die Welt im Innersten zusammenhält.“
+Das bedeutet:
+Ich habe viel gelernt.
+Aber ich weiß **nicht** mehr als vorher.
+Faust macht sich hier über sich selbst lustig.
+Die 2. bekannte Stelle ist:
+„Dass ich erkenne, was die Welt im Innersten zusammenhält.“

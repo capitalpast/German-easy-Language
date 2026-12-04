@@ -1,0 +1,76 @@
+{
+  "werk": "schiller-tell-ruetli",
+  "gegenproben": [
+    {
+      "datum": "2026-12-04",
+      "wer": "Claude (KI)",
+      "umfang": "Alle Abschnitte Satz für Satz mit dem Original verglichen: leicht.md, beigaben.md, woerter.json. Noch keine Prüfung durch Menschen.",
+      "stand": "88545d0737d7"
+    }
+  ],
+  "funde": [
+    {
+      "id": "G-1",
+      "abschnitt": "a01",
+      "stelle": "Schwerathmend wohnen in dem Qualm der Städte, Laßt uns den Eid des neuen Bundes schwören.",
+      "problem": "Gegenprobe 4.12.2026: Der Gegensatz zu den Städten (Qualm, schweres Atmen) und „neuer Bund“ fehlten. „Qualm“ stand nur in der Wörterliste.",
+      "schwere": "gering",
+      "status": "behoben",
+      "loesung": "„Die Menschen dort unten leben im Qualm. Sie atmen schwer.“ und „Mit dem Eid gründen wir einen neuen Bund.“",
+      "falle": [],
+      "pflicht": [
+        "Sie atmen schwer.",
+        "einen neuen Bund"
+      ],
+      "datei": "leicht.md"
+    },
+    {
+      "id": "G-2",
+      "abschnitt": "a02",
+      "stelle": "In keiner Noth uns trennen und Gefahr.",
+      "problem": "Gegenprobe 4.12.2026: Satz-Stück „Auch in Not und Gefahr.“",
+      "schwere": "gering",
+      "status": "behoben",
+      "loesung": "„Wir halten auch in Not und Gefahr zusammen.“",
+      "falle": [
+        "Auch in Not und Gefahr."
+      ],
+      "pflicht": [
+        "Wir halten auch in Not und Gefahr zusammen."
+      ],
+      "datei": "leicht.md"
+    },
+    {
+      "id": "B-12",
+      "abschnitt": "",
+      "stelle": "",
+      "problem": "Prüfbericht 3.12.2026 (gilt für alle Werke): Es gibt keine Personenliste und keine Bilder zum Inhalt. Leichte Sprache braucht Bilder.",
+      "schwere": "wichtig",
+      "status": "offen",
+      "loesung": "Braucht neue Teile in der App (Personenliste, Bilder). Nicht Teil dieser Text-Überarbeitung.",
+      "falle": [],
+      "pflicht": [],
+      "datei": "leicht.md"
+    }
+  ],
+  "angesehen": [
+    {
+      "regel": "neue_person",
+      "abschnitt": "",
+      "stelle": "Pfarrer",
+      "grund": "Rösselmann ist im Stück der Pfarrer (Personen-Verzeichnis von Schiller: „Rösselmann, der Pfarrer“)."
+    },
+    {
+      "regel": "sprecher_fremd",
+      "abschnitt": "",
+      "stelle": "Pfarrer",
+      "grund": "Der Pfarrer ist Rösselmann. Er spricht den Schwur vor, alle sprechen ihn nach."
+    },
+    {
+      "regel": "neue_person",
+      "abschnitt": "",
+      "stelle": "Männer",
+      "grund": "In der Szene schwören die Landleute aus 3 Gebieten, alles Männer. „Was ist besonders?“ sagt das auch."
+    }
+  ]
+}

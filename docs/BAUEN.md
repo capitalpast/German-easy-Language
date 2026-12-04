@@ -87,7 +87,11 @@ cargo run -p kern --bin ls-werkzeug -- schluessel ~/geheim/paket-schluessel.priv
 cargo run -p kern --bin ls-werkzeug -- paket-bauen inhalte/klassiker-basis klassiker-basis-1.1.0.lspaket \
     --typ inhalt --name klassiker-basis --version 1.1.0 --schluessel ~/geheim/paket-schluessel.privat
 cargo run -p kern --bin ls-werkzeug -- paket-pruefen klassiker-basis-1.1.0.lspaket
+# Inhalts-Pakete: vorher streng prüfen und das fertige Paket mit den Quellen vergleichen
+cargo run -p kern --bin ls-werkzeug -- bibliothek-pruefen inhalte/klassiker-basis --streng --paket klassiker-basis-1.1.0.lspaket
 ```
+
+Für Texte aus der Bibliothek gilt der Ablauf in [ENTWICKLUNG.md](ENTWICKLUNG.md#bibliothek-verbessern-prüfakten-und-gegenprobe).
 
 ## Updates über das Internet bereitstellen
 

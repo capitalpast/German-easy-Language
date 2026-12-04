@@ -1,5 +1,5 @@
 ## inhaltsangabe
-Ein Meister macht mit seinen Helfern eine große Glocke aus Metall.
+Ein Meister macht mit seinen Gesellen eine große Glocke aus Metall.
 Das Gedicht erzählt die Arbeit Schritt für Schritt.
 Zwischen den Schritten denkt der Meister über das Leben nach.
 Der Meister sagt:
@@ -20,7 +20,7 @@ Es hat mehr als 400 Zeilen.
 Im Original reimen sich die Zeilen.
 In der Übertragung gibt es **keine** Reime.
 Das Gedicht wechselt immer zwischen 2 Teilen:
-In den Arbeits·strophen sagt der Meister den Helfern die nächsten Schritte.
+In den Arbeits·strophen sagt der Meister den Gesellen die nächsten Schritte.
 Diese Strophen haben kurze Zeilen.
 In den anderen Strophen denkt der Meister über das Leben nach.
 Diese Strophen haben längere Zeilen.

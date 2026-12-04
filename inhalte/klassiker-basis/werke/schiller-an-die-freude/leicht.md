@@ -7,13 +7,14 @@ Freude, du bist wie ein schönes Licht von den Göttern.
 Du kommst aus dem Paradies.
 
 Wir sind voller Begeisterung.
-Wir kommen in dein Haus.
+Wir kommen an deinen heiligen Ort.
 
 Die Menschen haben sich strenge Regeln gemacht.
 Die Regeln trennen die Menschen.
-Aber du bringst die Menschen wieder zusammen.
+Aber mit deinem Zauber bringst du die Menschen wieder zusammen.
 
-Bei dir sind arme Menschen und reiche Menschen wie Brüder.
+Bei dir werden Bettler und Fürsten zu Brüdern.
+Fürsten sind mächtige Herrscher.
 
 <!-- abschnitt: a02 -->
 Viele Menschen singen zusammen:
@@ -35,8 +36,8 @@ Diese Menschen sollen sich mit uns freuen.
 Auch dieser Mensch soll sich mit uns freuen:
 Ein Mensch hat nur einen einzigen lieben Menschen auf der Welt.
 
-Aber manche Menschen haben **nie** jemanden lieb gehabt.
-Diese Menschen müssen traurig aus unserer Gruppe weggehen.
+Aber manche Menschen haben **nie** einen lieben Menschen gehabt.
+Diese Menschen sollen weinend und leise aus unserer Gruppe weggehen.
 
 <!-- abschnitt: a04 -->
 Viele Menschen singen zusammen:
@@ -50,15 +51,19 @@ Aber wir kennen Gott **nicht**.
 Das Gedicht sagt:
 Alle Lebewesen bekommen Freude von der Natur.
 
-Gute Menschen und böse Menschen.
-Alle folgen der Freude.
+Gute Menschen und böse Menschen folgen der Freude.
 
 Die Freude hat uns viel geschenkt:
 Küsse und Wein.
-Und einen treuen Freund.
+Die Freude hat uns auch einen Freund geschenkt.
+Dieser Freund bleibt treu bis zum Tod.
 
-Auch ein kleiner Wurm hat Freude am Leben.
-Und der Engel steht vor Gott.
+Auch ein kleiner Wurm hat Lust am Leben.
+Und der Cherub steht ganz nah bei Gott.
+Ein Cherub ist ein Engel.
+Das bedeutet:
+Die Freude ist bei den kleinsten Tieren.
+Und die Freude ist ganz oben bei Gott.
 
 <!-- abschnitt: a06 -->
 Viele Menschen singen zusammen:

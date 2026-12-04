@@ -1,0 +1,179 @@
+{
+  "werk": "schiller-glocke",
+  "gegenproben": [
+    {
+      "datum": "2026-12-04",
+      "wer": "Claude (KI)",
+      "umfang": "Alle Abschnitte Satz für Satz mit dem Original verglichen: leicht.md, beigaben.md, woerter.json. Noch keine Prüfung durch Menschen.",
+      "stand": "c6c985f10dba"
+    }
+  ],
+  "funde": [
+    {
+      "id": "B-11a",
+      "abschnitt": "a01",
+      "stelle": "Am Anfang steht ein Satz in der Sprache Latein.",
+      "problem": "Prüfbericht 3.12.2026: Was Latein ist, stand nur in der Wörterliste, nicht im Text.",
+      "schwere": "gering",
+      "status": "behoben",
+      "loesung": "„Latein ist eine sehr alte Sprache.“ im Text.",
+      "falle": [],
+      "pflicht": [
+        "Latein ist eine sehr alte Sprache."
+      ],
+      "datei": "leicht.md"
+    },
+    {
+      "id": "B-11b",
+      "abschnitt": "a02",
+      "stelle": "Ein Meister und seine Helfer … / Los, Gesellen, helft mit!",
+      "problem": "Prüfbericht 3.12.2026: 2 Wörter für dieselben Menschen (Helfer, Gesellen). Gegen die Regel „gleiche Wörter für gleiche Dinge“.",
+      "schwere": "gering",
+      "status": "behoben",
+      "loesung": "Überall „Gesellen“. „Gesellen“ steht in der Wörterliste.",
+      "falle": [
+        "Helfer"
+      ],
+      "pflicht": [
+        "seine Gesellen"
+      ],
+      "datei": "leicht.md"
+    },
+    {
+      "id": "B-11c",
+      "abschnitt": "beigaben",
+      "stelle": "Helfern",
+      "problem": "Zu B-11b: Auch die Beigaben sagten „Helfer“.",
+      "schwere": "gering",
+      "status": "behoben",
+      "loesung": "„Gesellen“ in Inhaltsangabe und „Was ist besonders?“.",
+      "falle": [
+        "Helfer"
+      ],
+      "pflicht": [],
+      "datei": "beigaben.md"
+    },
+    {
+      "id": "B-11d",
+      "abschnitt": "a05",
+      "stelle": "Da wird es von uns zeugen laut",
+      "problem": "Prüfbericht 3.12.2026: Neues schiefes Bild „Dort hören alle Menschen unsere Arbeit.“",
+      "schwere": "gering",
+      "status": "behoben",
+      "loesung": "„Dann hören alle Menschen die Glocke. Die Glocke zeigt allen: Wir haben gut gearbeitet.“",
+      "falle": [
+        "hören alle Menschen unsere Arbeit"
+      ],
+      "pflicht": [
+        "Wir haben gut gearbeitet."
+      ],
+      "datei": "leicht.md"
+    },
+    {
+      "id": "G-1",
+      "abschnitt": "a03",
+      "stelle": "Was durch die schwache Kraft entspringt",
+      "problem": "Prüfbericht 3.12.2026: Die „schwache“ Kraft des Menschen (Demut vor Gott) fiel weg.",
+      "schwere": "gering",
+      "status": "behoben",
+      "loesung": "„Was entsteht aus unserer schwachen Kraft?“",
+      "falle": [],
+      "pflicht": [
+        "schwachen Kraft"
+      ],
+      "datei": "leicht.md"
+    },
+    {
+      "id": "G-2",
+      "abschnitt": "a02",
+      "stelle": "Soll das Werk den Meister loben",
+      "problem": "Gegenprobe 4.12.2026: Der Gedanke „Das Werk lobt den Meister“ fehlte.",
+      "schwere": "gering",
+      "status": "behoben",
+      "loesung": "„Nur so wird die Glocke gut. Eine gute Glocke lobt den Meister.“",
+      "falle": [],
+      "pflicht": [
+        "Eine gute Glocke lobt den Meister."
+      ],
+      "datei": "leicht.md"
+    },
+    {
+      "id": "G-3",
+      "abschnitt": "a03",
+      "stelle": "Das ist’s ja, was den Menschen zieret",
+      "problem": "Gegenprobe 4.12.2026: „zieret“ (macht den Menschen wertvoll) fehlte.",
+      "schwere": "gering",
+      "status": "behoben",
+      "loesung": "„Das macht den Menschen wertvoll: Der Mensch spürt im Herzen …“",
+      "falle": [],
+      "pflicht": [
+        "Das macht den Menschen wertvoll:"
+      ],
+      "datei": "leicht.md"
+    },
+    {
+      "id": "G-4",
+      "abschnitt": "a04",
+      "stelle": "Kocht des Kupfers Brey",
+      "problem": "Gegenprobe 4.12.2026: „Kocht das Kupfer.“ kann man als Kochen in der Küche verstehen.",
+      "schwere": "gering",
+      "status": "behoben",
+      "loesung": "„Schmelzt das Kupfer. … Im Feuer wird das Kupfer flüssig wie Brei.“",
+      "falle": [
+        "Kocht das Kupfer"
+      ],
+      "pflicht": [
+        "Schmelzt das Kupfer."
+      ],
+      "datei": "leicht.md"
+    },
+    {
+      "id": "G-5",
+      "abschnitt": "a05",
+      "stelle": "Die es erbaulich weiter klingt",
+      "problem": "Gegenprobe 4.12.2026: „erbaulich“ (macht Mut, tröstet) fehlte.",
+      "schwere": "gering",
+      "status": "behoben",
+      "loesung": "„Der Klang von der Glocke tut den Menschen gut.“ und „erbaulich“ in der Wörterliste.",
+      "falle": [],
+      "pflicht": [
+        "tut den Menschen gut"
+      ],
+      "datei": "leicht.md"
+    },
+    {
+      "id": "G-6",
+      "abschnitt": "woerter.json",
+      "stelle": "Verhängniß",
+      "problem": "Gegenprobe 4.12.2026: Satz zu lang, 2 Aussagen in einem Satz.",
+      "schwere": "gering",
+      "status": "behoben",
+      "loesung": "In 3 Sätze geteilt.",
+      "falle": [
+        "und der Mensch kann es nicht ändern"
+      ],
+      "pflicht": [],
+      "datei": "woerter.json"
+    },
+    {
+      "id": "B-12",
+      "abschnitt": "",
+      "stelle": "",
+      "problem": "Prüfbericht 3.12.2026 (gilt für alle Werke): Es gibt keine Personenliste und keine Bilder zum Inhalt. Leichte Sprache braucht Bilder.",
+      "schwere": "wichtig",
+      "status": "offen",
+      "loesung": "Braucht neue Teile in der App (Personenliste, Bilder). Nicht Teil dieser Text-Überarbeitung.",
+      "falle": [],
+      "pflicht": [],
+      "datei": "leicht.md"
+    }
+  ],
+  "angesehen": [
+    {
+      "regel": "neue_person",
+      "abschnitt": "a02",
+      "stelle": "Gott",
+      "grund": "„Doch der Segen kommt von oben“: Gemeint ist der Segen von Gott."
+    }
+  ]
+}

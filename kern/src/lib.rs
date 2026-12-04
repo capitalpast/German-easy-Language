@@ -10,6 +10,7 @@ pub mod modell;
 pub mod nutzer;
 pub mod paket;
 pub mod piper;
+pub mod redaktion;
 pub mod regeln;
 pub mod speicher;
 pub mod treue;

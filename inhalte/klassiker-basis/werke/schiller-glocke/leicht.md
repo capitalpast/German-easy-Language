@@ -1,12 +1,13 @@
 <!-- abschnitt: a01 -->
 Am Anfang steht ein Satz in der Sprache Latein.
+Latein ist eine sehr alte Sprache.
 Die Glocke sagt in dem Satz:
 Ich rufe die lebenden Menschen.
 Ich trauere um die toten Menschen.
 Ich halte die Blitze auf.
 
 <!-- abschnitt: a02 -->
-Ein Meister und seine Helfer machen eine Glocke.
+Ein Meister und seine Gesellen machen eine Glocke.
 Die Form für die Glocke steht fest in der Erde.
 Die Form ist aus gebranntem Lehm.
 
@@ -16,7 +17,8 @@ Los, Gesellen, helft mit!
 
 Wir müssen schwer arbeiten und schwitzen.
 
-Dann wird die Glocke gut.
+Nur so wird die Glocke gut.
+Eine gute Glocke lobt den Meister.
 Aber wir brauchen auch den Segen von Gott.
 
 <!-- abschnitt: a03 -->
@@ -25,14 +27,15 @@ Unsere Arbeit ist ernst.
 Deshalb passen ernste Worte dazu.
 Mit guten Gesprächen geht die Arbeit leichter.
 
-Wir wollen jetzt gut überlegen:
-Was machen wir Menschen mit unserer Kraft?
+Wir wollen jetzt genau hinsehen:
+Was entsteht aus unserer schwachen Kraft?
 Manche Menschen denken **nie** über ihre Arbeit nach.
-Das ist schlecht.
+Das sind schlechte Menschen.
 
-Der Mensch hat einen Verstand.
-Deshalb soll der Mensch im Herzen fühlen:
+Das macht den Menschen wertvoll:
+Der Mensch spürt im Herzen:
 Das mache ich mit meinen Händen.
+Dafür hat der Mensch seinen Verstand.
 
 <!-- abschnitt: a04 -->
 Der Meister sagt:
@@ -41,8 +44,9 @@ Das Holz muss ganz trocken sein.
 
 Dann brennt das Feuer im Ofen sehr heiß.
 
-Kocht das Kupfer.
+Schmelzt das Kupfer.
 Kupfer ist ein Metall.
+Im Feuer wird das Kupfer flüssig wie Brei.
 Gebt schnell das Zinn dazu.
 Zinn ist auch ein Metall.
 
@@ -50,15 +54,19 @@ Dann fließt das heiße Metall richtig.
 
 <!-- abschnitt: a05 -->
 Der Meister sagt:
-Wir machen die Glocke tief unten in der Grube.
+Wir machen die Glocke mit Feuer tief unten in der Grube.
 Später hängt die Glocke hoch oben im Turm.
-Dort hören alle Menschen unsere Arbeit.
+Dann hören alle Menschen die Glocke.
+Die Glocke zeigt allen:
+Wir haben gut gearbeitet.
 
 Die Glocke bleibt für sehr lange Zeit.
 Viele Menschen hören die Glocke.
-Die Glocke läutet für traurige Menschen.
+Sind Menschen traurig?
+Dann klagt die Glocke mit ihnen.
 Und die Glocke läutet zum Gebet.
 
 Im Leben von den Menschen passiert Gutes und Schlimmes.
 Die Glocke läutet zu allem.
 So erfahren es alle Menschen.
+Der Klang von der Glocke tut den Menschen gut.
