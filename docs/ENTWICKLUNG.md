@@ -17,8 +17,10 @@ app/ui (HTML, CSS, JS)  ──api(name, args)──►  Tauri-Befehl „aufruf�
 | `inhalt.rs` | Paketordner lesen, Datenbank aufbauen, Bücherei, Suche |
 | `speicher.rs` | Datenordner, Versionen, Installieren, Bestätigen, Zurücknehmen |
 | `nutzer.rs` | `nutzer.db`: Einstellungen, eigene Texte, eigene Änderungen, Konflikte |
-| `regeln.rs` | Regelprüfung für Leichte Sprache ohne Sprachmodell |
-| `modell.rs` | llama-server starten, Prompts bauen, Text in Stücken übersetzen, Nachbesserung |
+| `regeln.rs` | Regelprüfung für Leichte Sprache ohne Sprachmodell (Form) |
+| `treue.rs` | Inhalts-Prüfung ohne Sprachmodell: Übersetzung gegen das Original (Sprecher, erfundene Personen, Verneinung, …) |
+| `ablauf.rs` | Übersetzen in 4 Schritten: vorbereiten, verstehen, übertragen, prüfen und nachbessern |
+| `modell.rs` | llama-server starten, Vorlagen laden, Prompts bauen, Antworten aufräumen, Stücke bilden |
 | `sprache.rs` | Vorlesen mit den Stimmen des Betriebssystems |
 | `api.rs` | Die eine Schnittstelle zur Oberfläche |
 
@@ -151,9 +153,52 @@ cargo run -p kern --bin ls-werkzeug -- uebersetzen --modell-ordner inhalte/model
    Die Ausgabe enthält Übersetzung, Regelprüfung und Zeit je Stück. Zum Vergleich alle 5 Texte in `tests/texte/` laufen lassen.
 5. Paket `modell-basis` mit höherer Version bauen und verteilen. Modell-Updates laufen getrennt von Inhalts-Updates (`--typ modell`).
 
-Die Prompt-Vorlagen liegen in `inhalte/modell-basis/vorlagen/`: `system.md` (Regeln), `prosa.md`, `gedicht.md`, `reparatur.md` (zweiter Versuch mit den Fundstellen der Regelprüfung), `glossar.md`, `beispiele.json` (Beispiel-Paare). Sie gelten für alle Modelle.
+Die Prompt-Vorlagen liegen in `inhalte/modell-basis/vorlagen/`: `system.md` (Regeln), `prosa.md`, `alltag.md`, `geschichte.md`, `gedicht.md`, `drama.md` (Theater-Stück), `verstehen.md` (Schritt „Verstehen“: Teil für das System, Zeile `---`, Auftrag), `hintergrund.md` (Hintergrund vor jedem Stück; ein Absatz mit leerem Platzhalter fällt weg), `reparatur.md` (zweiter Versuch mit den Funden von Regel- und Inhalts-Prüfung), `glossar.md`, `beispiele.json` (Beispiel-Paare, `art`: gedicht, drama oder andere). Sie gelten für alle Modelle. Fehlt eine neuere Vorlage in einem alten Paket, nimmt die App die eingebaute.
 
 Ein anderes Laufzeitprogramm als llama.cpp ließe sich anbinden, indem `modell::Server` ersetzt wird. Es muss nur eine Chat-Anfrage beantworten.
+
+## Übersetzen in 4 Schritten
+
+„Text vereinfachen“ und `ls-werkzeug uebersetzen` benutzen denselben Ablauf (`kern/src/ablauf.rs`).
+Er ist die Antwort auf den Prüfbericht vom 3.12.2026: Dort war die Live-Übersetzung in 9 von 11 Klassiker-Stellen inhaltlich falsch.
+Die Ursachen waren vor allem: Jedes Stück wurde ohne Zusammenhang übersetzt, jeder Lauf ergab etwas anderes, und die Regelprüfung sah nur die Form.
+
+| Schritt | Mit Modell? | Was passiert | Gegen welchen Fehler (Fund im Bericht) |
+|---|---|---|---|
+| 1. Vorbereiten | nein | Stücke bilden. Theater-Stücke erkennen (`Faust. …`, `MARGARETE: …`): Die Namen vor den Reden stehen fest, jedes Stück bekommt sie als `Name: Rede`. Nur ein Titel eingegeben? Dann Warnung. | Sprecher vertauscht (L-7), Personen mit wechselnden Namen, erfundener Titel (L-14) |
+| 2. Verstehen | ja, 1 Anfrage | Das Modell liest den ganzen Text (bis 1200 Wörter) und antwortet als JSON nach festem Schema: Art, Personen, Inhalt, und wer in welchem Stück spricht. Temperatur 0. | Stücke ohne Zusammenhang (S-1), Sprecher (L-1), Personifikation wird Person (L-8, L-10) |
+| 3. Übertragen | ja, 1 Anfrage je Stück | Vor jedem Auftrag steht ein Hintergrund (`hintergrund.md`): Inhalt, Personen mit festen Namen, wer hier spricht, die letzten Zeilen vom Stück davor. Theater-Stücke haben eine eigene Vorlage (`drama.md`) mit eigenem Beispiel. | wie oben, Zusammenhang bei langen Texten (L-13) |
+| 4. Prüfen und nachbessern | 1 Anfrage, nur bei Funden | Regelprüfung (`regeln.rs`) und Inhalts-Prüfung (`treue.rs`). Gibt es sichere Funde, bekommt das Modell 1 zweiten Versuch mit genauen Aufträgen. Übernommen wird er nur, wenn es weniger Funde gibt. Was übrig bleibt, zeigt die App als „Bitte prüfen“. Wort-Erklärungen des Modells („Unrecht bedeutet …“, „Schwimmen heißt …“) kommen aus dem Text heraus und stehen getrennt. | Regelprüfung blind für Inhalt (S-2), falsche Erklärungen (S-3) |
+
+Der Zufalls-Wert ist fest (`modell::ZUFALLS_WERT`). Der gleiche Text gibt auf dem gleichen Computer das gleiche Ergebnis (S-4).
+
+Die Inhalts-Prüfung (`treue.rs`) arbeitet ohne Modell, mit Mustern und Wort-Vergleichen:
+
+| Regel | Findet | Zweiter Versuch? |
+|---|---|---|
+| `sprecher_anrede` | Jemand redet sich selbst an: „Der Sohn sagt: Mein Sohn, …“, „Lotte ruft: Lotte.“ | ja |
+| `sprecher_name` | Theater-Stück: Hier spricht jemand anderes als die Namen vor den Reden | ja |
+| `sprecher_fremd` | Es spricht eine Person, die im Original nicht vorkommt. Steht das Original in der Ich-Form (Brief), bekommt der zweite Versuch den Auftrag, bei „ich“ zu bleiben. | ja |
+| `sprecher_pruefen` | Laut Schritt „Verstehen“ spricht hier jemand anderes | nein, nur Hinweis (auch Schritt 2 irrt sich) |
+| `neue_person` | Ein Wort für eine Person (Frau, Dame, Löwe, …), das im Original keine Entsprechung hat | ja |
+| `person_fehlt` | Eine Person aus dem Original-Stück fehlt in der Übersetzung | ja |
+| `verneinung_neu`, `verneinung_fehlt` | Ein Nein ist dazugekommen oder weggefallen (Vergleich mit dem ähnlichsten Satz im Original) | ja |
+| `vielleicht_neu` | „vielleicht“, wo das Original sicher spricht | ja |
+| `alte_woerter` | Alte Wörter und Schreibungen aus dem Original („muß“, „d’ran“) | ja |
+| `zu_kurz` | Die Übersetzung ist weniger als halb so lang wie das Original | ja |
+| `verletzend` | Rassistische Wörter aus dem Original | nein, nur Hinweis: Ein Mensch muss sie einordnen |
+
+Die Inhalts-Prüfung findet nicht jeden Fehler. „Nichts gefunden“ heißt nicht „richtig“. Das sagt die App auch so.
+
+**Prüfkorpus.** `tests/pruefkorpus/` enthält die Texte aus dem Prüfbericht und `erwartungen.json`: zu jedem Text die kritischen Fehler aus dem Bericht als Fallen und Pflicht-Stellen.
+Wer Vorlagen, Beispiele oder den Ablauf ändert, lässt den Korpus vorher und nachher laufen und vergleicht:
+
+```bash
+python3 werkzeuge/pruefkorpus.py laufen --ziel /tmp/korpus-neu --gguf /pfad/Qwen3.5-4B-Q4_K_M.gguf --server /pfad/llama-server
+python3 werkzeuge/pruefkorpus.py bewerten /tmp/korpus-neu --vorher /tmp/korpus-alt
+```
+
+Der ganze Korpus dauert auf 4 Kernen ohne Grafikkarte etwa 45 Minuten. Die Fallen zeigen nur, ob die bekannten Fehler wiederkommen. Neue Fehler findet nur ein Mensch, der die Ergebnisse mit dem Original liest.
 
 ## Eine weitere Sprache für die Oberfläche
 

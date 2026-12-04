@@ -741,7 +741,9 @@ function laufZeigen(ort, l) {
   function male() {
     const st = l.stand;
     if (st.gesamt) { balken.max = st.gesamt; balken.value = st.fertig; }
-    const text = l.abbruch ? t('eigen.bricht.ab') : st.fertig ? t('eigen.laeuft', st) : t('eigen.laeuft.start');
+    // Schritte im Kern: vorbereiten (Modell laden), verstehen (ganzen Text lesen), uebertragen (Stück für Stück).
+    const text = l.abbruch ? t('eigen.bricht.ab') : st.fertig ? t('eigen.laeuft', st)
+      : st.schritt === 'verstehen' ? t('eigen.laeuft.verstehen') : st.schritt === 'uebertragen' ? t('eigen.laeuft.erstes', st) : t('eigen.laeuft.start');
     if (zeile.textContent !== text) zeile.textContent = text;
     knopf.disabled = l.abbruch;
     knopf.textContent = t(l.abbruch ? 'eigen.bricht.ab.knopf' : 'eigen.abbrechen');
@@ -896,6 +898,29 @@ function nurTextKasten(stuecke) {
     h('div', { class: 'nur-text-stueck', id: x.id ? 'ab-' + x.id : null }, absaetze(x.leicht))));
   return [h('div', { class: 'reihe' },
     vorleseKnopf(t('werk.vorlesen.leicht'), () => [...text.querySelectorAll('.satz')], 'haupt')), text];
+}
+
+// Übersetzung: Funde der Inhalts-Prüfung und Wort-Erklärungen vom Computer zu einem Abschnitt.
+// Die Erklärungen stehen nicht im Text: Sie sind oft falsch (Prüfbericht vom 3.12.2026). Darum stehen sie getrennt und zugeklappt.
+function pruefTeile(x) {
+  const teile = [];
+  if (x.hinweise?.length) teile.push(h('div', { class: 'pruef-kasten', role: 'note' },
+    h('p', { class: 'pruef-kasten-titel' }, icon('hinweis'), t('eigen.inhalt.titel')),
+    h('ul', {}, x.hinweise.map((b) => h('li', {}, b.hinweis)))));
+  if (x.erklaerungen?.length) teile.push(h('details', { class: 'teil-original' }, h('summary', {}, t('eigen.erklaerungen')),
+    h('p', { class: 'leise' }, t('eigen.erklaerungen.hinweis')), h('ul', { class: 'text' }, x.erklaerungen.map((e) => h('li', {}, e)))));
+  return teile;
+}
+// So hat das Programm den ganzen Text verstanden (Schritt „Verstehen“). Zugeklappt. Hilft beim Prüfen: Wer das sieht, merkt Fehler früh.
+function verstandenKasten(v) {
+  if (!v || (!v.inhalt && !v.personen?.length)) return null;
+  return h('details', { class: 'teil-original verstanden' }, h('summary', {}, t('eigen.verstanden')),
+    h('div', { class: 'text' },
+      h('p', { class: 'leise' }, t('eigen.verstanden.hinweis')),
+      v.art ? h('p', {}, h('strong', {}, t('eigen.verstanden.art')), ' ', v.art) : null,
+      v.personen?.length ? [h('p', {}, h('strong', {}, t('eigen.verstanden.personen'))),
+        h('ul', {}, v.personen.map((p) => h('li', {}, p.wer ? `${p.name}: ${p.wer}` : p.name)))] : null,
+      v.inhalt ? [h('p', {}, h('strong', {}, t('eigen.verstanden.inhalt'))), h('p', {}, v.inhalt)] : null));
 }
 
 // ---------- Seite: Werk ----------
@@ -1406,14 +1431,19 @@ function seiteMeinText() {
     api('regeln_pruefen', { text: leicht, glossar: [] }).then((b) => { pruefung.textContent = t('start.ue.pruefung', { v: b.verstoesse, h: b.befunde.length - b.verstoesse }); }).catch(() => {});
     // Mehrere Abschnitte: Der Text steht ohne Überschriften „Teil 1, Teil 2“ da. Unter jedem Abschnitt kann man leise das Original
     // aufklappen. So kann man Abschnitt für Abschnitt prüfen.
-    const text = h('div', { class: 'ergebnis-text' + (gross ? ' gross-text' : '') }, stuecke.length === 1 ? absaetze(stuecke[0].leicht)
+    // Unter jedem Abschnitt stehen auch die Funde der Inhalts-Prüfung („Bitte prüfen“) und die Wort-Erklärungen vom Computer.
+    const text = h('div', { class: 'ergebnis-text' + (gross ? ' gross-text' : '') }, stuecke.length === 1 ? [absaetze(stuecke[0].leicht), ...pruefTeile(stuecke[0])]
       : stuecke.map((x, i) => h('section', { class: 'teil', 'aria-label': t('start.ue.stueck', { n: i + 1 }) },
-        absaetze(x.leicht),
+        absaetze(x.leicht), ...pruefTeile(x),
         h('details', { class: 'teil-original' }, h('summary', {}, t('eigen.teil.original', { n: i + 1 })), h('div', { class: 'text' }, saetze(x.original))))));
+    const funde = stuecke.reduce((n, x) => n + (x.hinweise?.length || 0), 0);
     inhalt.replaceChildren(h('p', { class: 'entwurf-hinweis' }, h('strong', {}, t('eigen.entwurf')), ' ', t('status.maschinell.lang')),
       stand.zustand === 'fertig' ? null : h('p', {}, h('strong', {}, t('eigen.abgebrochen'))),
+      ...(stand.warnungen || []).map((w) => h('div', { class: 'pruef-kasten' }, h('p', {}, t('eigen.warnung.' + w)))),
+      verstandenKasten(stand.verstaendnis),
       text,
-      h('div', { class: 'ergebnis-ende' }, h('span', { class: 'pille' }, t(stuecke.length === 1 ? 'start.ue.ergebnis.umfang.1' : 'start.ue.ergebnis.umfang', { n: stuecke.length, w: woerter })), pruefung));
+      h('div', { class: 'ergebnis-ende' }, h('span', { class: 'pille' }, t(stuecke.length === 1 ? 'start.ue.ergebnis.umfang.1' : 'start.ue.ergebnis.umfang', { n: stuecke.length, w: woerter })), pruefung,
+        stuecke.some((x) => x.hinweise) ? h('p', { class: 'leise' }, funde ? t(funde === 1 ? 'eigen.inhalt.funde.1' : 'eigen.inhalt.funde', { n: funde }) : t('eigen.inhalt.keine')) : null));
     knoepfe(true);
     inhalt.scrollTop = 0;
   }

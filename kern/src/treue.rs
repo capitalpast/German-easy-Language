@@ -73,7 +73,10 @@ const PERSONEN: &[&[&str]] = &[
 const VERLETZEND: &[&str] = &["mohr", "hottentott", "neger", "zigeuner", "kaffer"];
 
 /// Alte Schreibungen, die in Leichter Sprache nicht stehen sollen.
-const ALTE_WOERTER: &[&str] = &["muß", "mußt", "daß", "laß", "seyn", "bey", "thun", "thut", "thor", "theil", "thür", "giebt", "gieng", "ward", "itzt", "jetzo", "ehrest"];
+const ALTE_WOERTER: &[&str] = &["muß", "mußt", "daß", "laß", "seyn", "bey", "thun", "thut", "thor", "theil", "thür", "giebt", "gieng", "ward", "itzt", "jetzo", "ehrest",
+    "that", "thaten", "gethan", "muth", "noth", "roth", "rath", "werth", "thal", "thräne", "thränen", "theuer", "eilfe", "zwölfe", "sechse"];
+/// Wörter mit „ey“, die auch heute so geschrieben werden. Sonst ist „ey“ alte Schreibung („parteylich“, „bey“).
+const EY_HEUTE: &[&str] = &["hey", "jockey", "hockey", "volleyball", "keyboard", "whiskey", "turkey"];
 
 const VERNEINUNG: &[&str] = &["nicht", "kein", "keine", "keinen", "keinem", "keiner", "keines", "nie", "niemals", "nichts", "niemand", "niemanden", "nirgends", "weder", "nimmer", "nein"];
 /// Wörter für „unsicher“ oder „vielleicht“ im Original. Leichte Sprache schreibt dafür „vielleicht“ (Regel 7 im Auftrag).
@@ -96,7 +99,7 @@ fn muster() -> &'static Muster {
         sprecher: Regex::new(r"^(?:(?:Der|Die|Das|Ein|Eine)\s+)?(\p{Lu}[\p{L}·'’-]*(?:\s+\p{Lu}[\p{L}·'’-]*)?)\s+(?:sagt|sagte|fragt|fragte|ruft|rief|antwortet|antwortete|spricht|sprach|schreit|flüstert|meint|erzählt|denkt|singt|bittet|lacht|weint|befiehlt|droht|klagt|jammert|betet|seufzt|schimpft|lockt|verspricht)\b[^:.!?]{0,40}:\s*(.*)$").unwrap(),
         wort: Regex::new(r"[\p{L}·’'-]+").unwrap(),
         // „Das Wort Reihn bedeutet …“, „Sünde bedeutet …“, „Warten heißt hier …“
-        erklaerung: Regex::new(r"^(?:(?:Das|Ein) (?:Wort|Sprach-?·?[Bb]ild)|Der Begriff|Die Redewendung)?\s*„?(\p{L}[\p{L}·-]*)“?\s+(?:bedeutet|bedeuten|heißt hier|heißt:|meint hier)\b").unwrap(),
+        erklaerung: Regex::new(r"^(?:(?:Das|Ein) (?:Wort|Sprach-?·?[Bb]ild)|Der Begriff|Die Redewendung)?\s*„?(\p{L}[\p{L}·-]*)“?\s+(?:bedeutet|bedeuten|heißt|meint hier)\b").unwrap(),
         erklaerung_kopf: Regex::new(r"(?i)^(?:erklärung|erklärungen|wort-erklärung|worterklärung)[^:]{0,30}:").unwrap(),
         elision: Regex::new(r"\p{L}+[’'´]\p{L}*").unwrap(),
     })
@@ -155,6 +158,13 @@ fn gruppe(wort: &str) -> Option<&'static [&'static str]> {
     PERSONEN.iter().copied().find(|g| g.iter().any(|x| stamm(x) == s))
 }
 /// Kommt die Person (oder ein Wort aus ihrer Gruppe) in den bekannten Stämmen vor?
+/// Kommt die Person (Name oder ein Wort aus derselben Gruppe, zum Beispiel Kind und Knabe) im Text vor?
+/// Artikel und Zahl-Wörter am Namen zählen nicht („Der Alte“, „Zwei Wanderer“).
+pub fn kommt_vor(name: &str, text: &str) -> bool {
+    let kern: Vec<&str> = name.split_whitespace().filter(|w| !["der", "die", "das", "ein", "eine", "zwei", "drei", "viele"].contains(&w.to_lowercase().as_str())).collect();
+    kern.is_empty() || bekannt(&kern.join(" "), &alle_staemme(text))
+}
+
 fn bekannt(name: &str, staemme: &HashSet<String>) -> bool {
     let teile: Vec<String> = name.split_whitespace().map(stamm).collect();
     if teile.iter().any(|t| staemme.iter().any(|s| passt(t, s))) { return true }
@@ -180,7 +190,7 @@ pub fn erklaerungen_trennen(text: &str) -> (String, Vec<String>) {
             if !rest.is_empty() { raus.push(rest.to_string()) }
             continue
         }
-        let erklaert = m.erklaerung.captures(z).is_some_and(|c| !["Das", "Dies", "Es", "Er", "Sie", "Was", "Dann", "Hier"].contains(&&c[1]));
+        let erklaert = m.erklaerung.captures(z).is_some_and(|c| !["Das", "Dies", "Es", "Er", "Sie", "Was", "Dann", "Hier", "Ich", "Du", "Wir", "Ihr", "Man", "Wer", "So"].contains(&&c[1]));
         if im_block || erklaert { raus.push(z.to_string()) } else { bleibt.push(z.to_string()) }
     }
     let mut t = bleibt.join("\n");
@@ -197,6 +207,10 @@ pub fn pruefen(leicht: &str, b: &Bezug) -> Vec<Befund> {
         }
     };
     let zeilen: Vec<&str> = leicht.lines().map(str::trim).filter(|z| !z.is_empty()).collect();
+    // Erzählt im Original eine Person von sich selbst (Brief, Tage-Buch)? Dann soll die Übersetzung bei „ich“ bleiben.
+    let ich_form = if woerter(b.original).iter().filter(|w| ["ich", "mich", "mir", "mein", "meine", "meinem", "meinen", "meiner"].contains(&w.to_lowercase().as_str())).count() >= 2 {
+        " Erzählt im Original eine Person mit „ich“? Dann schreibe auch mit „ich“. Schreibe keinen Namen davor."
+    } else { "" };
     let ganz_staemme = alle_staemme(&format!("{} {}", b.ganz, b.original));
     let mut personen_staemme: HashSet<String> = HashSet::new();
     for (n, w) in &b.personen { personen_staemme.extend(alle_staemme(n)); personen_staemme.extend(alle_staemme(w)); }
@@ -221,8 +235,10 @@ pub fn pruefen(leicht: &str, b: &Bezug) -> Vec<Befund> {
         let rede_klein = format!(" {} ", rede.to_lowercase().replace(['!', '?', '.', ','], " , "));
         if namen_gruppe.iter().any(|n| { let n = n.to_lowercase();
             ["mein ", "meine ", "lieber ", "liebe ", "o ", "oh "].iter().any(|v| rede_klein.contains(&format!(" {v}{n} ")))
-                || rede.to_lowercase().starts_with(&format!("{n},")) || rede.to_lowercase().starts_with(&format!("{n}!")) }) {
-            melde("sprecher_anrede", z, format!("Hier spricht {name}. Aber {name} redet sich selbst an. Wahrscheinlich spricht hier eine andere Person."),
+                || rede.to_lowercase().starts_with(&format!("{n},")) || rede.to_lowercase().starts_with(&format!("{n}!"))
+                // „Lotte ruft: Lotte.“ (Werther ruft Lotte.)
+                || rede.trim_matches(|c: char| !c.is_alphanumeric()).to_lowercase() == n }) {
+            melde("sprecher_anrede", z, format!("Hier spricht „{name}“. Aber „{name}“ redet sich selbst an. Wahrscheinlich spricht hier eine andere Person."),
                 format!("In der Zeile „{z}“ redet {name} sich selbst an. Das kann nicht stimmen. Prüfe im Original: Wer spricht diesen Satz? Wer „mein Sohn“ sagt, ist nicht der Sohn."), true);
         }
         // b) Theater-Stück: Nur die Personen aus dem Stück sprechen, mit ihrem Namen.
@@ -235,11 +251,11 @@ pub fn pruefen(leicht: &str, b: &Bezug) -> Vec<Befund> {
         // c) Sonst: Die Person muss im Original vorkommen.
         } else if !bekannt(&name, &bekannt_staemme) && !["Erzähler", "Erzählerin"].contains(&name.as_str()) {
             melde("sprecher_fremd", z, format!("Hier spricht „{name}“. Im Original kommt {name} nicht vor."),
-                format!("In der Zeile „{z}“ spricht „{name}“. Im Original gibt es keine Person {name}. Prüfe: Wer spricht hier wirklich?"), true);
+                format!("In der Zeile „{z}“ spricht „{name}“. Im Original gibt es keine Person {name}. Prüfe: Wer spricht hier wirklich?{ich_form}"), true);
         // d) Laut Schritt „Verstehen“ sprechen hier andere Personen. Nur ein Hinweis: Auch der Schritt „Verstehen“ kann sich irren.
         } else if !b.sprecher.is_empty() && b.personen.iter().any(|(p, _)| stamm(p) == stamm(&name))
             && !b.sprecher.iter().any(|s| passt(&stamm(s), &stamm(&name)) || stamm(s) == stamm(&name)) {
-            melde("sprecher_pruefen", z, format!("Hier spricht {name}. Bitte prüfen: Spricht hier wirklich {name}?"), String::new(), false);
+            melde("sprecher_pruefen", z, format!("Hier spricht „{name}“. Bitte prüfen: Spricht hier wirklich „{name}“?"), String::new(), false);
         }
     }
 
@@ -251,7 +267,7 @@ pub fn pruefen(leicht: &str, b: &Bezug) -> Vec<Befund> {
             if g.iter().any(|x| { let sx = stamm(x); bekannt_staemme.contains(&sx) }) { continue }
             if b.koepfe.iter().chain(b.personen.iter().map(|(n, _)| n)).any(|n| stamm(n) == stamm(&w)) { continue }
             melde("neue_person", z, format!("Hier steht „{w}“. Im Original kommt keine solche Person vor. Vielleicht hat das Programm eine Person erfunden."),
-                format!("In der Zeile „{z}“ steht „{w}“. Im Original gibt es keine solche Person. Erfinde keine Person. Wen oder was meint das Original hier? Ein „sie“ kann auch die Natur oder ein Ding sein. Nenne Personen mit ihrem Namen."), true);
+                format!("In der Zeile „{z}“ steht „{w}“. Im Original gibt es keine solche Person. Erfinde keine Person. Wen oder was meint das Original hier? Ein „sie“ kann auch die Natur oder ein Ding sein. Nenne Personen mit ihrem Namen.{ich_form}"), true);
         }
     }
 
@@ -309,7 +325,9 @@ pub fn pruefen(leicht: &str, b: &Bezug) -> Vec<Befund> {
     }
 
     // 5. Alte Wörter und Schreibungen aus dem Original.
-    let mut alt: Vec<String> = woerter(leicht).into_iter().filter(|w| ALTE_WOERTER.contains(&w.to_lowercase().as_str())).collect();
+    // Klein geschriebene Wörter mit „ey“ („parteylich“, „frey“). Groß geschriebene nicht: Das können Namen sein („Meyer“).
+    let mut alt: Vec<String> = woerter(leicht).into_iter().filter(|w| { let k = w.to_lowercase();
+        ALTE_WOERTER.contains(&k.as_str()) || (k == *w && k.contains("ey") && !EY_HEUTE.iter().any(|h| k.contains(h))) }).collect();
     alt.extend(muster().elision.find_iter(leicht).map(|m| m.as_str().to_string()));
     alt.dedup();
     if !alt.is_empty() {
@@ -352,6 +370,14 @@ mod tests {
         assert!(!regeln_von("Der Vater sagt: Mein Sohn, warum hast du Angst?", &b).contains(&"sprecher_anrede"));
         // Die Rede in der Zeile danach (wie in der Bibliothek).
         assert!(regeln_von("Der Vater fragt:\nMein Vater, hörst du nicht?", &b).contains(&"sprecher_anrede"));
+        // Werther, Ende: „Lotte! Lotte, lebe wohl!“ sagt Werther, nicht Lotte.
+        let w = Bezug { original: "Sie sind geladen – Es schlägt zwölfe! So sei es denn! – Lotte! Lotte, lebe wohl! lebe wohl!", ganz: "", personen: vec![("Lotte".into(), "".into())], ..Default::default() };
+        assert!(regeln_von("Lotte sagt: Es ist 12 Uhr.\nLotte ruft: Lotte.", &w).contains(&"sprecher_anrede"));
+    }
+    #[test] fn brief_in_ich_form_bekommt_den_hinweis() {
+        let b = Bezug { original: "Wie froh bin ich, daß ich weg bin! Bester Freund, was ist das Herz des Menschen!", ganz: "", ..Default::default() };
+        let f = pruefen("Der Mann sagt: Ich bin froh.", &b);
+        assert!(f.iter().any(|x| x.regel == "sprecher_fremd" && x.auftrag.contains("mit „ich“")));
     }
     #[test] fn erlkoenig_strophe_7_falscher_sprecher_wird_gemeldet() {
         // Fehler aus dem Prüfbericht: Die Worte vom Erlkönig spricht der Vater.
@@ -397,11 +423,24 @@ mod tests {
         assert!(regeln_von("Der Nebel hat einen Helm und einen Schwanz.", &b).contains(&"person_fehlt"));
         assert!(!regeln_von("Der Sohn fragt: Vater, siehst du den Erl·könig?", &b).contains(&"person_fehlt"));
         assert!(regeln_von("Margarete sagt: Man muß d’ran glauben!", &Bezug::default()).contains(&"alte_woerter"));
+        assert!(regeln_von("Faust schreibt: Im Anfang war die That.", &Bezug::default()).contains(&"alte_woerter"));
+        assert!(regeln_von("Franz fragt: Warum war die Natur so parteylich?", &Bezug::default()).contains(&"alte_woerter"));
+        assert!(!regeln_von("Herr Meyer spielt Hockey.", &Bezug::default()).contains(&"alte_woerter"));
     }
     #[test] fn erklaerungen_werden_getrennt() {
         let (t, e) = erklaerungen_trennen("Der Erl·könig singt.\nDas Wort Reihn bedeutet eine Reihe.\nSünde bedeutet etwas Schönes.\nDas bedeutet: Gute Nacht.\n\nErklärung:\nWarten heißt hier auf jemanden warten.");
         assert_eq!(t, "Der Erl·könig singt.\nDas bedeutet: Gute Nacht.");
         assert_eq!(e, vec!["Das Wort Reihn bedeutet eine Reihe.", "Sünde bedeutet etwas Schönes.", "Warten heißt hier auf jemanden warten."]);
+        // Aus dem Prüfkorpus (Räuber): „Schwimmen heißt im Wasser laufen.“ Ein Name mit „heißt“ bleibt im Text.
+        let (t, e) = erklaerungen_trennen("Franz sagt: Schwimme, wer schwimmen kann.\nSchwimmen heißt im Wasser laufen.\nDer König heißt Franz.\nDas heißt: Er ist allein.");
+        assert_eq!(t, "Franz sagt: Schwimme, wer schwimmen kann.\nDer König heißt Franz.\nDas heißt: Er ist allein.");
+        assert_eq!(e, vec!["Schwimmen heißt im Wasser laufen."]);
+    }
+    #[test] fn person_kommt_vor_ohne_artikel() {
+        assert!(kommt_vor("Kind", "Er hat den Knaben wohl in dem Arm"));
+        assert!(!kommt_vor("Der Alte", "Er findet seinen Herrn an der Erde, die Pistole und Blut."));
+        assert!(kommt_vor("Der Alte", "Der Alte folgte der Leiche."));
+        assert!(!kommt_vor("Philostratus", "Zu Dionys, dem Tyrannen, schlich Möros, den Dolch im Gewande."));
     }
     #[test] fn verletzende_woerter_als_hinweis() {
         let f = pruefen("Franz fragt: Warum habe ich Hottentotten-Augen?", &Bezug { original: "Diese Hottentotten Augen?", ganz: "", ..Default::default() });

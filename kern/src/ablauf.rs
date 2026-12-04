@@ -188,7 +188,7 @@ fn schema_verstehen(teile: usize, mit_sprechern: bool) -> String {
         format!(r#","sprecher":{{"type":"array","minItems":{teile},"maxItems":{teile},"items":{{"type":"array","maxItems":4,"items":{{"type":"string","maxLength":40}}}}}}"#)
     } else { String::new() };
     let pflicht = if mit_sprechern { r#"["art","personen","inhalt","sprecher"]"# } else { r#"["art","personen","inhalt"]"# };
-    format!(r#"{{"type":"object","properties":{{"art":{{"type":"string","enum":["Ballade","Gedicht","Theater-Stück","Brief","Erzählung","Sach-Text"]}},"personen":{{"type":"array","maxItems":8,"items":{{"type":"object","properties":{{"name":{{"type":"string","maxLength":40}},"wer":{{"type":"string","maxLength":80}}}},"required":["name","wer"]}}}},"inhalt":{{"type":"string","maxLength":600}}{sprecher}}},"required":{pflicht}}}"#)
+    format!(r#"{{"type":"object","properties":{{"art":{{"type":"string","enum":["Ballade","Gedicht","Theater-Stück","Brief","Erzählung","Sach-Text"]}},"personen":{{"type":"array","maxItems":8,"items":{{"type":"object","properties":{{"name":{{"type":"string","maxLength":40}},"wer":{{"type":"string","maxLength":80}}}},"required":["name","wer"]}}}},"inhalt":{{"type":"string","maxLength":500}}{sprecher}}},"required":{pflicht}}}"#)
 }
 
 /// Schritt 2: Das Modell liest den ganzen Text und sagt kurz, worum es geht und wer spricht.
@@ -211,7 +211,8 @@ pub fn verstehen(s: &Server, v: &Vorlagen, plan: &Plan) -> Option<Verstaendnis> 
     let mut vs: Verstaendnis = serde_json::from_str(antwort.trim()).ok()?;
     vs.personen.retain(|p| !p.name.trim().is_empty());
     for p in vs.personen.iter_mut() { p.name = p.name.trim().to_string(); p.wer = p.wer.trim().trim_end_matches('.').to_string(); }
-    vs.inhalt = vs.inhalt.trim().to_string();
+    // Ist die Antwort an der Längen-Grenze abgeschnitten, bleibt nur, was bis zum letzten ganzen Satz steht.
+    vs.inhalt = modell::bis_satzende(vs.inhalt.trim());
     if !mit_sprechern { vs.sprecher.clear() }
     Some(vs)
 }
@@ -223,16 +224,28 @@ fn personen(plan: &Plan, vs: Option<&Verstaendnis>) -> Vec<(String, String)> {
     p
 }
 
+/// Der Original-Text bis einschließlich Stück i.
+fn bis_hier(plan: &Plan, i: usize) -> String { plan.teile[..=i].iter().map(|t| t.original.as_str()).collect::<Vec<_>>().join("\n") }
+
 fn sprecher_im_teil(plan: &Plan, i: usize, vs: Option<&Verstaendnis>) -> Vec<String> {
     if !plan.teile[i].koepfe.is_empty() { return plan.teile[i].koepfe.clone() }
+    // Nur Personen, die bis hier im Original schon vorkommen. Sonst trägt ein Irrtum aus Schritt 2 eine Person nach vorn,
+    // die erst später auftritt (Bürgschaft: „Philostratus“ spricht schon in Strophe 4).
+    let bis = bis_hier(plan, i);
     vs.and_then(|v| v.sprecher.get(i)).map(|l| l.iter().map(|x| x.trim().to_string())
-        .filter(|x| !x.is_empty() && !x.to_lowercase().starts_with("erzähler")).collect()).unwrap_or_default()
+        .filter(|x| !x.is_empty() && !x.to_lowercase().starts_with("erzähler") && treue::kommt_vor(x, &bis)).collect()).unwrap_or_default()
+}
+
+/// Personen für den Hintergrund von Stück i: nur die, die bis hier im Original schon vorkommen.
+fn personen_bis(plan: &Plan, i: usize, vs: Option<&Verstaendnis>) -> Vec<(String, String)> {
+    let bis = bis_hier(plan, i);
+    personen(plan, vs).into_iter().filter(|(n, _)| treue::kommt_vor(n, &bis)).collect()
 }
 
 /// Der Hintergrund für ein Stück, aus der Vorlage `hintergrund.md`.
 /// Ein Absatz der Vorlage fällt weg, wenn ein Platzhalter darin leer ist.
 pub fn hintergrund(v: &Vorlagen, plan: &Plan, i: usize, vs: Option<&Verstaendnis>, vorher: &str) -> String {
-    let p = personen(plan, vs);
+    let p = personen_bis(plan, i, vs);
     if plan.teile.len() < 2 && p.is_empty() { return String::new() }
     let klein_anfang = |s: &str| { let mut c = s.chars(); c.next().map(|f| f.to_lowercase().to_string() + c.as_str()).unwrap_or_default() };
     let personen_text = p.iter().map(|(n, w)| if w.is_empty() { format!("- {n}") } else { format!("- {n}. Das ist {}.", klein_anfang(w)) }).collect::<Vec<_>>().join("\n");
@@ -354,15 +367,20 @@ mod tests {
     #[test] fn hintergrund_laesst_leere_teile_weg() {
         let ordner = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../inhalte/modell-basis");
         let v = modell::vorlagen_laden(&ordner).unwrap();
-        let plan = planen("Strophe eins hat Wörter.\nNoch eine Zeile.\n\nStrophe zwei hat auch Wörter.\nUnd noch eine.", "gedicht");
+        let plan = planen("Der Vater reitet durch die Nacht.\nNoch eine Zeile.\n\nDer Erlkönig ruft das Kind.\nUnd noch eine.", "gedicht");
         assert_eq!(plan.teile.len(), 2);
         let vs = Verstaendnis { art: "Ballade".into(), personen: vec![Person { name: "Vater".into(), wer: "Der Vater vom Kind".into() }, Person { name: "Erlkönig".into(), wer: "Ein Geist".into() }],
             inhalt: "Ein Vater reitet.".into(), sprecher: vec![vec!["Erzähler".into()], vec!["Erlkönig".into(), "Kind".into()]] };
         let h1 = hintergrund(&v, &plan, 0, Some(&vs), "");
         assert!(h1.contains("Das ist Teil 1 von 2.") && h1.contains("- Vater. Das ist der Vater vom Kind.") && h1.contains("Ein Vater reitet."), "{h1}");
         assert!(!h1.contains("In diesem Teil spricht") && !h1.contains("So endet der Teil davor") && !h1.contains("{{"), "{h1}");
+        // Der Erlkönig kommt erst in Teil 2 vor. In Teil 1 steht er noch nicht im Hintergrund.
+        assert!(!h1.contains("Erlkönig"), "{h1}");
         let h2 = hintergrund(&v, &plan, 1, Some(&vs), "Der Vater sagt: Das ist Nebel.\nDer Sohn hat Angst.");
-        assert!(h2.contains("In diesem Teil spricht: Erlkönig, dann Kind.") && h2.contains("Der Sohn hat Angst.\n"), "{h2}");
+        assert!(h2.contains("In diesem Teil spricht: Erlkönig, dann Kind.") && h2.contains("Der Sohn hat Angst.\n") && h2.contains("- Erlkönig. Das ist ein Geist."), "{h2}");
+        // Ein Sprecher, der bis hier nicht vorkommt, fällt weg (Bürgschaft: „Philostratus“ in Strophe 4).
+        let vs2 = Verstaendnis { sprecher: vec![vec![], vec!["Philostratus".into(), "Kind".into()]], ..vs.clone() };
+        assert!(hintergrund(&v, &plan, 1, Some(&vs2), "").contains("In diesem Teil spricht: Kind."));
         // Ohne Verstehen und mit nur 1 Stück: kein Hintergrund.
         let eins = planen("Nur ein kurzer Absatz mit einigen Wörtern darin.", "prosa");
         assert_eq!(hintergrund(&v, &eins, 0, None, ""), "");
