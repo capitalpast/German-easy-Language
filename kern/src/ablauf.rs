@@ -392,6 +392,24 @@ mod tests {
         assert_eq!(ohne_wiederholung("Ein Warnruf kommt.\nDie freie Tochter der Natur kommt.", vorher), "Ein Warnruf kommt.\nDie freie Tochter der Natur kommt.");
         assert_eq!(ohne_wiederholung("Das Feuer lässt die Fessel fallen.\nDie freie Tochter der Natur kommt.", vorher), "Das Feuer lässt die Fessel fallen.\nDie freie Tochter der Natur kommt.");
     }
+    #[test] fn vorlagen_mit_windows_zeilenenden() {
+        // Unter Windows checkt Git die Vorlagen mit \r\n aus. Der Hintergrund muss trotzdem in Absätze zerfallen.
+        let quelle = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../inhalte/modell-basis/vorlagen");
+        let ziel = std::env::temp_dir().join(format!("ls-crlf-{}", std::process::id()));
+        std::fs::create_dir_all(ziel.join("vorlagen")).unwrap();
+        for e in std::fs::read_dir(&quelle).unwrap() {
+            let e = e.unwrap();
+            let t = std::fs::read_to_string(e.path()).unwrap().replace("\r\n", "\n").replace('\n', "\r\n");
+            std::fs::write(ziel.join("vorlagen").join(e.file_name()), t).unwrap();
+        }
+        let v = modell::vorlagen_laden(&ziel).unwrap();
+        std::fs::remove_dir_all(&ziel).ok();
+        assert!(!v.hintergrund.contains('\r') && !v.verstehen.contains('\r') && !v.system.contains('\r'));
+        let plan = planen("Der Vater reitet.\nNoch eine Zeile.\n\nDer Erlkönig ruft.\nUnd noch eine.", "gedicht");
+        let vs = Verstaendnis { personen: vec![Person { name: "Vater".into(), wer: String::new() }], inhalt: "Ein Vater reitet.".into(), ..Default::default() };
+        let h = hintergrund(&v, &plan, 0, Some(&vs), "");
+        assert!(h.contains("- Vater\n") && !h.contains("So endet der Teil davor"), "{h}");
+    }
     #[test] fn hintergrund_laesst_leere_teile_weg() {
         let ordner = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../inhalte/modell-basis");
         let v = modell::vorlagen_laden(&ordner).unwrap();

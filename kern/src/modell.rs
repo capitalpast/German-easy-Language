@@ -55,9 +55,12 @@ pub fn beschreibungen(ordner: &Path) -> Result<Vec<Beschreibung>> {
 
 pub fn vorlagen_laden(ordner: &Path) -> Result<Vorlagen> {
     let v = ordner.join("vorlagen");
-    let lies = |n: &str| std::fs::read_to_string(v.join(n)).with_context(|| format!("Vorlage {n} fehlt"));
+    // Zeilenenden immer als \n: Unter Windows kann Git die Dateien mit \r\n auschecken. Dann fänden die Leerzeilen
+    // zwischen den Absätzen von hintergrund.md und die Trenn-Zeile „---“ in verstehen.md nicht mehr.
+    let lf = |t: String| t.replace("\r\n", "\n");
+    let lies = |n: &str| std::fs::read_to_string(v.join(n)).map(lf).with_context(|| format!("Vorlage {n} fehlt"));
     // Ältere Modell-Pakete haben keine eigenen Vorlagen für Alltag und Geschichte. Dann gelten die eingebauten.
-    let oder = |n: &str, eingebaut: &str| std::fs::read_to_string(v.join(n)).unwrap_or_else(|_| eingebaut.to_string());
+    let oder = |n: &str, eingebaut: &str| lf(std::fs::read_to_string(v.join(n)).unwrap_or_else(|_| eingebaut.to_string()));
     let t = Vorlagen { system: lies("system.md")?, prosa: lies("prosa.md")?,
         alltag: oder("alltag.md", include_str!("../../inhalte/modell-basis/vorlagen/alltag.md")),
         geschichte: oder("geschichte.md", include_str!("../../inhalte/modell-basis/vorlagen/geschichte.md")), gedicht: lies("gedicht.md")?, reparatur: lies("reparatur.md")?,
