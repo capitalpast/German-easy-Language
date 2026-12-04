@@ -1,0 +1,257 @@
+{
+  "werk": "schiller-buergschaft",
+  "gegenproben": [
+    {
+      "datum": "2026-12-04",
+      "wer": "Claude (KI)",
+      "umfang": "Alle Abschnitte Satz für Satz mit dem Original verglichen: leicht.md, beigaben.md, woerter.json. Noch keine Prüfung durch Menschen.",
+      "stand": "b5b5c59dc987"
+    }
+  ],
+  "funde": [
+    {
+      "id": "B-7",
+      "abschnitt": "a03",
+      "stelle": "Da lächelt der König mit arger List",
+      "problem": "Prüfbericht 3.12.2026: Die List ist der Kern des Konflikts. Man versteht schwer, warum der König Möros gehen lässt.",
+      "schwere": "wichtig",
+      "status": "behoben",
+      "loesung": "List ausgesprochen: Möros kann sein Leben retten, wenn er wegbleibt. Der König glaubt, Möros lässt den Freund im Stich. „List“ und „arg“ in der Wörterliste.",
+      "falle": [],
+      "pflicht": [
+        "Das ist die List vom König:",
+        "Möros lässt seinen Freund im Stich."
+      ],
+      "datei": "leicht.md"
+    },
+    {
+      "id": "B-8",
+      "abschnitt": "a14",
+      "stelle": "Jetzt wird er ans Kreutz geschlagen.",
+      "problem": "Prüfbericht 3.12.2026: Passiv, Redewendung („schlagen“) und unklarer Bezug „der Mann“.",
+      "schwere": "wichtig",
+      "status": "behoben",
+      "loesung": "„Jetzt töten sie den Mann am Kreuz. Möros weiß: Die Wanderer meinen seinen Freund.“",
+      "falle": [
+        "ans Kreuz geschlagen"
+      ],
+      "pflicht": [
+        "Die Wanderer meinen seinen Freund."
+      ],
+      "datei": "leicht.md"
+    },
+    {
+      "id": "B-9",
+      "abschnitt": "a11, a20",
+      "stelle": "Habt Mitleid, ich muss …; Ihr habt mein Herz gewonnen; in eurem Bund",
+      "problem": "Prüfbericht 3.12.2026: Komma-Reihe; Sprachbild und „Bund“ unerklärt.",
+      "schwere": "gering",
+      "status": "behoben",
+      "loesung": "„Habt Mitleid! / Ich muss meinen Freund retten!“, „Ihr habt mich verändert.“, „Ich möchte auch euer Freund sein. Dann seid ihr 3 Freunde.“",
+      "falle": [
+        "Habt Mitleid, ich muss",
+        "mein Herz gewonnen",
+        "in eurem Bund"
+      ],
+      "pflicht": [
+        "Ich möchte auch euer Freund sein."
+      ],
+      "datei": "leicht.md"
+    },
+    {
+      "id": "B-10",
+      "abschnitt": "woerter.json",
+      "stelle": "Bürgschaft",
+      "problem": "Prüfbericht 3.12.2026: Wenn-Satz in der Wörterliste. Die Regelprüfung sah die Wörterliste nicht.",
+      "schwere": "gering",
+      "status": "behoben",
+      "loesung": "„Kommt Möros nicht zurück? Dann stirbt der Freund.“ Die Bibliotheks-Prüfung prüft jetzt auch die Wörterliste.",
+      "falle": [
+        "wenn Möros"
+      ],
+      "pflicht": [
+        "Kommt Möros **nicht** zurück?"
+      ],
+      "datei": "woerter.json"
+    },
+    {
+      "id": "G-1",
+      "abschnitt": "a05",
+      "stelle": "Und ehe das dritte Morgenroth scheint … Eilt heim",
+      "problem": "Gegenprobe 4.12.2026: „Dann ist der 3. Tag noch nicht da.“ ist unklar. „Eilt heim“ wurde zu „geht“.",
+      "schwere": "gering",
+      "status": "behoben",
+      "loesung": "„Noch vor dem Morgen vom 3. Tag ist die Hochzeit vorbei.“ und „Möros eilt zurück nach Hause in die Stadt.“",
+      "falle": [
+        "Dann ist der 3. Tag noch"
+      ],
+      "pflicht": [
+        "Noch vor dem Morgen vom 3. Tag",
+        "Möros eilt zurück"
+      ],
+      "datei": "leicht.md"
+    },
+    {
+      "id": "G-2",
+      "abschnitt": "a08",
+      "stelle": "im Mittag steht Die Sonne und wenn sie niedergeht",
+      "problem": "Gegenprobe 4.12.2026: „Bald geht die Sonne unter.“ passt nicht zum Mittag.",
+      "schwere": "gering",
+      "status": "behoben",
+      "loesung": "„Am Abend geht die Sonne unter.“",
+      "falle": [
+        "Bald geht die Sonne unter."
+      ],
+      "pflicht": [
+        "Am Abend geht die Sonne unter."
+      ],
+      "datei": "leicht.md"
+    },
+    {
+      "id": "G-3",
+      "abschnitt": "a12",
+      "stelle": "O hast du mich gnädig aus Räubershand …",
+      "problem": "Gegenprobe 4.12.2026: „Möros betet:“ sagt nicht, zu wem Möros spricht.",
+      "schwere": "gering",
+      "status": "behoben",
+      "loesung": "„Möros betet zu dem Gott:“",
+      "falle": [],
+      "pflicht": [
+        "Möros betet zu dem Gott:"
+      ],
+      "datei": "leicht.md"
+    },
+    {
+      "id": "G-4",
+      "abschnitt": "a15",
+      "stelle": "Des Hauses redlicher Hüter, Der erkennet entsetzt den Gebieter",
+      "problem": "Gegenprobe 4.12.2026: „redlich“ und „Gebieter“ fehlten.",
+      "schwere": "gering",
+      "status": "behoben",
+      "loesung": "„Philostratus ist ein ehrlicher Diener.“ und „erkennt seinen Herrn Möros“. Philostratus in der Wörterliste.",
+      "falle": [],
+      "pflicht": [
+        "seinen Herrn Möros"
+      ],
+      "datei": "leicht.md"
+    },
+    {
+      "id": "G-5",
+      "abschnitt": "woerter.json",
+      "stelle": "Strand, Matten, Thor",
+      "problem": "Gegenprobe 4.12.2026: Alte Wörter mit anderer Bedeutung standen nicht in der Wörterliste. Die Übertragung war richtig.",
+      "schwere": "gering",
+      "status": "behoben",
+      "loesung": "„Strand“, „Matten“ und „Thor“ erklärt.",
+      "falle": [],
+      "pflicht": [
+        "Matten ist ein altes Wort für: Wiesen."
+      ],
+      "datei": "woerter.json"
+    },
+    {
+      "id": "G-6",
+      "abschnitt": "",
+      "stelle": "",
+      "problem": "Prüfbericht 3.12.2026: Fast jeder Satz beginnt mit „Möros …“. Das ist regelkonform, klingt aber eintönig.",
+      "schwere": "gering",
+      "status": "offen",
+      "loesung": "Eine Prüfgruppe soll beurteilen, ob das stört.",
+      "falle": [],
+      "pflicht": [],
+      "datei": "leicht.md"
+    },
+    {
+      "id": "B-12",
+      "abschnitt": "",
+      "stelle": "",
+      "problem": "Prüfbericht 3.12.2026 (gilt für alle Werke): Es gibt keine Personenliste und keine Bilder zum Inhalt. Leichte Sprache braucht Bilder.",
+      "schwere": "wichtig",
+      "status": "offen",
+      "loesung": "Braucht neue Teile in der App (Personenliste, Bilder). Nicht Teil dieser Text-Überarbeitung.",
+      "falle": [],
+      "pflicht": [],
+      "datei": "leicht.md"
+    }
+  ],
+  "angesehen": [
+    {
+      "regel": "neue_person",
+      "abschnitt": "a01",
+      "stelle": "Mann",
+      "grund": "Möros ist ein Mann. Die Übertragung stellt ihn so vor: „Ein Mann will den König töten. Der Mann heißt Möros.“"
+    },
+    {
+      "regel": "neue_person",
+      "abschnitt": "a14",
+      "stelle": "Mann",
+      "grund": "Gemeint ist der Freund am Kreuz, im Original „er“. Der Satz danach sagt, wer gemeint ist."
+    },
+    {
+      "regel": "neue_person",
+      "abschnitt": "a15",
+      "stelle": "Mann",
+      "grund": "Philostratus wird als Mann eingeführt."
+    },
+    {
+      "regel": "neue_person",
+      "abschnitt": "a15",
+      "stelle": "Diener",
+      "grund": "„Des Hauses redlicher Hüter“: Philostratus ist der Diener von Möros."
+    },
+    {
+      "regel": "neue_person",
+      "abschnitt": "a15",
+      "stelle": "Herrn",
+      "grund": "„den Gebieter“: Möros ist der Herr von Philostratus."
+    },
+    {
+      "regel": "neue_person",
+      "abschnitt": "",
+      "stelle": "Räuber",
+      "grund": "„die raubende Rotte“ sind Räuber."
+    },
+    {
+      "regel": "anrede_handelt",
+      "abschnitt": "a11",
+      "stelle": "Leben",
+      "grund": "Fehlalarm: „mein Leben,“ ist keine Anrede."
+    },
+    {
+      "regel": "verneinung_fehlt",
+      "abschnitt": "a05",
+      "stelle": "nicht verfehle",
+      "grund": "Ohne Nein gesagt, Sinn gleich: „Möros will pünktlich zurück sein.“"
+    },
+    {
+      "regel": "verneinung_fehlt",
+      "abschnitt": "a11",
+      "stelle": "nichts als mein Leben",
+      "grund": "Ohne Nein gesagt, Sinn gleich: „Ich habe nur mein Leben.“"
+    },
+    {
+      "regel": "verneinung_fehlt",
+      "abschnitt": "a16",
+      "stelle": "nicht rauben",
+      "grund": "Ohne Nein gesagt, Sinn gleich: „Aber dein Freund hat weiter an dich geglaubt.“"
+    },
+    {
+      "regel": "verneinung_fehlt",
+      "abschnitt": "a19",
+      "stelle": "kein Auge thränenleer",
+      "grund": "Ohne Nein gesagt, Sinn gleich: „Alle Menschen weinen mit.“ Der Prüfbericht lobt die Stelle."
+    },
+    {
+      "regel": "verneinung_fehlt",
+      "abschnitt": "a20",
+      "stelle": "kein leerer Wahn",
+      "grund": "Ohne Nein gesagt, Sinn gleich: „Treue gibt es wirklich.“"
+    },
+    {
+      "regel": "wort_fehlt",
+      "abschnitt": "woerter.json",
+      "stelle": "Bürgschaft",
+      "grund": "Das Wort steht im Titel, nicht in den Strophen. Die Erklärung ist trotzdem wichtig."
+    }
+  ]
+}

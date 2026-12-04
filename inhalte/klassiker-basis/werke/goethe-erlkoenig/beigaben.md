@@ -1,7 +1,7 @@
 ## inhaltsangabe
 Ein Vater reitet in der Nacht mit seinem Sohn nach Hause.
-Der Sohn sieht einen bösen Geist.
-Der Geist heißt Erl·könig.
+Der Sohn sieht eine unheimliche Gestalt.
+Die Gestalt heißt Erl·könig.
 Der Erl·könig will den Sohn mitnehmen.
 Der Vater sieht den Erl·könig **nicht**.
 Der Vater glaubt:
@@ -29,3 +29,7 @@ Das Gedicht sagt auch **nicht**:
 Gibt es den Erl·könig wirklich?
 Oder hat der Sohn Fieber und träumt?
 Das dürfen die Leser selbst entscheiden.
+In Strophe 5 wollen die Töchter das Kind in den Schlaf singen.
+In Gedichten ist Schlaf manchmal ein Bild für den Tod.
+So zeigt das Gedicht schon früh:
+Das Kind ist in Gefahr.

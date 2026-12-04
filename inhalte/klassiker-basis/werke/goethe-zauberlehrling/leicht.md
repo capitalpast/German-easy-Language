@@ -71,10 +71,10 @@ Sehr viel Wasser fließt auf den Jungen zu.
 
 <!-- abschnitt: a08 -->
 Der Junge sagt:
-Ich kann das **nicht** länger erlauben.
+Ich kann **nicht** länger zusehen.
 Ich will den Besen fest·halten.
 
-Der Besen ist böse.
+Der Besen ist heimlich böse.
 
 Der Junge bekommt immer mehr Angst.
 Der Besen sieht den Jungen böse an.

@@ -1,6 +1,6 @@
 //! Werkzeug für Redaktion und Entwicklung: Schlüssel erzeugen, Pakete bauen und prüfen, Texte gegen die Regeln prüfen, Modelle testen.
 use anyhow::{anyhow, bail, Context, Result};
-use kern::{ablauf, inhalt, lizenz, modell, paket, regeln};
+use kern::{ablauf, inhalt, lizenz, modell, paket, redaktion, regeln};
 use std::path::{Path, PathBuf};
 
 const HILFE: &str = "ls-werkzeug – Werkzeug für Pakete und Texte
@@ -22,6 +22,13 @@ const HILFE: &str = "ls-werkzeug – Werkzeug für Pakete und Texte
       Prüft einen Inhalts-Ordner: Aufbau, Quelle, Lizenz, Status. Baut dazu probeweise die Datenbank.
   regeln <ordner-oder-datei> [--alle]
       Prüft Übertragungen (leicht.md) gegen die Regeln für Leichte Sprache. --alle zeigt auch Hinweise.
+  bibliothek-pruefen <inhalt-ordner> [--akten <ordner>] [--werk <id>] [--paket <datei.lspaket>] [--streng] [--alle] [--json]
+      Prüft die fertigen Übertragungen vor der Auslieferung: Aufbau, Regeln (auch Wörterliste), Inhalt gegen das Original,
+      alte Wörter mit neuer Bedeutung, Wörterliste und die Prüfakte (Fallen, Pflicht-Stellen, Stand der letzten Gegenprobe).
+      Prüfakten: Standard ist inhalte/pruefakten/<name vom inhalt-ordner>/<werk-id>.json.
+      --paket vergleicht ein gebautes Paket mit den Quellen. Fehler beenden mit Code 1, mit --streng auch neue Hinweise.
+  gegenprobe-eintragen <inhalt-ordner> <werk-id> --wer NAME [--umfang TEXT] [--datum JJJJ-MM-TT] [--akten <ordner>]
+      Trägt eine Gegenprobe (Satz für Satz mit dem Original verglichen) mit dem jetzigen Stand der Texte in die Prüfakte ein.
   uebersetzen --modell-ordner <ordner> --modell <id> --gguf <datei.gguf> --server <llama-server> --art prosa|alltag|geschichte|gedicht <text-datei>
       Übersetzt eine Textdatei mit einem lokalen Modell, in 4 Schritten wie die App: vorbereiten, verstehen, übertragen,
       prüfen und nachbessern. Zeigt Ergebnis, Verständnis, Regelprüfung, Inhalts-Hinweise und Zeit als JSON.
@@ -49,6 +56,35 @@ fn regeln_ordner(pfad: &Path, alle: bool) -> Result<usize> {
         for f in b.befunde.iter().filter(|f| alle || f.stufe == "verstoss") { println!("  Zeile {} [{} | {}] {}: „{}“", f.zeile, f.regel, f.quelle, f.stufe, f.stelle) }
     }
     Ok(verstoesse)
+}
+
+/// Ordner mit den Prüfakten: `--akten` oder `inhalte/pruefakten/<name vom inhalt-ordner>` neben dem Inhalts-Ordner.
+fn akten_ordner(args: &[String], quelle: &Path) -> PathBuf {
+    opt(args, "--akten").map(PathBuf::from).unwrap_or_else(|| {
+        let name = quelle.canonicalize().ok().and_then(|p| p.file_name().map(|n| n.to_owned())).unwrap_or_default();
+        quelle.join("..").join("pruefakten").join(name)
+    })
+}
+
+fn bibliothek_zeigen(berichte: &[redaktion::WerkBericht], paket_fehler: &[String], alle: bool) {
+    use redaktion::Stufe;
+    let wort = |s: Stufe| match s { Stufe::Fehler => "FEHLER ", Stufe::Neu => "NEU    ", Stufe::Bekannt => "bekannt", Stufe::Info => "info   " };
+    for b in berichte {
+        let gp = match &b.letzte_gegenprobe { Some(g) => format!("letzte Gegenprobe {} ({})", g.datum, g.wer), None => "noch keine Gegenprobe".into() };
+        println!("{} – {} · Übertragung Version {} ({}) · Stand {} · {}", b.werk, b.titel, b.version, b.status, b.stand, gp);
+        println!("  Funde: {} behoben, {} offen, {} bleiben bewusst so · Meldungen: {} Fehler, {} neu, {} bekannt",
+            b.funde_behoben, b.funde_offen, b.funde_bleibt, b.anzahl(Stufe::Fehler), b.anzahl(Stufe::Neu), b.anzahl(Stufe::Bekannt));
+        for m in b.meldungen.iter().filter(|m| alle || !matches!(m.stufe, Stufe::Bekannt)) {
+            let wo = if m.abschnitt.is_empty() { String::new() } else { format!("{} ", m.abschnitt) };
+            println!("  {} {wo}[{}] {}", wort(m.stufe), m.regel, m.text);
+        }
+    }
+    for f in paket_fehler { println!("PAKET   {f}") }
+    let summe = |s| berichte.iter().map(|b| b.anzahl(s)).sum::<usize>();
+    println!("\nSumme: {} Werke, {} Fehler, {} neue Hinweise, {} bekannte Hinweise{}, {} Funde behoben, {} offen{}",
+        berichte.len(), summe(Stufe::Fehler) + paket_fehler.len(), summe(Stufe::Neu), summe(Stufe::Bekannt), if alle { "" } else { " (mit --alle zeigen)" },
+        berichte.iter().map(|b| b.funde_behoben).sum::<usize>(), berichte.iter().map(|b| b.funde_offen).sum::<usize>(),
+        if paket_fehler.is_empty() { "" } else { ". Das Paket passt nicht zu den Quellen: neu bauen" });
 }
 
 fn main() -> Result<()> {
@@ -113,6 +149,29 @@ fn main() -> Result<()> {
         Some("regeln") => {
             let n = regeln_ordner(Path::new(args.get(1).context("pfad fehlt")?), args.iter().any(|a| a == "--alle"))?;
             if n > 0 { std::process::exit(1) }
+        }
+        Some("bibliothek-pruefen") => {
+            let quelle = PathBuf::from(args.get(1).context("inhalt-ordner fehlt")?);
+            let akten = akten_ordner(&args, &quelle);
+            let berichte = redaktion::bibliothek_pruefen(&quelle, &akten, opt(&args, "--werk").as_deref())?;
+            let paket_fehler = match opt(&args, "--paket") { Some(p) => redaktion::paket_vergleichen(Path::new(&p), &quelle)?, None => vec![] };
+            if args.iter().any(|a| a == "--json") {
+                println!("{}", serde_json::to_string_pretty(&serde_json::json!({"werke": berichte, "paket": paket_fehler}))?);
+            } else {
+                bibliothek_zeigen(&berichte, &paket_fehler, args.iter().any(|a| a == "--alle"));
+            }
+            let fehler: usize = berichte.iter().map(|b| b.anzahl(redaktion::Stufe::Fehler)).sum::<usize>() + paket_fehler.len();
+            let neu: usize = berichte.iter().map(|b| b.anzahl(redaktion::Stufe::Neu)).sum();
+            if fehler > 0 || (neu > 0 && args.iter().any(|a| a == "--streng")) { std::process::exit(1) }
+        }
+        Some("gegenprobe-eintragen") => {
+            let quelle = PathBuf::from(args.get(1).context("inhalt-ordner fehlt")?);
+            let id = args.get(2).context("werk-id fehlt")?;
+            let ordner = quelle.join("werke").join(id);
+            if !ordner.is_dir() { bail!("Das Werk „{id}“ gibt es in {} nicht", quelle.display()) }
+            let akte = akten_ordner(&args, &quelle).join(format!("{id}.json"));
+            let g = redaktion::gegenprobe_eintragen(&ordner, &akte, &opt(&args, "--datum").unwrap_or_else(redaktion::heute), &muss(&args, "--wer")?, &opt(&args, "--umfang").unwrap_or_default())?;
+            println!("Gegenprobe eingetragen: {id}, {} ({}), Stand {} → {}", g.datum, g.wer, g.stand, akte.display());
         }
         Some("uebersetzen") => {
             let ordner = PathBuf::from(muss(&args, "--modell-ordner")?);

@@ -1,12 +1,14 @@
 [
-  {"wort": "Philosophie", "erklaerung": "In der Philosophie denkt man über große Fragen nach.\nZum Beispiel: Was ist richtig? Was ist wahr?\nDas spricht man so aus: Fi-lo-so-fie.", "symbol": "buch"},
+  {"wort": "Philosophie", "erklaerung": "In der Philosophie denkt man über große Fragen nach.\nZum Beispiel:\nWas ist richtig?\nWas ist wahr?\nDas spricht man so aus: Fi-lo-so-fie.", "symbol": "buch"},
   {"wort": "Juristerey", "erklaerung": "Das ist ein altes Wort für: das Fach Recht.\nDort lernt man die Gesetze.", "symbol": "buch"},
-  {"wort": "Theologie", "erklaerung": "In der Theologie lernt man viel über Gott und Religion.", "symbol": "buch"},
+  {"wort": "Theologie", "erklaerung": "Theologie ist die Lehre von Gott.\nIn der Theologie lernt man viel über Gott und Religion.", "symbol": "buch"},
   {"wort": "Thor", "erklaerung": "Ein Tor ist ein altes Wort für: ein dummer Mensch.", "symbol": "wort"},
   {"wort": "Magister", "erklaerung": "Magister ist ein Titel.\nDen Titel bekommt man nach einem Studium.", "symbol": "person"},
+  {"wort": "schier", "erklaerung": "Schier ist ein altes Wort für: fast.", "symbol": "wort"},
   {"wort": "Laffen", "erklaerung": "Laffe ist ein altes Schimpf·wort.\nEs bedeutet: ein eingebildeter, dummer Mann.", "symbol": "wort"},
   {"wort": "Pfaffen", "erklaerung": "Pfaffe ist ein altes, unfreundliches Wort für: Priester.", "symbol": "person"},
   {"wort": "Scrupel", "erklaerung": "Skrupel sind Zweifel:\nIst das richtig, was ich tue?", "symbol": "wort"},
   {"wort": "Magie", "erklaerung": "Magie bedeutet: Zauberei.", "symbol": "zauber"},
-  {"wort": "kund", "erklaerung": "Kund werden ist ein alter Ausdruck.\nEs bedeutet: bekannt werden.", "symbol": "wort"}
+  {"wort": "kund", "erklaerung": "Kund werden ist ein alter Ausdruck.\nEs bedeutet: bekannt werden.", "symbol": "wort"},
+  {"wort": "bekehren", "erklaerung": "Bekehren bedeutet:\nJemand bringt einen anderen Menschen zu seinem Glauben.\nZum Beispiel zum Glauben an Gott.", "symbol": "gott"}
 ]

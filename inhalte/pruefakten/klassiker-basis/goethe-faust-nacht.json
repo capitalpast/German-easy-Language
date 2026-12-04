@@ -1,0 +1,188 @@
+{
+  "werk": "goethe-faust-nacht",
+  "gegenproben": [
+    {
+      "datum": "2026-12-04",
+      "wer": "Claude (KI)",
+      "umfang": "Alle Abschnitte Satz für Satz mit dem Original verglichen: leicht.md, beigaben.md, woerter.json. Noch keine Prüfung durch Menschen.",
+      "stand": "6382e60bdc95"
+    }
+  ],
+  "funde": [
+    {
+      "id": "B-5",
+      "abschnitt": "a01",
+      "stelle": "Da steh’ ich nun, ich armer Thor! Und bin so klug als wie zuvor",
+      "problem": "Prüfbericht 3.12.2026: Die Ironie wird wörtlich übernommen. „So klug wie am Anfang“ kann man als Lob lesen. Reihenfolge vertauscht.",
+      "schwere": "wichtig",
+      "status": "behoben",
+      "loesung": "„Jetzt stehe ich hier. Ich bin ein armer, dummer Mensch. Ich weiß nicht mehr als vorher.“ In der Reihenfolge vom Original.",
+      "falle": [
+        "so klug wie am Anfang"
+      ],
+      "pflicht": [
+        "Ich weiß **nicht** mehr als vorher."
+      ],
+      "datei": "leicht.md"
+    },
+    {
+      "id": "B-5b",
+      "abschnitt": "besonderheiten",
+      "stelle": "bekanntes Zitat",
+      "problem": "Prüfbericht 3.12.2026: Das bekannte Zitat soll als Zitat gekennzeichnet und erklärt sein.",
+      "schwere": "wichtig",
+      "status": "behoben",
+      "loesung": "Erklärung nach dem Zitat: Ich habe viel gelernt. Aber ich weiß nicht mehr als vorher. Faust macht sich über sich selbst lustig.",
+      "falle": [],
+      "pflicht": [
+        "Faust macht sich hier über sich selbst lustig."
+      ],
+      "datei": "beigaben.md"
+    },
+    {
+      "id": "B-6",
+      "abschnitt": "a01",
+      "stelle": "Habe nun, ach! … Und leider auch Theologie!",
+      "problem": "Prüfbericht 3.12.2026: „ach“ und „leider“ fehlen. Aus Theologie wurde Religion.",
+      "schwere": "gering",
+      "status": "behoben",
+      "loesung": "„Faust seufzt und sagt: Ach, …“, „Und leider habe ich auch Theologie studiert.“ und Erklärung „Theologie ist die Lehre von Gott.“",
+      "falle": [
+        "Medizin und Religion"
+      ],
+      "pflicht": [
+        "leider habe ich auch Theologie studiert"
+      ],
+      "datei": "leicht.md"
+    },
+    {
+      "id": "B-6b",
+      "abschnitt": "a03",
+      "stelle": "… als alle die Laffen, Doctoren, Magister, Schreiber und Pfaffen",
+      "problem": "Prüfbericht 3.12.2026: Die Schimpfwörter zeigen Fausts Hochmut. Neutral übersetzt geht der Ton verloren.",
+      "schwere": "gering",
+      "status": "behoben",
+      "loesung": "„Ich bin klüger als alle diese eingebildeten Leute.“ und alle 4 Gruppen genannt.",
+      "falle": [
+        "alle anderen Gelehrten und Priester"
+      ],
+      "pflicht": [
+        "eingebildeten Leute"
+      ],
+      "datei": "leicht.md"
+    },
+    {
+      "id": "G-1",
+      "abschnitt": "a02",
+      "stelle": "Meine Schüler an der Nase herum",
+      "problem": "Prüfbericht 3.12.2026: Redewendung richtig aufgelöst, aber abgeschwächt. Faust führt die Schüler in die Irre.",
+      "schwere": "gering",
+      "status": "behoben",
+      "loesung": "„Ich führe meine Schüler hin und her. … So täusche ich meine Schüler.“",
+      "falle": [],
+      "pflicht": [
+        "So täusche ich meine Schüler."
+      ],
+      "datei": "leicht.md"
+    },
+    {
+      "id": "G-2",
+      "abschnitt": "a03",
+      "stelle": "Bilde mir nicht ein was rechts zu wissen … zu bessern und zu bekehren",
+      "problem": "Prüfbericht 3.12.2026: „bekehren“ fehlt. Der Bau „Ich glaube nicht mehr: Ich weiß etwas Richtiges.“ ist mit Verneinung schwer: Man liest „Ich weiß etwas Richtiges“.",
+      "schwere": "wichtig",
+      "status": "behoben",
+      "loesung": "„Ich mache mir nichts vor: Ich weiß nichts Richtiges.“ Dazu „Ich kann die Menschen nicht zu Gott führen.“ und „bekehren“ in der Wörterliste.",
+      "falle": [
+        "Ich glaube **nicht** mehr:"
+      ],
+      "pflicht": [
+        "Ich weiß **nichts** Richtiges.",
+        "zu Gott führen"
+      ],
+      "datei": "leicht.md"
+    },
+    {
+      "id": "G-3",
+      "abschnitt": "a05",
+      "stelle": "Daß ich nicht mehr mit sauerm Schweiß, Zu sagen brauche, was ich nicht weiß",
+      "problem": "Gegenprobe 4.12.2026: „Dann muss ich nicht mehr so tun: Ich weiß alles.“ trifft den Sinn nur ungefähr. Faust redet mühsam über Dinge, die er nicht weiß.",
+      "schwere": "gering",
+      "status": "behoben",
+      "loesung": "„Dann muss ich mich nicht mehr quälen. Und ich muss nicht mehr über Dinge reden. Denn diese Dinge weiß ich gar nicht.“",
+      "falle": [
+        "so tun:"
+      ],
+      "pflicht": [
+        "Denn diese Dinge weiß ich gar **nicht**."
+      ],
+      "datei": "leicht.md"
+    },
+    {
+      "id": "G-4",
+      "abschnitt": "a05",
+      "stelle": "Schau’ alle Wirkenskraft und Samen",
+      "problem": "Gegenprobe 4.12.2026: „Samen“ (woraus alles entsteht) fehlte.",
+      "schwere": "gering",
+      "status": "behoben",
+      "loesung": "„Woraus entsteht alles?“ ergänzt.",
+      "falle": [],
+      "pflicht": [
+        "Woraus entsteht alles?"
+      ],
+      "datei": "leicht.md"
+    },
+    {
+      "id": "G-5",
+      "abschnitt": "woerter.json",
+      "stelle": "Philosophie",
+      "problem": "Gegenprobe 4.12.2026: Regelverstoß in der Wörterliste (2 Sätze in einer Zeile).",
+      "schwere": "gering",
+      "status": "behoben",
+      "loesung": "Jede Frage in eine eigene Zeile.",
+      "falle": [
+        "Zum Beispiel: Was ist richtig?"
+      ],
+      "pflicht": [],
+      "datei": "woerter.json"
+    },
+    {
+      "id": "B-12",
+      "abschnitt": "",
+      "stelle": "",
+      "problem": "Prüfbericht 3.12.2026 (gilt für alle Werke): Es gibt keine Personenliste und keine Bilder zum Inhalt. Leichte Sprache braucht Bilder.",
+      "schwere": "wichtig",
+      "status": "offen",
+      "loesung": "Braucht neue Teile in der App (Personenliste, Bilder). Nicht Teil dieser Text-Überarbeitung.",
+      "falle": [],
+      "pflicht": [],
+      "datei": "leicht.md"
+    }
+  ],
+  "angesehen": [
+    {
+      "regel": "sprecher_fremd",
+      "abschnitt": "",
+      "stelle": "Faust",
+      "grund": "Der Auszug ist ein Monolog von Faust. Der Name steht im Titel und in der Regie-Anweisung der Szene, nur nicht in den Versen."
+    },
+    {
+      "regel": "neue_person",
+      "abschnitt": "a01",
+      "stelle": "Gott",
+      "grund": "Erklärung von „Theologie“: die Lehre von Gott."
+    },
+    {
+      "regel": "neue_person",
+      "abschnitt": "a03",
+      "stelle": "Gott",
+      "grund": "„bekehren“ heißt: zum Glauben an Gott bringen."
+    },
+    {
+      "regel": "verneinung_fehlt",
+      "abschnitt": "a05",
+      "stelle": "thu’ nicht mehr in Worten kramen",
+      "grund": "Das Nein steht in der Übertragung: „Ich will **nicht** mehr nur mit Worten arbeiten.“ Die Prüfung vergleicht mit einer anderen Zeile."
+    }
+  ]
+}

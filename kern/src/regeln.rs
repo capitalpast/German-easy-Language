@@ -108,8 +108,10 @@ pub fn pruefen(text: &str, glossar: &[(String, String)]) -> Bericht {
         }
         if let Some(t) = m.nebensatz.captures(&klar) { melde("nebensatz", "Netzwerk S4, DIN 5.3.1", "verstoss", nr, &t[1], "Hier beginnt ein Neben-Satz. Machen Sie 2 Haupt-Sätze daraus.") }
         if let Some(t) = m.relativ.find(&klar) { melde("nebensatz", "Netzwerk S4, DIN 5.3.1", "hinweis", nr, t.as_str(), "Hier beginnt vielleicht ein Neben-Satz. Machen Sie 2 Haupt-Sätze daraus.") }
-        // „Würde“ groß und nicht am Satz-Anfang ist das Nomen (die Würde vom Menschen), kein Konjunktiv.
-        if let Some(t) = m.konjunktiv.find_iter(&klar).find(|t| !(t.as_str() == "Würde" && t.start() > 0)) { melde("konjunktiv", "Netzwerk W10, DIN 5.3.7", "verstoss", nr, t.as_str(), "Das ist Konjunktiv. Schreiben Sie zum Beispiel: vielleicht.") }
+        // „Würde“ groß ist das Nomen (die Würde vom Menschen), kein Konjunktiv. Ausnahme: am Satz-Anfang vor einem Pronomen („Würde ich …“).
+        let nomen = |t: &regex::Match| t.as_str() == "Würde" && (t.start() > 0 || !klar[t.end()..].trim_start().split(|c: char| !c.is_alphabetic()).next()
+            .is_some_and(|w| ["ich", "du", "er", "sie", "es", "wir", "ihr", "man"].contains(&w)));
+        if let Some(t) = m.konjunktiv.find_iter(&klar).find(|t| !nomen(t)) { melde("konjunktiv", "Netzwerk W10, DIN 5.3.7", "verstoss", nr, t.as_str(), "Das ist Konjunktiv. Schreiben Sie zum Beispiel: vielleicht.") }
         if let Some(t) = m.genitiv.find(&klar) { melde("genitiv", "Netzwerk W9, DIN 5.3.4", "hinweis", nr, t.as_str(), "Das ist Genitiv. Schreiben Sie besser: von dem, von der.") }
         if let Some(t) = m.praeteritum.find(&klar) { melde("praeteritum", "DIN 5.3.8", "hinweis", nr, t.as_str(), "Das ist die Zeit-Form Präteritum. Schreiben Sie besser Präsens oder Perfekt.") }
         if let Some(t) = m.abkuerzung.captures(&klar) { melde("abkuerzung", "Netzwerk W6, DIN 5.2.8", "verstoss", nr, &t[1], "Schreiben Sie die Abkürzung aus.") }
@@ -200,6 +202,7 @@ mod tests {
         assert!(!regeln("Ich habe viel gelernt.").contains(&"konjunktiv"));
         assert!(!regeln("Jeder Mensch hat eine Würde.").contains(&"konjunktiv"));
         assert!(regeln("Würde er kommen?").contains(&"konjunktiv"));
+        assert!(!regeln("Würde bedeutet: Jeder Mensch ist wertvoll.").contains(&"konjunktiv"));
         assert_eq!(pruefen("Faust sagt: „Dass ich erkenne, was die Welt im Innersten zusammenhält.“", &[]).verstoesse, 0);
     }
     #[test] fn erkennt_zeichen_und_zahlen() {

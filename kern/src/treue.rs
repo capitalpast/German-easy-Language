@@ -60,7 +60,7 @@ const PERSONEN: &[&[&str]] = &[
     &["Priester", "Pfarrer", "Pfaffe", "Pfaffen"],
     &["Diener", "Knecht", "Magd"],
     &["Bauer", "Bauern"],
-    &["Soldat", "Soldaten", "Krieger"],
+    &["Soldat", "Soldaten"],
     &["Räuber", "Dieb", "Diebe"],
     &["Held", "Helden"],
     &["Löwe", "Löwen"],
@@ -150,7 +150,9 @@ fn hat_wort(satz: &str, liste: &[&str]) -> bool { woerter(satz).iter().any(|w| l
 pub fn sprecher_zeile(zeile: &str) -> Option<(String, String)> {
     let c = muster().sprecher.captures(zeile.trim())?;
     let name = c[1].replace('·', "");
-    if ["Er", "Sie", "Es", "Man", "Jemand", "Keiner", "Niemand", "Ich", "Du", "Wir", "Ihr"].contains(&name.as_str()) { return None }
+    // Pronomen und Wörter am Satz-Anfang sind keine Sprecher: „Vielleicht sagt das Gewissen: …“, „Dann ruft der Sohn: …“.
+    if ["Er", "Sie", "Es", "Man", "Jemand", "Keiner", "Niemand", "Ich", "Du", "Wir", "Ihr", "Vielleicht", "Dann", "Da", "Jetzt", "Nun", "Aber",
+        "Und", "Oder", "Auch", "Deshalb", "Darum", "Manchmal", "Hier", "Dort", "So", "Später", "Zuerst", "Endlich", "Plötzlich"].contains(&name.as_str()) { return None }
     Some((name, c[2].trim().to_string()))
 }
 
@@ -245,7 +247,8 @@ pub fn pruefen(leicht: &str, b: &Bezug) -> Vec<Befund> {
         }
         // b) Theater-Stück: Nur die Personen aus dem Stück sprechen, mit ihrem Namen.
         if !b.koepfe.is_empty() {
-            if !b.koepfe.iter().any(|k| passt(&stamm(k), &stamm(&name)) || stamm(k) == stamm(&name)) {
+            // „Der Pfarrer Rösselmann sagt:“ passt zum Kopf „Rösselmann“.
+            if !b.koepfe.iter().any(|k| passt(&stamm(k), &stamm(&name)) || stamm(k) == stamm(&name) || name.split_whitespace().any(|t| stamm(t) == stamm(k))) {
                 let liste = b.koepfe.join(", ");
                 melde("sprecher_name", z, format!("Hier spricht „{name}“. Im Theater-Stück sprechen hier: {liste}."),
                     format!("In der Zeile „{z}“ spricht „{name}“. In diesem Teil vom Theater-Stück sprechen nur: {liste}. Schreibe genau diese Namen."), true);

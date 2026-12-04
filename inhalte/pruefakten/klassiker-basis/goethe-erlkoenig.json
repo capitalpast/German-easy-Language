@@ -1,0 +1,215 @@
+{
+  "werk": "goethe-erlkoenig",
+  "gegenproben": [
+    {
+      "datum": "2026-12-04",
+      "wer": "Claude (KI)",
+      "umfang": "Alle Abschnitte Satz für Satz mit dem Original verglichen: leicht.md, beigaben.md, woerter.json. Noch keine Prüfung durch Menschen.",
+      "stand": "5953acee9b6a"
+    }
+  ],
+  "funde": [
+    {
+      "id": "B-1",
+      "abschnitt": "a05",
+      "stelle": "Meine Töchter sollen dich warten schön",
+      "problem": "Prüfbericht 3.12.2026: „warten“ heißt hier pflegen, „schön“ wurde als „schon“ gelesen. Aussage falsch.",
+      "schwere": "kritisch",
+      "status": "behoben",
+      "loesung": "„Meine Töchter sollen gut für dich sorgen.“ und „warten“ in der Wörterliste.",
+      "falle": [
+        "warten schon"
+      ],
+      "pflicht": [
+        "Meine Töchter sollen gut für dich sorgen."
+      ],
+      "datei": "leicht.md"
+    },
+    {
+      "id": "B-1w",
+      "abschnitt": "woerter.json",
+      "stelle": "warten",
+      "problem": "Zu B-1: „warten“ fehlte in der Wörterliste.",
+      "schwere": "wichtig",
+      "status": "behoben",
+      "loesung": "Wort mit alter Bedeutung erklärt.",
+      "falle": [],
+      "pflicht": [
+        "Es bedeutet: pflegen."
+      ],
+      "datei": "woerter.json"
+    },
+    {
+      "id": "B-2",
+      "abschnitt": "a03",
+      "stelle": "Manch’ bunte Blumen sind an dem Strand",
+      "problem": "Prüfbericht 3.12.2026: „Strand“ meint das Flussufer. Heute denkt man an Meer und Badestrand.",
+      "schwere": "wichtig",
+      "status": "behoben",
+      "loesung": "„Am Ufer vom Fluss wachsen viele bunte Blumen.“, „Strand“ in der Wörterliste.",
+      "falle": [
+        "Am Strand"
+      ],
+      "pflicht": [
+        "Ufer vom Fluss"
+      ],
+      "datei": "leicht.md"
+    },
+    {
+      "id": "B-3",
+      "abschnitt": "a02, a03",
+      "stelle": "Der Erl·könig ist ein böser Geist … / Nur das Kind hört den Erl·könig.",
+      "problem": "Prüfbericht 3.12.2026: Deutungen stehen ohne Kennzeichnung im Gedicht-Text.",
+      "schwere": "wichtig",
+      "status": "behoben",
+      "loesung": "„Nur das Kind hört …“ gestrichen. „böser Geist“ ersetzt durch die neutrale Erklärung „eine Gestalt aus alten Geschichten“.",
+      "falle": [
+        "Nur das Kind hört",
+        "böser Geist"
+      ],
+      "pflicht": [],
+      "datei": "leicht.md"
+    },
+    {
+      "id": "B-3w",
+      "abschnitt": "woerter.json",
+      "stelle": "Erlkönig",
+      "problem": "Prüfbericht 3.12.2026: Die Wörterliste legt fest „Den Erl·könig gibt es nicht wirklich“. Die Beigabe sagt richtig: Das dürfen die Leser entscheiden.",
+      "schwere": "wichtig",
+      "status": "behoben",
+      "loesung": "Wörterliste sagt jetzt: Das Gedicht sagt nicht, ob es den Erl·könig wirklich gibt.",
+      "falle": [
+        "gibt es nicht wirklich",
+        "böser Geist"
+      ],
+      "pflicht": [
+        "Gibt es den Erl·könig wirklich?"
+      ],
+      "datei": "woerter.json"
+    },
+    {
+      "id": "B-3b",
+      "abschnitt": "inhaltsangabe",
+      "stelle": "Der Sohn sieht einen bösen Geist.",
+      "problem": "Gegenprobe 4.12.2026: Dieselbe Deutung stand auch in der Inhaltsangabe.",
+      "schwere": "gering",
+      "status": "behoben",
+      "loesung": "„Der Sohn sieht eine unheimliche Gestalt.“",
+      "falle": [
+        "bösen Geist"
+      ],
+      "pflicht": [
+        "unheimliche Gestalt"
+      ],
+      "datei": "beigaben.md"
+    },
+    {
+      "id": "B-4",
+      "abschnitt": "a05",
+      "stelle": "Und wiegen und tanzen und singen dich ein",
+      "problem": "Prüfbericht 3.12.2026: „einwiegen“ trägt die Todesahnung. „Dann schläfst du gut ein.“ klingt tröstlich.",
+      "schwere": "gering",
+      "status": "behoben",
+      "loesung": "„wiegen“ übernommen, „gut“ gestrichen. In „Was ist besonders?“ steht jetzt: Schlaf ist manchmal ein Bild für den Tod.",
+      "falle": [
+        "schläfst du gut ein"
+      ],
+      "pflicht": [
+        "Meine Töchter wiegen dich"
+      ],
+      "datei": "leicht.md"
+    },
+    {
+      "id": "B-4b",
+      "abschnitt": "besonderheiten",
+      "stelle": "Schlaf als Bild für den Tod",
+      "problem": "Zu B-4: Erklärung in „Was ist besonders?“.",
+      "schwere": "gering",
+      "status": "behoben",
+      "loesung": "Absatz ergänzt.",
+      "falle": [],
+      "pflicht": [
+        "ein Bild für den Tod"
+      ],
+      "datei": "beigaben.md"
+    },
+    {
+      "id": "G-1",
+      "abschnitt": "a08",
+      "stelle": "Erreicht den Hof mit Mühe und Not",
+      "problem": "Prüfbericht 3.12.2026 (Strophe 8): „Hof“ ist nicht sicher das Zuhause.",
+      "schwere": "gering",
+      "status": "behoben",
+      "loesung": "„Der Vater kommt mit großer Mühe an dem Hof an.“, „Hof“ in der Wörterliste.",
+      "falle": [
+        "zu Hause an"
+      ],
+      "pflicht": [
+        "an dem Hof an"
+      ],
+      "datei": "leicht.md"
+    },
+    {
+      "id": "G-2",
+      "abschnitt": "a03",
+      "stelle": "Meine Mutter hat manch gülden Gewand",
+      "problem": "Prüfbericht 3.12.2026 (Gegenprobe 6.1): „für dich“ ist hinzugefügt.",
+      "schwere": "gering",
+      "status": "behoben",
+      "loesung": "„Meine Mutter hat viele goldene Kleider.“",
+      "falle": [
+        "goldene Kleider für dich"
+      ],
+      "pflicht": [
+        "viele goldene Kleider"
+      ],
+      "datei": "leicht.md"
+    },
+    {
+      "id": "G-3",
+      "abschnitt": "a05",
+      "stelle": "Willst, feiner Knabe, du mit mir gehn?",
+      "problem": "Prüfbericht 3.12.2026 (Gegenprobe 6.1): Aus der Frage wurde eine Aufforderung.",
+      "schwere": "gering",
+      "status": "behoben",
+      "loesung": "Wieder als Frage: „Lieber Junge, willst du mit mir kommen?“",
+      "falle": [],
+      "pflicht": [
+        "willst du mit mir kommen?"
+      ],
+      "datei": "leicht.md"
+    },
+    {
+      "id": "B-12",
+      "abschnitt": "",
+      "stelle": "",
+      "problem": "Prüfbericht 3.12.2026 (gilt für alle Werke): Es gibt keine Personenliste und keine Bilder zum Inhalt. Leichte Sprache braucht Bilder.",
+      "schwere": "wichtig",
+      "status": "offen",
+      "loesung": "Braucht neue Teile in der App (Personenliste, Bilder). Nicht Teil dieser Text-Überarbeitung.",
+      "falle": [],
+      "pflicht": [],
+      "datei": "leicht.md"
+    }
+  ],
+  "angesehen": [
+    {
+      "regel": "verneinung_fehlt",
+      "abschnitt": "a04",
+      "stelle": "hörest du nicht",
+      "grund": "Fragt der Sohn „hörest du nicht?“, ist das eine Frage ohne echtes Nein. Die Übertragung „hörst du den Erl·könig?“ hat denselben Sinn."
+    },
+    {
+      "regel": "verneinung_fehlt",
+      "abschnitt": "a06",
+      "stelle": "siehst du nicht dort",
+      "grund": "Frage ohne echtes Nein wie in a04. „Vater, siehst du die Töchter vom Erl·könig?“ hat denselben Sinn."
+    },
+    {
+      "regel": "verneinung_fehlt",
+      "abschnitt": "a07",
+      "stelle": "bist du nicht willig",
+      "grund": "Das Nein steht in der Übertragung: „Du willst **nicht** mit mir kommen?“. Die Prüfung vergleicht hier mit der falschen Zeile."
+    }
+  ]
+}

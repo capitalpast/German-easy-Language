@@ -32,6 +32,7 @@ Dann darfst du meinen Freund töten.
 
 <!-- abschnitt: a03 -->
 Der König lächelt böse.
+Der König hat eine List.
 Der König überlegt kurz.
 Dann sagt der König:
 Ich gebe dir 3 Tage.
@@ -41,6 +42,11 @@ Vielleicht bist du nach 3 Tagen **nicht** zurück.
 
 Dann muss dein Freund für dich sterben.
 Und du bekommst **keine** Strafe.
+Das ist die List vom König:
+Möros kann sein eigenes Leben retten.
+Dafür muss Möros nur weg·bleiben.
+Der König glaubt:
+Möros lässt seinen Freund im Stich.
 
 <!-- abschnitt: a04 -->
 Möros geht zu seinem Freund.
@@ -59,10 +65,11 @@ Der Freund sagt **nichts**.
 Der Freund geht zu dem König.
 Möros geht weg.
 
-Die Schwester heiratet schnell.
-Dann ist der 3. Tag noch **nicht** da.
+Möros verheiratet seine Schwester schnell.
+Noch vor dem Morgen vom 3. Tag ist die Hochzeit vorbei.
 
-Möros geht mit großer Sorge nach Hause.
+Möros eilt zurück nach Hause in die Stadt.
+Möros macht sich große Sorgen.
 Möros will pünktlich zurück sein.
 
 <!-- abschnitt: a06 -->
@@ -94,7 +101,7 @@ Bitte halte das wilde Wasser an!
 
 Die Zeit vergeht schnell.
 Es ist schon Mittag.
-Bald geht die Sonne unter.
+Am Abend geht die Sonne unter.
 Vielleicht bin ich dann **nicht** in der Stadt.
 Dann muss mein Freund sterben.
 
@@ -128,7 +135,8 @@ Und mein Leben muss ich dem König geben.
 
 Möros nimmt einem Räuber die Keule weg.
 Möros ruft:
-Habt Mitleid, ich muss meinen Freund retten!
+Habt Mitleid!
+Ich muss meinen Freund retten!
 
 Möros schlägt 3 Räuber tot.
 Die anderen Räuber laufen weg.
@@ -138,7 +146,7 @@ Die Sonne brennt sehr heiß.
 Möros ist sehr müde.
 Möros fällt auf die Knie.
 
-Möros betet:
+Möros betet zu dem Gott:
 Du hast mich vor den Räubern gerettet.
 Du hast mich aus dem Fluss gerettet.
 Soll ich jetzt hier vor Durst sterben?
@@ -164,7 +172,9 @@ Es ist schon spät am Tag.
 Möros sieht 2 Wanderer auf der Straße.
 Möros will schnell vorbei·laufen.
 Da hört Möros die Wanderer sagen:
-Jetzt wird der Mann ans Kreuz geschlagen.
+Jetzt töten sie den Mann am Kreuz.
+Möros weiß:
+Die Wanderer meinen seinen Freund.
 
 <!-- abschnitt: a15 -->
 Die Angst macht Möros noch schneller.
@@ -176,7 +186,8 @@ Möros sieht von weitem die Stadt Syrakus.
 Ein Mann kommt Möros entgegen.
 Der Mann heißt Philostratus.
 Philostratus passt auf das Haus von Möros auf.
-Philostratus erkennt Möros und erschrickt.
+Philostratus ist ein ehrlicher Diener.
+Philostratus erkennt seinen Herrn Möros und erschrickt.
 
 <!-- abschnitt: a16 -->
 Philostratus sagt:
@@ -234,9 +245,10 @@ Der König schaut die 2 Freunde lange an.
 Der König staunt.
 Dann sagt der König:
 Ihr habt es geschafft.
-Ihr habt mein Herz gewonnen.
+Ihr habt mich verändert.
 
 Jetzt weiß ich:
 Treue gibt es wirklich.
 Bitte nehmt mich als Freund an.
-Ich möchte der 3. Freund in eurem Bund sein.
+Ich möchte auch euer Freund sein.
+Dann seid ihr 3 Freunde.

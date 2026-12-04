@@ -95,9 +95,61 @@ Ein Paket mit Status `geprueft` oder `zielgruppe` ohne Prüfvermerk nimmt die Ap
 Empfohlener Ablauf für eine Redaktion:
 
 1. Entwurf (Status `maschinell`), Regelprüfung mit `ls-werkzeug regeln` ohne Verstoß.
-2. Nachbearbeitung durch eine Fachkraft für Leichte Sprache: Vollständigkeit, Richtigkeit, Zusammenhang. Danach `geprueft` mit Prüfvermerk.
-3. Prüfung durch eine Prüfgruppe (DIN SPEC 33429, Abschnitt 8.5). Danach `zielgruppe` mit Prüfvermerk.
-4. Version der Übertragung und des Pakets erhöhen, Paket signieren, verteilen.
+2. Gegenprobe mit Prüfakte, siehe [Bibliothek verbessern](#bibliothek-verbessern-prüfakten-und-gegenprobe). `ls-werkzeug bibliothek-pruefen --streng` ohne Fehler und ohne neue Hinweise.
+3. Nachbearbeitung durch eine Fachkraft für Leichte Sprache: Vollständigkeit, Richtigkeit, Zusammenhang. Danach `geprueft` mit Prüfvermerk.
+4. Prüfung durch eine Prüfgruppe (DIN SPEC 33429, Abschnitt 8.5). Danach `zielgruppe` mit Prüfvermerk.
+5. Version der Übertragung und des Pakets erhöhen, Paket signieren, verteilen.
+
+## Bibliothek verbessern: Prüfakten und Gegenprobe
+
+Die Texte in der Bibliothek kommen fertig zu den Nutzern. Fehler darin sieht jeder. Darum gibt es für jedes Werk eine **Prüfakte** und einen festen Ablauf. Das Werkzeug dafür ist `ls-werkzeug bibliothek-pruefen`.
+
+### Prüfakte
+
+`inhalte/pruefakten/klassiker-basis/<werk-id>.json`. Sie liegt **außerhalb** vom Paket-Ordner und wird nicht ausgeliefert.
+
+```json
+{
+  "werk": "goethe-erlkoenig",
+  "gegenproben": [ { "datum": "2026-12-04", "wer": "Name", "umfang": "Alle Abschnitte …", "stand": "5953acee9b6a" } ],
+  "funde": [ { "id": "B-1", "abschnitt": "a05", "stelle": "Zitat aus dem Original", "problem": "…", "schwere": "kritisch|wichtig|gering",
+               "status": "offen|behoben|bleibt", "loesung": "…", "falle": ["alter falscher Text"], "pflicht": ["neuer richtiger Text"], "datei": "leicht.md" } ],
+  "angesehen": [ { "regel": "neue_person", "abschnitt": "", "stelle": "Pfarrer", "grund": "Rösselmann ist der Pfarrer." } ]
+}
+```
+
+- **Fund**: ein Problem, das ein Mensch (oder eine Gegenprobe) gefunden hat. `falle` sind Texte, die nie wieder in der Datei stehen dürfen. `pflicht` sind Texte, die drin bleiben müssen. So kommt ein behobener Fehler bei der nächsten Überarbeitung nicht zurück. `datei` ist `leicht.md` (Standard), `beigaben.md` oder `woerter.json`.
+- **Angesehen**: ein automatischer Hinweis, den jemand geprüft hat und der so bleiben darf. Mit Grund. `abschnitt` leer gilt für alle Abschnitte. `stelle` ist ein Stück aus der Fundstelle oder dem Hinweis-Text.
+- **Gegenprobe**: Jemand hat das ganze Werk Satz für Satz mit dem Original verglichen. `stand` ist ein Fingerabdruck (SHA-256) von `leicht.md`, `beigaben.md` und `woerter.json`. Ändert sich ein Text danach, ist die Gegenprobe veraltet.
+
+### Was `bibliothek-pruefen` prüft
+
+| Stufe | Bedeutung | Beispiele |
+|---|---|---|
+| Fehler | darf nicht ausgeliefert werden | Abschnitte oder Zeilen-Gruppen passen nicht zum Original, Regel-Verstoß in `leicht.md`, `beigaben.md` **oder** in den Erklärungen der Wörterliste, eine Falle steht wieder im Text, eine Pflicht-Stelle fehlt, ein offener kritischer Fund |
+| Neu | muss jemand ansehen | Inhalts-Hinweise aus `treue.rs` (Person erfunden, Nein fehlt, zu kurz …), alte Wörter mit anderer Bedeutung („warten“, „Strand“, „List“, „Hochzeit“ …) ohne Eintrag in der Wörterliste, keine Prüfakte, keine oder veraltete Gegenprobe |
+| bekannt | angesehen, mit Grund in der Prüfakte | |
+| info | offene Funde, die nicht kritisch sind; angesehene Hinweise, die nicht mehr vorkommen | |
+
+```bash
+ls-werkzeug bibliothek-pruefen inhalte/klassiker-basis                    # Übersicht
+ls-werkzeug bibliothek-pruefen inhalte/klassiker-basis --werk goethe-erlkoenig --alle
+ls-werkzeug bibliothek-pruefen inhalte/klassiker-basis --streng            # vor dem Ausliefern: auch „Neu“ ist ein Fehler
+ls-werkzeug bibliothek-pruefen inhalte/klassiker-basis --paket app/src-tauri/ressourcen/pakete/klassiker-basis-1.6.0.lspaket
+ls-werkzeug gegenprobe-eintragen inhalte/klassiker-basis goethe-erlkoenig --wer "Name" --umfang "Alle Abschnitte"
+```
+
+Der Test `kern/tests/bibliothek.rs` macht die strenge Prüfung und den Paket-Vergleich bei jedem `cargo test -p kern`, also auch in der CI.
+
+### Ablauf für eine Überarbeitung
+
+1. **Lesen**: `bibliothek-pruefen --werk <id> --alle`. Hinweise, Funde und alte Wörter ansehen.
+2. **Gegenprobe**: Das ganze Werk Satz für Satz neben dem Original lesen (`leicht.md`, `beigaben.md`, `woerter.json`). Fragen: Steht etwas drin, das im Original nicht steht? Fehlt etwas Wichtiges? Ist ein Nein dazugekommen oder verloren? Stimmt die Bedeutung alter Wörter? Wer spricht? Jedes Problem wird ein Fund in der Prüfakte.
+3. **Verbessern**: Text ändern. Für jeden behobenen Fund `falle` (alter Fehler) und `pflicht` (neue richtige Stelle) eintragen. Was bewusst so bleibt: Status `bleibt` mit Grund.
+4. **Hinweise klären**: Jeden übrigen Hinweis entweder beheben oder mit Grund unter `angesehen` eintragen.
+5. **Gegenprobe eintragen**: `gegenprobe-eintragen`. Danach `bibliothek-pruefen --streng` ohne Fehler und ohne neue Hinweise.
+6. **Ausliefern**: In `werk.json` `uebertragung.version` erhöhen und `urheber` ehrlich anpassen. Paket mit höherer Version bauen und signieren (siehe [BAUEN.md](BAUEN.md)), das alte Paket in `app/src-tauri/ressourcen/pakete/` ersetzen, `bibliothek-pruefen --paket <neues Paket>` und `cargo test -p kern`. Nach dem Merge auf den Haupt-Zweig legt `.github/workflows/pakete.yml` das Paket in den Release „pakete“. Die App bietet es dann als Update an.
+7. **Menschen**: Eine Gegenprobe durch die KI ersetzt nicht die Prüfung durch eine Fachkraft und eine Prüfgruppe (Schritt 3 und 4 oben). Erst danach den Status ändern.
 
 ## Neue Inhalte hinzufügen
 
@@ -105,7 +157,8 @@ Empfohlener Ablauf für eine Redaktion:
 2. Bei neuem Autor: Eintrag in `autoren.json`.
 3. `cargo run -p kern --bin ls-werkzeug -- inhalt-pruefen inhalte/klassiker-basis`
 4. `cargo run -p kern --bin ls-werkzeug -- regeln inhalte/klassiker-basis --alle`
-5. Paket mit höherer Version bauen (siehe [BAUEN.md](BAUEN.md)).
+5. Prüfakte anlegen und Gegenprobe machen (siehe oben), bis `bibliothek-pruefen --streng` durchläuft.
+6. Paket mit höherer Version bauen (siehe [BAUEN.md](BAUEN.md)).
 
 Für eine eigene Sammlung einen eigenen Paketnamen wählen. Mehrere Inhaltspakete können nebeneinander installiert sein.
 

@@ -42,6 +42,7 @@ Als Desktop-App: siehe [docs/BAUEN.md](docs/BAUEN.md).
 | `app/ui/` | Oberfläche: HTML, CSS, JavaScript ohne Build-Schritt. Alle Texte in `sprachen/de-LS.json`. |
 | `app/src-tauri/` | Tauri-2-Hülle. Reicht Aufrufe nur an den Kern durch. `ressourcen/pakete/` enthält die mitgelieferten Pakete. |
 | `inhalte/klassiker-basis/` | Die 9 Werke als Daten (Markdown und JSON). Quelle des Pakets `klassiker-basis`. |
+| `inhalte/pruefakten/` | Prüfakten zu den Werken: Befunde, Gegenproben, angesehene Hinweise. Werden nicht ausgeliefert. |
 | `inhalte/modell-basis/` | Modell-Liste und Prompt-Vorlagen als Daten. Quelle des Pakets `modell-basis`. |
 | `tests/texte/` | Testtexte für den Modellvergleich. |
 | `docs/` | Anleitungen und Testbericht. |
@@ -50,7 +51,7 @@ Als Desktop-App: siehe [docs/BAUEN.md](docs/BAUEN.md).
 
 - [Anleitung in Leichter Sprache](docs/ANLEITUNG-LEICHTE-SPRACHE.md) für Nutzerinnen und Nutzer
 - [Bauen und Einrichten](docs/BAUEN.md)
-- [Entwicklung](docs/ENTWICKLUNG.md): Paketformat, neue Inhalte, neues Modell, neue Sprache, Prüf-Workflow
+- [Entwicklung](docs/ENTWICKLUNG.md): Paketformat, neue Inhalte, neues Modell, neue Sprache, Prüf-Workflow, Bibliothek verbessern (Prüfakten und Gegenprobe)
 - [Testbericht](docs/TESTBERICHT.md): Tests, Barrierefreiheit, Qualität der Übersetzungen mit Beispielen
 - [Quellen und Regelwerke](docs/QUELLEN.md)
 

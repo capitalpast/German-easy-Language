@@ -18,22 +18,21 @@ Der Sohn sagt:
 Vater, siehst du den Erl·könig?
 
 Der Erl·könig hat eine Krone und einen langen Umhang.
-Der Erl·könig ist ein böser Geist aus alten Geschichten.
+Der Erl·könig ist eine Gestalt aus alten Geschichten.
 
 Der Vater sagt:
 Mein Sohn, das ist nur Nebel.
 
 <!-- abschnitt: a03 -->
 Der Erl·könig spricht zu dem Kind.
-Nur das Kind hört den Erl·könig.
 Der Erl·könig sagt:
 Du liebes Kind, komm mit mir.
 
 Ich spiele schöne Spiele mit dir.
 
-Am Strand sind viele bunte Blumen.
+Am Ufer vom Fluss wachsen viele bunte Blumen.
 
-Meine Mutter hat goldene Kleider für dich.
+Meine Mutter hat viele goldene Kleider.
 
 <!-- abschnitt: a04 -->
 Der Sohn ruft:
@@ -47,14 +46,14 @@ Der Wind bewegt die trockenen Blätter.
 
 <!-- abschnitt: a05 -->
 Der Erl·könig sagt:
-Lieber Junge, komm mit mir.
+Lieber Junge, willst du mit mir kommen?
 
-Meine Töchter warten schon auf dich.
+Meine Töchter sollen gut für dich sorgen.
 
 Meine Töchter tanzen in der Nacht.
 
-Meine Töchter singen für dich.
-Dann schläfst du gut ein.
+Meine Töchter wiegen dich und singen für dich.
+Dann schläfst du ein.
 
 <!-- abschnitt: a06 -->
 Der Sohn ruft:
@@ -83,6 +82,6 @@ Der Vater reitet sehr schnell.
 
 Das Kind stöhnt in den Armen vom Vater.
 
-Der Vater kommt mit großer Mühe zu Hause an.
+Der Vater kommt mit großer Mühe an dem Hof an.
 
 Aber das Kind in den Armen vom Vater ist tot.

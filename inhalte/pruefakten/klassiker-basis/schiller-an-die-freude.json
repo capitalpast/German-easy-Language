@@ -1,0 +1,154 @@
+{
+  "werk": "schiller-an-die-freude",
+  "gegenproben": [
+    {
+      "datum": "2026-12-04",
+      "wer": "Claude (KI)",
+      "umfang": "Alle Abschnitte Satz für Satz mit dem Original verglichen: leicht.md, beigaben.md, woerter.json. Noch keine Prüfung durch Menschen.",
+      "stand": "fed3386e4628"
+    }
+  ],
+  "funde": [
+    {
+      "id": "G-1",
+      "abschnitt": "a01",
+      "stelle": "Bettler werden Fürstenbrüder",
+      "problem": "Gegenprobe 4.12.2026: Aus Bettlern und Fürsten wurden „arme und reiche Menschen“. Fürsten sind mächtig, nicht nur reich. Gerade diese Zeile der Fassung von 1786 nennt „Was ist besonders?“.",
+      "schwere": "wichtig",
+      "status": "behoben",
+      "loesung": "„Bei dir werden Bettler und Fürsten zu Brüdern. Fürsten sind mächtige Herrscher.“",
+      "falle": [
+        "arme Menschen und reiche Menschen"
+      ],
+      "pflicht": [
+        "Bettler und Fürsten zu Brüdern"
+      ],
+      "datei": "leicht.md"
+    },
+    {
+      "id": "G-2",
+      "abschnitt": "a01",
+      "stelle": "Wir betreten feuertrunken Himmlische, dein Heiligthum.",
+      "problem": "Gegenprobe 4.12.2026: Aus dem Heiligtum wurde „dein Haus“. Das Heilige geht verloren.",
+      "schwere": "gering",
+      "status": "behoben",
+      "loesung": "„Wir kommen an deinen heiligen Ort.“",
+      "falle": [
+        "in dein Haus"
+      ],
+      "pflicht": [
+        "an deinen heiligen Ort"
+      ],
+      "datei": "leicht.md"
+    },
+    {
+      "id": "G-3",
+      "abschnitt": "a03",
+      "stelle": "Und wer’s nie gekonnt, der stehle weinend sich aus diesem Bund!",
+      "problem": "Gegenprobe 4.12.2026: Das Original meint Menschen, die nie einen lieben Menschen hatten. Die Übertragung sagte: Menschen, die nie jemanden lieb gehabt haben. „müssen“ ist strenger als „der stehle sich“.",
+      "schwere": "wichtig",
+      "status": "behoben",
+      "loesung": "„Aber manche Menschen haben nie einen lieben Menschen gehabt. Diese Menschen sollen weinend und leise aus unserer Gruppe weggehen.“",
+      "falle": [
+        "nie jemanden lieb gehabt"
+      ],
+      "pflicht": [
+        "einen lieben Menschen gehabt",
+        "weinend und leise"
+      ],
+      "datei": "leicht.md"
+    },
+    {
+      "id": "G-4",
+      "abschnitt": "a05",
+      "stelle": "Alle Guten, alle Bösen folgen ihrer Rosenspur.",
+      "problem": "Gegenprobe 4.12.2026: Satz-Stück „Gute Menschen und böse Menschen.“",
+      "schwere": "gering",
+      "status": "behoben",
+      "loesung": "„Gute Menschen und böse Menschen folgen der Freude.“",
+      "falle": [
+        "Gute Menschen und böse Menschen."
+      ],
+      "pflicht": [
+        "Gute Menschen und böse Menschen folgen der Freude."
+      ],
+      "datei": "leicht.md"
+    },
+    {
+      "id": "G-5",
+      "abschnitt": "a05",
+      "stelle": "einen Freund, geprüft im Tod",
+      "problem": "Gegenprobe 4.12.2026: „treuer Freund“ verliert „geprüft im Tod“. Satz-Stück „Und einen treuen Freund.“",
+      "schwere": "gering",
+      "status": "behoben",
+      "loesung": "„Die Freude hat uns auch einen Freund geschenkt. Dieser Freund bleibt treu bis zum Tod.“",
+      "falle": [
+        "Und einen treuen Freund."
+      ],
+      "pflicht": [
+        "treu bis zum Tod"
+      ],
+      "datei": "leicht.md"
+    },
+    {
+      "id": "G-6",
+      "abschnitt": "a05",
+      "stelle": "Wollust ward dem Wurm gegeben, und der Cherub steht vor Gott.",
+      "problem": "Gegenprobe 4.12.2026: Der Gegensatz vom kleinsten Tier bis ganz oben zu Gott ging verloren. „Wollust“ und „Weib“ haben heute eine andere Bedeutung und standen nicht in der Wörterliste.",
+      "schwere": "wichtig",
+      "status": "behoben",
+      "loesung": "„Das bedeutet: Die Freude ist bei den kleinsten Tieren. Und die Freude ist ganz oben bei Gott.“ „Wollust“ und „Weib“ in der Wörterliste.",
+      "falle": [
+        "Und der Engel steht vor Gott."
+      ],
+      "pflicht": [
+        "Die Freude ist bei den kleinsten Tieren."
+      ],
+      "datei": "leicht.md"
+    },
+    {
+      "id": "B-12",
+      "abschnitt": "",
+      "stelle": "",
+      "problem": "Prüfbericht 3.12.2026 (gilt für alle Werke): Es gibt keine Personenliste und keine Bilder zum Inhalt. Leichte Sprache braucht Bilder.",
+      "schwere": "wichtig",
+      "status": "offen",
+      "loesung": "Braucht neue Teile in der App (Personenliste, Bilder). Nicht Teil dieser Text-Überarbeitung.",
+      "falle": [],
+      "pflicht": [],
+      "datei": "leicht.md"
+    }
+  ],
+  "angesehen": [
+    {
+      "regel": "sprecher_fremd",
+      "abschnitt": "",
+      "stelle": "Gedicht",
+      "grund": "Die Übertragung sagt so, wer spricht: das Gedicht selbst (im Original „wir“)."
+    },
+    {
+      "regel": "neue_person",
+      "abschnitt": "a01",
+      "stelle": "Fürsten",
+      "grund": "Im Original steht „Fürstenbrüder“."
+    },
+    {
+      "regel": "neue_person",
+      "abschnitt": "a01",
+      "stelle": "Herrscher",
+      "grund": "Erklärung von „Fürsten“."
+    },
+    {
+      "regel": "neue_person",
+      "abschnitt": "a03",
+      "stelle": "Mann",
+      "grund": "„wer ein holdes Weib errungen“: Gemeint ist ein Mann, der eine Frau gefunden hat."
+    },
+    {
+      "regel": "neue_person",
+      "abschnitt": "a05",
+      "stelle": "Engel",
+      "grund": "Erklärung von „Cherub“."
+    }
+  ]
+}
