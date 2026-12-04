@@ -10,3 +10,5 @@ tests/barrierefreiheit/*.png
 llama-tmp/
 schrift-300.png
 piper-tmp/
+__pycache__/
+*.pyc

@@ -10,26 +10,6 @@ permissions:
   contents: write
 
 jobs:
-  # Damit der Download-Link auf der Verkaufsseite sofort geht: Fehlt im Release „app-neueste“ die Datei
-  # „Deutsch-Direkt-Klassik-Setup-Windows.exe“, wird die vorhandene Datei „Deutsch-Direkt-Setup-Windows.exe“ unter dem
-  # neuen Namen kopiert. Das dauert unter einer Minute. Der Bau danach ersetzt sie durch die neue Fassung.
-  # Ist die Datei schon da, macht dieser Job nichts.
-  installer-link:
-    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && github.event_name != 'pull_request'
-    runs-on: ubuntu-latest
-    env:
-      GH_TOKEN: ${{ github.token }}
-      GH_REPO: ${{ github.repository }}
-    steps:
-      - name: Installer unter dem neuen Namen bereitstellen
-        run: |
-          if gh release view app-neueste --json assets --jq '.assets[].name' | grep -qx Deutsch-Direkt-Klassik-Setup-Windows.exe; then
-            echo "Deutsch-Direkt-Klassik-Setup-Windows.exe ist schon da."
-            exit 0
-          fi
-          gh release download app-neueste --pattern Deutsch-Direkt-Setup-Windows.exe
-          mv Deutsch-Direkt-Setup-Windows.exe Deutsch-Direkt-Klassik-Setup-Windows.exe
-          gh release upload app-neueste Deutsch-Direkt-Klassik-Setup-Windows.exe
   bauen:
     strategy:
       fail-fast: false
